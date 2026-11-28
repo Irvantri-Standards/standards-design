@@ -42,8 +42,8 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 182 --is-* references resolved across 4 files |
 | `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 73 required pairings, 7 informative, 12 quoted ratios verified |
 | `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 133 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pending CI | Requires `pypdf` (verified in GitHub Actions `CI` and cited via `--cite-ci`) |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pending CI | Requires `pypdf` (verified in GitHub Actions `CI` and cited via `--cite-ci`) |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in GitHub Actions CI run `46199550509` (`15/15` checks pass, `0` failing) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Verified in GitHub Actions CI run `46199550509` (`15/15` checks pass, `0` failing) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 2 HTML templates measured; 1 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared (including `NotoSansMono-Bold.ttf`) |
 
@@ -56,7 +56,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 | `TPL-E01-06` | `E05-C7`, `E05-C6` (Parser, SVG & Export Blocks) | Pass | Circular `[^a]` raises Export Block instead of crashing; fenced code blocks ignore `[^id]:` and `\pagebreak`; `{#live}` blocked without hijacking UI `#live`; `DOMParser` SVG validator blocks named/`hsl()` colors & strips SMIL; strict Export Blocks verified for `v0.0.0`, `v0.Y.Z` (`Z > 0`), `REC-A04-000`, Revision History dates/types/order, blank `<th>`, `H5`/`H6`, orphan `##`/skipped levels, unsorted Glossary, empty `signoff`, broken `#id` links, and `300 ppi` raster sizing (`1 px -> 0.1 mm`). |
 | `TPL-E01-06` | `E05-C8`, `E05-C1` (Two-sided & paste) | Pass | Sample two-sided print renders `28` pages (even), every `H1` on odd pages (`11, 15, 21, 23, 25, 27`), back page on `28`; Word/Docs paste preserves combined bold+italic+del+sup, expands `rowspan`+`<br>`, and splits `ul`/`ol` transitions. |
 | `TPL-E01-06` | `E05-C9` (PDF finisher) | Pass | `node tools/tests/test_pdf_finish.mjs` `6/6` pass including spaced `/Filter [ /FlateDecode ]`, array `/DecodeParms`, indirect `/Length N 0 R`, stale `/Outlines` removal, and non-zero generation preservation; `tools/pdf_finish.py` merges `/ViewerPreferences` and scans full `/Contents`. |
-| `TPL-E01-06` | `D01-C2`, `B02-C6`, `D03-C1`, `D04-C2`, `B04-C2` (Optional dark UI & A11y) | Pass | Explicit `Dark` and OS `prefers-color-scheme: dark` switch `.ui` to `#111C2E` surface, `#F8FAFC` text, `#66B2FF`/`#0B1120` primary button, and `AST-B01-02` white symbol while `.stage` (`#F1F5F9`), `.pagedjs_page` (`#FFFFFF`), `:root`, and `@media print` stay strictly light; `0` visible UI controls under `44 px`; `320 px` Compact mode renders single-column with `12 px` gaps and `0` horizontal overflow; sample renders `18` pages with `0` issues and exact `16.0 mm` cover/back bottom margins. |
+| `TPL-E01-06` | `D01-C2`, `B02-C6`, `D03-C1`, `D04-C2`, `B04-C2` (Optional dark UI & A11y) | Pass | Explicit `Dark` and OS `prefers-color-scheme: dark` switch `.ui` to `#111C2E` surface, `#F8FAFC` text, `#66B2FF`/`#0B1120` primary button, and `AST-B01-02` white symbol while `.stage` (`#F1F5F9`), `.pagedjs_page` (`#FFFFFF`), `:root`, and `@media print` stay strictly light; `0` visible UI controls under `44 px`; `320 px` Compact mode renders single-column with `12 px` gaps and `0` horizontal overflow; sample renders `18` pages with `0` issues and exact `16.0 mm` cover/back bottom margins. Playwright E2E (`verify_document_master.mjs`, `9/9`) passed in CI run [`46199550565`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46199550565). |
 
 ## 5. Non-Conformity Register (`A04 (v1.2.1) §5.2.2`)
 
@@ -64,7 +64,7 @@ None.
 
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pass` (pending `CI` confirmation of `pdf-preflight`, `press-export`, and Playwright E2E).
-* **Automated Check:** Local verification passed `36/36` Python unit tests, `6/6` Node PDF-finisher tests, `4/4` drift checks, `13/13` offline library checks, and full headless Chromium verification (`0` network requests, `0` page errors). Cite the `CI` run URL once pull request checks pass (`A04 §5.1.7`).
+* **Gate Verdict:** `Pass`.
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46199550509`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46199550509) on commit `8b33544` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
