@@ -47,8 +47,8 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 172 --is-* references resolved across 4 files |
 | `contrast` | `B02-C5`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 42 required pairings, 6 informative, 9 quoted ratios verified |
 | `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 130 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass (CI) | Verified in GitHub Actions `library-checks` (`pypdf`) |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass (CI) | Verified in GitHub Actions `library-checks` (`pypdf`) |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in CI run `46177555091` (`pypdf`) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Verified in CI run `46177555091` (`pypdf`) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 2 HTML templates measured; 1 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared |
 
@@ -56,7 +56,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
-| `TPL-E01-06` | `E05-C9`, `E01-C5`, `C03-C1`, `D04-C3` | Pass | Zero third-party scripts added (`pdf-finish.js` is first-party inline JS; template is `7.70 MB`); **Finish digital PDF** uses verb-object sentence case, announces status/errors via `#live` ARIA Live Region, validates page count, and passes all 8 Playwright E2E checks plus `pypdf` digital preflight in CI. |
+| `TPL-E01-06` | `E05-C9`, `E01-C5`, `C03-C1`, `D04-C3` | Pass | Zero third-party scripts added (`pdf-finish.js` is first-party inline JS; template is `7.70 MB`); **Finish digital PDF** uses verb-object sentence case, announces status/errors via `#live` ARIA Live Region, validates page count, and passes all 8 Playwright E2E checks plus `pypdf` digital preflight in CI (`46177555070`). |
 | `PUB-04 (v1.1.0)` | `A01-C10`, `C01-C2` | Pass | Step 6 documents **Finish digital PDF** with zero first-/second-person pronouns and zero contractions; Section 5 manifest cites `E01 (v2.6.2)`, `E05 (v2.1.0)`, and `Library-Index.md (v2.0.4)`. |
 | `A01`–`E05` | `A01-C7`, `A01 §5.6.2` | Pass | All 23 `Next Review` dates verified `<=` original 6-month dates and synchronized between every standard header and `Library-Index.md` Section 4. |
 | `tools/library_checks.py` | `D01-C3` | Pass | `check_token_css` executes `sync_pub01.check_drift()` on `PUB-01`; regression unit test `test_catches_pub01_drift` verified passing. |
@@ -68,6 +68,7 @@ None. Upstream observation `U-01` from `REC-A04-017` is closed by `E05 (v2.1.0)`
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`.
-* **Automated Check:** Pending PR `CI` citation (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46177555091`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46177555091) on commit `e1623a4` completed with `success` (`A04 §5.1.7`).
+* **Browser E2E & Digital PDF Preflight:** The `CI` `browser-e2e` run [`46177555070`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46177555070) on commit `e1623a4` completed with `success`, verifying `AST-D03-02` WCAG 2.2 AA reflow, all 8 `TPL-E01-06` Playwright checks including in-browser **Finish digital PDF**, and `pypdf` + `library_checks.pdf_checks()` preflight with zero findings.
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
