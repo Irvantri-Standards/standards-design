@@ -125,6 +125,7 @@ details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; le
 .btn.primary { background: var(--is-color-brand-primary); border-color: var(--is-color-brand-primary); color: var(--is-color-text-inverse); }
 .btn.primary:hover { background: var(--is-color-brand-secondary); }
 .btn[aria-pressed="true"] { background: var(--is-color-bg-tint); border-color: var(--is-color-brand-primary); color: var(--is-color-brand-primary); }
+.ui .goto-btn { min-height: 36px; padding: var(--is-space-1) var(--is-space-2); margin-top: var(--is-space-1); }
 .images { list-style: none; padding: 0; margin: var(--is-space-2) 0 0; display: grid; gap: var(--is-space-2); }
 .images li { display: flex; gap: var(--is-space-2); align-items: center; font-size: 12px; border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: var(--is-space-1) var(--is-space-2); }
 .images li code { flex: 1; font-family: var(--is-font-family-mono); overflow-wrap: anywhere; }
@@ -229,7 +230,7 @@ html.press-view .pagedjs_pages { gap: 6mm; }
           <div class="field"><label for="f-owner">Owner</label><input type="text" id="f-owner" maxlength="60" placeholder="Full name of the Owner" aria-describedby="e-owner"><p class="err" id="e-owner"></p></div>
           <div class="field wide"><label for="f-approver">Approver</label><input type="text" id="f-approver" maxlength="60" placeholder="Full name of the Approver" aria-describedby="e-approver"><p class="err" id="e-approver"></p></div>
           <div class="field"><label for="f-superseded">Superseded by</label><input type="text" id="f-superseded" maxlength="24" placeholder="Code of the replacing document (Deprecated only)" aria-describedby="e-superseded"><p class="err" id="e-superseded"></p></div>
-          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-000, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
+          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-001, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
           <div class="field"><label for="f-waiver-expiry">Waiver expiry</label><input type="text" id="f-waiver-expiry" maxlength="10" placeholder="YYYY-MM-DD, only under a waiver" aria-describedby="e-waiver-expiry"><p class="err" id="e-waiver-expiry"></p></div>
         </div>
       </details>
@@ -367,7 +368,7 @@ Term
   @top-right { content: element(hdrRight); vertical-align: top; padding-top: 16mm; }
   @bottom-left { content: element(ftrLeft); vertical-align: top; padding-top: 7mm; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); vertical-align: top; padding-top: 7mm;
-    font-family: var(--is-font-family-text); font-size: 8pt; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
+    font-family: var(--is-font-family-text); font-size: 8pt; font-variant-numeric: tabular-nums; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
   @footnote { border-top: 0; padding-top: 3mm; }
 }
 @page back { size: A4; margin: 0; }
@@ -454,6 +455,8 @@ Term
 /* Lists (E05 §5.3) */
 .doc ul, .doc ol { margin: 0 0 4mm; padding-left: 7mm; }
 .doc li { margin: 0 0 1.5mm; }
+.doc li > p { margin: 0 0 1.5mm; }
+.doc li > p:last-child { margin-bottom: 0; }
 .doc li > ul, .doc li > ol { margin: 1.5mm 0 0; }
 .doc ul { list-style: none; }
 .doc ul > li { position: relative; }
@@ -510,7 +513,7 @@ Term
 .doc .summary { break-inside: avoid; margin: 0 0 6mm; padding: 4mm; background: var(--is-color-bg-tint); border-top: 2px solid var(--is-color-brand-deep); --c-fg: var(--is-color-brand-deep); }
 .doc .note-block { break-inside: avoid; margin: 0 0 4mm; padding: 3mm 4mm; background: var(--is-color-bg-canvas); border-left: 2px solid var(--is-color-border-default); }
 .doc .clause { padding-left: 16mm; text-indent: -16mm; }
-.doc .clause .cn { display: inline-block; width: 16mm; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
+.doc .clause .cn { display: inline-block; min-width: 16mm; padding-right: 2mm; box-sizing: border-box; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
 .doc .signoff { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 0 0 6mm; }
 .doc .signoff .sig { border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: 4mm; font-size: 10.5pt; }
 .doc .signoff .sig dl { margin: 0; display: grid; grid-template-columns: 16mm 1fr; gap: 1mm 3mm; }

@@ -133,6 +133,7 @@ details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; le
 .btn.primary { background: var(--is-color-brand-primary); border-color: var(--is-color-brand-primary); color: var(--is-color-text-inverse); }
 .btn.primary:hover { background: var(--is-color-brand-secondary); }
 .btn[aria-pressed="true"] { background: var(--is-color-bg-tint); border-color: var(--is-color-brand-primary); color: var(--is-color-brand-primary); }
+.ui .goto-btn { min-height: 36px; padding: var(--is-space-1) var(--is-space-2); margin-top: var(--is-space-1); }
 .images { list-style: none; padding: 0; margin: var(--is-space-2) 0 0; display: grid; gap: var(--is-space-2); }
 .images li { display: flex; gap: var(--is-space-2); align-items: center; font-size: 12px; border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: var(--is-space-1) var(--is-space-2); }
 .images li code { flex: 1; font-family: var(--is-font-family-mono); overflow-wrap: anywhere; }
@@ -237,7 +238,7 @@ html.press-view .pagedjs_pages { gap: 6mm; }
           <div class="field"><label for="f-owner">Owner</label><input type="text" id="f-owner" maxlength="60" placeholder="Full name of the Owner" aria-describedby="e-owner"><p class="err" id="e-owner"></p></div>
           <div class="field wide"><label for="f-approver">Approver</label><input type="text" id="f-approver" maxlength="60" placeholder="Full name of the Approver" aria-describedby="e-approver"><p class="err" id="e-approver"></p></div>
           <div class="field"><label for="f-superseded">Superseded by</label><input type="text" id="f-superseded" maxlength="24" placeholder="Code of the replacing document (Deprecated only)" aria-describedby="e-superseded"><p class="err" id="e-superseded"></p></div>
-          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-000, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
+          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-001, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
           <div class="field"><label for="f-waiver-expiry">Waiver expiry</label><input type="text" id="f-waiver-expiry" maxlength="10" placeholder="YYYY-MM-DD, only under a waiver" aria-describedby="e-waiver-expiry"><p class="err" id="e-waiver-expiry"></p></div>
         </div>
       </details>
@@ -375,7 +376,7 @@ Term
   @top-right { content: element(hdrRight); vertical-align: top; padding-top: 16mm; }
   @bottom-left { content: element(ftrLeft); vertical-align: top; padding-top: 7mm; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); vertical-align: top; padding-top: 7mm;
-    font-family: var(--is-font-family-text); font-size: 8pt; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
+    font-family: var(--is-font-family-text); font-size: 8pt; font-variant-numeric: tabular-nums; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
   @footnote { border-top: 0; padding-top: 3mm; }
 }
 @page back { size: A4; margin: 0; }
@@ -462,6 +463,8 @@ Term
 /* Lists (E05 §5.3) */
 .doc ul, .doc ol { margin: 0 0 4mm; padding-left: 7mm; }
 .doc li { margin: 0 0 1.5mm; }
+.doc li > p { margin: 0 0 1.5mm; }
+.doc li > p:last-child { margin-bottom: 0; }
 .doc li > ul, .doc li > ol { margin: 1.5mm 0 0; }
 .doc ul { list-style: none; }
 .doc ul > li { position: relative; }
@@ -518,7 +521,7 @@ Term
 .doc .summary { break-inside: avoid; margin: 0 0 6mm; padding: 4mm; background: var(--is-color-bg-tint); border-top: 2px solid var(--is-color-brand-deep); --c-fg: var(--is-color-brand-deep); }
 .doc .note-block { break-inside: avoid; margin: 0 0 4mm; padding: 3mm 4mm; background: var(--is-color-bg-canvas); border-left: 2px solid var(--is-color-border-default); }
 .doc .clause { padding-left: 16mm; text-indent: -16mm; }
-.doc .clause .cn { display: inline-block; width: 16mm; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
+.doc .clause .cn { display: inline-block; min-width: 16mm; padding-right: 2mm; box-sizing: border-box; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
 .doc .signoff { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 0 0 6mm; }
 .doc .signoff .sig { border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: 4mm; font-size: 10.5pt; }
 .doc .signoff .sig dl { margin: 0; display: grid; grid-template-columns: 16mm 1fr; gap: 1mm 3mm; }
@@ -1642,7 +1645,7 @@ Filled Copy
         'f-owner': '', 'f-approver': '', 'f-superseded': '', 'f-waiver': '', 'f-waiver-expiry': '',
         'f-body': '# Introduction\n\nReplace this line with the first paragraph of the document.\n',
         'f-distribution': '',
-        'f-history': '| Version | Date | Type | Summary of Changes | Approver |\n| :--- | :--- | :--- | :--- | :--- |\n| `v0.1.0` | `' + today + '` | Pre-Release | Initial draft. | — |'
+        'f-history': '| Version | Date | Type | Summary of Changes | Approver |\n| :--- | :--- | :--- | :--- | :--- |\n| v0.1.0 | ' + today + ' | Pre-Release | Initial draft. | — |'
       },
       options: { 'o-twosided': false, 'o-watermark': false, 'o-section': false, 'o-lot': false, 'o-lof': false, 'o-back': true },
       images: {}
@@ -1651,10 +1654,19 @@ Filled Copy
 
   // ------------------------------------------------------------------ field rules (E01 §5.1.3, §5.5.4; E02)
   const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const REV_TYPES = new Set(['major', 'minor', 'errata', 'pre-release']);
   function validDate(s) {
     if (!ISO.test(s)) return false;
     const d = new Date(s + 'T00:00:00Z');
     return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+  function parseVer(s) {
+    const m = /^v(\d+)\.(\d+)\.(\d+)$/.exec((s || '').trim());
+    return m ? [+m[1], +m[2], +m[3]] : null;
+  }
+  function cmpVer(a, b) {
+    for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] - b[i]; }
+    return 0;
   }
   function fieldErrors() {
     const f = collect().fields, e = {};
@@ -1663,13 +1675,17 @@ Filled Copy
     need('f-identifier', 'Enter the document identifier.');
     need('f-owner', 'Enter the Owner\'s full name.');
     need('f-approver', 'Enter the Approver\'s full name.');
-    if (!/^v\d+\.\d+\.\d+$/.test(f['f-version'].trim())) e['f-version'] = 'Version must read vMAJOR.MINOR.ERRATA, such as v1.0.0 (A01 §5.5.1).';
-    else if (f['f-status'] === 'Approved' && /^v0\./.test(f['f-version'].trim())) e['f-version'] = 'An Approved document needs v1.0.0 or later; v0.Y.0 is for drafts (E02 §5.1.4).';
+    const vRaw = f['f-version'].trim();
+    const vp = parseVer(vRaw);
+    if (!vp) e['f-version'] = 'Version must read vMAJOR.MINOR.ERRATA, such as v1.0.0 (A01 §5.5.1).';
+    else if (vp[0] === 0 && vp[1] === 0 && vp[2] === 0) e['f-version'] = 'Version cannot be v0.0.0. Use v0.1.0 for an initial draft or v1.0.0 for an Approved release (E02 §5.1.4).';
+    else if (f['f-status'] === 'Approved' && vp[0] === 0) e['f-version'] = 'An Approved document needs v1.0.0 or later; v0.Y.0 is for drafts (E02 §5.1.4).';
+    else if (vp[0] === 0 && vp[2] !== 0) e['f-version'] = 'Pre-release drafts must use v0.Y.0 with a zero errata digit (E02 §5.1.4).';
     if (!validDate(f['f-date'].trim())) e['f-date'] = 'Issue date must be a real date written YYYY-MM-DD (C04 §5.1.1).';
     if (f['f-status'] === 'Deprecated' && !f['f-superseded'].trim()) e['f-superseded'] = 'A Deprecated document must name the document that replaces it (E02 §5.4.2).';
     if (f['f-status'] !== 'Deprecated' && f['f-superseded'].trim()) e['f-superseded'] = 'Superseded by applies only to Deprecated documents. Clear it or set the status to Deprecated.';
     const w = f['f-waiver'].trim(), we = f['f-waiver-expiry'].trim();
-    if (w && !/^REC-A04-\d{3}$/.test(w)) e['f-waiver'] = 'Waiver ID must read REC-A04-000 (E02 §5.3.5).';
+    if (w && !/^REC-A04-(?!000)\d{3}$/.test(w)) e['f-waiver'] = 'Waiver ID must read REC-A04-001 through REC-A04-999 (E02 §5.3.5).';
     if (w && !validDate(we)) e['f-waiver-expiry'] = 'Enter the waiver expiry as YYYY-MM-DD (E02 §5.3.5).';
     if (!w && we) e['f-waiver'] = 'Enter the Waiver ID that this expiry belongs to, or clear the expiry.';
     if (!f['f-body'].trim()) e['f-body'] = 'The body is empty. Write or paste the document content.';
@@ -1677,13 +1693,45 @@ Filled Copy
       const parts = line.split('|').map(s => s.trim());
       if (parts.length !== 3 || parts.some(p => !p)) e['f-distribution'] = `Line ${i + 1} needs three parts: Name | Role | Organization.`;
     });
-    if (!/\|\s*Version\s*\|\s*Date\s*\|\s*Type\s*\|\s*Summary of Changes\s*\|\s*Approver\s*\|/i.test(f['f-history'])) {
-      e['f-history'] = 'Revision history must be a table with the columns Version, Date, Type, Summary of Changes and Approver (E02 §5.1.3).';
+    const histDoc = parseBlock(f['f-history']);
+    const ht = histDoc.querySelector('table');
+    const hdrs = ht ? [...ht.querySelectorAll('thead th')].map(th => th.textContent.trim().toLowerCase()) : [];
+    const expectedHdrs = ['version', 'date', 'type', 'summary of changes', 'approver'];
+    if (!ht || hdrs.length !== 5 || expectedHdrs.some((h, idx) => hdrs[idx] !== h)) {
+      e['f-history'] = 'Revision history must be a Markdown table with the columns Version, Date, Type, Summary of Changes and Approver (E02 §5.1.3).';
     } else {
-      const rows = f['f-history'].split('\n').filter(l => /^\s*\|/.test(l)).slice(2);
-      const first = rows[0] && rows[0].split('|')[1];
-      if (!rows.length) e['f-history'] = 'Revision history has no rows. Add the current version first.';
-      else if (first && first.trim().replace(/`/g, '') !== f['f-version'].trim()) e['f-history'] = `The newest revision history row is ${first.trim()}, but the version is ${f['f-version'].trim() || 'empty'}. Put the current version first (E02 §5.1.3).`;
+      const rows = [...ht.querySelectorAll('tbody tr')];
+      if (!rows.length) {
+        e['f-history'] = 'Revision history has no rows. Add the current version first.';
+      } else {
+        let prevV = null;
+        for (let r = 0; r < rows.length; r++) {
+          const cells = [...rows[r].children].map(td => td.textContent.replace(/`/g, '').trim());
+          const rv = cells[0] || '', rd = cells[1] || '', rt = cells[2] || '';
+          const rvp = parseVer(rv);
+          if (!rvp || (rvp[0] === 0 && rvp[1] === 0 && rvp[2] === 0)) {
+            e['f-history'] = `Revision history, row ${r + 1}: version "${rv || 'empty'}" must read vMAJOR.MINOR.ERRATA (E02 §5.1.3).`;
+            break;
+          }
+          if (r === 0 && rv !== vRaw) {
+            e['f-history'] = `The newest revision history row is ${rv}, but the version is ${vRaw || 'empty'}. Put the current version first (E02 §5.1.3).`;
+            break;
+          }
+          if (prevV && cmpVer(rvp, prevV) >= 0) {
+            e['f-history'] = `Revision history, row ${r + 1} (${rv}): rows must run newest version first (E02 §5.1.3).`;
+            break;
+          }
+          prevV = rvp;
+          if (!validDate(rd)) {
+            e['f-history'] = `Revision history, row ${r + 1}: date "${rd || 'empty'}" must be a real YYYY-MM-DD date (C04 §5.1.1).`;
+            break;
+          }
+          if (!REV_TYPES.has(rt.toLowerCase())) {
+            e['f-history'] = `Revision history, row ${r + 1}: type "${rt || 'empty'}" must be Major, Minor, Errata or Pre-Release (E02 §5.1.3).`;
+            break;
+          }
+        }
+      }
     }
     if (f['f-status'] === 'Approved' && $('o-watermark').checked) e['f-status'] = 'Approved documents cannot carry the review watermark (E02 §5.3.4). Turn off Review watermark in Options.';
     return e;
@@ -1730,8 +1778,9 @@ Filled Copy
           const re = /^([^\n:][^\n]*)\n((?:: [^\n]*(?:\n|$))+)\n*/;
           let rest = src, raw = '', items = [], m;
           while ((m = re.exec(rest))) {
-            if (/^\s*([-*+]|\d+\.|#|>|\|)/.test(m[1])) break;
-            items.push({ term: m[1].trim(), defs: m[2].split('\n').filter(Boolean).map(l => l.replace(/^: /, '')) });
+            const term = m[1].trim();
+            if (/^\s*([-*+]|\d+\.|#|>|\|)/.test(m[1]) || term.length > 80 || /[.!?;,]$/.test(term)) break;
+            items.push({ term, defs: m[2].split('\n').filter(Boolean).map(l => l.replace(/^: /, '')) });
             raw += m[0]; rest = rest.slice(m[0].length);
           }
           if (items.length) return { type: 'deflist', raw, items };
@@ -1747,9 +1796,10 @@ Filled Copy
       image(t) { return `<img data-src="${esc(t.href)}" alt="${esc(t.text || '')}" data-title="${esc(t.title || '')}">`; },
       link(t) {
         const text = this.parser.parseInline(t.tokens);
-        if (!text.trim() && /^#/.test(t.href)) return `<a class="xref" href="${esc(t.href)}" data-mode="${t.title === 'page' ? 'page' : 'label'}"></a>`;
-        if (/^javascript:/i.test(t.href)) return text;
-        return `<a href="${esc(t.href)}">${text}</a>`;
+        const href = String(t.href || '').trim();
+        if (!text.trim() && /^#/.test(href)) return `<a class="xref" href="${esc(href)}" data-mode="${t.title === 'page' ? 'page' : 'label'}"></a>`;
+        if (!/^(https?:|mailto:|#)/i.test(href)) return text;
+        return `<a href="${esc(href)}">${text}</a>`;
       },
       code(t) {
         const info = (t.lang || '').trim();
@@ -1768,6 +1818,10 @@ Filled Copy
       b.split('\n').forEach(l => { const m = /^\s*(Name|Role|Date)\s*:\s*(.*)$/i.exec(l); if (m) o[m[1].toLowerCase()] = m[2].trim(); });
       return o;
     }).filter(o => Object.keys(o).length);
+    if (!blocks.length) {
+      ctx.issues.push({ msg: 'Sign-off block is empty. Add Name, Role and Date lines (E05 §5.5.7).', field: 'f-body', find: '```signoff' });
+      return '';
+    }
     blocks.forEach((o, i) => {
       if (!o.name || !o.role) ctx.issues.push({ msg: `Sign-off block, signatory ${i + 1}: Name and Role are required (E05 §5.5.7).`, field: 'f-body' });
       if (o.date && !validDate(o.date)) ctx.issues.push({ msg: `Sign-off block, signatory ${i + 1}: write the date as YYYY-MM-DD (C04 §5.1.1).`, field: 'f-body' });
@@ -2008,13 +2062,62 @@ Filled Copy
     targets[requestedId] = label;
   }
 
-  function buildDocument(fillers) {
+  function htmlToPlain(htmlStr) {
+    const t = document.createElement('template');
+    t.innerHTML = htmlStr || '';
+    return t.content.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function headingPlainText(h) {
+    const clone = h.cloneNode(true);
+    clone.querySelectorAll('.fn, .hn').forEach(n => n.remove());
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function rasterDimsFromDataUri(dataUri) {
+    try {
+      const comma = dataUri.indexOf(',');
+      if (comma < 0 || !/;base64/i.test(dataUri.slice(0, comma))) return null;
+      const bin = atob(dataUri.slice(comma + 1));
+      const b = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+      // PNG: 8-byte signature + IHDR chunk (width at 16..19, height at 20..23)
+      if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+        const w = (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19];
+        const h = (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23];
+        if (w > 0 && h > 0) return { w: w >>> 0, h: h >>> 0 };
+      }
+      // JPEG: scan SOF0..SOF3 / SOF5..SOF7 / SOF9..SOF11 / SOF13..SOF15 markers
+      if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+        let i = 2;
+        while (i + 9 < b.length) {
+          if (b[i] !== 0xff) { i++; continue; }
+          while (i < b.length && b[i] === 0xff) i++;
+          const m = b[i++];
+          if (m === 0xd9 || m === 0xda) break;
+          if (i + 1 >= b.length) break;
+          const len = (b[i] << 8) | b[i + 1];
+          if ((m >= 0xc0 && m <= 0xc3) || (m >= 0xc5 && m <= 0xc7) || (m >= 0xc9 && m <= 0xcb) || (m >= 0xcd && m <= 0xcf)) {
+            if (i + 6 < b.length) {
+              const h = (b[i + 3] << 8) | b[i + 4];
+              const w = (b[i + 5] << 8) | b[i + 6];
+              if (w > 0 && h > 0) return { w, h };
+            }
+            break;
+          }
+          i += Math.max(2, len);
+        }
+      }
+    } catch (e) { /* fall through */ }
+    return null;
+  }
+
+  function buildDocument(fillers, backFiller) {
     const s = collect(), f = s.fields, o = s.options;
     const issues = [];
     ctx = { issues, footnotes: {}, usedFootnotes: new Set(), fnStack: new Set() };
     const st = f['f-status'], role = STATUS_ROLE[st];
     const stVars = `--st-fg: var(--is-color-status-${role}); --st-bg: var(--is-color-status-${role}-bg); --st-border: var(--is-color-status-${role}-border);`;
-    const year = (f['f-date'] || '').slice(0, 4);
+    const year = /^\d{4}/.test((f['f-date'] || '').trim()) ? f['f-date'].trim().slice(0, 4) : '';
+    const copyrightLine = year ? `© ${esc(year)} Irvantri Standards Pte. Ltd. All rights reserved.` : '© Irvantri Standards Pte. Ltd. All rights reserved.';
     const ver = esc(f['f-version'].trim());
     const bannerText = st === 'Approved' ? '' : `${esc(st)} — ${ver} | Non-Binding Working Copy. Do not distribute as an Approved baseline.`;
     const lockup = $('lockup-svg').textContent.trim();
@@ -2025,9 +2128,15 @@ Filled Copy
     box.querySelectorAll('p').forEach(p => { if (p.textContent.trim() === '@@PAGEBREAK@@') { const d = document.createElement('div'); d.className = 'startpage pb'; p.replaceWith(d); } });
     Object.keys(ctx.footnotes).forEach(id => { if (!ctx.usedFootnotes.has(id)) issues.push({ msg: `Footnote [^${id}] is defined but never used. Remove it or cite it (E05 §5.7.1).`, field: 'f-body', find: `[^${id}]:` }); });
 
+    // Reject unsupported H5 and H6 headings (E05 §5.2.2)
+    box.querySelectorAll('h5, h6').forEach(h => {
+      const plain = headingPlainText(h);
+      issues.push({ msg: `Heading level ${h.tagName[1]} ("${plain}") is not supported. Use heading levels 1 to 4 (E05 §5.2.2).`, field: 'f-body', find: plain });
+    });
+
     // Parts and heading numbers (E05 §5.2.3, §5.8)
     const RANK = { body: 0, appendix: 1, glossary: 2, references: 3 };
-    let part = 'body', lastRank = 0, n = [0, 0, 0], appLetter = 0, firstH1Seen = false;
+    let part = 'body', lastRank = 0, n = [0, 0, 0], appLetter = 0, firstH1Seen = false, prevLvl = 0;
     const toc = [], targets = {};
     const seenBack = { glossary: 0, references: 0 };
     let idx = 0;
@@ -2035,7 +2144,13 @@ Filled Copy
       const lvl = +h.tagName[1];
       const a = takeAttrs(h.innerHTML);
       h.innerHTML = a.text;
-      const plain = h.textContent.trim();
+      const plain = headingPlainText(h);
+      if (lvl > 1 && !firstH1Seen) {
+        issues.push({ msg: `Heading "${plain}" appears before the first level-1 heading. Start each chapter with "# Title" (E05 §5.2.2).`, field: 'f-body', find: plain });
+      } else if (firstH1Seen && lvl > prevLvl + 1) {
+        issues.push({ msg: `Heading "${plain}" skips a heading level (H${prevLvl} to H${lvl}). Use H${prevLvl + 1} instead (E05 §5.2.3, D04 §5.3.1).`, field: 'f-body', find: plain });
+      }
+      prevLvl = lvl;
       if (lvl === 1) {
         firstH1Seen = true;
         const m = /^Appendix\s+([A-Z])\s*[—–-]\s*(.+)$/.exec(plain);
@@ -2048,9 +2163,13 @@ Filled Copy
         if (part === 'glossary' || part === 'references') { if (++seenBack[part] > 1) issues.push({ msg: `There is more than one ${part} section (E05 §5.8.1).`, field: 'f-body' }); }
         if (part === 'appendix') {
           appLetter++;
-          const letter = String.fromCharCode(64 + appLetter);
-          if (m[1] !== letter) issues.push({ msg: `"${plain}" should be Appendix ${letter}: appendices are lettered in order (E05 §5.8.3).`, field: 'f-body', find: plain });
-          n = [appLetter, 0, 0];
+          if (appLetter > 26) {
+            issues.push({ msg: `"${plain}" exceeds the 26-appendix limit (A–Z) (E05 §5.8.3).`, field: 'f-body', find: plain });
+          } else {
+            const letter = String.fromCharCode(64 + appLetter);
+            if (m[1] !== letter) issues.push({ msg: `"${plain}" should be Appendix ${letter}: appendices are lettered in order (E05 §5.8.3).`, field: 'f-body', find: plain });
+          }
+          n = [Math.min(appLetter, 26), 0, 0];
         } else if (part === 'body') { n[0]++; n[1] = 0; n[2] = 0; }
         h.classList.add('part-' + part);
         h.dataset.start = '1';
@@ -2069,46 +2188,79 @@ Filled Copy
       if (num) { h.innerHTML = `<span class="hn">${num}</span> ` + h.innerHTML; }
       assignId(h, a.id, 'auto-h-' + (++idx), label || plain, targets, issues);
       h.dataset.part = part;
-      if (lvl === 1 || (lvl === 2 && (part === 'body' || part === 'appendix'))) toc.push({ lvl, num: num || (part === 'appendix' && lvl === 1 ? '' : ''), id: h.id, text: lvl === 1 && part === 'appendix' ? plain : h.textContent.replace(num, '').trim() });
+      if (lvl === 1 || (lvl === 2 && (part === 'body' || part === 'appendix'))) {
+        toc.push({ lvl, num: num || '', id: h.id, text: plain });
+      }
       if (lvl === 1 && o['o-section']) h.dataset.secname = plain;
     });
     if (!firstH1Seen && f['f-body'].trim()) issues.push({ msg: 'The body has no level-1 heading. Start each chapter with "# Title" (E05 §5.2.2).', field: 'f-body' });
 
-    // Callouts, summary, notes, quotations (E05 §5.5)
+    // Callouts, summary, notes, quotations (E05 §5.5) — process inner-to-outer so nested blockquotes keep transforms
     let summaries = 0;
-    box.querySelectorAll('blockquote').forEach(bq => {
-      const p = bq.querySelector('p');
-      const m = p && /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|SUMMARY)\]\s*/.exec(p.innerHTML);
+    const firstH1El = box.querySelector('h1');
+    const firstH1Idx = firstH1El ? [...box.children].indexOf(firstH1El) : -1;
+    [...box.querySelectorAll('blockquote')].reverse().forEach(bq => {
+      const p = bq.querySelector(':scope > p');
+      const m = p && /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|SUMMARY)\]\s*/i.exec(p.innerHTML);
       if (m) {
         const kind = m[1].toLowerCase();
         p.innerHTML = p.innerHTML.slice(m[0].length).replace(/^<br>\s*/, '');
+        if (!p.innerHTML.trim() && bq.children.length > 1) p.remove();
         const div = document.createElement('aside');
+        const ct = document.createElement('span'); ct.className = 'ct';
         if (kind === 'summary') {
           summaries++;
           div.className = 'summary';
-          div.innerHTML = '<span class="ct">Summary</span>' + bq.innerHTML;
-          if (bq.closest('div') !== box || [...box.children].indexOf(bq) > [...box.children].findIndex(e => e.tagName === 'H1') && box.querySelector('h1'))
-            issues.push({ msg: 'The summary box must come before the first chapter heading (E05 §5.8.1).', field: 'f-body' });
+          ct.textContent = 'Summary';
+          const directIdx = [...box.children].indexOf(bq);
+          if (bq.parentElement !== box || (firstH1Idx >= 0 && directIdx > firstH1Idx)) {
+            issues.push({ msg: 'The summary box must come before the first chapter heading (E05 §5.8.1).', field: 'f-body', find: '[!SUMMARY]' });
+          }
         } else {
           div.className = 'callout ' + kind;
-          div.innerHTML = `<span class="ct">${kind[0].toUpperCase() + kind.slice(1)}</span>` + bq.innerHTML;
+          ct.textContent = kind[0].toUpperCase() + kind.slice(1);
         }
+        div.appendChild(ct);
+        div.append(...bq.childNodes);
         bq.replaceWith(div);
         return;
       }
       const first = p && p.firstElementChild;
-      if (first && first.tagName === 'STRONG' && /^(Informative Note|Example):$/.test(first.textContent) && p.innerHTML.indexOf('<strong>') === 0) {
+      const isNoteStrong = first && first.tagName === 'STRONG' && p.innerHTML.indexOf('<strong>') === 0
+        && (/^(Informative Note|Example):$/i.test(first.textContent.trim())
+            || (/^(Informative Note|Example)$/i.test(first.textContent.trim()) && first.nextSibling && first.nextSibling.nodeType === 3 && /^\s*:/.test(first.nextSibling.textContent)));
+      if (isNoteStrong) {
         const div = document.createElement('aside');
         div.className = 'note-block';
-        const label = first.textContent.replace(/:$/, '');
+        const label = first.textContent.trim().replace(/:$/, '');
+        const hadColonOutside = !/:$/.test(first.textContent.trim());
+        if (hadColonOutside && first.nextSibling && first.nextSibling.nodeType === 3) {
+          first.nextSibling.textContent = first.nextSibling.textContent.replace(/^\s*:\s*/, '');
+        }
         first.remove();
         p.innerHTML = p.innerHTML.replace(/^\s+/, '');
-        div.innerHTML = `<span class="ct">${label}</span>` + bq.innerHTML;
+        if (!p.innerHTML.trim() && bq.children.length > 1) p.remove();
+        const ct = document.createElement('span'); ct.className = 'ct'; ct.textContent = label;
+        div.appendChild(ct);
+        div.append(...bq.childNodes);
         bq.replaceWith(div);
         return;
       }
       const last = bq.lastElementChild;
-      if (last && /^\s*—\s/.test(last.textContent)) last.classList.add('attrib');
+      if (last && last.tagName === 'P') {
+        if (/^\s*—\s/.test(last.textContent)) {
+          last.classList.add('attrib');
+        } else if (/\n\s*—\s/.test(last.innerHTML) || /<br\s*\/?>\s*—\s/.test(last.innerHTML)) {
+          const splitMatch = /(?:<br\s*\/?>|\n)\s*(—\s[\s\S]*)$/.exec(last.innerHTML);
+          if (splitMatch) {
+            last.innerHTML = last.innerHTML.slice(0, splitMatch.index).trim();
+            const ap = document.createElement('p');
+            ap.className = 'attrib';
+            ap.innerHTML = splitMatch[1].trim();
+            bq.appendChild(ap);
+          }
+        }
+      }
     });
     if (summaries > 1) issues.push({ msg: `There are ${summaries} summary boxes. A document has at most one (E05 §5.5.4).`, field: 'f-body' });
 
@@ -2129,6 +2281,27 @@ Filled Copy
       const pb = li.querySelector(':scope > p > .box'); if (pb) li.classList.add('task');
     });
     if (box.querySelector('li li li li')) issues.push({ msg: 'A list nests four levels deep. Lists stop at three levels (E05 §5.3.1).', field: 'f-body' });
+
+    // Glossary structure & alphabetical order (E05 §5.8.4)
+    box.querySelectorAll('h1.part-glossary').forEach(h => {
+      let el = h.nextElementSibling, hasDl = false, prevTerm = null;
+      while (el && el.tagName !== 'H1') {
+        if (el.tagName === 'DL' && el.classList.contains('deflist')) {
+          hasDl = true;
+          el.querySelectorAll(':scope > dt').forEach(dt => {
+            const term = dt.textContent.trim();
+            if (prevTerm && term.localeCompare(prevTerm, 'en-US', { sensitivity: 'base' }) < 0) {
+              issues.push({ msg: `Glossary term "${term}" is out of alphabetical order (after "${prevTerm}") (E05 §5.8.4).`, field: 'f-body', find: term });
+            }
+            prevTerm = term;
+          });
+        } else if (el.tagName === 'UL' || el.tagName === 'OL') {
+          issues.push({ msg: 'Glossary terms must use a definition list ("Term" then ": Definition"), not a bulleted or numbered list (E05 §5.8.4).', field: 'f-body', find: 'Glossary' });
+        }
+        el = el.nextElementSibling;
+      }
+      if (!hasDl) issues.push({ msg: 'Glossary has no definition list. Add terms using "Term" then ": Definition" (E05 §5.8.4).', field: 'f-body', find: 'Glossary' });
+    });
 
     // References list (E05 §5.7.3)
     box.querySelectorAll('h1.part-references').forEach(h => { let el = h.nextElementSibling; while (el && el.tagName !== 'H1') { if (el.tagName === 'OL') el.classList.add('refs'); el = el.nextElementSibling; } });
@@ -2163,21 +2336,26 @@ Filled Copy
       c.innerHTML = `<b>${label}.</b> ${cap ? cap.text : ''}`;
       t.prepend(c);
       assignId(t, cap && cap.id, 'auto-t-' + tables.length, label, targets, issues);
-      tables.push({ label, text: cap ? cap.text.replace(/<[^>]+>/g, '') : '', id: t.id });
+      tables.push({ label, text: cap ? htmlToPlain(cap.text) : '', id: t.id });
       t.querySelectorAll('[align="right"]').forEach(x => { x.classList.add('num'); });
       t.querySelectorAll('[align="center"]').forEach(x => { x.classList.add('ctr'); });
       t.querySelectorAll('[align]').forEach(x => x.removeAttribute('align'));
+      t.querySelectorAll('thead th').forEach((th, ci) => {
+        if (!th.textContent.trim()) {
+          issues.push({ msg: `${label}, header column ${ci + 1}: the header cell is blank. Name every column (D03 §5.3.1, C04 §5.4.1).`, field: 'f-body' });
+        }
+      });
       t.querySelectorAll('tbody tr').forEach((tr, r) => {
         [...tr.children].forEach((td, ci) => {
           if (!td.textContent.trim() && !td.querySelector('img, svg')) {
-            const col = (t.querySelectorAll('thead th')[ci] || {}).textContent || `column ${ci + 1}`;
+            const col = (t.querySelectorAll('thead th')[ci] || {}).textContent.trim() || `column ${ci + 1}`;
             issues.push({ msg: `${label}, row ${r + 1}, ${col}: the cell is blank. Enter None or — (C04 §5.4.1).`, field: 'f-body' });
           }
         });
       });
       const rows = t.querySelectorAll('tbody tr');
       const lastRow = rows[rows.length - 1];
-      if (lastRow && /^Total/i.test(lastRow.firstElementChild.textContent.trim())) lastRow.classList.add('total');
+      if (lastRow && /^Total\b/i.test(lastRow.firstElementChild.textContent.trim())) lastRow.classList.add('total');
       const next = t.nextElementSibling;
       if (next && next.tagName === 'P' && /^(Source|Note):/.test(next.textContent.trim())) { next.className = 'tsource'; t.classList.add('has-source'); }
       if (cap && cap.landscape) {
@@ -2215,7 +2393,11 @@ Filled Copy
         if (!alt.trim()) issues.push({ msg: `${label} has no alternative text. Describe the image inside ![...] (E05 §5.6.1).`, field: 'f-body' });
         const maxMm = imgs.length > 1 ? (TEXT_W_MM - 8) / 2 : TEXT_W_MM;
         let entry = images[src] || null;
-        if (!entry && /^data:image\//.test(src)) entry = { type: src.slice(5, src.indexOf(';')), data: src };
+        if (!entry && /^data:image\//.test(src)) {
+          const type = src.slice(5, src.indexOf(';'));
+          const dims = type === 'image/svg+xml' ? null : rasterDimsFromDataUri(src);
+          entry = { type, data: src, w: dims ? dims.w : undefined, h: dims ? dims.h : undefined };
+        }
         if (!entry) {
           issues.push({ msg: /^https?:/i.test(src) ? `${label} links to ${src}. Masters work offline: download the image and add it with Add image (E01 §5.5.8).`
             : `${label} uses "${src}", which is not in Images. Add it with Add image (E05 §5.6.2).`, field: 'f-body', find: src });
@@ -2233,10 +2415,14 @@ Filled Copy
             if (!clean) issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
           }
         } else {
-          const wmm = Math.min(maxMm, ((entry.w || 600) / 300) * 25.4);
+          const rw = entry.w || (rasterDimsFromDataUri(entry.data) || {}).w || 600;
+          const wmm = Math.min(maxMm, (rw / 300) * 25.4);
           cell.innerHTML = `<img src="${entry.data}" alt="${esc(alt)}" style="width: ${wmm.toFixed(1)}mm" data-raster="1">`;
         }
-        if (imgs.length > 1) cell.insertAdjacentHTML('beforeend', `<div class="sub">(${'ab'[k]}) ${img.dataset.title ? esc(takeAttrs(img.dataset.title).text) : esc(alt)}</div>`);
+        if (imgs.length > 1) {
+          const subLabel = alt.trim() || (img.dataset.title ? takeAttrs(img.dataset.title).text : '');
+          cell.insertAdjacentHTML('beforeend', `<div class="sub">(${'ab'[k]}) ${esc(subLabel)}</div>`);
+        }
         wrap.appendChild(cell);
       });
       fig.appendChild(wrap);
@@ -2245,7 +2431,7 @@ Filled Copy
       if (!capText) issues.push({ msg: `${label} has no caption. Add a title in quotes after the file name, or a "Figure: caption" line below (E05 §5.6.1).`, field: 'f-body' });
       fig.appendChild(fc);
       assignId(fig, capId, 'auto-fig-' + figN, label, targets, issues);
-      figures.push({ label, text: (capText || '').replace(/<[^>]+>/g, ''), id: fig.id });
+      figures.push({ label, text: capText ? htmlToPlain(capText) : '', id: fig.id });
       p.replaceWith(fig);
     });
     // Catch any images embedded inside table cells, tight lists, headings or definition lists (E05 §5.6.3)
@@ -2261,11 +2447,18 @@ Filled Copy
       img.remove();
     });
 
-    // Cross-references (E05 §5.7.2)
+    // Cross-references & internal links (E05 §5.7.2)
+    const builtInTargets = new Set(['rev', 'tbl-distribution', 'tbl-history', 'lot-h', 'lof-h']);
     box.querySelectorAll('a.xref').forEach(a => {
       const id = a.getAttribute('href').slice(1);
       if (!targets[id]) { issues.push({ msg: `Cross-reference to #${id} has no target. Add {#${id}} to a heading or caption (E05 §5.7.2).`, field: 'f-body', find: `(#${id}` }); a.textContent = '[missing reference]'; return; }
       if (a.dataset.mode === 'page') { a.classList.add('xref-page'); a.textContent = ''; } else a.textContent = targets[id];
+    });
+    box.querySelectorAll('a[href^="#"]:not(.xref)').forEach(a => {
+      const id = a.getAttribute('href').slice(1);
+      if (id && !targets[id] && !builtInTargets.has(id)) {
+        issues.push({ msg: `Internal link to #${id} has no target. Add {#${id}} to a heading or caption (E05 §5.7.2).`, field: 'f-body', find: `(#${id}` });
+      }
     });
 
     // Starters and the body wrapper
@@ -2303,7 +2496,8 @@ Filled Copy
     const lockupHdr = lockup;
     const wmText = o['o-watermark'] && st !== 'Approved' ? JSON.stringify(st.toUpperCase()) : '';
     const front = `${dist}<nav class="toc startpage" data-start="1" aria-label="Contents"><h2>Contents</h2><ol>${tocItems}</ol></nav>${lot}${lof}`;
-    const html0 = `<div class="main">${front}${box.innerHTML}<section class="rev"><h1 id="rev" data-start="1"${o['o-section'] ? ' data-secname="Revision History"' : ''}>Revision History</h1>${histHtml}</section></div>`;
+    const backPad = backFiller ? '<div class="filler">This page is intentionally left blank.</div>' : '';
+    const html0 = `<div class="main">${front}${box.innerHTML}<section class="rev"><h1 id="rev" data-start="1"${o['o-section'] ? ' data-secname="Revision History"' : ''}>Revision History</h1>${histHtml}</section>${backPad}</div>`;
     const tpl = document.createElement('template'); tpl.innerHTML = html0;
     const starters = [...tpl.content.querySelectorAll('[data-start]')];
     starters.forEach((el, i) => { el.dataset.start = String(i); if (fillers && fillers.has(i)) el.insertAdjacentHTML('beforebegin', '<div class="filler">This page is intentionally left blank.</div>'); });
@@ -2328,14 +2522,14 @@ Filled Copy
     </div>
     <div class="panel">
       <dl>${meta.map(m => `<div><dt>${m[0]}</dt><dd${m[2] ? ' class="m"' : ''}>${m[1] || '—'}</dd></div>`).join('')}</dl>
-      <div class="cfoot">© ${esc(year)} Irvantri Standards Pte. Ltd. All rights reserved.</div>
+      <div class="cfoot">${copyrightLine}</div>
     </div>
   </section>
   <div class="run-hdr-left" aria-hidden="true">${lockupHdr}</div>
   <div class="run-hdr-right${bannerText ? ' has-banner' : ''}" style="${stVars}"><span class="badge"><i></i>${esc(st)}</span>${bannerText ? `<div class="banner hb">${bannerText}</div>` : ''}</div>
   <div class="run-ftr-left">${esc(f['f-title'])}<span class="sep">|</span><code>${ver}</code></div>
   ${mainHtml}
-  ${o['o-back'] ? `<section class="back" aria-label="Back page"><div class="bwrap">${lockup}<p>© ${esc(year)} Irvantri Standards Pte. Ltd. All rights reserved.</p></div></section>` : ''}
+  ${o['o-back'] ? `<section class="back" aria-label="Back page"><div class="bwrap">${lockup}<p>${copyrightLine}</p></div></section>` : ''}
 </div>`;
     return { html, issues, starters: starters.length };
   }
@@ -2375,24 +2569,35 @@ Filled Copy
 
   async function preview() {
     if (busy) { again = true; return; }
+    clearTimeout(timer);
     busy = true;
     const seq = ++renderSeq;
     setStatus('Laying out pages…');
     const t0 = performance.now();
     try {
-      let built = buildDocument(null);
+      let built = buildDocument(null, false);
       await layout(built.html);
       if ($('o-twosided').checked) {
-        // Each part starts on a right-hand (odd) page; insert intentionally blank pages where needed.
+        // Each part starts on an odd (right-hand) page and any back page ends on an even (left-hand) page (E05 §5.8.7).
         const fillers = new Set();
-        let shift = 0;
-        document.querySelectorAll('#stage [data-start]').forEach(el => {
-          const i = +el.dataset.start;
-          if (fillers.has(i) || el.hasAttribute('data-split-from')) return;
-          const pg = pageNo(el) + shift;
-          if (pg && pg % 2 === 0) { fillers.add(i); shift++; }
-        });
-        if (fillers.size) { built = buildDocument(fillers); await layout(built.html); }
+        let backFiller = false;
+        for (let pass = 0; pass < 2; pass++) {
+          let shift = 0, changed = false;
+          document.querySelectorAll('#stage [data-start]').forEach(el => {
+            const i = +el.dataset.start;
+            if (fillers.has(i) || el.hasAttribute('data-split-from')) return;
+            const pg = pageNo(el) + shift;
+            if (pg && pg % 2 === 0) { fillers.add(i); shift++; changed = true; }
+          });
+          const backEl = document.querySelector('#stage .back');
+          if (backEl) {
+            const backPg = pageNo(backEl) + shift;
+            if (backPg && backPg % 2 === 1 && !backFiller) { backFiller = true; changed = true; }
+          }
+          if (!changed) break;
+          built = buildDocument(fillers, backFiller);
+          await layout(built.html);
+        }
       }
       decorate();
       const issues = built.issues.concat(measureIssues());
@@ -2403,7 +2608,7 @@ Filled Copy
       setStatus(`${total} pages laid out in ${Math.round(performance.now() - t0)} ms.`);
       document.documentElement.dataset.ready = String(seq);
     } catch (err) {
-      setStatus('The preview could not be laid out: ' + err.message);
+      setStatus('The preview could not be laid out. Check the body syntax and try again.');
       console.error(err);
     }
     busy = false;
@@ -2527,11 +2732,38 @@ Filled Copy
     return list.concat(lastIssues, press ? pressIssues() : []);
   }
 
+  function findOutsideFences(text, needle) {
+    if (!needle) return -1;
+    const lines = text.split('\n');
+    let fence = null, offset = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const fm = /^\s*(`{3,}|~{3,})/.exec(line);
+      if (fm) {
+        if (!fence) fence = fm[1][0];
+        else if (line.trim().startsWith(fence.repeat(3))) fence = null;
+      } else if (!fence) {
+        const idx = line.indexOf(needle);
+        if (idx >= 0) return offset + idx;
+      }
+      offset += line.length + 1;
+    }
+    return text.indexOf(needle);
+  }
+
   function showIssues(press) {
     const list = allIssues(press);
     const box = $('issues');
     $('issues-n').textContent = list.length ? ` · ${list.length} to fix` : '';
-    if (!list.length) { box.innerHTML = '<p class="ok">No problems found. Both exports are ready.</p>'; return list; }
+    if (!list.length) {
+      const pList = press ? [] : pressIssues();
+      if (pList.length) {
+        box.innerHTML = `<p class="ok">Digital PDF is ready. ${pList.length} press ${pList.length === 1 ? 'check remains' : 'checks remain'} (for commercial print only).</p>`;
+      } else {
+        box.innerHTML = '<p class="ok">No problems found. Both exports are ready.</p>';
+      }
+      return list;
+    }
     box.innerHTML = '<ul></ul>';
     const ul = box.firstChild;
     list.forEach(i => {
@@ -2540,11 +2772,11 @@ Filled Copy
       li.textContent = i.msg + ' ';
       if (i.field) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `Go to ${LABELS[i.field] || 'field'}`;
-        b.style.minHeight = '28px'; b.style.padding = '2px 8px'; b.style.marginTop = '2px';
+        b.classList.add('goto-btn');
         b.addEventListener('click', () => {
           const el = $(i.field); el.closest('details').open = true; el.focus();
-          // Select the text the item refers to, where it can be found in the field.
-          const at = i.find ? el.value.indexOf(i.find) : -1;
+          // Select the text the item refers to, preferring matches outside fenced code blocks.
+          const at = i.find ? findOutsideFences(el.value, i.find) : -1;
           if (at >= 0 && el.setSelectionRange) {
             el.setSelectionRange(at, at + i.find.length);
             const line = el.value.slice(0, at).split('\n').length;
@@ -2605,11 +2837,12 @@ Filled Copy
       if (!pgNum) return;
       pg.querySelectorAll('.pagedjs_area h1, .pagedjs_area h2, .pagedjs_area h3').forEach(h => {
         if (h.hasAttribute('data-split-from') || h.closest('.toc, .lot, .dist')) return;
-        const key = h.dataset.id || h.id || `${h.tagName}:${h.textContent.trim()}`;
-        if (seen.has(key)) return;
+        const clone = h.cloneNode(true);
+        clone.querySelectorAll('.fn, .fn-body').forEach(n => n.remove());
+        const title = clone.textContent.replace(/\s+/g, ' ').trim();
+        const key = h.dataset.id || h.id || `${h.tagName}:${title}`;
+        if (seen.has(key) || !title) return;
         seen.add(key);
-        const title = h.textContent.replace(/\s+/g, ' ').trim();
-        if (!title) return;
         out.push({ level: Number(h.tagName[1]), title, pageIndex: pgNum - 1 });
       });
     });
@@ -2664,7 +2897,12 @@ Filled Copy
       announce(msg);
       return res;
     } catch (err) {
-      const msg = `PDF finish stopped: ${err && err.message ? err.message : String(err)}`;
+      console.error(err);
+      const internal = err instanceof TypeError || err instanceof RangeError || err instanceof SyntaxError || err instanceof ReferenceError;
+      const detail = !internal && err && err.message
+        ? err.message
+        : 'the selected PDF could not be processed. Export a fresh PDF via Print -> Save as PDF and try again.';
+      const msg = `PDF finish stopped: ${detail}`;
       setStatus(msg);
       announce(msg);
       return null;
@@ -2701,12 +2939,16 @@ Filled Copy
     const json = JSON.stringify(collect()).replace(/</g, '\\u003c');
     const html = PRISTINE.replace(new RegExp('(<scr' + 'ipt type="application/json" id="filled-state">)[\\s\\S]*?(</scr' + 'ipt>)'), (_, a, b) => a + json + b);
     const f = collect().fields;
-    const slug = (f['f-identifier'] || 'Document').trim().replace(/[^\w-]+/g, '-') + '_' + (f['f-version'] || '').trim();
+    const cleanPart = (v) => (v || '').trim().replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '');
+    const idPart = cleanPart(f['f-identifier']) || 'Document';
+    const verPart = cleanPart(f['f-version']);
+    const slug = verPart ? `${idPart}_${verPart}` : idPart;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     a.download = `${slug}_Filled-Copy.html`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    clearTimeout(autosaveTimer);
     dirty = false;
     try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage unavailable */ }
     announce(`Filled copy saved as ${a.download}. Open it in a browser to keep editing.`);
@@ -2726,15 +2968,25 @@ Filled Copy
     doc.querySelectorAll('b, strong').forEach(b => { if (/font-weight:\s*(normal|400)/i.test(b.getAttribute('style') || '')) b.replaceWith(...b.childNodes); });
     doc.querySelectorAll('span').forEach(s => {
       const st = s.getAttribute('style') || '';
-      let node = null;
-      if (/font-weight:\s*(bold|[6-9]00)/i.test(st)) node = doc.createElement('strong');
-      if (/font-style:\s*italic/i.test(st)) { const em = doc.createElement('em'); if (node) node.appendChild(em); else node = em; }
-      if (/vertical-align:\s*super/i.test(st)) node = doc.createElement('sup');
-      if (/vertical-align:\s*sub/i.test(st)) node = doc.createElement('sub');
-      if (node) { const inner = node.querySelector('em') || node; inner.append(...s.childNodes); s.replaceWith(node); }
+      const tags = [];
+      if (/font-weight:\s*(bold|[6-9]00)/i.test(st)) tags.push('strong');
+      if (/font-style:\s*italic/i.test(st)) tags.push('em');
+      if (/text-decoration[^;]*line-through/i.test(st)) tags.push('del');
+      if (/vertical-align:\s*super/i.test(st)) tags.push('sup');
+      else if (/vertical-align:\s*sub/i.test(st)) tags.push('sub');
+      if (tags.length) {
+        let outer = null, inner = null;
+        tags.forEach(tag => {
+          const el = doc.createElement(tag);
+          if (!outer) outer = el; else inner.appendChild(el);
+          inner = el;
+        });
+        inner.append(...s.childNodes);
+        s.replaceWith(outer);
+      }
     });
     // Word list paragraphs (mso-list) become real lists.
-    let list = null, lastLevel = 0, stack = [];
+    let stack = [];
     [...doc.body.querySelectorAll('p')].forEach(p => {
       const st = p.getAttribute('style') || '';
       const lv = /mso-list:\s*\w+\s+level(\d)/i.exec(st);
@@ -2744,10 +2996,12 @@ Filled Copy
       const mtext = marker ? marker.textContent.trim() : '';
       if (marker) marker.remove();
       const ordered = /^(\d+|[a-z]|[ivx]+)[.)]$/i.test(mtext);
+      const tag = ordered ? 'ol' : 'ul';
       const li = doc.createElement('li'); li.append(...p.childNodes);
       while (stack.length > level) stack.pop();
+      if (stack.length === level && stack[level - 1].tagName.toLowerCase() !== tag) stack.pop();
       while (stack.length < level) {
-        const l = doc.createElement(ordered ? 'ol' : 'ul');
+        const l = doc.createElement(tag);
         if (stack.length) { const parentLi = stack[stack.length - 1].lastElementChild || stack[stack.length - 1].appendChild(doc.createElement('li')); parentLi.appendChild(l); }
         else p.parentNode.insertBefore(l, p);
         stack.push(l);
@@ -2755,13 +3009,45 @@ Filled Copy
       stack[stack.length - 1].appendChild(li);
       p.remove();
     });
-    // Tables: first row becomes the header row so the table converts to Markdown.
+    // Tables: expand colspan & rowspan, keep cells single-line, ensure a header row for Markdown.
     doc.querySelectorAll('table').forEach(t => {
+      const rows = [...t.querySelectorAll('tr')];
+      const pending = []; // pending[rowIdx][colIdx] = cellTagName for active rowspans
+      rows.forEach((tr, r) => {
+        const rowPending = pending[r] || [];
+        const origCells = [...tr.children].filter(el => el.tagName === 'TD' || el.tagName === 'TH');
+        const newCells = [];
+        let c = 0;
+        const flushPending = () => {
+          while (rowPending[c]) {
+            newCells.push(doc.createElement(rowPending[c]));
+            c++;
+          }
+        };
+        origCells.forEach(cell => {
+          flushPending();
+          const cs = Math.max(1, parseInt(cell.getAttribute('colspan'), 10) || 1);
+          const rs = Math.max(1, parseInt(cell.getAttribute('rowspan'), 10) || 1);
+          cell.removeAttribute('colspan');
+          cell.removeAttribute('rowspan');
+          newCells.push(cell);
+          for (let j = 1; j < cs; j++) newCells.push(doc.createElement(cell.tagName));
+          if (rs > 1) {
+            for (let k = 1; k < rs && r + k < rows.length; k++) {
+              if (!pending[r + k]) pending[r + k] = [];
+              for (let j = 0; j < cs; j++) pending[r + k][c + j] = cell.tagName;
+            }
+          }
+          c += cs;
+        });
+        flushPending();
+        tr.replaceChildren(...newCells);
+      });
       if (!t.querySelector('th')) {
         const tr = t.querySelector('tr');
         if (tr) { const thead = doc.createElement('thead'); const ntr = doc.createElement('tr'); [...tr.children].forEach(c => { const th = doc.createElement('th'); th.innerHTML = c.innerHTML; ntr.appendChild(th); }); thead.appendChild(ntr); tr.remove(); t.prepend(thead); }
       }
-      t.querySelectorAll('[colspan], [rowspan]').forEach(c => { const n = (+c.getAttribute('colspan') || 1) - 1; c.removeAttribute('colspan'); c.removeAttribute('rowspan'); for (let i = 0; i < n; i++) c.after(doc.createElement(c.tagName)); });
+      t.querySelectorAll('td br, th br').forEach(br => br.replaceWith(' '));
       t.querySelectorAll('td p, th p').forEach(p => { p.replaceWith(...p.childNodes, ' '); });
     });
     // Images that are not embedded cannot be kept offline.
@@ -2782,11 +3068,18 @@ Filled Copy
       text = td.turndown(cleanPastedHtml(html.replace(/<!--[\s\S]*?-->/g, '')));
       // Embedded images: move them into the image store and reference them by name.
       const found = [];
-      text = text.replace(/!\[([^\]]*)\]\((data:image\/[^)\s]+)\)/g, (_, alt, src) => { const name = `pasted-${Date.now()}-${found.length + 1}.${/png/.test(src) ? 'png' : /svg/.test(src) ? 'svg' : 'jpg'}`; found.push({ name, src }); return `![${alt}](${name} "Caption")`; });
+      const extMap = { 'image/png': 'png', 'image/svg+xml': 'svg', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+      text = text.replace(/!\[([^\]]*)\]\((data:image\/[^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, title) => {
+        const semi = src.indexOf(';');
+        const mime = semi > 5 ? src.slice(5, semi).toLowerCase() : 'image/png';
+        const ext = extMap[mime] || 'png';
+        const name = `pasted-${Date.now()}-${found.length + 1}.${ext}`;
+        found.push({ name, src, mime });
+        return `![${alt}](${name} "${title || 'Caption'}")`;
+      });
       for (const it of found) {
-        const type = it.src.slice(5, it.src.indexOf(';'));
         const blob = await (await fetch(it.src)).blob();
-        await addImageFile(new File([blob], it.name, { type }));
+        await addImageFile(new File([blob], it.name, { type: it.mime }));
       }
     } else {
       for (const f of files) { const name = await addImageFile(f); if (name) text += `\n![Describe the image](${name} "Caption")\n`; }
@@ -2814,7 +3107,8 @@ Filled Copy
   let timer;
   function schedule() { clearTimeout(timer); timer = setTimeout(preview, 700); }
   function setStatus(t) { $('status-line').textContent = t; }
-  function announce(t) { $('live').textContent = ''; setTimeout(() => { $('live').textContent = t; }, 30); }
+  let announceTimer;
+  function announce(t) { clearTimeout(announceTimer); $('live').textContent = ''; announceTimer = setTimeout(() => { $('live').textContent = t; }, 30); }
   let autosaveTimer;
   function markDirty() {
     dirty = true;
@@ -2825,7 +3119,10 @@ Filled Copy
   FIELDS.concat(OPTIONS).forEach(id => {
     const el = $(id);
     el.addEventListener('input', () => { markDirty(); schedule(); if (touched.has(id)) showFieldErrors(); });
-    el.addEventListener('change', () => { markDirty(); schedule(); showFieldErrors(); });
+    el.addEventListener('change', () => {
+      if (id === 'o-watermark') touched.add('f-status');
+      markDirty(); schedule(); showFieldErrors();
+    });
     el.addEventListener('blur', () => { touched.add(id); showFieldErrors(); });
   });
   $('f-body').addEventListener('paste', onPaste);
@@ -2855,25 +3152,32 @@ Filled Copy
 
   // Start blank or load the sample. Replacing unsaved work asks first, naming what is lost (C03 §5.3.1).
   let pendingStart = null;
+  let startTrigger = null;
   function startWith(kind) {
+    clearTimeout(autosaveTimer);
     const state = kind === 'sample' ? sampleState() : blankState();
     apply(state); touched.clear(); showFieldErrors(); dirty = false;
-    $('start-confirm').hidden = true; pendingStart = null;
+    $('start-confirm').hidden = true; pendingStart = null; startTrigger = null;
     preview();
     announce(kind === 'sample' ? 'Sample document loaded. It shows every body element.' : 'Blank document started. Fill the cover fields first.');
     if (kind === 'blank') $('f-title').focus();
   }
-  function askStart(kind) {
+  function askStart(kind, triggerEl) {
     if (!dirty) return startWith(kind);
     pendingStart = kind;
+    startTrigger = triggerEl || null;
     $('start-confirm-text').textContent = `This replaces every field, the body and the images with the ${kind === 'sample' ? 'sample' : 'blank'} document. Unsaved changes are lost. Save filled copy first to keep them.`;
     $('start-confirm').hidden = false;
     $('btn-start-no').focus();
   }
-  $('btn-blank').addEventListener('click', () => askStart('blank'));
-  $('btn-sample').addEventListener('click', () => askStart('sample'));
+  $('btn-blank').addEventListener('click', () => askStart('blank', $('btn-blank')));
+  $('btn-sample').addEventListener('click', () => askStart('sample', $('btn-sample')));
   $('btn-start-yes').addEventListener('click', () => { if (pendingStart) startWith(pendingStart); });
-  $('btn-start-no').addEventListener('click', () => { $('start-confirm').hidden = true; pendingStart = null; $('btn-blank').focus(); });
+  $('btn-start-no').addEventListener('click', () => {
+    const back = startTrigger || $('btn-blank');
+    $('start-confirm').hidden = true; pendingStart = null; startTrigger = null;
+    back.focus();
+  });
 
   // The guide stays open until the author closes it; that choice is remembered in this browser only.
   const GUIDE_KEY = 'tpl-e01-06-guide';
@@ -2887,9 +3191,11 @@ Filled Copy
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
   if (saved && saved.state) {
     $('restore').hidden = false;
-    $('restore-text').textContent = `Unsaved work from ${saved.at ? saved.at.slice(0, 16).replace('T', ' ') + ' UTC' : 'an earlier session'} was found in this browser.`;
+    const savedTitle = saved.state.fields && saved.state.fields['f-title'] ? saved.state.fields['f-title'].trim() : '';
+    const titlePart = savedTitle ? ` (“${savedTitle.slice(0, 80)}”)` : '';
+    $('restore-text').textContent = `Unsaved work${titlePart} from ${saved.at ? saved.at.slice(0, 16).replace('T', ' ') + ' UTC' : 'an earlier session'} was found in this browser.`;
     $('btn-restore').addEventListener('click', () => { apply(saved.state); $('restore').hidden = true; dirty = true; preview(); announce('Unsaved work restored.'); });
-    $('btn-discard').addEventListener('click', () => { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } $('restore').hidden = true; announce('Unsaved work discarded.'); });
+    $('btn-discard').addEventListener('click', () => { clearTimeout(autosaveTimer); try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } $('restore').hidden = true; announce('Unsaved work discarded.'); });
   }
   window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
   document.fonts.ready.then(preview);
