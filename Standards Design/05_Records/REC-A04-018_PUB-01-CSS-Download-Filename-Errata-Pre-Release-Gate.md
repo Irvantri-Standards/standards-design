@@ -42,6 +42,6 @@ None.
 ## 5. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`. The items in Section 1 are released as listed (`ERRATA`, in-place update on Google Drive mirror per `A01 §5.5.5`–`§5.5.6`).
-* **Automated Check:** Pending continuous integration (`CI`) `library-checks` run (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46152611345`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46152611345) on commit `b3bc328` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
