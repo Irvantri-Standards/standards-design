@@ -1,5 +1,5 @@
 /* TPL-E01-06 Formal Document Master: application logic.
-   Governing: E01 (v2.6.0) §5.5 HTML Authoring Master Profile; E05 (v1.0.0) Document Body Elements.
+   Governing: E01 (v2.6.2) §5.5 HTML Authoring Master Profile; E05 (v2.1.0) Document Body Elements.
    Source: tools/document-master/app.js, inlined by tools/build_document_master.py. */
 (function () {
   'use strict';
@@ -1615,6 +1615,25 @@
     back.focus();
   });
 
+  // Optional authoring UI theme (System / Light / Dark); remembered in this browser only, never alters the light paper preview or PDF.
+  const THEME_KEY = 'tpl-e01-06-theme';
+  function setTheme(mode, silent) {
+    const val = mode === 'dark' || mode === 'light' ? mode : 'system';
+    if (val === 'system') delete document.documentElement.dataset.uiTheme;
+    else document.documentElement.dataset.uiTheme = val;
+    const sel = $('ui-theme');
+    if (sel) sel.value = val;
+    try {
+      if (val === 'system') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, val);
+    } catch (e) { /* storage blocked */ }
+    if (!silent) announce(`Interface theme set to ${val}. The document preview stays light.`);
+  }
+  let savedTheme = 'system';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'system'; } catch (e) { /* storage blocked */ }
+  setTheme(savedTheme, true);
+  if ($('ui-theme')) $('ui-theme').addEventListener('change', (e) => setTheme(e.target.value, false));
+
   // The guide stays open until the author closes it; that choice is remembered in this browser only.
   const GUIDE_KEY = 'tpl-e01-06-guide';
   try { if (localStorage.getItem(GUIDE_KEY) === 'closed') $('guide').open = false; } catch (e) { /* storage blocked */ }
@@ -1633,6 +1652,6 @@
     $('btn-restore').addEventListener('click', () => { apply(saved.state); $('restore').hidden = true; dirty = true; preview(); announce('Unsaved work restored.'); });
     $('btn-discard').addEventListener('click', () => { clearTimeout(autosaveTimer); try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } $('restore').hidden = true; announce('Unsaved work discarded.'); });
   }
-  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
+  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, setTheme, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
   document.fonts.ready.then(preview);
 })();
