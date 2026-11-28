@@ -67,10 +67,12 @@ for (const width of [320, 768, 1280]) {
   const layout = await page.evaluate(() => {
     const thead = document.querySelector(".is-table--reflow thead");
     const firstRow = document.querySelector(".is-table--reflow tbody tr");
+    const thStyle = thead ? getComputedStyle(thead) : null;
     return {
       innerWidth: window.innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
-      theadDisplay: thead ? getComputedStyle(thead).display : "",
+      theadPos: thStyle ? thStyle.position : "",
+      theadWidth: thStyle ? thStyle.width : "",
       rowDisplay: firstRow ? getComputedStyle(firstRow).display : "",
     };
   });
@@ -79,10 +81,11 @@ for (const width of [320, 768, 1280]) {
     `Horizontal overflow at ${width}px: scrollWidth=${layout.scrollWidth} > innerWidth=${layout.innerWidth}`,
   );
   if (width < 768) {
-    assert.equal(layout.theadDisplay, "none", "Reflow table must hide thead below 768px (D03 §5.3.3)");
+    assert.equal(layout.theadPos, "absolute", "Reflow table must visually hide thead below 768px (D03 §5.3.3)");
+    assert.equal(layout.theadWidth, "1px", "Visually hidden thead must be 1px wide for screen-reader preservation");
     assert.equal(layout.rowDisplay, "block", "Reflow table rows must render as stacked cards below 768px");
   } else {
-    assert.notEqual(layout.theadDisplay, "none", `Table thead should be visible at ${width}px`);
+    assert.notEqual(layout.theadPos, "absolute", `Table thead should be normal flow at ${width}px`);
   }
 }
 console.log("PASS 2/5: Responsive reflow verified at 320 px, 768 px, and 1280 px (0 overflow)");
