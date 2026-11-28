@@ -1,9 +1,10 @@
 /*
  * Standards Design (Irvantri Standards Design System) — Generated CSS Custom Properties
- * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.0)
+ * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.1)
  * Compiled: 2026-11-28 | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)
  */
 :root {
+  color-scheme: light;
   /* Semantic Tier */
   --is-color-brand-primary: #074C96;
   --is-color-brand-accent: #DE0029;
@@ -55,6 +56,7 @@
   --is-space-5: 20px;
   --is-space-6: 24px;
   --is-space-8: 32px;
+  --is-space-9: 36px;
   --is-space-11: 44px;
   --is-space-12: 48px;
   --is-space-16: 64px;
@@ -100,4 +102,117 @@
   --is-icon-size-lg: 24px;
   --is-icon-stroke-fine: 1.5px;
   --is-icon-stroke-default: 2px;
+}
+
+/* Approved Dark Theme (D01 §5.2.3, B02 §5.7) */
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Semantic Tier (Dark) */
+  --is-color-brand-primary: #66B2FF;
+  --is-color-brand-accent: #FF4D6D;
+  --is-color-brand-deep: #E2E8F0;
+  --is-color-brand-secondary: #93C5FD;
+  --is-color-bg-canvas: #0B1120;
+  --is-color-bg-surface: #111C2E;
+  --is-color-bg-muted: #1A2740;
+  --is-color-bg-tint: #142A4C;
+  --is-color-border-default: #334766;
+  --is-color-border-subtle: #1E2E47;
+  --is-color-text-primary: #F8FAFC;
+  --is-color-text-muted: #A3B3C9;
+  --is-color-text-inverse: #0B1120;
+  --is-color-text-mono: #F8FAFC;
+  --is-color-status-informative: #66B2FF;
+  --is-color-status-informative-bg: #0E223D;
+  --is-color-status-informative-border: #25568E;
+  --is-color-status-success: #6EE7A8;
+  --is-color-status-success-bg: #0C291C;
+  --is-color-status-success-border: #1F6E47;
+  --is-color-status-warning: #FCD34D;
+  --is-color-status-warning-bg: #2E1F08;
+  --is-color-status-warning-border: #8A5A12;
+  --is-color-status-danger: #FF8A96;
+  --is-color-status-danger-bg: #351218;
+  --is-color-status-danger-border: #8F2D3A;
+  --is-color-status-neutral: #CBD5E1;
+  --is-color-status-neutral-bg: #1E293B;
+  --is-color-status-neutral-border: #475569;
+  --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --is-focus-ring-color: #66B2FF;
+  /* Component Tier (Dark) */
+  --is-button-primary-bg: #66B2FF;
+  --is-button-primary-bg-hover: #93C5FD;
+  --is-button-primary-text: #0B1120;
+  --is-button-secondary-bg: #111C2E;
+  --is-button-secondary-bg-hover: #142A4C;
+  --is-button-secondary-text: #E2E8F0;
+  --is-button-secondary-border: #A3B3C9;
+  --is-button-disabled-bg: #1A2740;
+  --is-button-disabled-text: #CBD5E1;
+  --is-input-bg: #111C2E;
+  --is-input-border: #A3B3C9;
+  --is-input-border-error: #FF8A96;
+  --is-card-bg: #111C2E;
+  --is-card-border: #334766;
+  --is-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --is-provenance-bg: #142A4C;
+  --is-provenance-border: #66B2FF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    /* Semantic Tier (Dark) */
+    --is-color-brand-primary: #66B2FF;
+    --is-color-brand-accent: #FF4D6D;
+    --is-color-brand-deep: #E2E8F0;
+    --is-color-brand-secondary: #93C5FD;
+    --is-color-bg-canvas: #0B1120;
+    --is-color-bg-surface: #111C2E;
+    --is-color-bg-muted: #1A2740;
+    --is-color-bg-tint: #142A4C;
+    --is-color-border-default: #334766;
+    --is-color-border-subtle: #1E2E47;
+    --is-color-text-primary: #F8FAFC;
+    --is-color-text-muted: #A3B3C9;
+    --is-color-text-inverse: #0B1120;
+    --is-color-text-mono: #F8FAFC;
+    --is-color-status-informative: #66B2FF;
+    --is-color-status-informative-bg: #0E223D;
+    --is-color-status-informative-border: #25568E;
+    --is-color-status-success: #6EE7A8;
+    --is-color-status-success-bg: #0C291C;
+    --is-color-status-success-border: #1F6E47;
+    --is-color-status-warning: #FCD34D;
+    --is-color-status-warning-bg: #2E1F08;
+    --is-color-status-warning-border: #8A5A12;
+    --is-color-status-danger: #FF8A96;
+    --is-color-status-danger-bg: #351218;
+    --is-color-status-danger-border: #8F2D3A;
+    --is-color-status-neutral: #CBD5E1;
+    --is-color-status-neutral-bg: #1E293B;
+    --is-color-status-neutral-border: #475569;
+    --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
+    --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+    --is-focus-ring-color: #66B2FF;
+    /* Component Tier (Dark) */
+    --is-button-primary-bg: #66B2FF;
+    --is-button-primary-bg-hover: #93C5FD;
+    --is-button-primary-text: #0B1120;
+    --is-button-secondary-bg: #111C2E;
+    --is-button-secondary-bg-hover: #142A4C;
+    --is-button-secondary-text: #E2E8F0;
+    --is-button-secondary-border: #A3B3C9;
+    --is-button-disabled-bg: #1A2740;
+    --is-button-disabled-text: #CBD5E1;
+    --is-input-bg: #111C2E;
+    --is-input-border: #A3B3C9;
+    --is-input-border-error: #FF8A96;
+    --is-card-bg: #111C2E;
+    --is-card-border: #334766;
+    --is-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+    --is-provenance-bg: #142A4C;
+    --is-provenance-border: #66B2FF;
+  }
 }

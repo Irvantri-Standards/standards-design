@@ -17,7 +17,7 @@
     .g-grid { display: grid; gap: var(--is-space-6); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
     .g-stack > * + * { margin-top: var(--is-space-3); }
     .g-header { background: var(--is-color-bg-surface); border-bottom: 1px solid var(--is-color-border-subtle); }
-    .g-header .g-wrap { padding-top: var(--is-space-6); padding-bottom: var(--is-space-6); }
+    .g-header .g-wrap { padding-top: var(--is-space-6); padding-bottom: var(--is-space-6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--is-space-4); }
     .g-skip { position: absolute; left: var(--is-space-4); top: -100px; }
     .g-skip:focus { top: var(--is-space-4); }
     @media (max-width: 767px) { .g-wrap { padding: var(--is-space-6) var(--is-space-4); } }
@@ -27,9 +27,12 @@
   <a class="is-btn is-btn--secondary g-skip" href="#main">Skip to content</a>
   <header class="g-header">
     <div class="g-wrap">
-      <p class="is-eyebrow">Irvantri Standards Design System</p>
-      <h1 class="is-page-title">Component gallery</h1>
-      <p class="is-muted">Reference rendering of every <span class="is-mono">AST-D03-01</span> component and state. Active normative standards prevail over this gallery.</p>
+      <div>
+        <p class="is-eyebrow">Irvantri Standards Design System</p>
+        <h1 class="is-page-title">Component gallery</h1>
+        <p class="is-muted">Reference rendering of every <span class="is-mono">AST-D03-01</span> component and state. Active normative standards prevail over this gallery.</p>
+      </div>
+      <button class="is-btn is-btn--secondary" type="button" id="theme-toggle" aria-pressed="false">Switch to dark theme</button>
     </div>
   </header>
 
@@ -152,6 +155,13 @@
     document.getElementById('open-dialog').addEventListener('click', () => d.showModal());
     document.getElementById('cancel').addEventListener('click', () => d.close());
     document.getElementById('confirm-delete').addEventListener('click', () => d.close());
+    const toggle = document.getElementById('theme-toggle');
+    toggle.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-pressed', String(dark));
+      toggle.textContent = dark ? 'Switch to light theme' : 'Switch to dark theme';
+    });
   </script>
 </body>
 </html>

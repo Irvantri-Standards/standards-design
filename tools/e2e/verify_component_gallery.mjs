@@ -114,12 +114,13 @@ try {
   // 3. Keyboard focus & visible 3 px Brand Blue focus outline (D04 §5.2.3–5.2.4)
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.keyboard.press("Tab"); // Skip link
-  await page.keyboard.press("Tab"); // First primary button ("Save changes")
+  await page.keyboard.press("Tab"); // Theme toggle button
   const focusInfo = await page.evaluate(() => {
     const el = document.activeElement;
     const cs = getComputedStyle(el);
     return {
       tag: el.tagName,
+      id: el.id,
       text: el.textContent.trim(),
       outlineStyle: cs.outlineStyle,
       outlineWidth: cs.outlineWidth,
@@ -129,32 +130,61 @@ try {
   assert.equal(focusInfo.tag, "BUTTON", `Expected focus on button, got ${focusInfo.tag}`);
   assert.equal(focusInfo.outlineStyle, "solid", "Focus outline must be solid");
   assert.equal(focusInfo.outlineWidth, "3px", "Focus outline must be 3px (D04 §5.2.3)");
-  assert.equal(focusInfo.outlineColor, "rgb(7, 76, 150)", "Focus outline must be Brand Blue #074C96 (D04 §5.2.4)");
-  console.log(`PASS 3/5: Keyboard focus indicator verified (${focusInfo.outlineWidth} ${focusInfo.outlineStyle} ${focusInfo.outlineColor})`);
+  assert.equal(focusInfo.outlineColor, "rgb(7, 76, 150)", "Light focus outline must be Brand Blue #074C96 (D04 §5.2.4)");
+  console.log(`PASS 3/6: Light keyboard focus indicator verified (${focusInfo.outlineWidth} ${focusInfo.outlineStyle} ${focusInfo.outlineColor})`);
 
   // 4. Confirmation dialog opens and closes cleanly
   await page.click("#open-dialog");
   assert.equal(await page.evaluate(() => document.getElementById("confirm").open), true, "Dialog must open");
   await page.click("#cancel");
   assert.equal(await page.evaluate(() => document.getElementById("confirm").open), false, "Dialog must close on cancel");
-  console.log("PASS 4/5: Confirmation dialog interaction verified");
+  console.log("PASS 4/6: Confirmation dialog interaction verified");
 
-  // 5. axe-core WCAG 2.2 AA accessibility audit + zero errors/network requests
+  // 5. axe-core WCAG 2.2 AA accessibility audit in Light Theme
   const axePath = require.resolve("axe-core/axe.min.js");
   await page.addScriptTag({ path: axePath });
-  const axeResults = await page.evaluate(async () => {
-    return await window.axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+  const runAxe = async (themeLabel) => {
+    const res = await page.evaluate(async () => {
+      return await window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+      });
     });
+    if (res.violations.length > 0) {
+      const summary = res.violations.map((v) => `${v.id} (${v.impact}): ${v.help} [${v.nodes.length} node(s)]`).join("; ");
+      assert.fail(`[${themeLabel}] axe-core reported ${res.violations.length} WCAG 2.2 AA violation(s): ${summary}`);
+    }
+    return res.passes.length;
+  };
+  const lightPasses = await runAxe("light");
+  console.log(`PASS 5/6: Light theme axe-core WCAG 2.2 AA passed (${lightPasses} rules passed, 0 violations)`);
+
+  // 6. Dark theme toggle, Brand Blue Dark (#66B2FF) focus ring, and Dark Theme axe-core WCAG 2.2 AA
+  await page.click("#theme-toggle");
+  const darkCheck = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    const btn = document.getElementById("theme-toggle");
+    btn.focus();
+    const bcs = getComputedStyle(btn);
+    return {
+      theme: document.documentElement.dataset.theme,
+      pressed: btn.getAttribute("aria-pressed"),
+      canvasBg: cs.getPropertyValue("--is-color-bg-canvas").trim().toUpperCase(),
+      focusColorToken: cs.getPropertyValue("--is-focus-ring-color").trim().toUpperCase(),
+      outlineColor: bcs.outlineColor,
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+    };
   });
-  if (axeResults.violations.length > 0) {
-    const summary = axeResults.violations.map((v) => `${v.id} (${v.impact}): ${v.help} [${v.nodes.length} node(s)]`).join("; ");
-    assert.fail(`axe-core reported ${axeResults.violations.length} WCAG 2.2 AA violation(s): ${summary}`);
-  }
+  assert.equal(darkCheck.theme, "dark", "Toggle must set data-theme=dark");
+  assert.equal(darkCheck.pressed, "true", "Toggle must set aria-pressed=true");
+  assert.equal(darkCheck.canvasBg, "#0B1120", "Dark canvas token must resolve to #0B1120 (B02 §5.7.1)");
+  assert.equal(darkCheck.focusColorToken, "#66B2FF", "Dark focus ring token must resolve to #66B2FF (D04 §5.2.4)");
+  assert.equal(darkCheck.bodyBg, "rgb(11, 17, 32)", "Body background must switch to Dark Canvas");
+  const darkPasses = await runAxe("dark");
+
   assert.deepEqual(networkRequests, [], `Unexpected external network requests: ${networkRequests.join(", ")}`);
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join("; ")}`);
-  console.log(`PASS 5/5: axe-core WCAG 2.2 AA passed (${axeResults.passes.length} rules passed, 0 violations, 0 network/console errors)`);
+  console.log(`PASS 6/6: Dark theme tokens, focus indicator (#66B2FF), and axe-core WCAG 2.2 AA passed (${darkPasses} rules passed, 0 violations, 0 network/console errors)`);
 } catch (err) {
   console.log(`::error::${String(err.message || err).replace(/\n/g, " | ")}`);
   throw err;

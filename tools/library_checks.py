@@ -164,7 +164,7 @@ def load_palette() -> dict:
             continue
         rgbs = [ticks(c) for c in cells if re.fullmatch(r"`\d+, \d+, \d+`", c)]
         cmyks = [ticks(c) for c in cells if re.fullmatch(r"`\d+, \d+, \d+, \d+`", c)]
-        if clause == "5.3.1":  # semantic rows: fg, subtle surface, border
+        if clause in ("5.3.1", "5.7.2"):  # semantic rows: fg, subtle surface, border
             for role, h in zip(("fg", "bg", "border"), hexes):
                 palette.setdefault(h.upper(), {"name": f"{name} {role}", "clause": f"B02 §{clause}"})
             if rgbs:
@@ -274,9 +274,20 @@ def flatten_tokens(node, path=()):
             yield ".".join(path), node
             return
         for k, v in node.items():
-            if k in ("meta", "$extensions", "$schema"):
+            if k in ("meta", "$extensions", "$schema", "themes"):
                 continue
             yield from flatten_tokens(v, path + (k,))
+
+
+def flatten_theme_overrides(node, path=()):
+    if isinstance(node, dict):
+        if "$value" in node:
+            yield ".".join(path), node
+            return
+        for k, v in node.items():
+            if k in ("meta", "$extensions", "$schema"):
+                continue
+            yield from flatten_theme_overrides(v, path + (k,))
 
 
 def resolve(tokens: dict, value):
@@ -290,7 +301,20 @@ def resolve(tokens: dict, value):
     return value
 
 
-def check_tokens(rep: Report, pal: dict) -> dict:
+def overlay_theme(base_tokens: dict, master: dict, theme_name: str) -> dict:
+    toks = dict(base_tokens)
+    theme_root = master.get("themes", {}).get(theme_name)
+    if isinstance(theme_root, dict):
+        for name, override in flatten_theme_overrides(theme_root):
+            merged = dict(toks.get(name, {}))
+            merged["$value"] = override["$value"]
+            if "$type" in override and "$type" not in merged:
+                merged["$type"] = override["$type"]
+            toks[name] = merged
+    return toks
+
+
+def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
     c = rep.check("token-parity", "Master tokens match B02; embedded copies match the master",
                   ["D01-C2", "D01-C3", "B02-C1"])
     master_path = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
@@ -313,20 +337,41 @@ def check_tokens(rep: Report, pal: dict) -> dict:
                 rep.fail(c, f"token-parity.rgb:{name}", f"Token `{name}` rgb `{ext['rgb']}` ≠ B02 `{colors[v]['rgb']}`.")
             if "cmykIsoCoatedV2" in ext and ext["cmykIsoCoatedV2"] != colors[v].get("cmyk"):
                 rep.fail(c, f"token-parity.cmyk:{name}", f"Token `{name}` CMYK `{ext['cmykIsoCoatedV2']}` ≠ B02 `{colors[v].get('cmyk')}`.")
+
+    # Validate dark theme overrides against B02 as well
+    theme_maps: dict[str, dict] = {"light": toks}
+    for tname, troot in (master.get("themes") or {}).items():
+        if not isinstance(troot, dict):
+            continue
+        ttoks = overlay_theme(toks, master, tname)
+        theme_maps[tname] = ttoks
+        for name, override in flatten_theme_overrides(troot):
+            v = resolve(ttoks, override["$value"])
+            if v is None:
+                rep.fail(c, f"token-parity.unresolved-theme:{tname}:{name}",
+                         f"Theme `{tname}` token `{name}` references `{override['$value']}`, which does not resolve.")
+            elif (override.get("$type") == "color" or (isinstance(v, str) and v.startswith("#"))) and v not in colors:
+                rep.fail(c, f"token-parity.off-palette-theme:{tname}:{name}",
+                         f"Theme `{tname}` token `{name}` = `{v}` is not in B02.")
+
     # Every B02 colour is represented by a primitive token
     prim_vals = {resolve(toks, t["$value"]) for n, t in toks.items() if n.startswith("primitive.color")}
     for h, info in colors.items():
         if h not in prim_vals:
             rep.fail(c, f"token-parity.missing-primitive:{h}", f"B02 colour {info['name']} `{h}` has no primitive token in AST-D01-01.")
     rep.measure(c, master=lib_rel(master_path), tokens=len(toks), color_tokens=n_color,
+                themes=sorted(theme_maps.keys()),
                 sha256=hashlib.sha256(master_path.read_bytes()).hexdigest())
 
     # Embedded copies: GENERATED_JSON in HTML publications/templates must equal the master
-    css_expected = {}
-    for name, t in toks.items():
-        tier, *rest = name.split(".")
-        if tier in ("semantic", "component"):
-            css_expected["--is-" + "-".join(rest)] = resolve(toks, t["$value"])
+    css_expected: dict[str, set[str]] = {}
+    for ttoks in theme_maps.values():
+        for name, t in ttoks.items():
+            tier, *rest = name.split(".")
+            if tier in ("semantic", "component"):
+                val = resolve(ttoks, t["$value"])
+                if isinstance(val, str) and val.startswith("#"):
+                    css_expected.setdefault("--is-" + "-".join(rest), set()).add(val.upper())
     for p in active_files(".html"):
         text = p.read_text(encoding="utf-8")
         m = re.search(r'GENERATED_JSON\s*=\s*("(?:[^"\\]|\\.)*")', text)
@@ -341,46 +386,50 @@ def check_tokens(rep: Report, pal: dict) -> dict:
         n_vars = 0
         for vm in re.finditer(r"(--is-[a-z0-9-]+)\s*:\s*([^;\\]+?)\s*(?:;|\\n)", text):
             var, val = vm.group(1), vm.group(2).strip()
-            if var in css_expected and isinstance(css_expected[var], str) and css_expected[var].startswith("#"):
+            if var in css_expected and val.startswith("#"):
                 n_vars += 1
-                if val.upper() != css_expected[var]:
+                if val.upper() not in css_expected[var]:
                     rep.fail(c, f"token-parity.css-var:{lib_rel(p)}:{var}",
-                             f"`{var}: {val}` in `{lib_rel(p)}` ≠ token value `{css_expected[var]}`.")
+                             f"`{var}: {val}` in `{lib_rel(p)}` ≠ approved token value(s) `{sorted(css_expected[var])}`.")
         if n_vars:
             rep.measure(c, css_custom_properties=lib_rel(p), color_vars_compared=n_vars)
-    c["summary"] = f"{len(toks)} tokens ({n_color} colour) compared with B02; embedded copies compared with master"
-    return toks
+    c["summary"] = f"{len(toks)} tokens ({n_color} colour, {len(theme_maps)} themes) compared with B02; embedded copies compared with master"
+    return toks, theme_maps
 
 
-def check_contrast(rep: Report, pal: dict, toks: dict):
+def check_contrast(rep: Report, pal: dict, toks: dict, theme_maps: dict | None = None):
     c = rep.check("contrast", "WCAG 2.2 contrast of declared colour pairings",
-                  ["B02-C5", "D01-C2", "D04-C1", "D04-C2"])
+                  ["B02-C5", "B02-C6", "D01-C2", "D04-C1", "D04-C2"])
     cfg = json.loads((TOOLS / "contrast-pairs.json").read_text(encoding="utf-8"))
+    theme_maps = theme_maps or {"light": toks}
 
-    def col(ref: str) -> str:
+    def col(ref: str, theme: str = "light") -> str:
         if ref.startswith("#"):
             return ref.upper()
-        v = resolve(toks, toks[ref]["$value"]) if ref in toks else None
+        tmap = theme_maps.get(theme, toks)
+        v = resolve(tmap, tmap[ref]["$value"]) if ref in tmap else None
         if v is None:
-            raise KeyError(ref)
+            raise KeyError(f"{theme}:{ref}")
         return v
 
     for pair in cfg["pairs"]:
+        theme = pair.get("theme", "light")
         try:
-            fg, bg = col(pair["fg"]), col(pair["bg"])
+            fg, bg = col(pair["fg"], theme), col(pair["bg"], theme)
         except KeyError as e:
             rep.fail(c, f"contrast.unknown-token:{e}", f"Contrast pair refers to unknown token {e}.")
             continue
         ratio = contrast(fg, bg)
         ok = ratio >= pair["min"]
-        rep.measure(c, fg=pair["fg"], fg_hex=fg, bg=pair["bg"], bg_hex=bg, ratio=round(ratio, 2),
+        rep.measure(c, theme=theme, fg=pair["fg"], fg_hex=fg, bg=pair["bg"], bg_hex=bg, ratio=round(ratio, 2),
                     min=pair["min"], use=pair["use"], clause=pair["clause"], result="pass" if ok else "fail")
         if not ok:
-            rep.fail(c, f"contrast.pair:{pair['fg']}|{pair['bg']}",
-                     f"{pair['use']}: `{fg}` on `{bg}` = {ratio:.3f}:1, below {pair['min']}:1 ({pair['clause']}).")
+            rep.fail(c, f"contrast.pair:{theme}:{pair['fg']}|{pair['bg']}",
+                     f"[{theme}] {pair['use']}: `{fg}` on `{bg}` = {ratio:.3f}:1, below {pair['min']}:1 ({pair['clause']}).")
     for pair in cfg.get("informative", []):
-        fg, bg = col(pair["fg"]), col(pair["bg"])
-        rep.measure(c, fg=pair["fg"], fg_hex=fg, bg=pair["bg"], bg_hex=bg, ratio=round(contrast(fg, bg), 2),
+        theme = pair.get("theme", "light")
+        fg, bg = col(pair["fg"], theme), col(pair["bg"], theme)
+        rep.measure(c, theme=theme, fg=pair["fg"], fg_hex=fg, bg=pair["bg"], bg_hex=bg, ratio=round(contrast(fg, bg), 2),
                     use=pair["use"], result="informative (no rule applies)")
 
     # Ratios quoted inside the library must match the maths (to 0.01)
@@ -1201,9 +1250,9 @@ def main() -> int:
     check_revision_history(rep)
     check_review_due(rep)
     check_palette(rep, pal)
-    toks = check_tokens(rep, pal)
+    toks, theme_maps = check_tokens(rep, pal)
     check_token_css(rep)
-    check_contrast(rep, pal, toks)
+    check_contrast(rep, pal, toks, theme_maps)
     check_links(rep)
     pdf_checks(rep, pal)
     check_press_export(rep)
