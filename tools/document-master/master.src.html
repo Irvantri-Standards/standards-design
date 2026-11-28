@@ -380,12 +380,14 @@ Term
   color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
 .badge i { width: 1.6mm; height: 1.6mm; background: var(--st-fg); display: inline-block; }
 .run-hdr-right .badge { margin-top: 4mm; }
-.run-hdr-right .secname { display: block; margin-top: 2mm; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); max-width: 84mm; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-hdr-right.has-banner .badge { margin-top: 0; }
+.run-hdr-right .secname { display: block; margin-top: 2mm; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); max-width: 92mm; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-hdr-right.has-banner .secname { margin-top: 1.5mm; }
 .run-ftr-left { font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); white-space: nowrap; }
 .run-ftr-left .sep { margin: 0 2.4mm; color: var(--is-color-border-default); }
 .run-ftr-left code { font-family: var(--is-font-family-mono); font-size: 8pt; color: var(--is-color-text-primary); }
 .banner { border-radius: var(--is-radius-md); padding: 3mm 4mm; font: 600 9pt/1.4 var(--is-font-family-text); color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
-.banner.hb { margin-top: 2mm; padding: 1.2mm 2.4mm; font-size: 7pt; max-width: 84mm; margin-left: auto; text-align: left; }
+.banner.hb { margin-top: 1.5mm; padding: 1mm 2mm; font-size: 7pt; line-height: 1.3; max-width: 92mm; margin-left: auto; text-align: left; }
 
 /* ===== Cover (TPL-E01-03 geometry: 24 mm inner, 20 mm outer, 16 mm top and bottom, 4 mm spine) ===== */
 .cover { position: relative; width: 210mm; height: 296mm; box-sizing: border-box; padding: 16mm 20mm 0 24mm; }
@@ -411,8 +413,9 @@ Term
 .back p { margin: 0; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); }
 
 /* ===== Review watermark (E02 §5.3.3): Display Typeface, Border Default, 12% ===== */
+.wm .pagedjs_page_content { position: relative; }
 .wm .pagedjs_page_content::before { content: var(--wm-text); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-35deg);
-  font: 800 72pt var(--is-font-family-display); color: var(--is-color-border-default); opacity: 0.12; white-space: nowrap; pointer-events: none; z-index: 0; }
+  font: 800 56pt var(--is-font-family-display); color: var(--is-color-border-default); opacity: 0.12; white-space: nowrap; pointer-events: none; z-index: 0; }
 
 /* ===== Main flow ===== */
 .main { page: main; }

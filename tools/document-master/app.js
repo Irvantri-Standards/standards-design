@@ -22,6 +22,18 @@
     'f-waiver': 'Waiver ID', 'f-waiver-expiry': 'Waiver expiry', 'f-body': 'Body', 'f-distribution': 'Distribution list', 'f-history': 'Revision history'
   };
   const STATUS_ROLE = { 'Planned': 'informative', 'In Review': 'informative', 'Draft': 'warning', 'Approved': 'success', 'Sync Required': 'warning', 'Deprecated': 'danger' };
+  const RESERVED_IDS = new Set([
+    ...FIELDS, ...OPTIONS,
+    ...FIELDS.map(id => id.replace('f-', 'e-')),
+    'live', 'stage', 'issues', 'issues-h', 'issues-n', 'status-line', 'guide', 'cheat',
+    'restore', 'restore-text', 'btn-restore', 'btn-discard', 'btn-blank', 'btn-sample',
+    'start-confirm', 'start-confirm-text', 'btn-start-yes', 'btn-start-no',
+    'btn-add-image', 'f-image', 'image-list', 'l-images', 'h-body', 'h-images', 'h-history',
+    'btn-save', 'btn-pdf', 'btn-finish-pdf', 'f-finish-pdf', 'btn-press-preview', 'btn-press',
+    'btn-theme', 'doc-css', 'sample-body', 'sample-history', 'sample-diagram', 'lockup-svg',
+    'filled-state', 'print-size', 'press-print', 'cover-titles',
+    'rev', 'tbl-distribution', 'tbl-history', 'lot-h', 'lof-h'
+  ]);
 
   let images = {};          // name -> { type, data (data URI), w, h, svg (text, SVG only) }
   let dirty = false;
@@ -136,8 +148,12 @@
         renderer(t) {
           const def = ctx.footnotes[t.id];
           if (def == null) { ctx.issues.push({ msg: `Footnote [^${t.id}] has no text. Add a line "[^${t.id}]: text" (E05 §5.7.1).`, field: 'f-body', find: `[^${t.id}]` }); return '<sup>?</sup>'; }
+          if (ctx.fnStack.has(t.id)) { ctx.issues.push({ msg: `Footnote [^${t.id}] refers to itself in a loop. Remove the circular reference (E05 §5.7.1).`, field: 'f-body', find: `[^${t.id}]` }); return '<sup>?</sup>'; }
           ctx.usedFootnotes.add(t.id);
-          return `<span class="fn">${md.parseInline(def)}</span>`;
+          ctx.fnStack.add(t.id);
+          const inner = md.parseInline(def);
+          ctx.fnStack.delete(t.id);
+          return `<span class="fn">${inner}</span>`;
         } },
       { name: 'kbd', level: 'inline', start: s => s.indexOf('[['),
         tokenizer(src) { const m = /^\[\[([^\]\n]{1,30})\]\]/.exec(src); if (m) return { type: 'kbd', raw: m[0], text: m[1] }; },
@@ -199,14 +215,63 @@
   }
 
   // ------------------------------------------------------------------ images
-  function svgColorsOk(svg) {
+  const SVG_COLOR_ATTRS = ['fill', 'stroke', 'stop-color', 'flood-color', 'lighting-color', 'color'];
+  const SVG_COLOR_KEYWORDS = new Set(['none', 'transparent', 'currentcolor', 'inherit', 'initial', 'unset']);
+  function decodeSvgDataUri(data) {
+    if (!data || typeof data !== 'string') return null;
+    try {
+      const comma = data.indexOf(',');
+      if (comma < 0) return null;
+      const meta = data.slice(0, comma);
+      const payload = data.slice(comma + 1);
+      if (/;base64/i.test(meta)) {
+        const bin = atob(payload);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      }
+      return decodeURIComponent(payload);
+    } catch (e) {
+      return null;
+    }
+  }
+  function svgColorsOk(svgText) {
+    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return [];
     const allowed = new Set(Object.values(palette()).map(v => v.toUpperCase()));
     const bad = new Set();
-    (svg.match(/#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b/g) || []).forEach(h => {
-      const full = h.length === 4 ? '#' + h.slice(1).split('').map(c => c + c).join('') : h;
-      if (!allowed.has(full.toUpperCase())) bad.add(h);
+    const checkVal = (raw) => {
+      if (!raw) return;
+      const v = raw.trim().replace(/\s*!important$/i, '').trim();
+      if (!v || SVG_COLOR_KEYWORDS.has(v.toLowerCase()) || /^url\(\s*#[^)]+\)$/i.test(v)) return;
+      if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+        if (!allowed.has(v.toUpperCase())) bad.add(v);
+        return;
+      }
+      if (/^#[0-9A-Fa-f]{3}$/.test(v)) {
+        const full = '#' + v.slice(1).split('').map(c => c + c).join('');
+        if (!allowed.has(full.toUpperCase())) bad.add(v);
+        return;
+      }
+      bad.add(v);
+    };
+    const all = [root, ...root.querySelectorAll('*')];
+    all.forEach(el => {
+      SVG_COLOR_ATTRS.forEach(attr => {
+        if (el.hasAttribute(attr)) checkVal(el.getAttribute(attr));
+      });
+      const st = el.getAttribute('style');
+      if (st) {
+        st.split(';').forEach(decl => {
+          const idx = decl.indexOf(':');
+          if (idx < 0) return;
+          const prop = decl.slice(0, idx).trim().toLowerCase();
+          const val = decl.slice(idx + 1).trim();
+          if (SVG_COLOR_ATTRS.includes(prop) || prop === 'background' || prop === 'background-color' || prop === 'border-color') checkVal(val);
+        });
+      }
     });
-    (svg.match(/rgba?\([^)]*\)/g) || []).forEach(c => bad.add(c));
     return [...bad];
   }
   let paletteCache = null;
@@ -218,23 +283,42 @@
       .forEach(k => { out[k] = cs.getPropertyValue('--is-color-' + k).trim(); });
     return (paletteCache = out);
   }
-  function sanitizeSvg(text, prefix) {
+  function sanitizeSvg(text, prefix, alt, widthMm) {
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
     const svg = doc.documentElement;
     if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
-    svg.querySelectorAll('script, foreignObject, iframe, image, use[href^="http"], style').forEach(n => n.remove());
-    svg.querySelectorAll('*').forEach(el => {
+    svg.querySelectorAll('script, foreignObject, iframe, image, style, animate, animateTransform, animateMotion, set, discard, handler, audio, video, canvas, object, embed, link, meta').forEach(n => n.remove());
+    if (!svg.hasAttribute('viewBox')) {
+      const rw = parseFloat(svg.getAttribute('width') || '');
+      const rh = parseFloat(svg.getAttribute('height') || '');
+      if (rw > 0 && rh > 0) svg.setAttribute('viewBox', `0 0 ${rw} ${rh}`);
+    }
+    const all = [svg, ...svg.querySelectorAll('*')];
+    all.forEach(el => {
       [...el.attributes].forEach(a => {
-        if (/^on/i.test(a.name)) el.removeAttribute(a.name);
-        if ((a.name === 'href' || a.name === 'xlink:href') && !/^#/.test(a.value)) el.removeAttribute(a.name);
+        if (/^on/i.test(a.name)) { el.removeAttribute(a.name); return; }
+        if ((a.name === 'href' || a.name === 'xlink:href') && !/^#/.test(a.value.trim())) { el.removeAttribute(a.name); return; }
+        if (a.name === 'style') {
+          const safeDecls = a.value.split(';').map(d => d.trim()).filter(d => d && !/url\s*\(/i.test(d) && !/expression\s*\(/i.test(d));
+          if (safeDecls.length) el.setAttribute('style', safeDecls.join('; '));
+          else el.removeAttribute('style');
+        }
       });
-      if (el.id) el.id = prefix + el.id;
+      if (el !== svg && el.id) el.id = prefix + el.id;
       ['href', 'xlink:href'].forEach(n => { const v = el.getAttribute(n); if (v && v[0] === '#') el.setAttribute(n, '#' + prefix + v.slice(1)); });
       ['fill', 'stroke', 'marker-end', 'marker-start', 'clip-path', 'mask', 'filter'].forEach(n => {
-        const v = el.getAttribute(n); if (v && /url\(#/.test(v)) el.setAttribute(n, v.replace(/url\(#/g, 'url(#' + prefix));
+        const v = el.getAttribute(n);
+        if (!v) return;
+        if (/url\(\s*#/i.test(v)) el.setAttribute(n, v.replace(/url\(\s*#/gi, 'url(#' + prefix));
+        else if (/url\s*\(/i.test(v)) el.removeAttribute(n);
       });
     });
-    svg.removeAttribute('width'); svg.removeAttribute('height');
+    svg.removeAttribute('id');
+    svg.removeAttribute('width');
+    svg.removeAttribute('height');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', alt || '');
+    svg.setAttribute('style', `width: ${widthMm.toFixed(1)}mm; height: auto; display: block; margin: 0 auto`);
     return svg.outerHTML;
   }
   function addImageFile(file) {
@@ -249,10 +333,14 @@
         const entry = { type: file.type, data };
         const done = () => { images[name] = entry; renderImageList(); markDirty(); resolve(name); };
         if (file.type === 'image/svg+xml') {
-          const svg = decodeURIComponent(escape(atob(data.split(',')[1])));
+          const svg = decodeSvgDataUri(data);
+          if (!svg) { announce(`${file.name} could not be read as an SVG file.`); resolve(null); return; }
           entry.svg = svg;
-          const vb = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(svg);
-          entry.w = vb ? +vb[1] : 600; entry.h = vb ? +vb[2] : 400;
+          const vb = /viewBox\s*=\s*["']\s*[-\d.eE+]+[\s,]+[-\d.eE+]+[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/.exec(svg);
+          const sw = /\bwidth\s*=\s*["']\s*([\d.]+)/.exec(svg);
+          const sh = /\bheight\s*=\s*["']\s*([\d.]+)/.exec(svg);
+          entry.w = vb ? +vb[1] : (sw ? +sw[1] : 600);
+          entry.h = vb ? +vb[2] : (sh ? +sh[1] : 400);
           done();
         } else {
           const img = new Image();
@@ -294,10 +382,75 @@
     return out;
   }
 
+  function preprocessBody(raw, ctxObj) {
+    const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let fenceChar = '', fenceLen = 0, curFn = null;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!fenceChar) {
+        const fm = /^[ ]{0,3}(`{3,}|~{3,})/.exec(line);
+        if (fm) {
+          fenceChar = fm[1][0];
+          fenceLen = fm[1].length;
+          curFn = null;
+          out.push(line);
+          continue;
+        }
+        const fnm = /^\[\^([^\]\s]+)\]:[ \t]+(.+)$/.exec(line);
+        if (fnm) {
+          const id = fnm[1], text = fnm[2];
+          if (Object.prototype.hasOwnProperty.call(ctxObj.footnotes, id)) {
+            ctxObj.issues.push({ msg: `Footnote [^${id}] is defined more than once. Keep a single definition (E05 §5.7.1).`, field: 'f-body', find: `[^${id}]:` });
+          }
+          ctxObj.footnotes[id] = text;
+          curFn = id;
+          out.push('');
+          continue;
+        }
+        if (curFn && /^(?:[ ]{2,4}|\t)\S/.test(line)) {
+          ctxObj.footnotes[curFn] += ' ' + line.trim();
+          out.push('');
+          continue;
+        }
+        curFn = null;
+        if (/^\\pagebreak[ \t]*$/.test(line)) {
+          out.push('', '@@PAGEBREAK@@', '');
+          continue;
+        }
+        out.push(line);
+      } else {
+        const closeRe = new RegExp(`^[ ]{0,3}${fenceChar}{${fenceLen},}[ \\t]*$`);
+        if (closeRe.test(line)) { fenceChar = ''; fenceLen = 0; }
+        out.push(line);
+      }
+    }
+    return out.join('\n');
+  }
+
+  function assignId(el, requestedId, fallbackId, label, targets, issues) {
+    if (!requestedId) {
+      el.id = fallbackId;
+      return;
+    }
+    if (RESERVED_IDS.has(requestedId) || /^auto-/.test(requestedId)) {
+      issues.push({ msg: `The id {#${requestedId}} is reserved by the template. Choose a different id (E05 §5.7.2).`, field: 'f-body', find: `{#${requestedId}}` });
+      el.id = fallbackId;
+      return;
+    }
+    if (targets[requestedId]) {
+      issues.push({ msg: `The id {#${requestedId}} is used twice (E05 §5.7.2).`, field: 'f-body', find: `{#${requestedId}}` });
+      el.id = fallbackId;
+      return;
+    }
+    el.id = requestedId;
+    targets[requestedId] = label;
+  }
+
   function buildDocument(fillers) {
     const s = collect(), f = s.fields, o = s.options;
     const issues = [];
-    ctx = { issues, footnotes: {}, usedFootnotes: new Set() };
+    ctx = { issues, footnotes: {}, usedFootnotes: new Set(), fnStack: new Set() };
     const st = f['f-status'], role = STATUS_ROLE[st];
     const stVars = `--st-fg: var(--is-color-status-${role}); --st-bg: var(--is-color-status-${role}-bg); --st-border: var(--is-color-status-${role}-border);`;
     const year = (f['f-date'] || '').slice(0, 4);
@@ -305,9 +458,8 @@
     const bannerText = st === 'Approved' ? '' : `${esc(st)} — ${ver} | Non-Binding Working Copy. Do not distribute as an Approved baseline.`;
     const lockup = $('lockup-svg').textContent.trim();
 
-    // Footnote definitions (single line): [^id]: text
-    let body = f['f-body'].replace(/\r\n?/g, '\n').replace(/^\[\^([^\]\s]+)\]:[ \t]+(.+)$/gm, (_, id, text) => { ctx.footnotes[id] = text; return ''; });
-    body = body.replace(/^\\pagebreak[ \t]*$/gm, '\n@@PAGEBREAK@@\n');
+    // Footnote definitions and page breaks outside fenced code blocks
+    const body = preprocessBody(f['f-body'], ctx);
     const box = parseBlock(body);
     box.querySelectorAll('p').forEach(p => { if (p.textContent.trim() === '@@PAGEBREAK@@') { const d = document.createElement('div'); d.className = 'startpage pb'; p.replaceWith(d); } });
     Object.keys(ctx.footnotes).forEach(id => { if (!ctx.usedFootnotes.has(id)) issues.push({ msg: `Footnote [^${id}] is defined but never used. Remove it or cite it (E05 §5.7.1).`, field: 'f-body', find: `[^${id}]:` }); });
@@ -354,8 +506,7 @@
       if (part === 'glossary' && lvl === 1) label = 'Glossary';
       if (part === 'references' && lvl === 1) label = 'References';
       if (num) { h.innerHTML = `<span class="hn">${num}</span> ` + h.innerHTML; }
-      h.id = a.id || ('h-' + (++idx));
-      if (a.id) { if (targets[a.id]) issues.push({ msg: `The id {#${a.id}} is used twice (E05 §5.7.2).`, field: 'f-body', find: `{#${a.id}}` }); targets[a.id] = label || plain; }
+      assignId(h, a.id, 'auto-h-' + (++idx), label || plain, targets, issues);
       h.dataset.part = part;
       if (lvl === 1 || (lvl === 2 && (part === 'body' || part === 'appendix'))) toc.push({ lvl, num: num || (part === 'appendix' && lvl === 1 ? '' : ''), id: h.id, text: lvl === 1 && part === 'appendix' ? plain : h.textContent.replace(num, '').trim() });
       if (lvl === 1 && o['o-section']) h.dataset.secname = plain;
@@ -450,8 +601,7 @@
       const c = document.createElement('caption');
       c.innerHTML = `<b>${label}.</b> ${cap ? cap.text : ''}`;
       t.prepend(c);
-      t.id = (cap && cap.id) || ('t-' + tables.length);
-      if (cap && cap.id) { if (targets[cap.id]) issues.push({ msg: `The id {#${cap.id}} is used twice (E05 §5.7.2).`, field: 'f-body', find: `{#${cap.id}}` }); targets[cap.id] = label; }
+      assignId(t, cap && cap.id, 'auto-t-' + tables.length, label, targets, issues);
       tables.push({ label, text: cap ? cap.text.replace(/<[^>]+>/g, '') : '', id: t.id });
       t.querySelectorAll('[align="right"]').forEach(x => { x.classList.add('num'); });
       t.querySelectorAll('[align="center"]').forEach(x => { x.classList.add('ctr'); });
@@ -510,13 +660,17 @@
             : `${label} uses "${src}", which is not in Images. Add it with Add image (E05 §5.6.2).`, field: 'f-body', find: src });
           cell.innerHTML = `<div class="sub">[Missing image: ${esc(src)}]</div>`;
         } else if (entry.type === 'image/svg+xml') {
-          const svgText = entry.svg || decodeURIComponent(escape(atob(entry.data.split(',')[1])));
-          const bad = svgColorsOk(svgText);
-          if (bad.length) issues.push({ msg: `${label} (${src}) uses colors outside B02: ${bad.slice(0, 4).join(', ')}. Redraw it with palette colors (E05 §5.6.4).`, field: 'f-body', find: src });
-          const clean = sanitizeSvg(svgText, `f${figN}${k}-`);
-          const wmm = Math.min(maxMm, (entry.w || 600) / MM);
-          cell.innerHTML = clean ? clean.replace(/^<svg/, `<svg role="img" aria-label="${esc(alt)}" style="width: ${wmm.toFixed(1)}mm; height: auto; display: block; margin: 0 auto"`) : '';
-          if (!clean) issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
+          const svgText = entry.svg || decodeSvgDataUri(entry.data);
+          if (!svgText) {
+            issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
+          } else {
+            const bad = svgColorsOk(svgText);
+            if (bad.length) issues.push({ msg: `${label} (${src}) uses colors outside B02: ${bad.slice(0, 4).join(', ')}. Redraw it with palette colors (E05 §5.6.4).`, field: 'f-body', find: src });
+            const wmm = Math.min(maxMm, (entry.w || 600) / MM);
+            const clean = sanitizeSvg(svgText, `f${figN}${k}-`, alt, wmm);
+            cell.innerHTML = clean || '';
+            if (!clean) issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
+          }
         } else {
           const wmm = Math.min(maxMm, ((entry.w || 600) / 300) * 25.4);
           cell.innerHTML = `<img src="${entry.data}" alt="${esc(alt)}" style="width: ${wmm.toFixed(1)}mm" data-raster="1">`;
@@ -529,10 +683,21 @@
       fc.innerHTML = `<b>${label}.</b> ${capText || ''}`;
       if (!capText) issues.push({ msg: `${label} has no caption. Add a title in quotes after the file name, or a "Figure: caption" line below (E05 §5.6.1).`, field: 'f-body' });
       fig.appendChild(fc);
-      fig.id = capId || ('fig-' + figN);
-      if (capId) { if (targets[capId]) issues.push({ msg: `The id {#${capId}} is used twice (E05 §5.7.2).`, field: 'f-body', find: `{#${capId}}` }); targets[capId] = label; }
+      assignId(fig, capId, 'auto-fig-' + figN, label, targets, issues);
       figures.push({ label, text: (capText || '').replace(/<[^>]+>/g, ''), id: fig.id });
       p.replaceWith(fig);
+    });
+    // Catch any images embedded inside table cells, tight lists, headings or definition lists (E05 §5.6.3)
+    box.querySelectorAll('img[data-src]').forEach(img => {
+      const src = img.dataset.src || '';
+      issues.push({
+        msg: /^https?:/i.test(src)
+          ? `An image inside a table, list or heading links to ${src}. Put figures on their own line and add them with Add image (E01 §5.5.8, E05 §5.6.3).`
+          : `An image ("${src}") sits inside a table, list or heading. Put each figure on its own line (E05 §5.6.3).`,
+        field: 'f-body',
+        find: src || undefined
+      });
+      img.remove();
     });
 
     // Cross-references (E05 §5.7.2)
@@ -545,7 +710,6 @@
     // Starters and the body wrapper
     const kids = [...box.children];
     const firstH1 = kids.findIndex(e => e.tagName === 'H1');
-    let lead = '';
     if (firstH1 !== 0 && kids.length) {
       const pre = document.createElement('div'); pre.className = 'startpage lead'; pre.dataset.start = '1';
       (firstH1 < 0 ? kids : kids.slice(0, firstH1)).forEach(k => pre.appendChild(k));
@@ -607,7 +771,7 @@
     </div>
   </section>
   <div class="run-hdr-left" aria-hidden="true">${lockupHdr}</div>
-  <div class="run-hdr-right" style="${stVars}"><span class="badge"><i></i>${esc(st)}</span>${bannerText ? `<div class="banner hb">${bannerText}</div>` : ''}</div>
+  <div class="run-hdr-right${bannerText ? ' has-banner' : ''}" style="${stVars}"><span class="badge"><i></i>${esc(st)}</span>${bannerText ? `<div class="banner hb">${bannerText}</div>` : ''}</div>
   <div class="run-ftr-left">${esc(f['f-title'])}<span class="sep">|</span><code>${ver}</code></div>
   ${mainHtml}
   ${o['o-back'] ? `<section class="back" aria-label="Back page"><div class="bwrap">${lockup}<p>© ${esc(year)} Irvantri Standards Pte. Ltd. All rights reserved.</p></div></section>` : ''}
@@ -617,13 +781,22 @@
 
   // ------------------------------------------------------------------ paged rendering
   class Frame extends Paged.Handler {
-    afterPageLayout(pageEl, page, breakToken, chunker) {
-      // Repeat table header rows on continuation pages (E05 §5.4.4)
-      pageEl.querySelectorAll('table[data-split-from]').forEach(t => {
-        if (t.querySelector('thead')) return;
-        const src = chunker.source.querySelector(`[data-ref="${t.getAttribute('data-ref')}"] > thead`);
-        if (src) { const cap = t.querySelector('caption'); if (cap) cap.remove(); t.insertBefore(src.cloneNode(true), t.firstChild); }
-      });
+    renderNode(clone, node) {
+      // Repeat table header rows BEFORE Paged.js measures overflow on continuation pages (E05 §5.4.4)
+      const el = clone && (clone.nodeType === 1 ? clone : clone.parentElement);
+      const t = el && el.closest && el.closest('table[data-split-from]');
+      if (!t || t.querySelector('thead')) return;
+      const srcEl = node && (node.nodeType === 1 ? node : node.parentElement);
+      const srcTable = srcEl && srcEl.closest && srcEl.closest('table');
+      const srcHead = srcTable && srcTable.querySelector(':scope > thead');
+      if (srcHead) {
+        const cap = t.querySelector('caption');
+        if (cap) cap.remove();
+        const cloned = srcHead.cloneNode(true);
+        cloned.removeAttribute('data-ref');
+        cloned.querySelectorAll('[data-ref]').forEach(n => n.removeAttribute('data-ref'));
+        t.insertBefore(cloned, t.firstChild);
+      }
     }
   }
   Paged.registerHandlers(Frame);
@@ -677,7 +850,6 @@
   }
 
   function decorate() {
-    const doc = document.querySelector('#stage .doc') || document;
     // Section name in the running header (E05 §5.9.1)
     if ($('o-section').checked) {
       let current = '';
@@ -697,34 +869,70 @@
       if (n) { a.textContent = String(n); a.classList.add('resolved'); }
     });
     document.querySelectorAll('#stage a.fn[data-footnote-call]').forEach((a, i) => a.setAttribute('aria-label', `Footnote ${i + 1}`));
-    // Review watermark (E02 §5.3.3)
+    // Review watermark (E02 §5.3.3): propagate --wm-text onto each main page so ::before inherits it
     const wm = document.querySelector('#stage .doc.has-wm');
-    document.querySelectorAll('#stage .pagedjs_main_page').forEach(pg => pg.classList.toggle('wm', !!wm));
+    const wmVal = wm ? wm.style.getPropertyValue('--wm-text') : '';
+    document.querySelectorAll('#stage .pagedjs_main_page').forEach(pg => {
+      pg.classList.toggle('wm', !!wmVal);
+      if (wmVal) pg.style.setProperty('--wm-text', wmVal);
+      else pg.style.removeProperty('--wm-text');
+    });
   }
 
   function measureIssues() {
     const out = [];
     const t = document.getElementById('cover-titles');
+    const panel = document.querySelector('#stage .cover .panel');
     if (t && t.scrollHeight > t.clientHeight + 1) out.push({ msg: 'The cover title and subtitle overflow their box. Shorten the title or the subtitle (E01 §5.5.5).', field: 'f-title' });
-    const first = document.querySelector('#stage .pagedjs_main_page');
-    if (first) {
-      const f = first.querySelector('.run-ftr-left'), pn = first.querySelector('.pagedjs_margin-bottom-right');
-      const area = first.querySelector('.pagedjs_area');
+    if (t && panel && t.getBoundingClientRect().bottom > panel.getBoundingClientRect().top - 2) out.push({ msg: 'The cover title and subtitle overlap the metadata panel. Shorten the title, subtitle, Owner or Approver (E01 §5.5.5).', field: 'f-title' });
+    document.querySelectorAll('#stage .pagedjs_main_page').forEach(pg => {
+      const area = pg.querySelector('.pagedjs_area');
+      if (!area) return;
+      const ar = area.getBoundingClientRect();
+      const f = pg.querySelector('.run-ftr-left'), pn = pg.querySelector('.pagedjs_margin-bottom-right');
       const fr = f && document.createRange(); if (fr) fr.selectNodeContents(f);
-      if (fr && area && fr.getBoundingClientRect().width > area.getBoundingClientRect().width - 34 * MM) out.push({ msg: 'The title is too long for the running footer. Shorten the document title (E01 §5.5.5).', field: 'f-title' });
-      const hb = first.querySelector('.run-hdr-right');
-      const marginTop = first.querySelector('.pagedjs_margin-top');
-      if (hb && area && hb.getBoundingClientRect().bottom > area.getBoundingClientRect().top + 1) out.push({ msg: 'The running header text runs into the body. Shorten the status banner inputs or turn off the section name (E01 §5.5.5).', field: 'f-status' });
-    }
+      if (fr && pn) {
+        const fRect = fr.getBoundingClientRect();
+        const pnRect = pn.getBoundingClientRect();
+        if (fRect.right > pnRect.left - 3 * MM || fRect.width > ar.width - 34 * MM) {
+          out.push({ msg: 'The title is too long for the running footer. Shorten the document title (E01 §5.5.5).', field: 'f-title' });
+        }
+      }
+      const hb = pg.querySelector('.run-hdr-right');
+      if (hb && hb.getBoundingClientRect().bottom > ar.top + 1) {
+        out.push({ msg: `The running header runs into the body on page ${pg.dataset.pageNumber}. Shorten the status banner inputs or turn off Section name in header (E01 §5.5.5).`, field: 'f-status' });
+      }
+    });
     document.querySelectorAll('#stage .pagedjs_page').forEach(pg => {
       const area = pg.querySelector('.pagedjs_area');
       if (!area) return;
       const ar = area.getBoundingClientRect();
       pg.querySelectorAll('.pagedjs_area table:not(.land table), .pagedjs_area pre, .pagedjs_area figure').forEach(el => {
         if (el.closest('.land')) return;
-        if (el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > ar.right + 2) {
+        const er = el.getBoundingClientRect();
+        if (el.scrollWidth > el.clientWidth + 2 || er.right > ar.right + 2) {
           const lab = el.querySelector('caption b, figcaption b');
           out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'An element'} on page ${pg.dataset.pageNumber} is wider than the text block. ${el.tagName === 'TABLE' ? 'Add {landscape} to its caption or cut columns' : 'Make it narrower'} (E05 §5.4.8).`, field: 'f-body' });
+        }
+      });
+      // Safety net: detect any clipped table rows pushed outside the page area
+      pg.querySelectorAll('.pagedjs_area table:not(.land table) tbody tr').forEach(tr => {
+        if (tr.closest('.land')) return;
+        const rr = tr.getBoundingClientRect();
+        if (rr.width > 0 && (rr.left > ar.right + 2 || rr.bottom > ar.bottom + 2)) {
+          const tb = tr.closest('table');
+          const lab = tb && tb.querySelector('caption b');
+          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'A table'} on page ${pg.dataset.pageNumber} overflows the page area. Split or shorten the table (E05 §5.4.4).`, field: 'f-body' });
+        }
+      });
+      // Vertical overflow & unwanted splitting on unbreakable elements (figures, callouts, summary, notes, signoff)
+      pg.querySelectorAll('.pagedjs_area figure, .pagedjs_area .callout, .pagedjs_area .summary, .pagedjs_area .note-block, .pagedjs_area .signoff').forEach(el => {
+        const er = el.getBoundingClientRect();
+        const isFig = el.tagName === 'FIGURE';
+        const lab = el.querySelector('figcaption b, .ct');
+        const name = lab ? lab.textContent.replace(/\.$/, '') : (isFig ? 'A figure' : 'A block');
+        if (er.bottom > ar.bottom + 2 || el.hasAttribute('data-split-from') || el.hasAttribute('data-split-to')) {
+          out.push({ msg: `${name} on page ${pg.dataset.pageNumber} is too tall to fit on one page. Reduce its height or split its content (${isFig ? 'E05 §5.6.3' : 'E05 §5.5.3'}).`, field: 'f-body' });
         }
       });
       pg.querySelectorAll('.land').forEach(l => {

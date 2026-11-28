@@ -355,13 +355,17 @@
           i = skipWs(this.text, i);
           const em = /^(\d{10})\s+(\d{5})\s+([nf])/.exec(this.text.slice(i, i + 25));
           if (!em) break;
-          if (em[3] === 'n' && !this.xref.has(first + k)) {
-            this.xref.set(first + k, { type: 'n', offset: Number(em[1]) });
+          if (!this.xref.has(first + k)) {
+            if (em[3] === 'n') {
+              this.xref.set(first + k, { type: 'n', offset: Number(em[1]), gen: Number(em[2]) });
+            } else {
+              this.xref.set(first + k, { type: 'f' });
+            }
           }
           i += em[0].length;
         }
       }
-      const trIdx = this.text.indexOf('trailer', pos);
+      const trIdx = this.text.indexOf('trailer', i);
       if (trIdx < 0) throw new Error('PDF trailer dictionary not found.');
       const dictStart = this.text.indexOf('<<', trIdx);
       const dictEnd = readTokenEnd(this.text, dictStart);
@@ -369,7 +373,7 @@
     }
 
     async _parseXrefStream(pos) {
-      const obj = this._readRawObjectAt(pos);
+      const obj = await this._readRawObjectAt(pos);
       const dict = parseDict(obj.dictStr);
       const w = parseIntList(dict.get('/W') || '');
       if (w.length !== 3) throw new Error('Invalid PDF cross-reference stream /W entry.');
@@ -388,14 +392,15 @@
           p += entrySize;
           const num = first + k;
           if (this.xref.has(num)) continue;
-          if (t === 1) this.xref.set(num, { type: 'n', offset: f2 });
+          if (t === 0) this.xref.set(num, { type: 'f' });
+          else if (t === 1) this.xref.set(num, { type: 'n', offset: f2, gen: f3 });
           else if (t === 2) this.xref.set(num, { type: 'c', objStm: f2, index: f3 });
         }
       }
       return dict;
     }
 
-    _readRawObjectAt(pos) {
+    async _readRawObjectAt(pos) {
       const m = /^(\d+)\s+(\d+)\s+obj\b/.exec(this.text.slice(pos, pos + 40));
       if (!m) throw new Error(`Expected indirect PDF object at offset ${pos}.`);
       let i = skipWs(this.text, pos + m[0].length);
@@ -408,9 +413,21 @@
         else if (this.text.charCodeAt(sStart) === 0x0a) sStart += 1;
         else if (this.text.charCodeAt(sStart) === 0x0d) sStart += 1;
         const dict = parseDict(val.raw);
-        let len = Number(dict.get('/Length'));
+        const lenRaw = dict.get('/Length');
+        let len = Number(lenRaw);
         if (Number.isNaN(len)) {
-          const endStm = this.text.indexOf('endstream', sStart);
+          const lenRef = parseRef(lenRaw);
+          if (lenRef && this.xref.has(lenRef.num)) {
+            const resolved = await this.readObject(lenRef.num);
+            if (resolved != null) len = Number(resolved.trim());
+          }
+        }
+        if (Number.isNaN(len) || len < 0) {
+          let endStm = this.text.indexOf('endstream', sStart);
+          if (endStm < 0) endStm = this.bytes.length;
+          // Trim single EOL before endstream (ISO 32000-1 §7.3.8.1)
+          if (endStm > sStart && this.bytes[endStm - 1] === 0x0a) endStm -= 1;
+          if (endStm > sStart && this.bytes[endStm - 1] === 0x0d) endStm -= 1;
           streamBytes = this.bytes.subarray(sStart, endStm);
         } else {
           streamBytes = this.bytes.subarray(sStart, sStart + len);
@@ -421,15 +438,28 @@
 
     async _decodeStream(dict, streamBytes) {
       if (!streamBytes) return new Uint8Array(0);
-      const filter = (dict.get('/Filter') || '').trim();
+      const filterRaw = (dict.get('/Filter') || '').trim();
+      const filters = filterRaw ? (filterRaw.match(/\/[^\s\[\]<>()/{}%]+/g) || []) : [];
       let out = streamBytes;
-      if (filter === '/FlateDecode' || filter === '[/FlateDecode]') {
+      if (filters.length === 1 && filters[0] === '/FlateDecode') {
         out = await inflateZlib(streamBytes);
-      } else if (filter && filter !== '[]') {
-        throw new Error(`Unsupported PDF stream filter ${filter}.`);
+      } else if (filters.length > 0) {
+        throw new Error(`Unsupported PDF stream filter ${filterRaw}.`);
       }
       if (dict.has('/DecodeParms')) {
-        const dpRaw = dict.get('/DecodeParms');
+        let dpRaw = (dict.get('/DecodeParms') || '').trim();
+        const dpRef = parseRef(dpRaw);
+        if (dpRef) dpRaw = ((await this.readObject(dpRef.num)) || '').trim();
+        if (dpRaw.startsWith('[')) {
+          const innerStart = dpRaw.indexOf('<<');
+          if (innerStart >= 0) {
+            const innerEnd = readTokenEnd(dpRaw, innerStart);
+            dpRaw = dpRaw.slice(innerStart, innerEnd);
+          } else {
+            const innerRef = parseArrayRefs(dpRaw)[0];
+            if (innerRef) dpRaw = ((await this.readObject(innerRef.num)) || '').trim();
+          }
+        }
         const dp = parseDict(dpRaw.startsWith('<<') ? dpRaw : '');
         const pred = Number(dp.get('/Predictor') || '1');
         if (pred >= 10 && pred <= 15) {
@@ -444,16 +474,16 @@
 
     async readObject(objNum) {
       const entry = this.xref.get(objNum);
-      if (!entry) return null;
+      if (!entry || entry.type === 'f') return null;
       if (entry.type === 'n') {
-        return this._readRawObjectAt(skipWs(this.text, entry.offset)).raw;
+        return (await this._readRawObjectAt(skipWs(this.text, entry.offset))).raw;
       }
       if (entry.type === 'c') {
         let stmMap = this.objStmCache.get(entry.objStm);
         if (!stmMap) {
           const stmEntry = this.xref.get(entry.objStm);
           if (!stmEntry || stmEntry.type !== 'n') return null;
-          const rawObj = this._readRawObjectAt(skipWs(this.text, stmEntry.offset));
+          const rawObj = await this._readRawObjectAt(skipWs(this.text, stmEntry.offset));
           const dict = parseDict(rawObj.dictStr);
           const count = Number(dict.get('/N') || '0');
           const first = Number(dict.get('/First') || '0');
@@ -634,6 +664,7 @@
     // 2. /Info dictionary
     const infoRef = parseRef(inspector.trailer.get('/Info'));
     const infoNum = infoRef ? infoRef.num : nextObj++;
+    const infoGen = infoRef ? infoRef.gen : 0;
     const infoDict = infoRef ? await inspector.readDict(infoRef.num) : new Map();
     infoDict.set('/Title', encodePdfString(title));
     infoDict.set('/Author', encodePdfString(author));
@@ -651,13 +682,15 @@
     catalog.set('/ViewerPreferences', serializeDict(vpDict));
     if (outRes.rootNum != null) {
       catalog.set('/Outlines', `${outRes.rootNum} 0 R`);
+    } else {
+      catalog.delete('/Outlines');
     }
 
     // 4. Assemble incremental update bytes
     const updatedObjs = [
-      { num: rootRef.num, body: serializeDict(catalog) },
-      { num: infoNum, body: serializeDict(infoDict) },
-      ...outRes.objects,
+      { num: rootRef.num, gen: rootRef.gen, body: serializeDict(catalog) },
+      { num: infoNum, gen: infoGen, body: serializeDict(infoDict) },
+      ...outRes.objects.map(o => ({ num: o.num, gen: 0, body: o.body })),
     ];
 
     const parts = [pdfBytes];
@@ -669,8 +702,8 @@
 
     const writtenEntries = [];
     for (const obj of updatedObjs) {
-      const chunk = latin1ToBytes(`${obj.num} 0 obj\n${obj.body}\nendobj\n`);
-      writtenEntries.push({ num: obj.num, offset: cursor });
+      const chunk = latin1ToBytes(`${obj.num} ${obj.gen} obj\n${obj.body}\nendobj\n`);
+      writtenEntries.push({ num: obj.num, gen: obj.gen, offset: cursor });
       parts.push(chunk);
       cursor += chunk.length;
     }
@@ -684,16 +717,16 @@
       for (const g of groups) {
         xrefStr += `${g.first} ${g.items.length}\n`;
         for (const it of g.items) {
-          xrefStr += `${String(it.offset).padStart(10, '0')} 00000 n \n`;
+          xrefStr += `${String(it.offset).padStart(10, '0')} ${String(it.gen || 0).padStart(5, '0')} n \n`;
         }
       }
-      xrefStr += `trailer\n<< /Size ${nextObj} /Root ${rootRef.num} 0 R /Info ${infoNum} 0 R /Prev ${inspector.startXref}${idEntry} >>\n`;
+      xrefStr += `trailer\n<< /Size ${nextObj} /Root ${rootRef.num} ${rootRef.gen} R /Info ${infoNum} ${infoGen} R /Prev ${inspector.startXref}${idEntry} >>\n`;
       xrefStr += `startxref\n${xrefOffset}\n%%EOF\n`;
       parts.push(latin1ToBytes(xrefStr));
     } else {
       const xrefStmNum = nextObj++;
       const xrefOffset = cursor;
-      const allEntries = [...writtenEntries, { num: xrefStmNum, offset: xrefOffset }];
+      const allEntries = [...writtenEntries, { num: xrefStmNum, gen: 0, offset: xrefOffset }];
       const groups = groupSubsections(allEntries);
       const indexArr = [];
       let totalEntries = 0;
@@ -708,14 +741,14 @@
         for (const it of g.items) {
           streamData[p] = 1; // type 1 = uncompressed object at byte offset
           writeUintBE(streamData, p + 1, 4, it.offset);
-          writeUintBE(streamData, p + 5, 2, 0);
+          writeUintBE(streamData, p + 5, 2, it.gen || 0);
           p += 7;
         }
       }
       const header = latin1ToBytes(
         `${xrefStmNum} 0 obj\n`
         + `<< /Type /XRef /Size ${nextObj} /W [1 4 2] /Index [${indexArr.join(' ')}] `
-        + `/Root ${rootRef.num} 0 R /Info ${infoNum} 0 R /Prev ${inspector.startXref}${idEntry} /Length ${streamData.length} >>\n`
+        + `/Root ${rootRef.num} ${rootRef.gen} R /Info ${infoNum} ${infoGen} R /Prev ${inspector.startXref}${idEntry} /Length ${streamData.length} >>\n`
         + `stream\n`
       );
       const footer = latin1ToBytes(`\nendstream\nendobj\nstartxref\n${xrefOffset}\n%%EOF\n`);
