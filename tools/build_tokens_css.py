@@ -34,9 +34,20 @@ def flatten(node, path=()):
             yield ".".join(path), node
             return
         for k, v in node.items():
-            if k in ("meta", "$schema", "$extensions"):
+            if k in ("meta", "$schema", "$extensions", "themes"):
                 continue
             yield from flatten(v, path + (k,))
+
+
+def flatten_theme(node, path=()):
+    if isinstance(node, dict):
+        if "$value" in node:
+            yield ".".join(path), node
+            return
+        for k, v in node.items():
+            if k in ("meta", "$schema", "$extensions"):
+                continue
+            yield from flatten_theme(v, path + (k,))
 
 
 def resolve(toks, v, depth=0):
@@ -49,8 +60,24 @@ def resolve(toks, v, depth=0):
     return v
 
 
-def build(master: dict, date: str) -> str:
+def resolve_theme_tokens(master: dict, theme_name: str | None = None) -> dict[str, dict]:
+    """Return flattened token map with optional theme overrides applied."""
     toks = dict(flatten(master))
+    if theme_name:
+        theme_root = master.get("themes", {}).get(theme_name)
+        if isinstance(theme_root, dict):
+            for name, override in flatten_theme(theme_root):
+                base = toks.get(name, {})
+                merged = dict(base)
+                merged["$value"] = override["$value"]
+                if "$type" in override and "$type" not in merged:
+                    merged["$type"] = override["$type"]
+                toks[name] = merged
+    return toks
+
+
+def build(master: dict, date: str) -> str:
+    toks = resolve_theme_tokens(master)
     meta = master["meta"]
     out = [
         "/*",
@@ -59,8 +86,11 @@ def build(master: dict, date: str) -> str:
         f" * Compiled: {date} | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)",
         " */",
         ":root {",
+        "  color-scheme: light;",
     ]
     seen = set()
+    light_values: dict[str, str] = {}
+    ordered_vars: list[tuple[str, str, str]] = []
     for tier, label in (("semantic", "Semantic Tier"), ("component", "Component Tier")):
         out.append(f"  /* {label} */")
         for name, t in toks.items():
@@ -72,8 +102,40 @@ def build(master: dict, date: str) -> str:
             if var in seen:
                 raise SystemExit(f"Duplicate custom property {var}")
             seen.add(var)
-            out.append(f"  {var}: {resolve(toks, t['$value'])};")
+            val = resolve(toks, t["$value"])
+            light_values[var] = val
+            ordered_vars.append((tier, name, var))
+            out.append(f"  {var}: {val};")
     out.append("}")
+
+    if isinstance(master.get("themes", {}).get("dark"), dict):
+        dark_toks = resolve_theme_tokens(master, "dark")
+        dark_lines: list[str] = []
+        for tier, label in (("semantic", "Semantic Tier (Dark)"), ("component", "Component Tier (Dark)")):
+            tier_lines = []
+            for t_tier, name, var in ordered_vars:
+                if t_tier != tier:
+                    continue
+                dval = resolve(dark_toks, dark_toks[name]["$value"])
+                if dval != light_values[var]:
+                    tier_lines.append(f"  {var}: {dval};")
+            if tier_lines:
+                dark_lines.append(f"  /* {label} */")
+                dark_lines.extend(tier_lines)
+        if dark_lines:
+            out.append("")
+            out.append("/* Approved Dark Theme (D01 §5.2.3, B02 §5.7) */")
+            out.append('[data-theme="dark"] {')
+            out.append("  color-scheme: dark;")
+            out.extend(dark_lines)
+            out.append("}")
+            out.append("")
+            out.append("@media (prefers-color-scheme: dark) {")
+            out.append('  :root:not([data-theme="light"]) {')
+            out.append("    color-scheme: dark;")
+            out.extend("  " + ln for ln in dark_lines)
+            out.append("  }")
+            out.append("}")
     return "\n".join(out)
 
 
@@ -93,7 +155,8 @@ def check_drift(src: Path = DEFAULT_SRC, css_path: Path = DEFAULT_OUT) -> tuple[
                 "existing",
             )
         )
-    return same, diff_text, expected.count("--is-")
+    unique_vars = len(set(re.findall(r"--is-[a-z0-9-]+(?=\s*:)", expected)))
+    return same, diff_text, unique_vars
 
 
 def main(argv: list[str]) -> int:

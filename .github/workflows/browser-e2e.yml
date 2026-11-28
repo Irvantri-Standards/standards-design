@@ -15,6 +15,7 @@ on:
       - "tools/e2e/**"
       - "Standards Design/02_Assets/AST-D01-*"
       - "Standards Design/02_Assets/AST-D03-*"
+      - "Standards Design/03_Templates/TPL-E01-03_Formal-Cover-Digital.html"
       - "Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html"
       - ".github/workflows/browser-e2e.yml"
   push:
@@ -24,6 +25,7 @@ on:
       - "tools/e2e/**"
       - "Standards Design/02_Assets/AST-D01-*"
       - "Standards Design/02_Assets/AST-D03-*"
+      - "Standards Design/03_Templates/TPL-E01-03_Formal-Cover-Digital.html"
       - "Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html"
   workflow_dispatch:
 
@@ -46,10 +48,15 @@ jobs:
           npm install --no-save playwright axe-core
           npx playwright install --with-deps chromium
 
-      - name: Verify AST-D03-02 Component Gallery (reflow + WCAG 2.2 AA)
+      - name: Verify AST-D03-02 Component Gallery (light + dark reflow + WCAG 2.2 AA)
         run: |
           set -o pipefail
           node tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
+
+      - name: Verify TPL-E01-03 Formal Document Cover in Chromium
+        run: |
+          set -o pipefail
+          node tools/e2e/verify_cover_template.mjs 2>&1 | tee /tmp/e2e-cover.log
 
       - name: Verify TPL-E01-06 Formal Document Master in Chromium
         run: |
@@ -94,7 +101,7 @@ jobs:
       - name: Publish E2E summary
         if: always()
         run: |
-          for pair in "AST-D03-02 Component Gallery:/tmp/e2e-gallery.log" "TPL-E01-06 Formal Document Master:/tmp/e2e-master.log"; do
+          for pair in "AST-D03-02 Component Gallery:/tmp/e2e-gallery.log" "TPL-E01-03 Formal Document Cover:/tmp/e2e-cover.log" "TPL-E01-06 Formal Document Master:/tmp/e2e-master.log"; do
             TITLE="${pair%%:*}"
             LOG="${pair#*:}"
             if [ -f "$LOG" ]; then

@@ -294,6 +294,254 @@
       "min": 3.0,
       "use": "Signal Red accent marker (non-text)",
       "clause": "B02 §5.4.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-primary",
+      "bg": "semantic.color.bg-canvas",
+      "min": 4.5,
+      "use": "Dark body text on canvas",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-primary",
+      "bg": "semantic.color.bg-surface",
+      "min": 4.5,
+      "use": "Dark body text on surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-primary",
+      "bg": "semantic.color.bg-muted",
+      "min": 4.5,
+      "use": "Dark body text on muted surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-primary",
+      "bg": "semantic.color.bg-tint",
+      "min": 4.5,
+      "use": "Dark body text on tint surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-canvas",
+      "min": 4.5,
+      "use": "Dark secondary text on canvas",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-surface",
+      "min": 4.5,
+      "use": "Dark secondary text on surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-muted",
+      "min": 4.5,
+      "use": "Dark secondary text on muted surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-tint",
+      "min": 4.5,
+      "use": "Dark secondary text on tint surface",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-primary",
+      "bg": "semantic.color.bg-canvas",
+      "min": 4.5,
+      "use": "Dark link and Brand Blue Dark text",
+      "clause": "B02 §5.5.1, §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-primary",
+      "bg": "semantic.color.bg-surface",
+      "min": 4.5,
+      "use": "Dark link and Brand Blue Dark text",
+      "clause": "B02 §5.5.1, §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-primary",
+      "bg": "semantic.color.bg-muted",
+      "min": 4.5,
+      "use": "Dark link and Brand Blue Dark text",
+      "clause": "B02 §5.5.1, §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-primary",
+      "bg": "semantic.color.bg-tint",
+      "min": 4.5,
+      "use": "Dark link and Brand Blue Dark text",
+      "clause": "B02 §5.5.1, §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-primary",
+      "bg": "primitive.color.brand.deep-navy",
+      "min": 4.5,
+      "use": "Brand Blue Dark on Deep Navy (text & focus ring)",
+      "clause": "B02 §5.7.3, D04 §5.2.4"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-accent",
+      "bg": "semantic.color.bg-surface",
+      "min": 3.0,
+      "use": "Signal Red Dark accent marker on Dark Surface",
+      "clause": "B02 §5.7.3, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.brand-accent",
+      "bg": "primitive.color.brand.deep-navy",
+      "min": 3.0,
+      "use": "Signal Red Dark accent marker on Deep Navy",
+      "clause": "B02 §5.7.3, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.button.primary-text",
+      "bg": "component.button.primary-bg",
+      "min": 4.5,
+      "use": "Dark primary button label",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.button.primary-text",
+      "bg": "component.button.primary-bg-hover",
+      "min": 4.5,
+      "use": "Dark primary button label, hover",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.button.secondary-text",
+      "bg": "component.button.secondary-bg",
+      "min": 4.5,
+      "use": "Dark secondary button label",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.button.secondary-text",
+      "bg": "component.button.secondary-bg-hover",
+      "min": 4.5,
+      "use": "Dark secondary button label, hover",
+      "clause": "B02 §5.5.1, §5.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.button.secondary-border",
+      "bg": "component.button.secondary-bg",
+      "min": 3.0,
+      "use": "Dark secondary button boundary",
+      "clause": "B02 §5.7.3, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-inverse",
+      "bg": "semantic.color.status-danger",
+      "min": 4.5,
+      "use": "Dark danger button label",
+      "clause": "B02 §5.5.1, §5.7.2"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.input.border",
+      "bg": "component.input.bg",
+      "min": 3.0,
+      "use": "Dark input boundary",
+      "clause": "B02 §5.7.3, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "component.input.border-error",
+      "bg": "component.input.bg",
+      "min": 3.0,
+      "use": "Dark input boundary, error state",
+      "clause": "B02 §5.5.1, §5.7.2"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-surface",
+      "min": 3.0,
+      "use": "Dark focus indicator on surface",
+      "clause": "D04 §5.2.4, B02 §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-canvas",
+      "min": 3.0,
+      "use": "Dark focus indicator on canvas",
+      "clause": "D04 §5.2.4, B02 §5.7.3"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-informative",
+      "bg": "semantic.color.status-informative-bg",
+      "min": 4.5,
+      "use": "Dark informative badge text on subtle surface",
+      "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-success",
+      "bg": "semantic.color.status-success-bg",
+      "min": 4.5,
+      "use": "Dark success badge text on subtle surface",
+      "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-warning",
+      "bg": "semantic.color.status-warning-bg",
+      "min": 4.5,
+      "use": "Dark warning badge text on subtle surface",
+      "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-danger",
+      "bg": "semantic.color.status-danger-bg",
+      "min": 4.5,
+      "use": "Dark danger badge text on subtle surface",
+      "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-neutral",
+      "bg": "semantic.color.status-neutral-bg",
+      "min": 4.5,
+      "use": "Dark neutral badge text on subtle surface",
+      "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.status-danger",
+      "bg": "semantic.color.bg-surface",
+      "min": 4.5,
+      "use": "Dark error text on surface",
+      "clause": "B02 §5.7.2, §5.5.1"
     }
   ],
   "informative": [
@@ -301,6 +549,12 @@
       "fg": "semantic.color.border-default",
       "bg": "semantic.color.bg-surface",
       "use": "Border Default on white (decorative only, B02 §5.2.2)"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.border-default",
+      "bg": "semantic.color.bg-surface",
+      "use": "Dark Border Default on Dark Surface (decorative only, B02 §5.7.1)"
     },
     {
       "fg": "component.card.border",
@@ -315,12 +569,12 @@
     {
       "fg": "semantic.color.brand-accent",
       "bg": "semantic.color.brand-deep",
-      "use": "Signal Red on Deep Navy (no rule yet covers dark surfaces)"
+      "use": "Raw Signal Red on Deep Navy (prohibited on dark surfaces per B02 §5.7.3; use Signal Red Dark #FF4D6D)"
     },
     {
       "fg": "semantic.color.brand-primary",
       "bg": "semantic.color.brand-deep",
-      "use": "Brand Blue on Deep Navy, incl. focus ring (no rule yet)"
+      "use": "Raw Brand Blue on Deep Navy (prohibited on dark surfaces per B02 §5.7.3; use Brand Blue Dark #66B2FF)"
     },
     {
       "fg": "semantic.color.text-inverse",
@@ -356,6 +610,27 @@
       "fg": "#5F6C7E",
       "bg": "#FFFFFF",
       "stated": 5.34
+    },
+    {
+      "file": "01_Standards/B_Visual-Foundations/B02_Color-System.md",
+      "text": "(`#66B2FF`, `6.30:1` on Deep Navy, `7.63:1` on Dark Surface)",
+      "fg": "#66B2FF",
+      "bg": "#092B55",
+      "stated": 6.3
+    },
+    {
+      "file": "01_Standards/B_Visual-Foundations/B02_Color-System.md",
+      "text": "(`#FF4D6D`, `4.39:1` on Deep Navy, `5.32:1` on Dark Surface)",
+      "fg": "#FF4D6D",
+      "bg": "#092B55",
+      "stated": 4.39
+    },
+    {
+      "file": "01_Standards/B_Visual-Foundations/B02_Color-System.md",
+      "text": "(`#A3B3C9`, `8.01:1` on Dark Surface)",
+      "fg": "#A3B3C9",
+      "bg": "#111C2E",
+      "stated": 8.01
     },
     {
       "file": "04_Publications/PUB-03_AI-Design-System-Context.md",

@@ -1,0 +1,69 @@
+name: Publish design-system package
+
+# Builds the downstream npm package from AST-D01-01, AST-D01-02, and AST-D03-01
+# and either uploads a dry-run tarball artifact or publishes to GitHub Packages
+# (https://npm.pkg.github.com) on demand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build dry-run tarball artifact or publish to GitHub Packages"
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - github-packages
+      scope:
+        description: "Package scope (must match GitHub owner/org for GitHub Packages)"
+        type: string
+        default: "@haryirfantri"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+
+      - name: Verify token drift
+        run: python3 tools/build_tokens_css.py --check
+
+      - name: Build package bundle
+        run: |
+          if [ "${{ inputs.mode }}" = "github-packages" ]; then
+            python3 tools/build_tokens_exports.py --out-dir dist --scope "${{ inputs.scope }}" --registry "https://npm.pkg.github.com"
+          else
+            python3 tools/build_tokens_exports.py --out-dir dist --scope "${{ inputs.scope }}"
+          fi
+
+      - name: Pack tarball
+        working-directory: dist
+        run: npm pack
+
+      - name: Upload package tarball
+        uses: actions/upload-artifact@v7
+        with:
+          name: design-system-package-${{ github.sha }}
+          path: dist/*.tgz
+          retention-days: 90
+
+      - name: Publish to GitHub Packages
+        if: inputs.mode == 'github-packages' && github.ref == 'refs/heads/main'
+        working-directory: dist
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish

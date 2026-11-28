@@ -60,7 +60,17 @@ class TokenExportsTests(unittest.TestCase):
             )
             ts = (out / "tokens.ts").read_text(encoding="utf-8")
             self.assertIn('"semantic.color.brand-primary": "#074C96"', ts)
+            self.assertIn('"semantic.space.9": "36px"', ts)
+            self.assertIn("export const darkTokens = {", ts)
+            self.assertIn('"semantic.color.bg-canvas": "#0B1120"', ts)
+            self.assertIn('"semantic.focus.ring-color": "#66B2FF"', ts)
+            self.assertIn("export const themes = {", ts)
             self.assertIn('"var(--is-color-brand-primary)"', ts)
+
+            css = (out / "tokens.css").read_text(encoding="utf-8")
+            self.assertIn('[data-theme="dark"]', css)
+            self.assertIn("@media (prefers-color-scheme: dark)", css)
+            self.assertIn("--is-space-9: 36px;", css)
 
             tw4 = (out / "tokens.tailwind.css").read_text(encoding="utf-8")
             self.assertIn("@theme {", tw4)
@@ -68,7 +78,16 @@ class TokenExportsTests(unittest.TestCase):
 
             pkg = json.loads((out / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["name"], "@irvantri/design-system")
+            self.assertEqual(pkg["version"], "1.1.0")
             self.assertIn("./tailwind.css", pkg["exports"])
+
+            # Verify custom scope + registry emits publishConfig and drops private:true
+            out_gh = Path(tmp) / "dist-gh"
+            bte.export_bundle(out_gh, scope="@haryirfantri", registry="https://npm.pkg.github.com")
+            pkg_gh = json.loads((out_gh / "package.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg_gh["name"], "@haryirfantri/design-system")
+            self.assertNotIn("private", pkg_gh)
+            self.assertEqual(pkg_gh["publishConfig"]["registry"], "https://npm.pkg.github.com")
 
             # Verify Tailwind v3 CommonJS preset is valid JS and loads in Node
             proc = subprocess.run(

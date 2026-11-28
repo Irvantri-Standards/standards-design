@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D04` |
-| **Version** | `v1.2.1` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-25` |
+| **Effective Date** | `2026-11-28` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -67,7 +67,7 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `D02`. Fo
 
 **5.2.3** Focused elements SHALL display a visible Focus Indicator (`B04 §5.1.4`, `D03 §5.1.3`) meeting `B02 §5.5.1` contrast rules. Focus Indicators SHALL NOT be suppressed (`outline: none`) without a compliant replacement.
 
-**5.2.4** Keyboard Focus Indicators (`5.2.3`) SHOULD render as a `3 px` solid outline with a `3 px` offset using **Brand Blue** (`#074C96`) on light surfaces (`B02 §5.1.1`, `B04 §5.1.1`).
+**5.2.4** Keyboard Focus Indicators (`5.2.3`) SHOULD render as a `3 px` solid outline with a `3 px` offset using **Brand Blue** (`#074C96`) on light surfaces (`B02 §5.1.1`, `B04 §5.1.1`) and **Brand Blue Dark** (`#66B2FF`) on dark surfaces or **Deep Navy** (`B02 §5.7.3`).
 
 ### 5.3 Semantic Structure, ARIA & Motion Safeguards
 **5.3.1** Page shells and components (`D02`, `D03`) SHALL use semantic landmarks (`header`, `nav`, `main`, `footer`), explicit accessible labels (`D03 §5.2.1`), and valid `ARIA` roles and states rather than unsemantic elements alone.
@@ -96,6 +96,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-11-28` | Minor | Extended Clause 5.2.4 Focus Indicator guidance to dark surfaces and Deep Navy using Brand Blue Dark (#66B2FF, B02 §5.7.3). | Hary Irfantri |
 | `v1.2.1` | `2026-11-25` | Errata | Tightened or split 30+ word sentences in `5.1.1`–`5.1.2` and `5.2.3` and confirmed `D02 (v2.0.0)` and `D03 (v2.0.0)` alignment per `REC-A04-005` (`F-10`). | Hary Irfantri |
 | `v1.2.0` | `2026-11-24` | Minor | Added `12 px` minimum touch-target separation on Compact viewports (`5.1.3`), added recommended `3 px` solid `#074C96` Focus Indicator geometry with `3 px` offset (`5.2.4`), and updated `D04-C1`. | Hary Irfantri |
 | `v1.1.0` | `2026-11-23` | Minor | Replaced prohibited vague qualifier `appropriate` with `valid` in `5.3.2`, standardized `SHALL NOT be suppressed` in `5.2.3`, and trimmed unused Section 3 references (`Library-Index.md`, `A01`, `A02`, `A03`, `B01`, `C01`, `C03`, `C04`, `D05`) per `REC-A04-004` (`F-01`, `F-04`). | Hary Irfantri |

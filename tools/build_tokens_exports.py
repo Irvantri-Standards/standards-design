@@ -32,9 +32,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_tokens_css as btc  # noqa: E402
 
 
-def collect_css_tokens(master: dict) -> list[dict]:
+def collect_css_tokens(master: dict, theme_name: str | None = None) -> list[dict]:
     """Return ordered list of emitted semantic/component tokens with resolved values."""
-    toks = dict(btc.flatten(master))
+    toks = btc.resolve_theme_tokens(master, theme_name)
     out: list[dict] = []
     for tier in ("semantic", "component"):
         for name, t in toks.items():
@@ -55,6 +55,9 @@ def collect_css_tokens(master: dict) -> list[dict]:
 
 def build_typescript(master: dict, items: list[dict]) -> str:
     meta = master.get("meta", {})
+    dark_items = collect_css_tokens(master, "dark") if isinstance(master.get("themes", {}).get("dark"), dict) else []
+    light_map = {it["path"]: it["value"] for it in items}
+    dark_overrides = [it for it in dark_items if light_map.get(it["path"]) != it["value"]]
     lines = [
         "/*",
         " * Irvantri Standards Design System — Generated TypeScript Tokens",
@@ -66,13 +69,17 @@ def build_typescript(master: dict, items: list[dict]) -> str:
     ]
     for it in items:
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
-    lines += ["} as const;", "", "export const cssVars = {"]
+    lines += ["} as const;", "", "export const darkTokens = {"]
+    for it in dark_overrides:
+        lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
+    lines += ["} as const;", "", "export const themes = {", "  light: tokens,", "  dark: { ...tokens, ...darkTokens },", "} as const;", "", "export const cssVars = {"]
     for it in items:
         var_ref = f"var({it['cssVar']})"
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(var_ref)},")
     lines += [
         "} as const;",
         "",
+        "export type ThemeName = keyof typeof themes;",
         "export type TokenKey = keyof typeof tokens;",
         "export type TokenValue<K extends TokenKey> = (typeof tokens)[K];",
         "export type CssVarRef<K extends TokenKey> = (typeof cssVars)[K];",
@@ -149,15 +156,19 @@ def build_tailwind_v3_preset(master: dict, items: list[dict]) -> str:
     )
 
 
-def build_package_json(master: dict) -> str:
+def build_package_json(master: dict, *, scope: str = "@irvantri", registry: str | None = None) -> str:
     meta = master.get("meta", {})
     d01_ver = meta.get("sourceStandards", {}).get("D01", "v1.0.0").lstrip("v")
-    pkg = {
-        "name": "@irvantri/design-system",
+    norm_scope = scope if scope.startswith("@") else f"@{scope}"
+    pkg: dict = {
+        "name": f"{norm_scope}/design-system",
         "version": d01_ver,
-        "description": "Irvantri Standards Design System tokens (CSS, TypeScript, Tailwind) and component kit.",
+        "description": "Irvantri Standards Design System tokens (light + dark CSS, TypeScript, Tailwind) and component kit.",
         "license": "UNLICENSED",
-        "private": True,
+        "repository": {
+            "type": "git",
+            "url": "https://github.com/haryirfantri/irvantri-standards.git",
+        },
         "exports": {
             "./tokens.css": "./tokens.css",
             "./components.css": "./components.css",
@@ -173,6 +184,10 @@ def build_package_json(master: dict) -> str:
             "tailwind.preset.cjs",
         ],
     }
+    if registry:
+        pkg["publishConfig"] = {"registry": registry}
+    else:
+        pkg["private"] = True
     return json.dumps(pkg, indent=2) + "\n"
 
 
@@ -181,6 +196,9 @@ def export_bundle(
     tokens_json: Path = DEFAULT_JSON,
     tokens_css: Path = DEFAULT_CSS,
     kit_css: Path = DEFAULT_KIT,
+    *,
+    scope: str = "@irvantri",
+    registry: str | None = None,
 ) -> dict[str, Path]:
     master = json.loads(tokens_json.read_text(encoding="utf-8"))
     items = collect_css_tokens(master)
@@ -192,7 +210,7 @@ def export_bundle(
         "tokens.ts": build_typescript(master, items),
         "tokens.tailwind.css": build_tailwind_v4(master, items),
         "tailwind.preset.cjs": build_tailwind_v3_preset(master, items),
-        "package.json": build_package_json(master),
+        "package.json": build_package_json(master, scope=scope, registry=registry),
     }
     written: dict[str, Path] = {}
     for name, content in files.items():
@@ -208,10 +226,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tokens-json", type=Path, default=DEFAULT_JSON)
     ap.add_argument("--tokens-css", type=Path, default=DEFAULT_CSS)
     ap.add_argument("--kit-css", type=Path, default=DEFAULT_KIT)
+    ap.add_argument("--scope", default="@irvantri", help="npm scope (default: @irvantri; use @haryirfantri for GitHub Packages)")
+    ap.add_argument("--registry", default=None, help="Optional publishConfig.registry URL (removes private:true)")
     args = ap.parse_args(argv)
 
-    written = export_bundle(args.out_dir, args.tokens_json, args.tokens_css, args.kit_css)
-    print(f"Built @irvantri/design-system bundle in {args.out_dir} ({len(written)} files):")
+    written = export_bundle(
+        args.out_dir, args.tokens_json, args.tokens_css, args.kit_css,
+        scope=args.scope, registry=args.registry,
+    )
+    print(f"Built {args.scope}/design-system bundle in {args.out_dir} ({len(written)} files):")
     for name, p in written.items():
         print(f"  {name} ({p.stat().st_size} B)")
     return 0

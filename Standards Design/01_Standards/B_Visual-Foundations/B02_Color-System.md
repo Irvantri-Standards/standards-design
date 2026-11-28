@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B02` |
-| **Version** | `v2.0.0` |
+| **Version** | `v2.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-28` |
 | **Next Review** | `2027-03-22` |
@@ -110,7 +110,7 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 
 **5.4.2** **Signal Red** (`#DE0029`) SHALL be restricted to brand mark elements (`B01 §5.4.1`), signature accent rules (`E01`), and focused active markers. It SHALL NOT be used as a full-page background fill or primary body text color.
 
-**5.4.3** Unapproved gradients, neon hues, drop-shadow color tints, and ad-hoc hex values outside Clauses `5.1.1`, `5.2.1`, and `5.3.1` SHALL NOT be introduced into brand templates (`TPL-`) or user interfaces (`D01`).
+**5.4.3** Unapproved gradients, neon hues, drop-shadow color tints, and ad-hoc hex values outside Clauses `5.1.1`, `5.2.1`, `5.3.1`, and `5.7.1`–`5.7.2` SHALL NOT be introduced into brand templates (`TPL-`) or user interfaces (`D01`).
 
 **5.4.4** Subtle neutral elevation shadows defined in `B04 §5.2.3` MAY be applied to cards and primary action buttons when zero unapproved color tints are introduced.
 
@@ -149,6 +149,41 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 
 > **Informative Note:** Each build was set once from the `sRGB` value using the `ISO` Coated v2 profile in `06_Dependencies/Color-Profiles/ISOcoated_v2_eci.icc`. The conversion used relative colorimetric intent (littleCMS) and whole-percentage rounding. ΔE76 is the 1976 color difference between the screen color and the press simulation. Dark text builds are K-heavy to limit registration blur in small type. **Text Primary** and **Success Border** sit outside the press gamut, so their builds are the closest printable match. Brand builds in `5.1.1` are unchanged; changing them requires a Color Proof (`E03 §5.4.3`).
 
+### 5.7 Dark-Surface Palette & Pairing Rules
+**5.7.1** Digital interfaces implementing the approved dark theme (`D01 §5.2.3`) SHALL use the calibrated dark-surface neutral and interactive scale below:
+
+| Color Name | HEX | RGB | Permitted Application |
+| :--- | :--- | :--- | :--- |
+| **Dark Canvas** | `#0B1120` | `11, 17, 32` | Primary dark page canvas and inverse ink on luminous dark-theme primary or danger buttons |
+| **Dark Surface** | `#111C2E` | `17, 28, 46` | Elevated dark panels, cards, dialogs, tables, and form inputs |
+| **Dark Surface Muted** | `#1A2740` | `26, 39, 64` | Hover fills, disabled surfaces, and subtle dark containers |
+| **Dark Surface Tint** | `#142A4C` | `20, 42, 76` | Secondary button hover washes, active navigation fills, and dark provenance callouts |
+| **Dark Border Subtle** | `#1E2E47` | `30, 46, 71` | Hairline structural dividers and dark table row rules |
+| **Dark Border Default** | `#334766` | `51, 71, 102` | Decorative dark card and table borders (`1.82:1` on Dark Surface; non-control only) |
+| **Dark Text Muted** | `#A3B3C9` | `163, 179, 201` | Secondary metadata, helper text, and input or control boundaries on dark surfaces (`8.01:1` on Dark Surface) |
+| **Brand Blue Dark** | `#66B2FF` | `102, 178, 255` | Interactive links, primary button fill, and `3 px` Focus Indicators on dark surfaces (`7.63:1` on Dark Surface, `6.30:1` on Deep Navy) |
+| **Brand Blue Dark Hover** | `#93C5FD` | `147, 197, 253` | Hover fill for dark-theme primary actions (`10.44:1` with Dark Canvas ink) |
+| **Signal Red Dark** | `#FF4D6D` | `255, 77, 109` | Dark-surface signature accent rules and active markers (`5.32:1` on Dark Surface, `4.39:1` on Deep Navy) |
+
+> **Informative Note:** Primary dark-surface body copy uses **Canvas Subtle** (`#F8FAFC`, `16.33:1` on Dark Surface), and dark-theme secondary button labels and provenance headings use **Border Subtle** (`#E2E8F0`, `13.86:1` on Dark Surface) from Clause `5.2.1`.
+
+**5.7.2** Dark-theme status badges, validation alerts, and feedback banners SHALL use the semantic dark palette below:
+
+| Semantic State | Foreground / Fill HEX | RGB | Subtle Surface HEX | Border HEX |
+| :--- | :--- | :--- | :--- | :--- |
+| **Informative Dark** | `#66B2FF` | `102, 178, 255` | `#0E223D` | `#25568E` |
+| **Success Dark** | `#6EE7A8` | `110, 231, 168` | `#0C291C` | `#1F6E47` |
+| **Warning Dark** | `#FCD34D` | `252, 211, 77` | `#2E1F08` | `#8A5A12` |
+| **Danger Dark** | `#FF8A96` | `255, 138, 150` | `#351218` | `#8F2D3A` |
+| **Neutral Dark** | `#CBD5E1` | `203, 213, 225` | `#1E293B` | `#475569` |
+
+**5.7.3** On dark surfaces (`5.7.1`) and **Deep Navy** (`#092B55`):
+* Raw light-mode **Brand Blue** (`#074C96`, `1.67:1` on Deep Navy) SHALL NOT be used for text, links, or Focus Indicators; interfaces SHALL use **Brand Blue Dark** (`#66B2FF`, `6.30:1` on Deep Navy, `7.63:1` on Dark Surface).
+* Raw **Signal Red** (`#DE0029`, `2.78:1` on Deep Navy) SHALL NOT be used for non-text accent markers or rules; interfaces SHALL use **Signal Red Dark** (`#FF4D6D`, `4.39:1` on Deep Navy, `5.32:1` on Dark Surface) and SHALL keep it out of body and error text (`5.3.2`, `5.4.2`).
+* Input and selectable-control boundaries SHALL use **Dark Text Muted** (`#A3B3C9`, `8.01:1` on Dark Surface) rather than **Dark Border Default** (`#334766`).
+
+**5.7.4** Dark-surface palette values (`5.7.1`–`5.7.2`) apply exclusively to digital screen themes (`D01`). Commercial print production (`E03`) remains strictly governed by Clauses `5.1.1` and `5.6.1`.
+
 ## 6. Conformance & Verification
 
 A digital interface, token file, publication, or print deliverable conforms to `B02` if and only if all of the following objective checks pass:
@@ -160,6 +195,7 @@ A digital interface, token file, publication, or print deliverable conforms to `
 | `B02-C3` | Semantic alerts and status indicators use the approved semantic palette (`5.3.1`), and error text uses `#A42332` rather than `#DE0029` (`5.3.2`). | `UI` & contrast inspection |
 | `B02-C4` | **Signal Red** (`#DE0029`) is restricted to approved mark, rule, and accent roles (`5.4.2`). | Visual & layout review |
 | `B02-C5` | All text (`4.5:1`) and large text / `UI` controls (`3.0:1`) satisfy `WCAG` 2.2 Level AA contrast (`5.5.1`), and status badges include non-color text or icon cues (`5.5.2`). | Accessibility contrast audit |
+| `B02-C6` | Dark-theme interfaces use only the `5.7.1`–`5.7.2` dark palette, pair **Brand Blue Dark** (`#66B2FF`), **Signal Red Dark** (`#FF4D6D`), and **Dark Text Muted** (`#A3B3C9`) per `5.7.3`, and satisfy `5.5.1` contrast across all dark surfaces. | Dark-theme token & contrast audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -171,6 +207,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.0` | `2026-11-28` | Minor | Added Section 5.7 (5.7.1–5.7.4) defining the calibrated digital dark-surface neutral, interactive, and semantic palettes plus dark-surface pairing rules for Brand Blue Dark (#66B2FF), Signal Red Dark (#FF4D6D), and Dark Text Muted (#A3B3C9) on dark surfaces and Deep Navy; extended 5.4.3 and added Check B02-C6. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Standardized interactive control boundaries and document strokes on **Text Muted** (`#5F6C7E`, `5.34:1` on white) in `5.2.1`, `5.2.2`, and `B02-C2`, retiring the separate **Border Strong** (`#64748B`) neutral entry from `5.2.1` and `5.6.1` while retaining all other `5.6.1` fixed `ISO` Coated v2 `CMYK` builds, and added `E05` to Sections 2.1, 3, and 5.2.1 per `REC-A04-016`. | Hary Irfantri |
 | `v1.3.0` | `2026-11-27` | Minor | Added `5.6.1` fixed `ISO` Coated v2 `CMYK` builds for the neutral scale and semantic palette, measured against the library color profile, and extended `B02-C1`, per `REC-A04-009` (`U-01`). | Hary Irfantri |
 | `v1.2.0` | `2026-11-27` | Minor | Added **Border Strong** (`#64748B`, `4.76:1` on white) for input and control boundaries (`5.2.1`, `5.2.2`), limited **Border Default** to decorative uses after it measured `1.48:1` against the `3.0:1` non-text minimum (`5.5.1`), corrected the `5.3.2` rationale (**Signal Red** meets `WCAG` AA; **Danger** is kept for semantic distinction), and extended `B02-C2`. | Hary Irfantri |

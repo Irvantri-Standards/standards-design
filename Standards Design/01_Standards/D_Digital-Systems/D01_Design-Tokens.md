@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D01` |
-| **Version** | `v1.0.4` |
+| **Version** | `v1.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-28` |
 | **Next Review** | `2027-05-05` |
@@ -70,11 +70,11 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 **5.1.3** Token names and values SHALL NOT contain internal project codenames (`A03 §5.4.2`, `C02 §5.3.3`) or unapproved status synonyms (`C02 §5.4.2`).
 
 ### 5.2 Value Fidelity, Units & Theme Architecture
-**5.2.1** Color token values SHALL match the exact uppercase `HEX` values (`#RRGGBB`) in `B02 §5.1.1`–`§5.3.1`. Error and danger text tokens SHALL reference `#A42332` rather than `#DE0029` (`B02 §5.3.2`).
+**5.2.1** Color token values SHALL match the exact uppercase `HEX` values (`#RRGGBB`) in `B02 §5.1.1`–`§5.3.1` and `§5.7.1`–`§5.7.2`. Error and danger text tokens SHALL reference `#A42332` on light surfaces (`B02 §5.3.2`) and `#FF8A96` on dark surfaces (`B02 §5.7.2`), never `#DE0029` or `#FF4D6D`.
 
 **5.2.2** Typography and spacing token values SHALL conform to `B03` and `B04`. Numeric unit formatting in token schemas and documentation SHALL follow `C04 §5.3.1`–`§5.3.4` (`16px` or `16 px` per syntax context).
 
-**5.2.3** Digital interfaces (`D01`–`D04`) SHALL use the approved light surface theme (`#FFFFFF` / `#F8FAFC`) as the default theme. Unapproved themes or dark-surface overrides SHALL NOT be introduced without `B02 §5.5.1` contrast verification.
+**5.2.3** Digital interfaces (`D01`–`D04`) SHALL use the approved light surface theme (`#FFFFFF` / `#F8FAFC`) as the default `:root` theme. Digital interfaces MAY enable the approved dark theme (`B02 §5.7`), emitted from `AST-D01-01` `themes.dark` via `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` (suppressed when `[data-theme="light"]` is explicitly set). Unapproved themes or ad-hoc dark-surface overrides SHALL NOT be introduced without `B02 §5.5.1` and `§5.7` contrast verification.
 
 ### 5.3 Design-to-Code Synchronization & Master Assets
 **5.3.1** Published token packages SHALL be generated from a single source-of-truth `JSON` token definition. Generated `CSS` or style files SHALL NOT be edited manually downstream without re-running token validation.
@@ -90,7 +90,7 @@ A token schema, stylesheet, or digital implementation conforms to `D01` if and o
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `D01-C1` | Tokens follow the three-tier hierarchy (`5.1.1`), use `--is-` kebab-case naming (`5.1.2`), and contain zero codenames or informal status labels (`5.1.3`). | Token & lint audit |
-| `D01-C2` | Color tokens match `B02` `#RRGGBB` values and use `#A42332` for danger/error text (`5.2.1`), typography/spacing/units match `B03`, `B04`, and `C04` (`5.2.2`), and default theme contrast is verified (`5.2.3`). | Schema & contrast audit |
+| `D01-C2` | Color tokens match `B02` `#RRGGBB` values and danger/error text rules (`5.2.1`), typography/spacing/units match `B03`, `B04`, and `C04` (`5.2.2`), and both default light and optional dark themes pass `B02` contrast verification (`5.2.3`). | Schema & contrast audit |
 | `D01-C3` | Token packages derive from a single `JSON` source without manual downstream drift (`5.3.1`), `MAJOR` governing updates trigger `Sync Required` (`5.3.2`), and master token files are registered as `AST-D01` (`5.3.3`). | Build & register audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
@@ -99,13 +99,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.0)` | `Approved` | Canonical single-source design token schema generating `CSS` custom properties |
-| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.0)` | `Approved` | `CSS` custom properties generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
+| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.1)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark`, `space.9`) generating `CSS` custom properties |
+| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.1)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, and `prefers-color-scheme: dark`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.0` | `2026-11-28` | Minor | Extended Clauses 5.2.1 and 5.2.3 and Check D01-C2 for the approved dark theme (B02 §5.7) emitted via [data-theme="dark"] and prefers-color-scheme: dark from AST-D01-01 themes.dark while retaining light as the default :root theme; added space.9 (36px) and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.1) in Section 7. | Hary Irfantri |
 | `v1.0.4` | `2026-11-28` | Errata | Registered `AST-D01-02` (generated `CSS` custom properties) in the `Governs` header and Section 7, renamed the library reference in Section 3 to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v1.0.3` | `2026-11-25` | Errata | Populated `Governs` header (`AST-D01-01` per `A01 §5.2.8`), updated `Library-Index.md` reference floor in Section 3 (`A01 §5.5.7`), and confirmed `D02 (v2.0.0)` and `D03 (v2.0.0)` alignment alongside `AST-D01-01` metadata sync per `REC-A04-005` (`F-03`, `F-07`). | Hary Irfantri |
 | `v1.0.2` | `2026-11-24` | Errata | Promoted `AST-D01-01` (`02_Assets/AST-D01-01_Design-Tokens.json`, pinned to `D01 (v1.0)`) from `Planned` to `Approved` in Section 7 and updated `Library-Index.md` reference floor per `A01 §5.5.5`. | Hary Irfantri |
