@@ -16,19 +16,37 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { pathToFileURL, fileURLToPath } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
-const GALLERY = path.join(REPO, "Standards Design/02_Assets/AST-D03-02_Component-Gallery.html");
+const ASSETS_DIR = path.join(REPO, "Standards Design/02_Assets");
+const GALLERY_FILE = "AST-D03-02_Component-Gallery.html";
 
 const { chromium } = await import("playwright");
 
-assert.ok(fs.existsSync(GALLERY), `Component Gallery not found: ${GALLERY}`);
-const url = pathToFileURL(GALLERY).href;
+assert.ok(fs.existsSync(path.join(ASSETS_DIR, GALLERY_FILE)), `Component Gallery not found in ${ASSETS_DIR}`);
+
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png" };
+const server = http.createServer((req, res) => {
+  const clean = path.basename((req.url || "/").split("?")[0]);
+  const full = path.join(ASSETS_DIR, clean);
+  if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+    res.writeHead(404);
+    res.end("Not found");
+    return;
+  }
+  res.writeHead(200, { "Content-Type": MIME[path.extname(clean)] || "application/octet-stream" });
+  fs.createReadStream(full).pipe(res);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const { port } = server.address();
+const origin = `http://127.0.0.1:${port}`;
+const url = `${origin}/${GALLERY_FILE}`;
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -40,7 +58,7 @@ try {
   const consoleErrors = [];
   page.on("request", (req) => {
     const u = req.url();
-    if (!u.startsWith("file:") && !u.startsWith("data:") && !u.startsWith("blob:")) {
+    if (!u.startsWith(origin) && !u.startsWith("data:") && !u.startsWith("blob:")) {
       networkRequests.push(u);
     }
   });
@@ -142,4 +160,5 @@ try {
   throw err;
 } finally {
   await browser.close();
+  server.close();
 }
