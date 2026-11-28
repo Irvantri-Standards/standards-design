@@ -3,10 +3,10 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E05` |
-| **Version** | `v2.0.0` |
+| **Version** | `v2.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-28` |
-| **Next Review** | `2027-05-28` |
+| **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |
@@ -238,7 +238,7 @@ Raw `HTML` in the body SHALL render as literal text.
 ### 5.9 Page Furniture & PDF Structure
 **5.9.1** The running header MAY display the current Heading 1 text at `8 pt` in **Text Muted** within the `E01 §5.2` header region.
 
-**5.9.2** Digital and press `PDF` exports SHALL contain bookmarks for Headings 1–3 and appendices. They SHALL set the document title and author properties from the cover title and Owner fields and the language to `en-US` (`C01 §5.6.1`). Where the browser does not write these, `tools/pdf_finish.py` SHALL add them to the digital `PDF` before distribution; `tools/press_export.py` sets them on the press file.
+**5.9.2** Digital and press `PDF` exports SHALL contain bookmarks for Headings 1–3 and appendices. They SHALL set the document title and author properties from the cover title and Owner fields and the language to `en-US` (`C01 §5.6.1`). Where the browser print dialog does not write these, the author SHALL finish the digital `PDF` before distribution using either the `HTML` Authoring Master's built-in **Finish digital PDF** control (offline in the browser) or `tools/pdf_finish.py`; `tools/press_export.py` sets them on the press file.
 
 **5.9.3** An `HTML` Authoring Master SHALL list every active Export Block in an Accessible Rich Internet Applications (`ARIA`) Live Region (`D04 §5.3.2`), each naming the element and the fix (`E01 §5.5.5`).
 
@@ -268,6 +268,7 @@ None. `TPL-E01-06` renders its body to this standard and is registered under `E0
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.0` | `2026-11-28` | Minor | Updated Clause 5.9.2 to allow authors to finish digital PDF exports offline in the browser via the HTML Authoring Master's built-in Finish digital PDF control (alongside tools/pdf_finish.py), closing REC-A04-017 observation U-01; aligned Next Review to Series E Wave 5 (2027-05-23) per A01 §5.6.2 and REC-A04-020. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Aligned document strokes, markers, rules, and diagram node outlines (`5.2.4`, `5.3.2`, `5.3.4`, `5.4.7`, `5.5.7`, `5.6.4`) to **Text Muted** (`B02 v2.0.0 §5.2.2`), renamed the Section 3 library reference to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |
 | `v1.0.0` | `2026-11-28` | Major | Initial approved release. Set `{landscape}` tables to rotate on a portrait page (`5.4.8`), raster figures to digital-only with a press Export Block (`5.6.2`), dropped `{wide}` figures and added `Figure:` caption lines (`5.6.3`, Table 1), named `tools/pdf_finish.py` for bookmarks and document properties (`5.9.2`), and fixed callout and list text at the body size (`5.1.2`). Pre-Release Gate `REC-A04-015`. | Hary Irfantri |
 | `v0.1.0` | `2026-11-28` | Pre-Release | Initial draft establishing the body element catalogue, Markdown syntax, paste conversion, text, heading, list, table, code, quotation, callout, block, figure, diagram, reference, document-part, and `PDF` structure rules for formal documents rendered by `HTML` Authoring Masters. | Hary Irfantri |

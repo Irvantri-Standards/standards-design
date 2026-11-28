@@ -6,7 +6,7 @@
 | **Version** | `v1.1.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-25` |
-| **Next Review** | `2027-05-20` |
+| **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |

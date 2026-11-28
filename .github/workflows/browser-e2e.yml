@@ -54,7 +54,42 @@ jobs:
       - name: Verify TPL-E01-06 Formal Document Master in Chromium
         run: |
           set -o pipefail
-          node tools/e2e/verify_document_master.mjs --export-pdf /tmp/tpl-e01-06-digital.pdf 2>&1 | tee /tmp/e2e-master.log
+          node tools/e2e/verify_document_master.mjs \
+            --export-pdf /tmp/tpl-e01-06-digital.pdf \
+            --finished-pdf /tmp/tpl-e01-06-finished.pdf 2>&1 | tee /tmp/e2e-master.log
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Preflight browser-finished digital PDF (E05 §5.9.2, E01-C4)
+        run: |
+          pip install -r tools/requirements.txt
+          python3 - <<'PY' 2>&1 | tee -a /tmp/e2e-master.log
+          import sys
+          from pathlib import Path
+          from pypdf import PdfReader
+          sys.path.insert(0, "tools")
+          import library_checks as lc
+
+          pdf = Path("/tmp/tpl-e01-06-finished.pdf")
+          r = PdfReader(str(pdf))
+          root = r.trailer["/Root"]
+          meta = r.metadata or {}
+          assert meta.get("/Title"), f"Missing /Title: {meta}"
+          assert meta.get("/Author"), f"Missing /Author: {meta}"
+          assert str(root.get("/Lang")) == "en-US", f"Unexpected /Lang: {root.get('/Lang')}"
+          vp = root.get("/ViewerPreferences")
+          assert vp and bool(vp.get("/DisplayDocTitle")) is True, f"Missing DisplayDocTitle: {vp}"
+          assert len(r.outline) >= 5, f"Expected >= 5 top-level/nested bookmarks, got {len(r.outline)}"
+
+          rep = lc.Report([])
+          pal = lc.load_palette()
+          lc.pdf_checks(rep, pal, [(pdf, False)])
+          fails = [f for c in rep.checks for f in c["findings"] if f["status"] == "fail"]
+          assert not fails, f"Digital PDF preflight failed: {fails}"
+          print(f"PASS pypdf preflight: {len(r.pages)} pages, title={meta['/Title']!r}, author={meta['/Author']!r}, lang={root['/Lang']!r}, outline_entries={len(r.outline)}, 0 preflight findings")
+          PY
 
       - name: Publish E2E summary
         if: always()

@@ -11,8 +11,9 @@ setup: ## Create .venv and install Python tooling dependencies
 	$(VENV)/bin/pip install --upgrade pip
 	$(VENV)/bin/pip install -r tools/requirements.txt
 
-test: ## Run all Python unit tests
+test: ## Run all Python and Node unit tests
 	$(PY) -m unittest discover -s tools/tests -v
+	node tools/tests/test_pdf_finish.mjs
 
 check: test build-check ## Run unit tests, drift guards, and all 15 library checks
 	$(PY) tools/library_checks.py --report-dir check-report
@@ -26,6 +27,7 @@ build-check: ## Verify all generated artifacts are drift-free
 	$(PY) tools/build_tokens_css.py --check
 	$(PY) tools/build_document_master.py --check
 	$(PY) tools/build_readme.py --check
+	$(PY) tools/sync_pub01.py --check
 
 build-dist: ## Build @irvantri/design-system (CSS, TypeScript, Tailwind v3/v4) in dist/
 	$(PY) tools/build_tokens_exports.py --out-dir dist
