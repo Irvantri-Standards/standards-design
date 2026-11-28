@@ -70,8 +70,11 @@ try {
 
   await page.addInitScript(() => {
     window.__printCalls = 0;
+    window.__pressDuringLastPrint = false;
     window.print = () => {
       window.__printCalls += 1;
+      window.__pressDuringLastPrint = document.documentElement.classList.contains("press");
+      window.dispatchEvent(new Event("afterprint"));
     };
   });
 
@@ -121,41 +124,49 @@ try {
   await page.uncheck("#waiver");
   console.log("PASS 3/5: Watermark and waiver toggles verified");
 
-  // 4. Clean Approved cover triggers Export A4 PDF (window.print)
+  // 4. Clean Approved cover passes preflight and triggers Export A4 PDF (window.print)
   await page.selectOption("#f-status", "Approved");
   const fieldValues = {
+    "#f-category": "Policy",
     "#f-title": "Architecture Governance Guide",
     "#f-subtitle": "Formal operational specifications for internal platforms",
-    "#f-code": "ARC-001",
+    "#f-identifier": "ARC-001",
     "#f-version": "v1.0.0",
-    "#f-date": "2026-11-28",
+    "#f-issueDate": "2026-11-28",
+    "#f-year": "2026",
     "#f-owner": "Hary Irfantri",
     "#f-approver": "Hary Irfantri",
   };
   for (const [sel, val] of Object.entries(fieldValues)) {
-    if (await page.locator(sel).count()) {
-      await page.fill(sel, val);
-    }
+    await page.fill(sel, val);
   }
   const beforePrint = await page.evaluate(() => window.__printCalls);
   await page.click("#export");
-  const afterDigital = await page.evaluate(() => window.__printCalls);
-  // If any preflight dialog opened (e.g. due to template-specific field IDs), export anyway still triggers print cleanly
-  if (afterDigital === beforePrint && (await page.locator("#exportDlg[open]").count())) {
-    await page.click("#exAnyway");
-  }
-  assert.ok((await page.evaluate(() => window.__printCalls)) > beforePrint, "Export A4 PDF must invoke window.print()");
-  console.log("PASS 4/5: Digital A4 PDF export trigger verified");
+  const digitalPrint = await page.evaluate(() => ({
+    calls: window.__printCalls,
+    pressDuring: window.__pressDuringLastPrint,
+    dlgOpen: document.querySelector("#exportDlg").open,
+  }));
+  assert.equal(digitalPrint.dlgOpen, false, "Clean Approved cover must pass preflight without opening #exportDlg");
+  assert.equal(digitalPrint.calls, beforePrint + 1, "Export A4 PDF must invoke window.print()");
+  assert.equal(digitalPrint.pressDuring, false, "Digital A4 export must not enable press bleed mode");
+  console.log("PASS 4/5: Digital A4 PDF preflight and export trigger verified");
 
   // 5. Press export trigger & zero page errors
   const beforePress = await page.evaluate(() => window.__printCalls);
   await page.click("#pressExport");
-  if ((await page.evaluate(() => window.__printCalls)) === beforePress && (await page.locator("#exportDlg[open]").count())) {
-    await page.click("#exAnyway");
-  }
-  assert.ok((await page.evaluate(() => window.__printCalls)) > beforePress, "Export press PDF must invoke window.print()");
+  const pressPrint = await page.evaluate(() => ({
+    calls: window.__printCalls,
+    pressDuring: window.__pressDuringLastPrint,
+    pressCleaned: !document.documentElement.classList.contains("press"),
+    dlgOpen: document.querySelector("#exportDlg").open,
+  }));
+  assert.equal(pressPrint.dlgOpen, false, "Clean Approved cover must pass press preflight without opening #exportDlg");
+  assert.equal(pressPrint.calls, beforePress + 1, "Export press PDF must invoke window.print()");
+  assert.equal(pressPrint.pressDuring, true, "Export press PDF must enable press-bleed class during print");
+  assert.equal(pressPrint.pressCleaned, true, "Export press PDF must clean up press-bleed class on afterprint");
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
-  console.log("PASS 5/5: Press PDF export trigger and zero page errors verified");
+  console.log("PASS 5/5: Press PDF export trigger, bleed lifecycle, and zero page errors verified");
 } catch (err) {
   console.log(`::error::${String(err.message || err).replace(/\n/g, " | ")}`);
   throw err;
