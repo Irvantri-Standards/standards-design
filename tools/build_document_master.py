@@ -64,6 +64,7 @@ def build() -> str:
         "SYMBOL": inline_svg(LIB / "02_Assets/AST-B01-01_Primary-Symbol.svg", "Irvantri Standards"),
         "LOCKUP": inline_svg(LIB / "02_Assets/AST-B01-03_Parent-Lockup.svg", "Irvantri Standards"),
         "DIAGRAM": (SRC / "authoring-flow.svg").read_text(encoding="utf-8").strip(),
+        "PDF_FINISH_JS": (SRC / "pdf-finish.js").read_text(encoding="utf-8"),
         "APP_JS": (SRC / "app.js").read_text(encoding="utf-8"),
     }
     for k, rel in SCRIPTS.items():

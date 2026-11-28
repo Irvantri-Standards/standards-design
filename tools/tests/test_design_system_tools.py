@@ -104,6 +104,34 @@ class UndefinedCssVarTests(unittest.TestCase):
                 lc.REPO, lc.LIB = orig_repo, orig_lib
             self.assertIn("token-css.undefined-var:02_Assets/AST-D03-01_Component-Kit.css:--is-does-not-exist", ids)
 
+    def test_catches_pub01_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            lib = repo / "Standards Design"
+            (lib / "02_Assets").mkdir(parents=True)
+            (lib / "04_Publications").mkdir(parents=True)
+            src_json = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
+            src_css = LIB / "02_Assets/AST-D01-02_Design-Tokens.css"
+            (lib / "02_Assets/AST-D01-01_Design-Tokens.json").write_bytes(src_json.read_bytes())
+            (lib / "02_Assets/AST-D01-02_Design-Tokens.css").write_bytes(src_css.read_bytes())
+            (lib / "04_Publications/PUB-01_Brand-and-Design-System-Guide.html").write_text(
+                "<script>\n"
+                '  const GENERATED_CSS = "stale";\n'
+                '  const GENERATED_JSON = "{}";\n'
+                "  downloadFile('AST-D01-01_Design-Tokens.css', GENERATED_CSS, 'text/css');\n"
+                "</script>\n",
+                encoding="utf-8",
+            )
+            orig_repo, orig_lib = lc.REPO, lc.LIB
+            try:
+                lc.REPO, lc.LIB = repo, lib
+                rep = lc.Report([])
+                lc.check_token_css(rep)
+                ids = {f["id"] for f in rep.checks[0]["findings"]}
+            finally:
+                lc.REPO, lc.LIB = orig_repo, orig_lib
+            self.assertIn("token-css.pub01-drift:PUB-01", ids)
+
 
 if __name__ == "__main__":
     unittest.main()

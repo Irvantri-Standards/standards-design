@@ -828,14 +828,78 @@
     window.addEventListener('afterprint', done);
     fn();
   }
+  function collectOutline() {
+    const out = [];
+    const seen = new Set();
+    document.querySelectorAll('#stage .pagedjs_page').forEach(pg => {
+      const pgNum = Number(pg.dataset.pageNumber);
+      if (!pgNum) return;
+      pg.querySelectorAll('.pagedjs_area h1, .pagedjs_area h2, .pagedjs_area h3').forEach(h => {
+        if (h.hasAttribute('data-split-from') || h.closest('.toc, .lot, .dist')) return;
+        const key = h.dataset.id || h.id || `${h.tagName}:${h.textContent.trim()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const title = h.textContent.replace(/\s+/g, ' ').trim();
+        if (!title) return;
+        out.push({ level: Number(h.tagName[1]), title, pageIndex: pgNum - 1 });
+      });
+    });
+    return out;
+  }
   async function exportDigital() {
     FIELDS.forEach(id => touched.add(id)); showFieldErrors(true);
     if (pressView) togglePressView(false);
     await settle();
     const list = showIssues(false);
     if (list.length) return blockExport(list);
-    setStatus('In the print dialog, choose Save as PDF and set margins to None. Before sending the PDF, the Owner runs tools/pdf_finish.py on it to set its title, author and language (E05 §5.9.2).');
+    setStatus('In the print dialog, choose Save as PDF and set margins to None. Then press Finish digital PDF and pick that file to add bookmarks, title, author and language (E05 §5.9.2).');
     withTitle(() => window.print());
+  }
+  async function requestFinishDigitalPdf() {
+    FIELDS.forEach(id => touched.add(id)); showFieldErrors(true);
+    if (pressView) togglePressView(false);
+    await settle();
+    const list = showIssues(false);
+    if (list.length) return blockExport(list);
+    $('f-finish-pdf').click();
+  }
+  async function finishDigitalPdf(file) {
+    if (!file) return;
+    FIELDS.forEach(id => touched.add(id)); showFieldErrors(true);
+    if (pressView) togglePressView(false);
+    await settle();
+    const list = showIssues(false);
+    if (list.length) return blockExport(list);
+    try {
+      const f = collect().fields;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const expectedPages = document.querySelectorAll('#stage .pagedjs_page').length;
+      const outline = collectOutline();
+      const res = await window.PdfFinish.finishPdf(bytes, {
+        title: f['f-title'].trim(),
+        author: f['f-owner'].trim(),
+        lang: 'en-US',
+        outline,
+        expectedPages,
+      });
+      const base = `${f['f-identifier'].trim()} ${f['f-title'].trim()} ${f['f-version'].trim()}`
+        .trim().replace(/[<>:"/\\|?*]+/g, '-').replace(/\s+/g, ' ');
+      const filename = `${base || 'Document'}.pdf`;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([res.bytes], { type: 'application/pdf' }));
+      a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const msg = `Finished digital PDF saved as ${filename}: ${res.pages} pages, ${res.bookmarks} bookmarks, title, author and en-US language set (E05 §5.9.2).`;
+      setStatus(msg);
+      announce(msg);
+      return res;
+    } catch (err) {
+      const msg = `PDF finish stopped: ${err && err.message ? err.message : String(err)}`;
+      setStatus(msg);
+      announce(msg);
+      return null;
+    }
   }
   async function exportPress() {
     FIELDS.forEach(id => touched.add(id)); showFieldErrors(true);
@@ -1010,6 +1074,12 @@
   });
   $('btn-save').addEventListener('click', saveFilledCopy);
   $('btn-pdf').addEventListener('click', exportDigital);
+  $('btn-finish-pdf').addEventListener('click', requestFinishDigitalPdf);
+  $('f-finish-pdf').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (file) await finishDigitalPdf(file);
+  });
   $('btn-press').addEventListener('click', exportPress);
   $('btn-press-preview').addEventListener('click', () => togglePressView());
   window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -1052,6 +1122,6 @@
     $('btn-restore').addEventListener('click', () => { apply(saved.state); $('restore').hidden = true; dirty = true; preview(); announce('Unsaved work restored.'); });
     $('btn-discard').addEventListener('click', () => { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } $('restore').hidden = true; announce('Unsaved work discarded.'); });
   }
-  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, exportPress, togglePressView, saveFilledCopy, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
+  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
   document.fonts.ready.then(preview);
 })();

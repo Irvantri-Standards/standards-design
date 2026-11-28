@@ -18,6 +18,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
@@ -28,6 +29,8 @@ const MASTER = path.join(REPO, "Standards Design/03_Templates/TPL-E01-06_Formal-
 const args = process.argv.slice(2);
 const pdfIdx = args.indexOf("--export-pdf");
 const exportPdfPath = pdfIdx >= 0 ? path.resolve(args[pdfIdx + 1]) : null;
+const finIdx = args.indexOf("--finished-pdf");
+const finishedPdfPath = finIdx >= 0 ? path.resolve(args[finIdx + 1]) : null;
 
 const { chromium } = await import("playwright");
 
@@ -35,7 +38,7 @@ assert.ok(fs.existsSync(MASTER), `Template not found: ${MASTER}`);
 const url = pathToFileURL(MASTER).href;
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
 const page = await context.newPage();
 
 const networkRequests = [];
@@ -78,7 +81,7 @@ assert.match(initial.date, /^\d{4}-\d{2}-\d{2}$/, "Issue date must be ISO 8601")
 assert.ok(initial.history.includes("v0.1.0") && initial.history.includes("Pre-Release"), "Initial Revision History must have v0.1.0 Pre-Release row");
 assert.equal(initial.guideOpen, true, "Guide panel must open by default");
 assert.equal(initial.title, "", "Blank document must have an empty title");
-console.log("PASS 1/7: Opening blank Draft state verified");
+console.log("PASS 1/8: Opening blank Draft state verified");
 
 // 2. Replace confirmation only appears when dirty, and Keep preserves edits
 await page.fill("#f-title", "Temporary Unsaved Draft");
@@ -87,7 +90,7 @@ await page.waitForSelector("#start-confirm:not([hidden])");
 await page.click("#btn-start-no");
 assert.equal(await page.isHidden("#start-confirm"), true, "Confirmation should hide after Keep");
 assert.equal(await page.inputValue("#f-title"), "Temporary Unsaved Draft", "Keep must preserve edits");
-console.log("PASS 2/7: Replace-document confirmation verified");
+console.log("PASS 2/8: Replace-document confirmation verified");
 
 // 3. Load sample document via confirmation and wait for full layout + showIssues()
 const seqBeforeSample = await readySeq();
@@ -97,13 +100,16 @@ await page.click("#btn-start-yes");
 await waitRenderAfter(seqBeforeSample);
 const sampleInfo = await page.evaluate(() => ({
   title: document.querySelector("#f-title").value,
+  owner: document.querySelector("#f-owner").value,
   pages: document.querySelectorAll("#stage .pagedjs_page").length,
   issuesCount: document.querySelector("#issues-n").textContent.trim(),
+  outline: window.__tpl.collectOutline(),
 }));
 assert.ok(sampleInfo.title.length > 0, "Sample title must populate");
 assert.ok(sampleInfo.pages >= 10, `Expected multi-page sample render, got ${sampleInfo.pages}`);
 assert.equal(sampleInfo.issuesCount, "", `Sample should have zero export checks, got: ${sampleInfo.issuesCount}`);
-console.log(`PASS 3/7: Sample loaded cleanly (${sampleInfo.pages} pages, 0 export checks)`);
+assert.ok(sampleInfo.outline.length >= 5, `Expected multi-entry outline from sample, got ${sampleInfo.outline.length}`);
+console.log(`PASS 3/8: Sample loaded cleanly (${sampleInfo.pages} pages, ${sampleInfo.outline.length} outline headings, 0 export checks)`);
 
 // 4. Press preview toggle
 await page.click("#btn-press-preview");
@@ -112,20 +118,37 @@ const pressSheets = await page.locator("#stage .press-sheet").count();
 assert.equal(pressSheets, sampleInfo.pages, "Press preview must render one press sheet per page");
 await page.click("#btn-press-preview");
 await page.waitForFunction(() => document.querySelector("#btn-press-preview").getAttribute("aria-pressed") === "false", null, { timeout: 15000 });
-console.log(`PASS 4/7: Press preview toggled cleanly (${pressSheets} sheets)`);
+console.log(`PASS 4/8: Press preview toggled cleanly (${pressSheets} sheets)`);
 
 // 5. Export A4 PDF succeeds on clean sample and triggers window.print()
 await page.click("#btn-pdf");
 await page.waitForFunction(() => window.__printCalls >= 1, null, { timeout: 45000 });
-if (exportPdfPath) {
-  await page.emulateMedia({ media: "print" });
-  await page.pdf({ path: exportPdfPath, preferCSSPageSize: true, printBackground: true });
-  await page.emulateMedia({ media: "screen" });
-  assert.ok(fs.statSync(exportPdfPath).size > 10000, "Exported PDF should be non-trivial");
-}
-console.log("PASS 5/7: Export A4 PDF succeeded");
+const rawPdfPath = exportPdfPath || path.join(os.tmpdir(), `tpl-e01-06-raw-${Date.now()}.pdf`);
+await page.emulateMedia({ media: "print" });
+await page.pdf({ path: rawPdfPath, preferCSSPageSize: true, printBackground: true });
+await page.emulateMedia({ media: "screen" });
+const rawSize = fs.statSync(rawPdfPath).size;
+assert.ok(rawSize > 10000, "Exported PDF should be non-trivial");
+console.log(`PASS 5/8: Export A4 PDF succeeded (${rawSize} bytes)`);
 
-// 6. Export Blocks stop export, announce via ARIA Live Region (30ms delay after settle), and Go to selects body text
+// 6. Finish digital PDF directly in the browser (E05 §5.9.2, no Python required)
+const downloadPromise = page.waitForEvent("download", { timeout: 30000 });
+await page.setInputFiles("#f-finish-pdf", rawPdfPath);
+const download = await downloadPromise;
+const targetFinished = finishedPdfPath || path.join(os.tmpdir(), `tpl-e01-06-finished-${Date.now()}.pdf`);
+await download.saveAs(targetFinished);
+await page.waitForFunction(() => /Finished digital PDF saved/i.test(document.querySelector("#live").textContent), null, { timeout: 15000 });
+const finBytes = fs.readFileSync(targetFinished);
+assert.ok(finBytes.length > rawSize, "Finished PDF must append incremental update bytes");
+const finTail = finBytes.subarray(rawSize).toString("latin1");
+assert.ok(finTail.includes("/Lang (en-US)"), "Finished PDF must declare /Lang (en-US)");
+assert.ok(finTail.includes("/DisplayDocTitle true"), "Finished PDF must declare DisplayDocTitle");
+assert.ok(finTail.includes("/Type /Outlines"), "Finished PDF must contain /Outlines");
+if (!exportPdfPath) fs.unlinkSync(rawPdfPath);
+if (!finishedPdfPath) fs.unlinkSync(targetFinished);
+console.log(`PASS 6/8: In-browser Finish digital PDF succeeded (${finBytes.length} bytes, ${sampleInfo.outline.length} bookmarks, ${download.suggestedFilename()})`);
+
+// 7. Export Blocks stop export, announce via ARIA Live Region (30ms delay after settle), and Go to selects body text
 const priorPrints = await page.evaluate(() => window.__printCalls);
 const seqBeforeBreak = await readySeq();
 await page.fill("#f-body", "# Broken Chapter\n\nMissing footnote[^99] and broken ref [Table](#tbl-missing).\n");
@@ -146,11 +169,11 @@ const selLen = await page.evaluate(() => {
   return ta.selectionEnd - ta.selectionStart;
 });
 assert.ok(selLen > 0, "Go to button must select the offending text in #f-body");
-console.log(`PASS 6/7: Export Blocks (${blockInfo.issuesN}), Live Region, and Go to selection verified`);
+console.log(`PASS 7/8: Export Blocks (${blockInfo.issuesN}), Live Region, and Go to selection verified`);
 
-// 7. Zero network requests and zero page errors across entire run
+// 8. Zero network requests and zero page errors across entire run
 assert.deepEqual(networkRequests, [], `Unexpected external network requests: ${networkRequests.join(", ")}`);
 assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
-console.log("PASS 7/7: Zero external network requests and zero page errors");
+console.log("PASS 8/8: Zero external network requests and zero page errors");
 
 await browser.close();

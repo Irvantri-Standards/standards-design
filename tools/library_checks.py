@@ -923,6 +923,19 @@ def check_token_css(rep: Report):
         if raw_hex:
             rep.fail(c, "token-css.kit-raw-hex:AST-D03-01",
                      f"AST-D03-01 contains raw hexadecimal color(s): {raw_hex[:5]} (D01 §5.3.1).")
+    pub01_path = LIB / "04_Publications/PUB-01_Brand-and-Design-System-Guide.html"
+    if pub01_path.exists() and css_path.exists() and (LIB / "02_Assets/AST-D01-01_Design-Tokens.json").exists():
+        import sync_pub01
+        pub_same, pub_diff = sync_pub01.check_drift(
+            pub01_path,
+            LIB / "02_Assets/AST-D01-01_Design-Tokens.json",
+            css_path,
+        )
+        rep.measure(c, file=lib_rel(pub01_path), pub01_tokens_in_sync=pub_same)
+        if not pub_same:
+            rep.fail(c, "token-css.pub01-drift:PUB-01",
+                     "PUB-01 embedded tokens or CSS download filename differ from AST-D01-01/02; run `python3 tools/sync_pub01.py`.",
+                     diff=pub_diff[:500])
     # Every var(--is-...) used in kit, gallery, and HTML templates must resolve to AST-D01-02 or a local declaration
     if defined_vars:
         consumers = [p for p in [kit_path, LIB / "02_Assets/AST-D03-02_Component-Gallery.html"] if p.exists()]
@@ -940,7 +953,7 @@ def check_token_css(rep: Report):
             for v in undefined:
                 rep.fail(c, f"token-css.undefined-var:{lib_rel(p)}:{v}",
                          f"`{lib_rel(p)}` uses `var({v})`, which is not declared in AST-D01-02 or locally (D01 §5.3.1).")
-        c["summary"] = f"AST-D01-02 drift-free; AST-D03-01 hex-free; {checked_refs} --is-* references resolved across {len(consumers)} files"
+        c["summary"] = f"AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; {checked_refs} --is-* references resolved across {len(consumers)} files"
     else:
         c["summary"] = "AST-D01-02 missing; AST-D03-01 verified hex-free"
 

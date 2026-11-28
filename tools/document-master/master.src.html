@@ -6,15 +6,16 @@
 <title>TPL-E01-06 — Formal Document Master | Irvantri Standards</title>
 <!--
   Controlled Artifact: TPL-E01-06 (03_Templates/TPL-E01-06_Formal-Document-Master.html)
-  Governing Standard:  E01 (v2.6.1) — Formal Document Layout (HTML Authoring Master Profile, §5.5)
-  Body Elements:       E05 (v2.0.0) — Document Body Elements
+  Governing Standard:  E01 (v2.6.2) — Formal Document Layout (HTML Authoring Master Profile, §5.5)
+  Body Elements:       E05 (v2.1.0) — Document Body Elements
   Aligned Standards:   A01 (v2.0.0), A02 (v2.0.0), A03 (v1.1.1), A04 (v1.2.1),
                        B01 (v2.1.1), B02 (v2.0.0), B03 (v2.0.0), B04 (v1.2.0), B05 (v1.2.0),
                        C01 (v1.1.2), C02 (v1.2.0), C04 (v1.0.2), D01 (v1.0.4), D03 (v2.0.1),
                        D04 (v1.2.1), E02 (v1.1.1), E03 (v1.1.1)
-  Editions:            Digital: "Export A4 PDF" (E01 §5.4), then tools/pdf_finish.py for bookmarks
-                       and document properties (E05 §5.9.2). Print: "Export press PDF", then
-                       tools/press_export.py for PDF/X-4 (E01 §5.3.4, E03 §5.4.1).
+  Editions:            Digital: "Export A4 PDF" (E01 §5.4), then "Finish digital PDF" (or
+                       tools/pdf_finish.py) for bookmarks and document properties (E05 §5.9.2).
+                       Print: "Export press PDF", then tools/press_export.py for PDF/X-4
+                       (E01 §5.3.4, E03 §5.4.1).
   Master Assets:       AST-B01-03 (B01 v2.0), AST-D01-01 (D01 v1.0)
   Dependencies:        06_Dependencies/Fonts/ (SIL OFL-1.1) and 06_Dependencies/Scripts/ (MIT),
                        embedded byte-identical (Dependencies-Manifest.md v2.1.1)
@@ -202,7 +203,7 @@ html.press-view .pagedjs_pages { gap: 6mm; }
           <li><b>Write the body.</b> Type Markdown in Body, or paste from Word or Google Docs. Use the insert buttons or the Markdown cheat sheet below the body.</li>
           <li><b>Fix the export checks.</b> Each item under Export checks says what to change. Press its Go to button to jump there.</li>
           <li><b>Save your work.</b> Press Save filled copy. To keep editing later, open the saved file in a browser.</li>
-          <li><b>Export.</b> Press Export A4 PDF for screen, email and office printing, and save it as a PDF in the print dialog. Use Export press PDF only for an Approved document that goes to a commercial printer.</li>
+          <li><b>Export.</b> Press Export A4 PDF for screen, email and office printing, save it as a PDF in the print dialog, then press Finish digital PDF and pick that file to add bookmarks, title, author and language. Use Export press PDF only for an Approved document that goes to a commercial printer.</li>
         </ol>
         <div class="row">
           <button type="button" class="btn" id="btn-blank">Start blank document</button>
@@ -346,6 +347,8 @@ Term
     <div class="actions">
       <button type="button" class="btn" id="btn-save">Save filled copy</button>
       <button type="button" class="btn primary" id="btn-pdf">Export A4 PDF</button>
+      <button type="button" class="btn" id="btn-finish-pdf">Finish digital PDF</button>
+      <input type="file" id="f-finish-pdf" accept="application/pdf,.pdf" hidden>
       <button type="button" class="btn" id="btn-press-preview" aria-pressed="false">Press preview</button>
       <button type="button" class="btn" id="btn-press">Export press PDF</button>
     </div>
@@ -743,6 +746,7 @@ Filled Copy
 <script src="data:text/javascript;base64,{{JS_GFM}}" data-dependency="06_Dependencies/Scripts/turndown-plugin-gfm/turndown-plugin-gfm.js"></script>
 <script src="data:text/javascript;base64,{{JS_PAGED}}" data-dependency="06_Dependencies/Scripts/Paged.js/paged.js"></script>
 <script>
+{{PDF_FINISH_JS}}
 {{APP_JS}}
 </script>
 </body>

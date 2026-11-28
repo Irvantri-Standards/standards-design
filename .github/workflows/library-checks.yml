@@ -29,7 +29,9 @@ jobs:
         run: pip install -r tools/requirements.txt
 
       - name: Test tools
-        run: python3 -m unittest discover -s tools/tests -v
+        run: |
+          python3 -m unittest discover -s tools/tests -v
+          node tools/tests/test_pdf_finish.mjs
 
       - name: Run library checks
         run: python3 tools/library_checks.py --report-dir check-report
