@@ -49,6 +49,68 @@ def cover_fields(reader: PdfReader) -> dict:
     return out
 
 
+def _normalize_title(raw: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFKC", raw or "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+FRONT_SKIP = {"Contents", "List of Tables", "List of Figures", "Distribution List"}
+
+
+def display_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
+    """Extract (level, text, page_index) for H1-H3 and appendices from Noto Sans Display headings (E05 §5.2.2, §5.9.2)."""
+    entries: list[tuple[int, str, int]] = []
+    for idx, page in enumerate(reader.pages[1:], start=1):
+        runs: list[tuple[int, float, float, str]] = []
+
+        def visitor(text, cm, tm, font_dict, font_size):
+            if not text or not text.strip():
+                return
+            basefont = str((font_dict or {}).get("/BaseFont", ""))
+            if "NotoSansDisplay" not in basefont:
+                return
+            sy_cm = abs(cm[3]) if cm and len(cm) >= 4 and cm[3] else 1.0
+            sy_tm = abs(tm[3]) if tm and len(tm) >= 4 and tm[3] else 1.0
+            pt = sy_cm * sy_tm * float(font_size or 0.0)
+            y_pt = (cm[5] if cm and len(cm) >= 6 else 0.0) + (cm[3] if cm and len(cm) >= 4 else 1.0) * (tm[5] if tm and len(tm) >= 6 else 0.0)
+            if "ExtraBold" in basefont or pt >= 18.0:
+                lvl = 1
+            elif pt >= 13.7:
+                lvl = 2
+            elif pt >= 10.5:
+                lvl = 3
+            else:
+                return
+            runs.append((lvl, y_pt, pt, text))
+
+        page.extract_text(visitor_text=visitor)
+        # Group consecutive runs of the same heading level on adjacent lines
+        grouped: list[tuple[int, float, float, str]] = []
+        for lvl, y_pt, pt, txt in runs:
+            if grouped and grouped[-1][0] == lvl and abs(y_pt - grouped[-1][1]) <= max(6.0, pt * 1.6):
+                prev_lvl, _prev_y, prev_pt, prev_txt = grouped[-1]
+                sep = "" if (prev_txt.endswith(" ") or txt.startswith(" ") or abs(y_pt - _prev_y) < 1.5) else " "
+                grouped[-1] = (prev_lvl, y_pt, prev_pt, prev_txt + sep + txt)
+            else:
+                grouped.append((lvl, y_pt, pt, txt))
+        for lvl, _y, _pt, raw_title in grouped:
+            title = _normalize_title(raw_title)
+            if not title or title in FRONT_SKIP:
+                continue
+            # Refine level from explicit E05 heading numbering when present
+            if re.match(r"^(?:\d+|[A-Z])\.\d+\.\d+\s+", title):
+                lvl = 3
+            elif re.match(r"^(?:\d+|[A-Z])\.\d+\s+", title):
+                lvl = 2
+            elif re.match(r"^(?:\d+\s+|Appendix\s+[A-Z]\b|Glossary$|References$|Revision History$)", title):
+                lvl = 1
+            if entries and entries[-1][0] == lvl and entries[-1][1] == title:
+                continue
+            entries.append((lvl, title, idx))
+    return entries
+
+
 def contents_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
     """(level, text, page index) from the Contents page entries (number, title, printed page)."""
     import unicodedata
@@ -74,10 +136,50 @@ def contents_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
     return entries
 
 
+def extract_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
+    """Extract H1-H3 and appendix bookmarks, preferring rendered Noto Sans Display headings with Contents fallback."""
+    disp = display_outline(reader)
+    if disp:
+        return disp
+    return contents_outline(reader)
+
+
+def count_outline(outline) -> int:
+    """Count total bookmark items recursively in a pypdf outline list."""
+    total = 0
+    for item in (outline or []):
+        if isinstance(item, list):
+            total += count_outline(item)
+        else:
+            total += 1
+    return total
+
+
+def build_outline(reader: PdfReader, writer: PdfWriter, entries: list[tuple[int, str, int]] | None = None) -> int:
+    """Populate hierarchical PDF bookmarks (H1-H3 + appendices) on writer and return the number written."""
+    items = entries if entries is not None else extract_outline(reader)
+    parents: dict[int, object] = {}
+    built = 0
+    for level, text, idx in items:
+        if not (0 <= idx < len(writer.pages)):
+            continue
+        lvl = max(1, min(3, int(level)))
+        for k in [k for k in parents if k >= lvl]:
+            del parents[k]
+        parent = None
+        for p_lvl in range(lvl - 1, 0, -1):
+            if p_lvl in parents:
+                parent = parents[p_lvl]
+                break
+        parents[lvl] = writer.add_outline_item(text, idx, parent=parent)
+        built += 1
+    return built
+
+
 def tidy_outline(reader: PdfReader, writer: PdfWriter) -> int:
-    """Trim browser bookmark titles and restore heading numbers that a browser dropped, using the Contents entries."""
+    """Trim browser bookmark titles and restore heading numbers that a browser dropped, using extracted headings."""
     numbered = {}
-    for _level, text, _idx in contents_outline(reader):
+    for _level, text, _idx in extract_outline(reader):
         m = re.match(r"^((?:\d+|[A-Z])(?:\.\d+)*) (.+)$", text)
         if m:
             numbered.setdefault(m.group(2), text)
@@ -99,7 +201,16 @@ def tidy_outline(reader: PdfReader, writer: PdfWriter) -> int:
     return fixed
 
 
-def finish(src: Path, out: Path, title: str | None, author: str | None) -> dict:
+def load_outline_json(path: Path) -> list[tuple[int, str, int]]:
+    import json
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    out = []
+    for item in raw:
+        out.append((int(item["level"]), str(item["title"]).strip(), int(item["pageIndex"])))
+    return out
+
+
+def finish(src: Path, out: Path, title: str | None, author: str | None, outline_json: Path | None = None) -> dict:
     reader = PdfReader(str(src))
     fields = cover_fields(reader)
     title = title or fields.get("title")
@@ -108,14 +219,14 @@ def finish(src: Path, out: Path, title: str | None, author: str | None) -> dict:
         raise FinishError("could not read the title and Owner from the cover; pass --title and --author")
     writer = PdfWriter(clone_from=reader)
     built = fixed = 0
-    if not reader.outline:
-        parents: dict[int, object] = {}
-        for level, text, idx in contents_outline(reader):
-            parent = parents.get(level - 1) if level > 1 else None
-            parents[level] = writer.add_outline_item(text, idx, parent=parent)
-            built += 1
+    if outline_json is not None:
+        if "/Outlines" in writer._root_object:
+            del writer._root_object[NameObject("/Outlines")]
+        built = build_outline(reader, writer, load_outline_json(outline_json))
+    elif not reader.outline:
+        built = build_outline(reader, writer)
         if not built:
-            raise FinishError("the PDF has no bookmarks and no Contents page to build them from (E05 §5.9.2)")
+            raise FinishError("the PDF has no bookmarks and no headings or Contents page to build them from (E05 §5.9.2)")
     else:
         fixed = tidy_outline(reader, writer)
     writer._root_object[NameObject("/Lang")] = TextStringObject("en-US")
@@ -130,7 +241,15 @@ def finish(src: Path, out: Path, title: str | None, author: str | None) -> dict:
     with open(out, "wb") as fh:
         writer.write(fh)
     check = PdfReader(str(out))
-    return {"title": title, "author": author, "bookmarks": len(check.outline), "rebuilt": built, "retitled": fixed, "pages": len(check.pages)}
+    return {
+        "title": title,
+        "author": author,
+        "bookmarks": count_outline(check.outline),
+        "top_level_bookmarks": len(check.outline),
+        "rebuilt": built,
+        "retitled": fixed,
+        "pages": len(check.pages),
+    }
 
 
 def main() -> int:
@@ -139,21 +258,22 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="output path (default: overwrite the input)")
     ap.add_argument("--title", help="document title (default: read from the cover)")
     ap.add_argument("--author", help="document Owner (default: read from the cover)")
+    ap.add_argument("--outline", type=Path, help="optional JSON outline from TPL-E01-06 collectOutline()")
     args = ap.parse_args()
     out = args.out or args.pdf
     try:
-        r = finish(args.pdf, out, args.title, args.author)
+        r = finish(args.pdf, out, args.title, args.author, args.outline)
     except FinishError as e:
         print(f"PDF finish stopped: {e}", file=sys.stderr)
         return 1
     notes = []
     if r["rebuilt"]:
-        notes.append("rebuilt from Contents")
+        notes.append("rebuilt from headings")
     if r["retitled"]:
         notes.append(f"{r['retitled']} titles tidied")
     extra = f" ({', '.join(notes)})" if notes else ""
     print(f"Wrote {out}: {r['pages']} pages, title \"{r['title']}\", author \"{r['author']}\", "
-          f"{r['bookmarks']} top-level bookmarks{extra}, language en-US")
+          f"{r['bookmarks']} bookmarks ({r['top_level_bookmarks']} top-level){extra}, language en-US")
     return 0
 
 

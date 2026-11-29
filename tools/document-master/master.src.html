@@ -10,13 +10,13 @@
   Body Elements:       E05 (v2.1.0) — Document Body Elements
   Aligned Standards:   A01 (v2.0.0), A02 (v2.0.0), A03 (v1.1.1), A04 (v1.2.1),
                        B01 (v2.1.1), B02 (v2.1.0), B03 (v2.0.0), B04 (v1.2.0), B05 (v1.2.0),
-                       C01 (v1.1.2), C02 (v1.2.0), C04 (v1.0.2), D01 (v1.1.0), D03 (v2.0.1),
-                       D04 (v1.3.0), E02 (v1.1.1), E03 (v1.1.1)
+                       C01 (v1.1.2), C02 (v1.2.0), C03 (v1.0.1), C04 (v1.0.2), D01 (v1.1.0),
+                       D03 (v2.0.1), D04 (v1.3.0), E02 (v1.1.1), E03 (v1.1.1)
   Editions:            Digital: "Export A4 PDF" (E01 §5.4), then "Finish digital PDF" (or
                        tools/pdf_finish.py) for bookmarks and document properties (E05 §5.9.2).
                        Print: "Export press PDF", then tools/press_export.py for PDF/X-4
                        (E01 §5.3.4, E03 §5.4.1).
-  Master Assets:       AST-B01-01/02/03 (B01 v2.1), AST-D01-01 (D01 v1.1)
+  Master Assets:       AST-B01-01/02/03 (B01 v2.0), AST-D01-01/02 (D01 v1.1)
   Dependencies:        06_Dependencies/Fonts/ (SIL OFL-1.1) and 06_Dependencies/Scripts/ (MIT),
                        embedded byte-identical (Dependencies-Manifest.md v2.1.1)
   Built by:            tools/build_document_master.py from tools/document-master/master.src.html.
@@ -472,9 +472,9 @@ Term
     </div>
     <section class="issues" aria-labelledby="issues-h">
       <h2 id="issues-h">Export checks<span class="n" id="issues-n"></span></h2>
-      <div id="issues" role="status" aria-live="polite"></div>
+      <div id="issues"></div>
     </section>
-    <div class="status-line" id="status-line" role="status" aria-live="polite"></div>
+    <div class="status-line" id="status-line"></div>
     <div class="actions">
       <button type="button" class="btn" id="btn-save">Save filled copy</button>
       <button type="button" class="btn primary" id="btn-pdf">Export A4 PDF</button>
@@ -487,6 +487,7 @@ Term
   <main class="stage" id="stage" tabindex="-1" aria-label="Paged preview"></main>
 </div>
 <div class="live" id="live" role="alert" aria-live="assertive"></div>
+<div class="live" id="live-polite" role="status" aria-live="polite"></div>
 
 <script type="text/plain" id="doc-css" data-stylesheet>
 /* ===== Page geometry (E01 §5.2, B04 §5.1.2). Body 40 mm to 265 mm, sides 20 mm ===== */
@@ -518,6 +519,7 @@ Term
 .run-ftr-left .sep { margin: 0 2.4mm; color: var(--is-color-border-default); }
 .run-ftr-left code { font-family: var(--is-font-family-mono); font-size: 8pt; color: var(--is-color-text-primary); }
 .banner { border-radius: var(--is-radius-md); padding: 3mm 4mm; font: 600 9pt/1.4 var(--is-font-family-text); color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
+.banner code.bver { font-family: var(--is-font-family-mono); font-size: inherit; background: none; padding: 0; border-radius: 0; color: inherit; }
 .banner.hb { margin-top: 1.5mm; padding: 1mm 2mm; font-size: 7pt; line-height: 1.3; max-width: 92mm; margin-left: auto; text-align: left; }
 
 /* ===== Cover (TPL-E01-03 geometry: 24 mm inner, 20 mm outer, 16 mm top and bottom, 4 mm spine) ===== */
@@ -630,8 +632,10 @@ Term
 
 /* Quotation, callouts and blocks (E05 §5.5.2–§5.5.8) */
 .doc blockquote { margin: 0 0 4mm; padding: 1mm 0 1mm 6mm; border-left: 2px solid var(--is-color-brand-deep); font-style: italic; }
+.doc blockquote p { orphans: 2; widows: 2; }
+.doc blockquote p:has(+ .attrib) { break-after: avoid; page-break-after: avoid; }
 .doc blockquote p:last-child { margin-bottom: 0; }
-.doc blockquote .attrib { font-style: normal; font-size: 10.5pt; color: var(--is-color-text-muted); }
+.doc blockquote .attrib { font-style: normal; font-size: 10.5pt; color: var(--is-color-text-muted); break-before: avoid; page-break-before: avoid; }
 .doc .callout { break-inside: avoid; margin: 0 0 4mm; padding: 4mm; border-radius: var(--is-radius-sm); border: 1px solid var(--c-border); border-left: 4px solid var(--c-fg); background: var(--c-bg); }
 .doc .callout .ct, .doc .note-block .ct, .doc .summary .ct { display: block; font: 700 8pt var(--is-font-family-text); letter-spacing: .12em; text-transform: uppercase; color: var(--c-fg, var(--is-color-text-primary)); margin-bottom: 1.5mm; }
 .doc .callout p:last-child, .doc .note-block p:last-child, .doc .summary p:last-child { margin-bottom: 0; }

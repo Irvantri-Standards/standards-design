@@ -10,13 +10,13 @@
   Body Elements:       E05 (v2.1.0) — Document Body Elements
   Aligned Standards:   A01 (v2.0.0), A02 (v2.0.0), A03 (v1.1.1), A04 (v1.2.1),
                        B01 (v2.1.1), B02 (v2.1.0), B03 (v2.0.0), B04 (v1.2.0), B05 (v1.2.0),
-                       C01 (v1.1.2), C02 (v1.2.0), C04 (v1.0.2), D01 (v1.1.0), D03 (v2.0.1),
-                       D04 (v1.3.0), E02 (v1.1.1), E03 (v1.1.1)
+                       C01 (v1.1.2), C02 (v1.2.0), C03 (v1.0.1), C04 (v1.0.2), D01 (v1.1.0),
+                       D03 (v2.0.1), D04 (v1.3.0), E02 (v1.1.1), E03 (v1.1.1)
   Editions:            Digital: "Export A4 PDF" (E01 §5.4), then "Finish digital PDF" (or
                        tools/pdf_finish.py) for bookmarks and document properties (E05 §5.9.2).
                        Print: "Export press PDF", then tools/press_export.py for PDF/X-4
                        (E01 §5.3.4, E03 §5.4.1).
-  Master Assets:       AST-B01-01/02/03 (B01 v2.1), AST-D01-01 (D01 v1.1)
+  Master Assets:       AST-B01-01/02/03 (B01 v2.0), AST-D01-01/02 (D01 v1.1)
   Dependencies:        06_Dependencies/Fonts/ (SIL OFL-1.1) and 06_Dependencies/Scripts/ (MIT),
                        embedded byte-identical (Dependencies-Manifest.md v2.1.1)
   Built by:            tools/build_document_master.py from tools/document-master/master.src.html.
@@ -481,9 +481,9 @@ Term
     </div>
     <section class="issues" aria-labelledby="issues-h">
       <h2 id="issues-h">Export checks<span class="n" id="issues-n"></span></h2>
-      <div id="issues" role="status" aria-live="polite"></div>
+      <div id="issues"></div>
     </section>
-    <div class="status-line" id="status-line" role="status" aria-live="polite"></div>
+    <div class="status-line" id="status-line"></div>
     <div class="actions">
       <button type="button" class="btn" id="btn-save">Save filled copy</button>
       <button type="button" class="btn primary" id="btn-pdf">Export A4 PDF</button>
@@ -496,6 +496,7 @@ Term
   <main class="stage" id="stage" tabindex="-1" aria-label="Paged preview"></main>
 </div>
 <div class="live" id="live" role="alert" aria-live="assertive"></div>
+<div class="live" id="live-polite" role="status" aria-live="polite"></div>
 
 <script type="text/plain" id="doc-css" data-stylesheet>
 /* ===== Page geometry (E01 §5.2, B04 §5.1.2). Body 40 mm to 265 mm, sides 20 mm ===== */
@@ -527,6 +528,7 @@ Term
 .run-ftr-left .sep { margin: 0 2.4mm; color: var(--is-color-border-default); }
 .run-ftr-left code { font-family: var(--is-font-family-mono); font-size: 8pt; color: var(--is-color-text-primary); }
 .banner { border-radius: var(--is-radius-md); padding: 3mm 4mm; font: 600 9pt/1.4 var(--is-font-family-text); color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
+.banner code.bver { font-family: var(--is-font-family-mono); font-size: inherit; background: none; padding: 0; border-radius: 0; color: inherit; }
 .banner.hb { margin-top: 1.5mm; padding: 1mm 2mm; font-size: 7pt; line-height: 1.3; max-width: 92mm; margin-left: auto; text-align: left; }
 
 /* ===== Cover (TPL-E01-03 geometry: 24 mm inner, 20 mm outer, 16 mm top and bottom, 4 mm spine) ===== */
@@ -639,8 +641,10 @@ Term
 
 /* Quotation, callouts and blocks (E05 §5.5.2–§5.5.8) */
 .doc blockquote { margin: 0 0 4mm; padding: 1mm 0 1mm 6mm; border-left: 2px solid var(--is-color-brand-deep); font-style: italic; }
+.doc blockquote p { orphans: 2; widows: 2; }
+.doc blockquote p:has(+ .attrib) { break-after: avoid; page-break-after: avoid; }
 .doc blockquote p:last-child { margin-bottom: 0; }
-.doc blockquote .attrib { font-style: normal; font-size: 10.5pt; color: var(--is-color-text-muted); }
+.doc blockquote .attrib { font-style: normal; font-size: 10.5pt; color: var(--is-color-text-muted); break-before: avoid; page-break-before: avoid; }
 .doc .callout { break-inside: avoid; margin: 0 0 4mm; padding: 4mm; border-radius: var(--is-radius-sm); border: 1px solid var(--c-border); border-left: 4px solid var(--c-fg); background: var(--c-bg); }
 .doc .callout .ct, .doc .note-block .ct, .doc .summary .ct { display: block; font: 700 8pt var(--is-font-family-text); letter-spacing: .12em; text-transform: uppercase; color: var(--c-fg, var(--is-color-text-primary)); margin-bottom: 1.5mm; }
 .doc .callout p:last-child, .doc .note-block p:last-child, .doc .summary p:last-child { margin-bottom: 0; }
@@ -1701,7 +1705,20 @@ Filled Copy
 
   // The untouched master, captured before anything changes, is the base of every Filled Copy (E01 §5.5.6).
   const PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-  const STORE_KEY = 'tpl-e01-06-autosave';
+  const LEGACY_STORE_KEY = 'tpl-e01-06-autosave';
+  const TAB_ID_KEY = 'tpl-e01-06-tab-id';
+  let tabId = '';
+  try {
+    tabId = sessionStorage.getItem(TAB_ID_KEY) || '';
+    if (!tabId) {
+      tabId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10));
+      sessionStorage.setItem(TAB_ID_KEY, tabId);
+    }
+  } catch (e) {
+    tabId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  const STORE_KEY = `${LEGACY_STORE_KEY}:${tabId}`;
+  let restoredFromLegacy = false;
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1717,17 +1734,10 @@ Filled Copy
     'f-waiver': 'Waiver ID', 'f-waiver-expiry': 'Waiver expiry', 'f-body': 'Body', 'f-distribution': 'Distribution list', 'f-history': 'Revision history'
   };
   const STATUS_ROLE = { 'Planned': 'informative', 'In Review': 'informative', 'Draft': 'warning', 'Approved': 'success', 'Sync Required': 'warning', 'Deprecated': 'danger' };
+  // Dynamically harvest every template DOM ID at boot so new UI controls can never drift out of RESERVED_IDS (D04 §5.3.1).
   const RESERVED_IDS = new Set([
-    ...FIELDS, ...OPTIONS,
-    ...FIELDS.map(id => id.replace('f-', 'e-')),
-    'live', 'stage', 'issues', 'issues-h', 'issues-n', 'status-line', 'guide', 'cheat',
-    'restore', 'restore-text', 'btn-restore', 'btn-discard', 'btn-blank', 'btn-sample',
-    'start-confirm', 'start-confirm-text', 'btn-start-yes', 'btn-start-no',
-    'btn-add-image', 'f-image', 'image-list', 'l-images', 'h-body', 'h-images', 'h-history',
-    'btn-save', 'btn-pdf', 'btn-finish-pdf', 'f-finish-pdf', 'btn-press-preview', 'btn-press',
-    'btn-theme', 'doc-css', 'sample-body', 'sample-history', 'sample-diagram', 'lockup-svg',
-    'filled-state', 'print-size', 'press-print', 'cover-titles',
-    'rev', 'tbl-distribution', 'tbl-history', 'lot-h', 'lof-h'
+    ...[...document.querySelectorAll('[id]')].map(el => el.id),
+    'press-print', 'cover-titles', 'rev', 'tbl-distribution', 'tbl-history', 'lot-h', 'lof-h'
   ]);
 
   let images = {};          // name -> { type, data (data URI), w, h, svg (text, SVG only) }
@@ -1745,7 +1755,7 @@ Filled Copy
   }
   function apply(state) {
     if (!state || !state.fields) return;
-    FIELDS.forEach(id => { if (state.fields[id] != null) $(id).value = state.fields[id]; });
+    FIELDS.forEach(id => { if (state.fields[id] != null) $(id).value = String(state.fields[id]); });
     OPTIONS.forEach(id => { if (state.options && state.options[id] != null) $(id).checked = !!state.options[id]; });
     images = state.images || {};
     renderImageList();
@@ -1865,14 +1875,29 @@ Filled Copy
       }
     }
     if (f['f-status'] === 'Approved' && $('o-watermark').checked) e['f-status'] = 'Approved documents cannot carry the review watermark (E02 §5.3.4). Turn off Review watermark in Options.';
+    // Enforce declared maxlength on every field even when restored via Filled Copy, autosave, or paste (E01 §5.5.4).
+    FIELDS.forEach(id => {
+      const el = $(id);
+      const ml = el && typeof el.maxLength === 'number' ? el.maxLength : -1;
+      if (ml > 0 && f[id].length > ml) {
+        const over = f[id].length - ml;
+        e[id] = `${LABELS[id]} exceeds its ${ml.toLocaleString('en-US')}-character limit by ${over.toLocaleString('en-US')} ${over === 1 ? 'character' : 'characters'} (E01 §5.5.4).`;
+      }
+    });
     return e;
   }
   function showFieldErrors(all) {
     const e = fieldErrors();
+    // Surface layout overflow issues (measureIssues) inline under their owning field (E01 §5.5.5, D03 §5.2.2).
+    const layoutByField = {};
+    lastIssues.forEach(i => {
+      if (i.layout && i.field && !layoutByField[i.field]) layoutByField[i.field] = i.msg;
+    });
     FIELDS.forEach(id => {
       const out = $(id.replace('f-', 'e-'));
-      const show = (all || touched.has(id)) && e[id];
-      if (out) out.textContent = show ? e[id] : '';
+      const msg = e[id] || layoutByField[id] || '';
+      const show = (all || touched.has(id)) && !!msg;
+      if (out) out.textContent = show ? msg : '';
       $(id).setAttribute('aria-invalid', show ? 'true' : 'false');
     });
     return e;
@@ -2029,56 +2054,133 @@ Filled Copy
       .forEach(k => { out[k] = cs.getPropertyValue('--is-color-' + k).trim(); });
     return (paletteCache = out);
   }
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const ALLOWED_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/svg+xml']);
+  const RASTER_DATA_URI_RE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
+  const SVG_ALLOWED_TAGS = new Set([
+    'svg', 'g', 'defs', 'title', 'desc', 'symbol', 'use',
+    'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
+    'text', 'tspan', 'marker', 'clipPath', 'mask', 'pattern',
+    'linearGradient', 'radialGradient', 'stop',
+    'filter', 'feGaussianBlur', 'feOffset', 'feFlood', 'feComposite', 'feMerge', 'feMergeNode', 'feBlend', 'feColorMatrix'
+  ]);
+  const SVG_ALLOWED_ATTRS = new Set([
+    'id', 'class', 'viewBox', 'preserveAspectRatio', 'transform', 'd', 'points',
+    'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'dx', 'dy',
+    'fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+    'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-opacity', 'opacity', 'color',
+    'stop-color', 'stop-opacity', 'offset', 'gradientUnits', 'gradientTransform', 'spreadMethod',
+    'markerWidth', 'markerHeight', 'markerUnits', 'refX', 'refY', 'orient', 'marker-start', 'marker-mid', 'marker-end',
+    'clip-path', 'clip-rule', 'mask', 'filter', 'in', 'in2', 'result', 'stdDeviation', 'mode', 'operator', 'values', 'type',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'alignment-baseline',
+    'letter-spacing', 'text-decoration', 'visibility', 'display', 'overflow', 'shape-rendering', 'vector-effect',
+    'role', 'aria-label', 'aria-hidden', 'href', 'xlink:href', 'style'
+  ]);
+  const SVG_URL_ATTRS = new Set(['fill', 'stroke', 'marker-start', 'marker-mid', 'marker-end', 'clip-path', 'mask', 'filter']);
+
   function sanitizeSvg(text, prefix, alt, widthMm) {
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-    const svg = doc.documentElement;
-    if (!svg || svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
-    svg.querySelectorAll('script, foreignObject, iframe, image, style, animate, animateTransform, animateMotion, set, discard, handler, audio, video, canvas, object, embed, link, meta').forEach(n => n.remove());
-    if (!svg.hasAttribute('viewBox')) {
-      const rw = parseFloat(svg.getAttribute('width') || '');
-      const rh = parseFloat(svg.getAttribute('height') || '');
-      if (rw > 0 && rh > 0) svg.setAttribute('viewBox', `0 0 ${rw} ${rh}`);
+    const srcRoot = doc.documentElement;
+    if (!srcRoot || srcRoot.localName !== 'svg' || (srcRoot.namespaceURI && srcRoot.namespaceURI !== SVG_NS) || doc.querySelector('parsererror')) {
+      return null;
     }
-    const all = [svg, ...svg.querySelectorAll('*')];
-    all.forEach(el => {
-      [...el.attributes].forEach(a => {
-        if (/^on/i.test(a.name)) { el.removeAttribute(a.name); return; }
-        if ((a.name === 'href' || a.name === 'xlink:href') && !/^#/.test(a.value.trim())) { el.removeAttribute(a.name); return; }
-        if (a.name === 'style') {
-          const safeDecls = a.value.split(';').map(d => d.trim()).filter(d => d && !/url\s*\(/i.test(d) && !/expression\s*\(/i.test(d));
-          if (safeDecls.length) el.setAttribute('style', safeDecls.join('; '));
-          else el.removeAttribute('style');
+    const rejected = [];
+    const noteRejected = (item) => { if (rejected.length < 12 && !rejected.includes(item)) rejected.push(item); };
+
+    function rebuild(srcEl, isRoot) {
+      if (!isRoot) {
+        if (srcEl.namespaceURI !== SVG_NS || !SVG_ALLOWED_TAGS.has(srcEl.localName)) {
+          noteRejected(`<${srcEl.nodeName}>`);
+          return null;
         }
+      }
+      const clean = document.createElementNS(SVG_NS, srcEl.localName);
+      [...srcEl.attributes].forEach(a => {
+        const name = a.name;
+        const val = a.value;
+        if (name === 'xmlns' || name.startsWith('xmlns:')) return;
+        if (/^on/i.test(name)) { noteRejected(name); return; }
+        if (!SVG_ALLOWED_ATTRS.has(name)) {
+          if (/^(?:href|src|srcdoc|action|formaction|xlink:href)$/i.test(name)) noteRejected(name);
+          return;
+        }
+        if (name === 'id') {
+          if (!isRoot && val.trim()) clean.setAttribute('id', prefix + val.trim());
+          return;
+        }
+        if (name === 'href' || name === 'xlink:href') {
+          const trimmed = val.trim();
+          if (/^#[\w.-]+$/.test(trimmed)) clean.setAttribute('href', '#' + prefix + trimmed.slice(1));
+          else noteRejected(`${name}="${trimmed.slice(0, 32)}"`);
+          return;
+        }
+        if (name === 'style') {
+          const safeDecls = [];
+          val.split(';').forEach(rawDecl => {
+            const d = rawDecl.trim();
+            if (!d) return;
+            if (/url\s*\(|@import|expression\s*\(|javascript\s*:/i.test(d)) { noteRejected('style url/@import'); return; }
+            safeDecls.push(d);
+          });
+          if (safeDecls.length) clean.setAttribute('style', safeDecls.join('; '));
+          return;
+        }
+        if (SVG_URL_ATTRS.has(name) && /url\s*\(/i.test(val)) {
+          const trimmed = val.trim();
+          if (/^url\(\s*#[\w.-]+\s*\)$/i.test(trimmed)) {
+            clean.setAttribute(name, trimmed.replace(/url\(\s*#/i, 'url(#' + prefix));
+          } else {
+            noteRejected(`${name} url()`);
+          }
+          return;
+        }
+        if (isRoot && (name === 'width' || name === 'height')) return;
+        clean.setAttribute(name, val);
       });
-      if (el !== svg && el.id) el.id = prefix + el.id;
-      ['href', 'xlink:href'].forEach(n => { const v = el.getAttribute(n); if (v && v[0] === '#') el.setAttribute(n, '#' + prefix + v.slice(1)); });
-      ['fill', 'stroke', 'marker-end', 'marker-start', 'clip-path', 'mask', 'filter'].forEach(n => {
-        const v = el.getAttribute(n);
-        if (!v) return;
-        if (/url\(\s*#/i.test(v)) el.setAttribute(n, v.replace(/url\(\s*#/gi, 'url(#' + prefix));
-        else if (/url\s*\(/i.test(v)) el.removeAttribute(n);
-      });
-    });
-    svg.removeAttribute('id');
-    svg.removeAttribute('width');
-    svg.removeAttribute('height');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', alt || '');
-    svg.setAttribute('style', `width: ${widthMm.toFixed(1)}mm; height: auto; display: block; margin: 0 auto`);
-    return svg.outerHTML;
+      for (const child of srcEl.childNodes) {
+        if (child.nodeType === 1) {
+          const rebuilt = rebuild(child, false);
+          if (rebuilt) clean.appendChild(rebuilt);
+        } else if (child.nodeType === 3) {
+          clean.appendChild(document.createTextNode(child.nodeValue));
+        }
+      }
+      return clean;
+    }
+
+    const outSvg = rebuild(srcRoot, true);
+    if (!outSvg) return null;
+    if (!outSvg.hasAttribute('viewBox')) {
+      const rw = parseFloat(srcRoot.getAttribute('width') || '');
+      const rh = parseFloat(srcRoot.getAttribute('height') || '');
+      if (rw > 0 && rh > 0) outSvg.setAttribute('viewBox', `0 0 ${rw} ${rh}`);
+    }
+    outSvg.setAttribute('role', 'img');
+    outSvg.setAttribute('aria-label', alt || '');
+    outSvg.style.width = `${widthMm.toFixed(1)}mm`;
+    outSvg.style.height = 'auto';
+    outSvg.style.display = 'block';
+    outSvg.style.margin = '0 auto';
+    return { node: outSvg, rejected };
   }
   function addImageFile(file) {
     return new Promise((resolve) => {
+      const mime = (file && file.type ? file.type : '').toLowerCase();
+      if (!ALLOWED_IMAGE_MIMES.has(mime)) {
+        announce(`${file && file.name ? file.name : 'Image'} uses an unsupported format (${mime || 'unknown'}). Only SVG, PNG and JPEG images are accepted (E05 §5.6.2).`);
+        resolve(null);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         const data = reader.result;
         let base = (file.name || 'image').replace(/[^\w.-]+/g, '-');
-        if (!/\.(svg|png|jpe?g)$/i.test(base)) base += file.type === 'image/svg+xml' ? '.svg' : file.type === 'image/png' ? '.png' : '.jpg';
+        if (!/\.(svg|png|jpe?g)$/i.test(base)) base += mime === 'image/svg+xml' ? '.svg' : mime === 'image/png' ? '.png' : '.jpg';
         let name = base, n = 2;
         while (images[name]) name = base.replace(/(\.\w+)$/, `-${n++}$1`);
-        const entry = { type: file.type, data };
+        const entry = { type: mime, data };
         const done = () => { images[name] = entry; renderImageList(); markDirty(); resolve(name); };
-        if (file.type === 'image/svg+xml') {
+        if (mime === 'image/svg+xml') {
           const svg = decodeSvgDataUri(data);
           if (!svg) { announce(`${file.name} could not be read as an SVG file.`); resolve(null); return; }
           entry.svg = svg;
@@ -2089,6 +2191,7 @@ Filled Copy
           entry.h = vb ? +vb[2] : (sh ? +sh[1] : 400);
           done();
         } else {
+          if (!RASTER_DATA_URI_RE.test(data)) { announce(`${file.name} could not be read as a PNG or JPEG image.`); resolve(null); return; }
           const img = new Image();
           img.onload = () => { entry.w = img.naturalWidth; entry.h = img.naturalHeight; done(); };
           img.onerror = () => { announce(`${file.name} could not be read as an image.`); resolve(null); };
@@ -2250,7 +2353,7 @@ Filled Copy
     const year = /^\d{4}/.test((f['f-date'] || '').trim()) ? f['f-date'].trim().slice(0, 4) : '';
     const copyrightLine = year ? `© ${esc(year)} Irvantri Standards Pte. Ltd. All rights reserved.` : '© Irvantri Standards Pte. Ltd. All rights reserved.';
     const ver = esc(f['f-version'].trim());
-    const bannerText = st === 'Approved' ? '' : `${esc(st)} — ${ver} | Non-Binding Working Copy. Do not distribute as an Approved baseline.`;
+    const bannerText = st === 'Approved' ? '' : `${esc(st)} — <code class="bver">${ver}</code> | Non-Binding Working Copy. Do not distribute as an Approved baseline.`;
     const lockup = $('lockup-svg').textContent.trim();
 
     // Footnote definitions and page breaks outside fenced code blocks
@@ -2524,35 +2627,73 @@ Filled Copy
         if (!alt.trim()) issues.push({ msg: `${label} has no alternative text. Describe the image inside ![...] (E05 §5.6.1).`, field: 'f-body' });
         const maxMm = imgs.length > 1 ? (TEXT_W_MM - 8) / 2 : TEXT_W_MM;
         let entry = images[src] || null;
-        if (!entry && /^data:image\//.test(src)) {
-          const type = src.slice(5, src.indexOf(';'));
-          const dims = type === 'image/svg+xml' ? null : rasterDimsFromDataUri(src);
-          entry = { type, data: src, w: dims ? dims.w : undefined, h: dims ? dims.h : undefined };
+        let unsupportedMime = '';
+        let invalidRasterUri = false;
+        if (!entry && /^data:image\//i.test(src)) {
+          const semi = src.indexOf(';');
+          const type = semi > 5 ? src.slice(5, semi).toLowerCase() : '';
+          if (!ALLOWED_IMAGE_MIMES.has(type)) {
+            unsupportedMime = type || 'unknown';
+          } else if (type !== 'image/svg+xml' && !RASTER_DATA_URI_RE.test(src)) {
+            invalidRasterUri = true;
+          } else {
+            const dims = type === 'image/svg+xml' ? null : rasterDimsFromDataUri(src);
+            entry = { type, data: src, w: dims ? dims.w : undefined, h: dims ? dims.h : undefined };
+          }
+        } else if (entry) {
+          const etype = (entry.type || '').toLowerCase();
+          if (!ALLOWED_IMAGE_MIMES.has(etype)) {
+            unsupportedMime = etype || 'unknown';
+            entry = null;
+          } else if (etype !== 'image/svg+xml' && !RASTER_DATA_URI_RE.test(entry.data || '')) {
+            invalidRasterUri = true;
+            entry = null;
+          }
         }
-        if (!entry) {
+        if (unsupportedMime) {
+          issues.push({ msg: `${label} uses unsupported image format (${unsupportedMime}). Use SVG, PNG or JPEG only (E05 §5.6.2).`, field: 'f-body', find: src.slice(0, 48) });
+          const miss = document.createElement('div'); miss.className = 'sub'; miss.textContent = `[Unsupported image format: ${unsupportedMime}]`; cell.appendChild(miss);
+        } else if (invalidRasterUri) {
+          issues.push({ msg: `${label} has an invalid raster image URI. Add a valid PNG or JPEG image with Add image (E05 §5.1.3, §5.6.2).`, field: 'f-body', find: src.slice(0, 48) });
+          const miss = document.createElement('div'); miss.className = 'sub'; miss.textContent = '[Invalid raster image]'; cell.appendChild(miss);
+        } else if (!entry) {
           issues.push({ msg: /^https?:/i.test(src) ? `${label} links to ${src}. Masters work offline: download the image and add it with Add image (E01 §5.5.8).`
             : `${label} uses "${src}", which is not in Images. Add it with Add image (E05 §5.6.2).`, field: 'f-body', find: src });
-          cell.innerHTML = `<div class="sub">[Missing image: ${esc(src)}]</div>`;
-        } else if (entry.type === 'image/svg+xml') {
+          const miss = document.createElement('div'); miss.className = 'sub'; miss.textContent = `[Missing image: ${src}]`; cell.appendChild(miss);
+        } else if (entry.type.toLowerCase() === 'image/svg+xml') {
           const svgText = entry.svg || decodeSvgDataUri(entry.data);
           if (!svgText) {
-            issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
+            issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src.slice(0, 48) });
           } else {
             const bad = svgColorsOk(svgText);
-            if (bad.length) issues.push({ msg: `${label} (${src}) uses colors outside B02: ${bad.slice(0, 4).join(', ')}. Redraw it with palette colors (E05 §5.6.4).`, field: 'f-body', find: src });
+            if (bad.length) issues.push({ msg: `${label} (${src}) uses colors outside B02: ${bad.slice(0, 4).join(', ')}. Redraw it with palette colors (E05 §5.6.4).`, field: 'f-body', find: src.slice(0, 48) });
             const wmm = Math.min(maxMm, (entry.w || 600) / MM);
             const clean = sanitizeSvg(svgText, `f${figN}${k}-`, alt, wmm);
-            cell.innerHTML = clean || '';
-            if (!clean) issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src });
+            if (!clean) {
+              issues.push({ msg: `${label} (${src}) is not a readable SVG file. Export it again as plain SVG and add it with Add image.`, field: 'f-body', find: src.slice(0, 48) });
+            } else {
+              if (clean.rejected.length) {
+                issues.push({ msg: `${label} (${src.slice(0, 48)}) contains disallowed SVG content (${clean.rejected.slice(0, 3).join(', ')}). Remove active or external SVG elements (E05 §5.1.3, §5.6.4).`, field: 'f-body', find: src.slice(0, 48) });
+              }
+              cell.appendChild(clean.node);
+            }
           }
         } else {
           const rw = entry.w || (rasterDimsFromDataUri(entry.data) || {}).w || 600;
           const wmm = Math.min(maxMm, (rw / 300) * 25.4);
-          cell.innerHTML = `<img src="${entry.data}" alt="${esc(alt)}" style="width: ${wmm.toFixed(1)}mm" data-raster="1">`;
+          const elImg = document.createElement('img');
+          elImg.src = entry.data;
+          elImg.alt = alt;
+          elImg.style.width = `${wmm.toFixed(1)}mm`;
+          elImg.dataset.raster = '1';
+          cell.appendChild(elImg);
         }
         if (imgs.length > 1) {
           const subLabel = alt.trim() || (img.dataset.title ? takeAttrs(img.dataset.title).text : '');
-          cell.insertAdjacentHTML('beforeend', `<div class="sub">(${'ab'[k]}) ${esc(subLabel)}</div>`);
+          const subDiv = document.createElement('div');
+          subDiv.className = 'sub';
+          subDiv.textContent = `(${'ab'[k]}) ${subLabel}`;
+          cell.appendChild(subDiv);
         }
         wrap.appendChild(cell);
       });
@@ -2592,11 +2733,11 @@ Filled Copy
       }
     });
 
-    // Starters and the body wrapper
+    // Lead content before the first Heading 1 (Summary box, etc.) starts on a fresh page without forcing a two-sided recto blank (E05 §5.8.7).
     const kids = [...box.children];
     const firstH1 = kids.findIndex(e => e.tagName === 'H1');
     if (firstH1 !== 0 && kids.length) {
-      const pre = document.createElement('div'); pre.className = 'startpage lead'; pre.dataset.start = '1';
+      const pre = document.createElement('div'); pre.className = 'startpage lead';
       (firstH1 < 0 ? kids : kids.slice(0, firstH1)).forEach(k => pre.appendChild(k));
       box.prepend(pre);
     }
@@ -2616,17 +2757,17 @@ Filled Copy
       histHtml = ht.outerHTML;
     }
 
-    // Lists of tables and figures, contents (E05 §5.8.2)
+    // Lists of tables and figures, contents (E05 §5.8.2); front matter flows cleanly without forcing extra recto blanks (E05 §5.8.7)
     const tocItems = toc.map(t => `<li class="l${t.lvl}"><span class="n">${t.num}</span><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')
       + '<li class="l1"><span class="n"></span><a href="#rev">Revision History</a></li>';
-    const lot = o['o-lot'] && tables.length ? `<section class="lot startpage" data-start="1"><h2 id="lot-h">List of Tables</h2><ol>${tables.map(t => `<li><span class="n">${esc(t.label)}</span><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></section>` : '';
-    const lof = o['o-lof'] && figures.length ? `<section class="lot${lot ? '' : ' startpage'}"${lot ? '' : ' data-start="1"'}><h2 id="lof-h">List of Figures</h2><ol>${figures.map(t => `<li><span class="n">${esc(t.label)}</span><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></section>` : '';
-    const dist = distRows.length ? `<section class="dist startpage" data-start="1"><h2>Distribution List</h2><table id="tbl-distribution"><caption><b>Table 1.</b> Distribution list</caption><thead><tr><th>Name</th><th>Role</th><th>Organization</th></tr></thead><tbody>${distRows.map(r => `<tr>${[0, 1, 2].map(i => `<td>${esc(r[i] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></section>` : '';
+    const lot = o['o-lot'] && tables.length ? `<section class="lot startpage"><h2 id="lot-h">List of Tables</h2><ol>${tables.map(t => `<li><span class="n">${esc(t.label)}</span><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></section>` : '';
+    const lof = o['o-lof'] && figures.length ? `<section class="lot${lot ? '' : ' startpage'}"><h2 id="lof-h">List of Figures</h2><ol>${figures.map(t => `<li><span class="n">${esc(t.label)}</span><a href="#${t.id}">${esc(t.text)}</a></li>`).join('')}</ol></section>` : '';
+    const dist = distRows.length ? `<section class="dist startpage"><h2>Distribution List</h2><table id="tbl-distribution"><caption><b>Table 1.</b> Distribution list</caption><thead><tr><th>Name</th><th>Role</th><th>Organization</th></tr></thead><tbody>${distRows.map(r => `<tr>${[0, 1, 2].map(i => `<td>${esc(r[i] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></section>` : '';
 
-    // Mark starters in order and insert two-sided fillers (E05 §5.8.7)
+    // Mark Heading 1 / appendix starters in order and insert two-sided fillers (E05 §5.8.7)
     const lockupHdr = lockup;
     const wmText = o['o-watermark'] && st !== 'Approved' ? JSON.stringify(st.toUpperCase()) : '';
-    const front = `${dist}<nav class="toc startpage" data-start="1" aria-label="Contents"><h2>Contents</h2><ol>${tocItems}</ol></nav>${lot}${lof}`;
+    const front = `${dist}<nav class="toc startpage" aria-label="Contents"><h2>Contents</h2><ol>${tocItems}</ol></nav>${lot}${lof}`;
     const backPad = backFiller ? '<div class="filler">This page is intentionally left blank.</div>' : '';
     const html0 = `<div class="main">${front}${box.innerHTML}<section class="rev"><h1 id="rev" data-start="1"${o['o-section'] ? ' data-secname="Revision History"' : ''}>Revision History</h1>${histHtml}</section>${backPad}</div>`;
     const tpl = document.createElement('template'); tpl.innerHTML = html0;
@@ -2700,11 +2841,13 @@ Filled Copy
 
   async function preview() {
     if (busy) { again = true; return; }
-    clearTimeout(timer);
+    clearTimeout(timer); timer = null;
     busy = true;
+    document.documentElement.dataset.busy = '1';
     const seq = ++renderSeq;
     setStatus('Laying out pages…');
     const t0 = performance.now();
+    let ok = false;
     try {
       let built = buildDocument(null, false);
       await layout(built.html);
@@ -2734,16 +2877,23 @@ Filled Copy
       const issues = built.issues.concat(measureIssues());
       lastIssues = issues;
       if (pressView) pressify();
+      showFieldErrors();
       showIssues();
       const total = document.querySelectorAll('#stage .pagedjs_page').length;
       setStatus(`${total} pages laid out in ${Math.round(performance.now() - t0)} ms.`);
-      document.documentElement.dataset.ready = String(seq);
+      ok = true;
     } catch (err) {
       setStatus('The preview could not be laid out. Check the body syntax and try again.');
       console.error(err);
     }
     busy = false;
-    if (again) { again = false; preview(); }
+    if (again) {
+      again = false;
+      preview();
+    } else {
+      delete document.documentElement.dataset.busy;
+      if (ok) document.documentElement.dataset.ready = String(seq);
+    }
   }
 
   function decorate() {
@@ -2780,8 +2930,8 @@ Filled Copy
     const out = [];
     const t = document.getElementById('cover-titles');
     const panel = document.querySelector('#stage .cover .panel');
-    if (t && t.scrollHeight > t.clientHeight + 1) out.push({ msg: 'The cover title and subtitle overflow their box. Shorten the title or the subtitle (E01 §5.5.5).', field: 'f-title' });
-    if (t && panel && t.getBoundingClientRect().bottom > panel.getBoundingClientRect().top - 2) out.push({ msg: 'The cover title and subtitle overlap the metadata panel. Shorten the title, subtitle, Owner or Approver (E01 §5.5.5).', field: 'f-title' });
+    if (t && t.scrollHeight > t.clientHeight + 1) out.push({ msg: 'The cover title and subtitle overflow their box. Shorten the title or the subtitle (E01 §5.5.5).', field: 'f-title', layout: true });
+    if (t && panel && t.getBoundingClientRect().bottom > panel.getBoundingClientRect().top - 2) out.push({ msg: 'The cover title and subtitle overlap the metadata panel. Shorten the title, subtitle, Owner or Approver (E01 §5.5.5).', field: 'f-title', layout: true });
     document.querySelectorAll('#stage .pagedjs_main_page').forEach(pg => {
       const area = pg.querySelector('.pagedjs_area');
       if (!area) return;
@@ -2792,12 +2942,17 @@ Filled Copy
         const fRect = fr.getBoundingClientRect();
         const pnRect = pn.getBoundingClientRect();
         if (fRect.right > pnRect.left - 3 * MM || fRect.width > ar.width - 34 * MM) {
-          out.push({ msg: 'The title is too long for the running footer. Shorten the document title (E01 §5.5.5).', field: 'f-title' });
+          out.push({ msg: 'The title is too long for the running footer. Shorten the document title (E01 §5.5.5).', field: 'f-title', layout: true });
         }
       }
       const hb = pg.querySelector('.run-hdr-right');
       if (hb && hb.getBoundingClientRect().bottom > ar.top + 1) {
-        out.push({ msg: `The running header runs into the body on page ${pg.dataset.pageNumber}. Shorten the status banner inputs or turn off Section name in header (E01 §5.5.5).`, field: 'f-status' });
+        out.push({ msg: `The running header runs into the body on page ${pg.dataset.pageNumber}. Shorten the status banner inputs or turn off Section name in header (E01 §5.5.5).`, field: 'f-status', layout: true });
+      }
+      const sn = pg.querySelector('.run-hdr-right .secname');
+      if (sn && sn.scrollWidth > sn.clientWidth + 1) {
+        const sText = sn.textContent.trim();
+        out.push({ msg: `Section name "${sText}" overflows the running header on page ${pg.dataset.pageNumber}. Shorten the level-1 heading or turn off Section name in header (E01 §5.5.5, E05 §5.9.1).`, field: 'f-body', find: sText, layout: true });
       }
     });
     document.querySelectorAll('#stage .pagedjs_page').forEach(pg => {
@@ -2809,7 +2964,7 @@ Filled Copy
         const er = el.getBoundingClientRect();
         if (el.scrollWidth > el.clientWidth + 2 || er.right > ar.right + 2) {
           const lab = el.querySelector('caption b, figcaption b');
-          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'An element'} on page ${pg.dataset.pageNumber} is wider than the text block. ${el.tagName === 'TABLE' ? 'Add {landscape} to its caption or cut columns' : 'Make it narrower'} (E05 §5.4.8).`, field: 'f-body' });
+          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'An element'} on page ${pg.dataset.pageNumber} is wider than the text block. ${el.tagName === 'TABLE' ? 'Add {landscape} to its caption or cut columns' : 'Make it narrower'} (E05 §5.4.8).`, field: 'f-body', layout: true });
         }
       });
       // Safety net: detect any clipped table rows pushed outside the page area
@@ -2819,7 +2974,7 @@ Filled Copy
         if (rr.width > 0 && (rr.left > ar.right + 2 || rr.bottom > ar.bottom + 2)) {
           const tb = tr.closest('table');
           const lab = tb && tb.querySelector('caption b');
-          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'A table'} on page ${pg.dataset.pageNumber} overflows the page area. Split or shorten the table (E05 §5.4.4).`, field: 'f-body' });
+          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'A table'} on page ${pg.dataset.pageNumber} overflows the page area. Split or shorten the table (E05 §5.4.4).`, field: 'f-body', layout: true });
         }
       });
       // Vertical overflow & unwanted splitting on unbreakable elements (figures, callouts, summary, notes, signoff)
@@ -2829,14 +2984,14 @@ Filled Copy
         const lab = el.querySelector('figcaption b, .ct');
         const name = lab ? lab.textContent.replace(/\.$/, '') : (isFig ? 'A figure' : 'A block');
         if (er.bottom > ar.bottom + 2 || el.hasAttribute('data-split-from') || el.hasAttribute('data-split-to')) {
-          out.push({ msg: `${name} on page ${pg.dataset.pageNumber} is too tall to fit on one page. Reduce its height or split its content (${isFig ? 'E05 §5.6.3' : 'E05 §5.5.3'}).`, field: 'f-body' });
+          out.push({ msg: `${name} on page ${pg.dataset.pageNumber} is too tall to fit on one page. Reduce its height or split its content (${isFig ? 'E05 §5.6.3' : 'E05 §5.5.3'}).`, field: 'f-body', layout: true });
         }
       });
       pg.querySelectorAll('.land').forEach(l => {
         const r = l.querySelector('.rot');
         if (r && (r.scrollHeight > 170 * MM + 2 || r.scrollWidth > 222 * MM + 2)) {
           const lab = r.querySelector('caption b');
-          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'A landscape table'} does not fit one rotated page. Split it into smaller tables (E05 §5.4.8).`, field: 'f-body' });
+          out.push({ msg: `${lab ? lab.textContent.replace(/\.$/, '') : 'A landscape table'} does not fit one rotated page. Split it into smaller tables (E05 §5.4.8).`, field: 'f-body', layout: true });
         }
       });
     });
@@ -2882,43 +3037,54 @@ Filled Copy
     return text.indexOf(needle);
   }
 
+  let lastIssuesKey = null;
   function showIssues(press) {
     const list = allIssues(press);
     const box = $('issues');
     $('issues-n').textContent = list.length ? ` · ${list.length} to fix` : '';
+    let summaryText = '';
     if (!list.length) {
       const pList = press ? [] : pressIssues();
       if (pList.length) {
-        box.innerHTML = `<p class="ok">Digital PDF is ready. ${pList.length} press ${pList.length === 1 ? 'check remains' : 'checks remain'} (for commercial print only).</p>`;
+        summaryText = `Digital PDF is ready. ${pList.length} press ${pList.length === 1 ? 'check remains' : 'checks remain'} (for commercial print only).`;
       } else {
-        box.innerHTML = '<p class="ok">No problems found. Both exports are ready.</p>';
+        summaryText = 'No problems found. Both exports are ready.';
       }
-      return list;
+      box.innerHTML = '';
+      const okP = document.createElement('p');
+      okP.className = 'ok';
+      okP.textContent = summaryText;
+      box.appendChild(okP);
+    } else {
+      summaryText = `${list.length} export ${list.length === 1 ? 'check' : 'checks'} to fix.`;
+      box.innerHTML = '<ul></ul>';
+      const ul = box.firstChild;
+      list.forEach(i => {
+        const li = document.createElement('li');
+        if (i.press) li.className = 'press';
+        li.textContent = i.msg + ' ';
+        if (i.field) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `Go to ${LABELS[i.field] || 'field'}`;
+          b.classList.add('goto-btn');
+          b.addEventListener('click', () => {
+            const el = $(i.field); el.closest('details').open = true; el.focus();
+            // Select the text the item refers to, preferring matches outside fenced code blocks.
+            const at = i.find ? findOutsideFences(el.value, i.find) : -1;
+            if (at >= 0 && el.setSelectionRange) {
+              el.setSelectionRange(at, at + i.find.length);
+              const line = el.value.slice(0, at).split('\n').length;
+              const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
+              el.scrollTop = Math.max(0, (line - 3) * lh);
+            }
+          });
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      });
     }
-    box.innerHTML = '<ul></ul>';
-    const ul = box.firstChild;
-    list.forEach(i => {
-      const li = document.createElement('li');
-      if (i.press) li.className = 'press';
-      li.textContent = i.msg + ' ';
-      if (i.field) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = `Go to ${LABELS[i.field] || 'field'}`;
-        b.classList.add('goto-btn');
-        b.addEventListener('click', () => {
-          const el = $(i.field); el.closest('details').open = true; el.focus();
-          // Select the text the item refers to, preferring matches outside fenced code blocks.
-          const at = i.find ? findOutsideFences(el.value, i.find) : -1;
-          if (at >= 0 && el.setSelectionRange) {
-            el.setSelectionRange(at, at + i.find.length);
-            const line = el.value.slice(0, at).split('\n').length;
-            const lh = parseFloat(getComputedStyle(el).lineHeight) || 20;
-            el.scrollTop = Math.max(0, (line - 3) * lh);
-          }
-        });
-        li.appendChild(b);
-      }
-      ul.appendChild(li);
-    });
+    const key = `${list.length}|${summaryText}`;
+    if (lastIssuesKey !== null && key !== lastIssuesKey) announcePolite(summaryText);
+    lastIssuesKey = key;
     return list;
   }
 
@@ -3081,7 +3247,10 @@ Filled Copy
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     clearTimeout(autosaveTimer);
     dirty = false;
-    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* storage unavailable */ }
+    try {
+      localStorage.removeItem(STORE_KEY);
+      if (restoredFromLegacy) { localStorage.removeItem(LEGACY_STORE_KEY); restoredFromLegacy = false; }
+    } catch (e) { /* storage unavailable */ }
     announce(`Filled copy saved as ${a.download}. Open it in a browser to keep editing.`);
   }
 
@@ -3186,38 +3355,85 @@ Filled Copy
     doc.querySelectorAll('[style], [class], [face], [color], [size]').forEach(el => { ['style', 'class', 'face', 'color', 'size'].forEach(a => el.removeAttribute(a)); });
     return doc.body.innerHTML;
   }
+  function insertWithinLimit(ta, text) {
+    const start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    const end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+    const ml = typeof ta.maxLength === 'number' ? ta.maxLength : -1;
+    let toInsert = text;
+    let truncated = false;
+    if (ml > 0) {
+      const available = Math.max(0, ml - (ta.value.length - (end - start)));
+      if (toInsert.length > available) {
+        toInsert = toInsert.slice(0, available);
+        truncated = true;
+      }
+    }
+    ta.setRangeText(toInsert, start, end, 'end');
+    if (truncated) {
+      announcePolite(`Inserted text was shortened to fit the ${ml.toLocaleString('en-US')}-character limit for ${LABELS[ta.id] || 'this field'} (E01 §5.5.4).`);
+    }
+    return !truncated;
+  }
   async function onPaste(e) {
     const dt = e.clipboardData;
     if (!dt) return;
-    const files = [...(dt.files || [])].filter(f => /^image\/(png|jpeg|svg\+xml)$/.test(f.type));
+    const allImgFiles = [...(dt.files || [])].filter(f => /^image\//i.test(f.type));
+    const files = allImgFiles.filter(f => ALLOWED_IMAGE_MIMES.has(f.type.toLowerCase()));
+    const rejectedFiles = allImgFiles.filter(f => !ALLOWED_IMAGE_MIMES.has(f.type.toLowerCase()));
     const html = dt.getData('text/html');
-    if (!html && !files.length) return;
+    if (!html && !files.length && !rejectedFiles.length) return;
     e.preventDefault();
     const ta = e.target;
     let text = '';
+    const skippedImages = [];
     if (html) {
       text = td.turndown(cleanPastedHtml(html.replace(/<!--[\s\S]*?-->/g, '')));
-      // Embedded images: move them into the image store and reference them by name.
+      // Embedded images: move allowed formats (SVG, PNG, JPEG) into the image store and skip unsupported/malformed images without losing text.
       const found = [];
-      const extMap = { 'image/png': 'png', 'image/svg+xml': 'svg', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+      const extMap = { 'image/png': 'png', 'image/svg+xml': 'svg', 'image/jpeg': 'jpg' };
       text = text.replace(/!\[([^\]]*)\]\((data:image\/[^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, title) => {
         const semi = src.indexOf(';');
-        const mime = semi > 5 ? src.slice(5, semi).toLowerCase() : 'image/png';
+        const rawMime = semi > 5 ? src.slice(5, semi).toLowerCase() : '';
+        const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+        if (!ALLOWED_IMAGE_MIMES.has(mime)) {
+          skippedImages.push(`unsupported format (${rawMime || 'unknown'})`);
+          return `[Unsupported image format (${rawMime || 'unknown'}): convert to PNG, JPEG or SVG and add with Add image${alt ? ` (${alt})` : ''}]`;
+        }
         const ext = extMap[mime] || 'png';
         const name = `pasted-${Date.now()}-${found.length + 1}.${ext}`;
         found.push({ name, src, mime });
         return `![${alt}](${name} "${title || 'Caption'}")`;
       });
       for (const it of found) {
-        const blob = await (await fetch(it.src)).blob();
-        await addImageFile(new File([blob], it.name, { type: it.mime }));
+        try {
+          const resp = await fetch(it.src);
+          if (!resp.ok) throw new Error('fetch failed');
+          const blob = await resp.blob();
+          const savedName = await addImageFile(new File([blob], it.name, { type: it.mime }));
+          if (!savedName) skippedImages.push(it.name);
+        } catch (err) {
+          skippedImages.push(it.name);
+        }
       }
     } else {
-      for (const f of files) { const name = await addImageFile(f); if (name) text += `\n![Describe the image](${name} "Caption")\n`; }
+      for (const f of files) {
+        try {
+          const name = await addImageFile(f);
+          if (name) text += `\n![Describe the image](${name} "Caption")\n`;
+          else skippedImages.push(f.name || f.type);
+        } catch (err) {
+          skippedImages.push(f.name || f.type);
+        }
+      }
+      rejectedFiles.forEach(f => skippedImages.push(`unsupported format (${f.type})`));
     }
-    ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+    if (text) insertWithinLimit(ta, text);
     markDirty(); schedule();
-    announce('Pasted content converted to Markdown. Check headings, captions and alternative text.');
+    if (skippedImages.length) {
+      announce(`Pasted text was inserted, but ${skippedImages.length} ${skippedImages.length === 1 ? 'image was' : 'images were'} skipped (${skippedImages.slice(0, 3).join(', ')}). Only SVG, PNG and JPEG images are accepted (E05 §5.6.2).`);
+    } else {
+      announce('Pasted content converted to Markdown. Check headings, captions and alternative text.');
+    }
   }
 
   // ------------------------------------------------------------------ snippets
@@ -3235,11 +3451,19 @@ Filled Copy
   };
 
   // ------------------------------------------------------------------ wiring
-  let timer;
-  function schedule() { clearTimeout(timer); timer = setTimeout(preview, 700); }
+  let timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(() => { timer = null; preview(); }, 700); }
   function setStatus(t) { $('status-line').textContent = t; }
   let announceTimer;
   function announce(t) { clearTimeout(announceTimer); $('live').textContent = ''; announceTimer = setTimeout(() => { $('live').textContent = t; }, 30); }
+  let politeTimer;
+  function announcePolite(t) {
+    const node = $('live-polite');
+    if (!node) return;
+    clearTimeout(politeTimer);
+    node.textContent = '';
+    politeTimer = setTimeout(() => { node.textContent = t; }, 30);
+  }
   let autosaveTimer;
   function markDirty() {
     dirty = true;
@@ -3254,12 +3478,16 @@ Filled Copy
       if (id === 'o-watermark') touched.add('f-status');
       markDirty(); schedule(); showFieldErrors();
     });
-    el.addEventListener('blur', () => { touched.add(id); showFieldErrors(); });
+    el.addEventListener('blur', () => {
+      touched.add(id);
+      showFieldErrors();
+      if (timer) { clearTimeout(timer); timer = null; preview(); }
+    });
   });
   $('f-body').addEventListener('paste', onPaste);
   document.querySelectorAll('[data-ins]').forEach(b => b.addEventListener('click', () => {
     const ta = $('f-body');
-    ta.setRangeText(SNIPPETS[b.dataset.ins], ta.selectionStart, ta.selectionEnd, 'end');
+    insertWithinLimit(ta, SNIPPETS[b.dataset.ins]);
     ta.focus(); markDirty(); schedule();
   }));
   $('btn-add-image').addEventListener('click', () => $('f-image').click());
@@ -3334,20 +3562,37 @@ Filled Copy
   try { if (localStorage.getItem(GUIDE_KEY) === 'closed') $('guide').open = false; } catch (e) { /* storage blocked */ }
   $('guide').addEventListener('toggle', () => { try { localStorage.setItem(GUIDE_KEY, $('guide').open ? 'open' : 'closed'); } catch (e) { /* storage blocked */ } });
 
-  // Start: a Filled Copy restores its values; otherwise a blank document opens, and autosaved work is offered.
+  // Start: a Filled Copy restores its values; otherwise a blank document opens, and this tab's autosaved work is offered.
   const filled = JSON.parse($('filled-state').textContent || 'null');
   apply(filled || blankState());
+  if (filled) showFieldErrors(true);
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
+  try {
+    const rawTab = localStorage.getItem(STORE_KEY);
+    if (rawTab) {
+      saved = JSON.parse(rawTab);
+    } else if (!filled) {
+      const rawLegacy = localStorage.getItem(LEGACY_STORE_KEY);
+      if (rawLegacy) { saved = JSON.parse(rawLegacy); restoredFromLegacy = true; }
+    }
+  } catch (e) { saved = null; }
   if (saved && saved.state) {
     $('restore').hidden = false;
     const savedTitle = saved.state.fields && saved.state.fields['f-title'] ? saved.state.fields['f-title'].trim() : '';
     const titlePart = savedTitle ? ` (“${savedTitle.slice(0, 80)}”)` : '';
     $('restore-text').textContent = `Unsaved work${titlePart} from ${saved.at ? saved.at.slice(0, 16).replace('T', ' ') + ' UTC' : 'an earlier session'} was found in this browser.`;
-    $('btn-restore').addEventListener('click', () => { apply(saved.state); $('restore').hidden = true; dirty = true; preview(); announce('Unsaved work restored.'); });
-    $('btn-discard').addEventListener('click', () => { clearTimeout(autosaveTimer); try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ } $('restore').hidden = true; announce('Unsaved work discarded.'); });
+    $('btn-restore').addEventListener('click', () => { apply(saved.state); showFieldErrors(true); $('restore').hidden = true; dirty = true; preview(); announce('Unsaved work restored.'); });
+    $('btn-discard').addEventListener('click', () => {
+      clearTimeout(autosaveTimer);
+      try {
+        localStorage.removeItem(STORE_KEY);
+        if (restoredFromLegacy) { localStorage.removeItem(LEGACY_STORE_KEY); restoredFromLegacy = false; }
+      } catch (e) { /* ignore */ }
+      $('restore').hidden = true;
+      announce('Unsaved work discarded.');
+    });
   }
-  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, setTheme, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td };
+  window.__tpl = { preview, collect, apply, buildDocument, sampleState, blankState, startWith, allIssues, pressify, unpressify, exportDigital, collectOutline, finishDigitalPdf, exportPress, togglePressView, saveFilledCopy, setTheme, PRESS_CSS, addImageFile, onPaste, cleanPastedHtml, td, STORE_KEY, RESERVED_IDS };
   document.fonts.ready.then(preview);
 })();
 

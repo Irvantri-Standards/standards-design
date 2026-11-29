@@ -178,6 +178,8 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
     writer = pypdf.PdfWriter(clone_from=reader)
     if reader.outline:
         pdf_finish.tidy_outline(reader, writer)  # restore heading numbers a browser dropped (E05 §5.9.2)
+    else:
+        pdf_finish.build_outline(reader, writer)  # build H1-H3 & appendix bookmarks when browser emits none (E05 §5.9.2)
     writer.pdf_header = b"%PDF-1.6"
     seen: set[int] = set()
     measured = []
@@ -250,11 +252,14 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
     with out.open("wb") as fh:
         writer.write(fh)
 
+    out_reader = pypdf.PdfReader(str(out))
+    bookmarks = pdf_finish.count_outline(out_reader.outline)
+
     # Same preflight the library-checks CI runs on print templates.
     rep = lc.Report([])
     lc.pdf_checks(rep, pal, files=[(out, True)])
     check = rep.checks[0]
-    return {"pages": measured, "preflight": check["measurements"][0], "findings": check["findings"]}
+    return {"pages": measured, "bookmarks": bookmarks, "preflight": check["measurements"][0], "findings": check["findings"]}
 
 
 def main() -> int:
