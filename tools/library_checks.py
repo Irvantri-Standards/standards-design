@@ -687,7 +687,10 @@ def check_press_export(rep: Report):
         pf = res["preflight"]
         rep.measure(c, sample=rel(src), geometry=pf.get("geometry"), output_condition=pf.get("output_condition"),
                     cmyk_values=pf.get("cmyk_values"), max_total_ink_pct=pf.get("max_total_ink_pct"),
-                    fonts=pf.get("fonts"), pdf_version=pf.get("pdf_version"))
+                    fonts=pf.get("fonts"), pdf_version=pf.get("pdf_version"), bookmarks=res.get("bookmarks"))
+        if len(res.get("pages") or []) > 1 and not res.get("bookmarks"):
+            rep.fail(c, f"press-export.no-bookmarks:{code}",
+                     f"press export of {rel(src)} has 0 bookmarks; multi-page documents require H1-H3 & appendix bookmarks (E05 §5.9.2).")
         for f in res["findings"]:
             rep.fail(c, f"press-export.{f['id'].split('.', 1)[1]}", f"press export of {rel(src)}: {f['message']}")
 

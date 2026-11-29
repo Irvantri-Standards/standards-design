@@ -6,7 +6,7 @@
 | **Title** | Formal Document Master Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.1.0` |
+| **Version** | `v1.1.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-28` |
 | **Owner** | Hary Irfantri |
@@ -15,7 +15,7 @@
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-11-28` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-11-29` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -68,11 +68,12 @@ Table: Common export blocks and their fixes
 | `E03` | `v1.1.1` |
 | `E05` | `v2.1.0` |
 | `TPL-E01-06` | `E01 (v2.6)` |
-| `Library-Index.md` | `v2.0.4` |
+| `Library-Index.md` | `v2.0.7` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.1` | `2026-11-29` | Errata | Refreshed Section 5.1 `Library-Index.md` source manifest citation to `v2.0.7` (`REC-A04-023`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-28` | Minor | Updated Step 6 to document the built-in browser **Finish digital PDF** control (removing the mandatory Python step for digital releases, closing `REC-A04-017` `U-01`) and refreshed the Section 5 manifest to `E01 (v2.6.2)`, `E05 (v2.1.0)`, and `Library-Index.md (v2.0.4)` (`REC-A04-020`). | Hary Irfantri |
 | `v1.0.0` | `2026-11-28` | Major | Initial approved quick-start for `TPL-E01-06` authors: six-step workflow and the five most common export blocks. | Hary Irfantri |
