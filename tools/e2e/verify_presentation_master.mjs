@@ -171,10 +171,12 @@ try {
   ]);
   const savedPath = await download.path();
   assert.ok(savedPath && fs.existsSync(savedPath), "Save filled copy must produce a downloadable HTML file");
+  const savedHtml = `${savedPath}.html`;
+  fs.copyFileSync(savedPath, savedHtml);
 
   // Reload Filled Copy in a fresh page to verify E01 §5.5.6 full restoration
   const page2 = await context.newPage();
-  await page2.goto(pathToFileURL(savedPath).href, { waitUntil: "load" });
+  await page2.goto(pathToFileURL(savedHtml).href, { waitUntil: "load" });
   const restored = await page2.evaluate(() => ({
     slideCount: document.querySelectorAll("#slide-list .slide-item").length,
     title: document.querySelector("#m-title").value,
@@ -184,6 +186,7 @@ try {
   assert.equal(restored.title, "Quarterly Architecture Review", "Filled Copy must restore edited Deck Title");
   assert.equal(restored.theme, "dark", "Filled Copy must restore selected theme");
   await page2.close();
+  fs.unlinkSync(savedHtml);
 
   // Present mode keyboard navigation
   await page.click("#btn-present");
