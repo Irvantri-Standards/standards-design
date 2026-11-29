@@ -3,7 +3,7 @@
 
 ## Governance checklist (`A01` / `A04`)
 - [ ] Header metadata (`Version`, `Status`, `Last Updated`, `Next Review`) matches `Standards Design/Library-Index.md`
-- [ ] Generated files rebuilt if sources changed (`build_tokens_css.py --check`, `build_document_master.py --check`)
+- [ ] Generated files rebuilt if sources changed (`build_tokens_css.py --check`, `build_readme.py --check`, `sync_pub01.py --check`)
 - [ ] Pre-Release Gate record (`REC-A04-0xx`) added and registered in `Library-Index.md` (if releasing controlled items)
 - [ ] `library-checks` CI run passes and is cited in the `REC-` record (`A04 §5.1.7`)
 
