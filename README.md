@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.0.7` · **Last updated:** 2026-11-29
+> **Status:** Approved · **Register:** `v2.0.8` · **Last updated:** 2026-11-29
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -46,7 +46,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | Master assets | 27 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 4 active | Single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`) and official letterheads (`TPL-E04-01`/`03`); `TPL-E04-02` `Planned` |
 | Compiled publications | 4 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-04`) |
-| Governance records | 23 | Reviews, audits, and measured Pre-Release Gates (`REC-A04-001`–`023`) |
+| Governance records | 24 | Reviews, audits, and measured Pre-Release Gates (`REC-A04-001`–`024`) |
 <!-- END:README-COUNTS -->
 
 ---
