@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TPL-E04-02 — Irvantri Standards Presentation Master</title>
+  <!--
+    Code:                TPL-E04-02
+    Title:               Presentation Deck Master (16:9 Widescreen HTML Authoring Master)
+    File:                03_Templates/TPL-E04-02_Presentation-Master.html
+    Governing Standard:  E04 (v2.3) — Correspondence & Presentations (§5.2, §5.4.4)
+    Profile:             E01 (v2.6) §5.5 HTML Authoring Master Profile (§5.5.3–§5.5.6, §5.5.8–§5.5.9)
+    Design Tokens:       AST-D01-02_Design-Tokens.css (D01 v1.1, B02 v2.1.0, D04 v1.3.0)
+    Brand Marks:         AST-B01-01, AST-B01-03, AST-B01-04 (inlined vector paths)
+    Built by:            tools/build_presentation_master.py from tools/presentation-master/
+  -->
+  <style>
+{{FONTS}}
+
+{{TOKENS_CSS}}
+
+    :root {
+      --deck-font-display: 'Noto Sans Display Local', 'Noto Sans Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --deck-font-text: 'Noto Sans Local', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      --deck-font-mono: 'Noto Sans Mono Local', 'Noto Sans Mono', 'Liberation Mono', monospace;
+      --deck-navy: #092B55;
+      --deck-white: #FFFFFF;
+      --deck-navy-muted: #A3B3C9;
+      --deck-navy-subtle: #CBD5E1;
+      --deck-navy-border: #334766;
+      --deck-navy-blue: #66B2FF;
+      --deck-navy-red: #FF4D6D;
+      --deck-backdrop: rgba(15, 23, 42, 0.56);
+      --deck-stage-bg: var(--is-color-bg-muted);
+      --deck-slide-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      --deck-status-fg: var(--is-color-status-success);
+      --deck-status-bg: var(--is-color-status-success-bg);
+      --deck-status-border: var(--is-color-status-success-border);
+    }
+
+    [data-theme="dark"] {
+      --deck-stage-bg: var(--is-color-bg-canvas);
+      --deck-slide-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --deck-stage-bg: var(--is-color-bg-canvas);
+        --deck-slide-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--deck-font-text);
+      font-size: var(--is-font-size-body-ui);
+      line-height: var(--is-font-line-height-body);
+      color: var(--is-color-text-primary);
+      background: var(--is-color-bg-canvas);
+    }
+
+    :focus-visible {
+      outline: var(--is-focus-ring-width) solid var(--is-focus-ring-color);
+      outline-offset: var(--is-focus-ring-offset);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: var(--is-space-4);
+      top: -120px;
+      z-index: 100;
+      padding: var(--is-space-2) var(--is-space-4);
+      background: var(--is-button-primary-bg);
+      color: var(--is-button-primary-text);
+      border-radius: var(--is-button-radius);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: var(--is-space-3); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ---------- Application Shell ---------- */
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--is-space-3);
+      padding: var(--is-space-3) var(--is-space-4);
+      background: var(--is-color-bg-surface);
+      border-bottom: 1px solid var(--is-color-border-default);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--is-space-3);
+      min-width: 0;
+    }
+    .brand-mark { width: 32px; height: 32px; flex: 0 0 auto; display: flex; align-items: center; }
+    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .brand-title {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-panel-title);
+      font-weight: 700;
+      line-height: var(--is-font-line-height-heading);
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--is-space-2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--is-space-2);
+      min-height: var(--is-button-min-height);
+      min-width: var(--is-button-min-height);
+      padding: 0 var(--is-space-3);
+      font-family: inherit;
+      font-size: var(--is-font-size-body-ui);
+      font-weight: 600;
+      border-radius: var(--is-button-radius);
+      border: 1px solid var(--is-button-secondary-border);
+      background: var(--is-button-secondary-bg);
+      color: var(--is-button-secondary-text);
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--is-button-secondary-bg-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .btn-primary {
+      background: var(--is-button-primary-bg);
+      color: var(--is-button-primary-text);
+      border-color: transparent;
+      box-shadow: var(--is-shadow-action);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--is-button-primary-bg-hover); }
+    .btn-danger {
+      background: var(--is-color-status-danger);
+      color: var(--is-color-text-inverse);
+      border-color: transparent;
+    }
+    .btn-sm {
+      min-height: var(--is-space-9);
+      padding: 0 var(--is-space-3);
+      font-size: var(--is-font-size-eyebrow);
+    }
+    .btn:disabled {
+      background: var(--is-button-disabled-bg);
+      color: var(--is-button-disabled-text);
+      border-style: dashed;
+      border-color: var(--is-button-disabled-text);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ---------- Editor Sidebar ---------- */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--is-color-bg-surface);
+      border-right: 1px solid var(--is-color-border-default);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--is-color-border-default);
+      background: var(--is-color-bg-canvas);
+    }
+    .tab-btn {
+      min-height: var(--is-button-min-height);
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--is-color-text-muted);
+      font-family: inherit;
+      font-size: var(--is-font-size-body-ui);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--is-color-brand-primary);
+      border-bottom-color: var(--is-color-brand-primary);
+      background: var(--is-color-bg-surface);
+    }
+
+    .sidebar-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: var(--is-space-4);
+    }
+
+    .panel[hidden] { display: none; }
+
+    .section-block {
+      margin-bottom: var(--is-space-5);
+      padding-bottom: var(--is-space-4);
+      border-bottom: 1px solid var(--is-color-border-subtle);
+    }
+    .section-block:last-child { border-bottom: 0; margin-bottom: 0; }
+    .section-block h2 {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-eyebrow);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--is-color-text-muted);
+      margin: 0 0 var(--is-space-3);
+    }
+
+    .slide-list {
+      list-style: none;
+      margin: 0 0 var(--is-space-3);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--is-space-2);
+    }
+    .slide-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--is-space-2);
+      align-items: center;
+    }
+    .slide-select {
+      display: flex;
+      align-items: center;
+      gap: var(--is-space-2);
+      width: 100%;
+      min-height: var(--is-button-min-height);
+      padding: var(--is-space-2) var(--is-space-3);
+      text-align: left;
+      font-family: inherit;
+      font-size: var(--is-font-size-body-ui);
+      color: var(--is-color-text-primary);
+      background: var(--is-color-bg-canvas);
+      border: 1px solid var(--is-color-border-default);
+      border-radius: var(--is-radius-sm);
+      cursor: pointer;
+    }
+    .slide-select[aria-current="true"] {
+      background: var(--is-color-bg-tint);
+      border-color: var(--is-color-brand-primary);
+      font-weight: 600;
+    }
+    .slide-num {
+      font-family: var(--deck-font-mono);
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+      min-width: 22px;
+    }
+    .slide-kind {
+      margin-left: auto;
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .slide-row-tools { display: flex; gap: var(--is-space-1); }
+
+    .add-slide-bar {
+      display: flex;
+      gap: var(--is-space-2);
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--is-space-1);
+      margin-bottom: var(--is-space-3);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--is-space-3);
+    }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--is-space-2);
+    }
+    .field label { font-weight: 600; font-size: var(--is-font-size-body-ui); }
+    .char-count {
+      font-family: var(--deck-font-mono);
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: var(--is-input-min-height);
+      padding: var(--is-space-2) var(--is-space-3);
+      font-family: inherit;
+      font-size: var(--is-font-size-body-ui);
+      color: var(--is-color-text-primary);
+      background: var(--is-input-bg);
+      border: 1px solid var(--is-input-border);
+      border-radius: var(--is-input-radius);
+    }
+    .input.mono { font-family: var(--deck-font-mono); }
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: var(--is-font-line-height-body);
+    }
+    .input[aria-invalid="true"], .textarea[aria-invalid="true"] {
+      border-width: 2px;
+      border-color: var(--is-input-border-error);
+    }
+    .helper {
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+      margin: 0;
+    }
+    .field-err {
+      font-size: var(--is-font-size-eyebrow);
+      font-weight: 600;
+      color: var(--is-color-status-danger);
+      min-height: 0;
+    }
+
+    /* ---------- Preflight Dock ---------- */
+    .dock {
+      border-top: 1px solid var(--is-color-border-default);
+      background: var(--is-color-bg-canvas);
+      padding: var(--is-space-3) var(--is-space-4);
+    }
+    .dock-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      min-height: var(--is-button-min-height);
+      padding: var(--is-space-1) var(--is-space-2);
+      border: 1px solid var(--is-color-border-default);
+      border-radius: var(--is-radius-sm);
+      background: var(--is-color-bg-surface);
+      color: var(--is-color-text-primary);
+      font-family: inherit;
+      font-size: var(--is-font-size-body-ui);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--is-space-1);
+      padding: 2px var(--is-space-2);
+      border-radius: var(--is-badge-radius);
+      font-size: var(--is-font-size-eyebrow);
+      font-weight: 600;
+    }
+    .dock-pill.ok {
+      color: var(--is-color-status-success);
+      background: var(--is-color-status-success-bg);
+      border: 1px solid var(--is-color-status-success-border);
+    }
+    .dock-pill.err {
+      color: var(--is-color-status-danger);
+      background: var(--is-color-status-danger-bg);
+      border: 1px solid var(--is-color-status-danger-border);
+    }
+    .dock-list {
+      list-style: none;
+      margin: var(--is-space-2) 0 0;
+      padding: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--is-space-1);
+    }
+    .dock-list[hidden] { display: none; }
+    .dock-item {
+      padding: var(--is-space-2);
+      border-radius: var(--is-radius-sm);
+      font-size: var(--is-font-size-eyebrow);
+      border-left: 3px solid var(--is-color-status-danger);
+      background: var(--is-color-status-danger-bg);
+      color: var(--is-color-text-primary);
+    }
+    .dock-item.ok {
+      border-left-color: var(--is-color-status-success);
+      background: var(--is-color-status-success-bg);
+    }
+
+    /* ---------- Main Preview Stage ---------- */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--deck-stage-bg);
+    }
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--is-space-3);
+      padding: var(--is-space-2) var(--is-space-4);
+      background: var(--is-color-bg-surface);
+      border-bottom: 1px solid var(--is-color-border-subtle);
+    }
+    .stage-meta {
+      font-family: var(--deck-font-mono);
+      font-size: var(--is-font-size-eyebrow);
+      color: var(--is-color-text-muted);
+    }
+    .stage-viewport {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: var(--is-space-6);
+      position: relative;
+    }
+    .stage-frame {
+      position: relative;
+      box-shadow: var(--deck-slide-shadow);
+      border-radius: var(--is-radius-sm);
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+    .stage-scaler {
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+    }
+
+    /* ---------- 1920 x 1080 Slide Canvas (E04 §5.2.1, §5.2.6) ---------- */
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--is-color-bg-surface);
+      color: var(--is-color-text-primary);
+      font-family: var(--deck-font-text);
+      font-size: var(--is-font-size-slide-body);
+      line-height: var(--is-font-line-height-body);
+    }
+    .slide[data-overflow="true"] {
+      outline: 8px solid var(--is-color-status-danger);
+      outline-offset: -8px;
+    }
+
+    .slide-spine {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-spine-red { height: 24%; background: var(--is-color-brand-accent); }
+    .slide-spine-blue { height: 76%; background: var(--is-color-brand-primary); }
+
+    .slide-topbar {
+      height: 8px;
+      width: 100%;
+      display: flex;
+      flex: 0 0 auto;
+    }
+    .slide-topbar-red { width: 24%; background: var(--is-color-brand-accent); }
+    .slide-topbar-blue { width: 76%; background: var(--is-color-brand-primary); }
+
+    .slide-inner {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 64px 96px 56px 96px;
+      min-height: 0;
+    }
+    .slide--cover .slide-inner {
+      padding: 72px 112px 64px 128px;
+      justify-content: space-between;
+    }
+
+    .slide-lockup {
+      width: 340px;
+      height: auto;
+      display: block;
+    }
+    .slide-lockup svg { width: 100%; height: auto; display: block; }
+
+    .slide-eyebrow {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-slide-body);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--is-color-brand-primary);
+      margin: 0 0 16px;
+    }
+    .slide-title {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-slide-title);
+      font-weight: 800;
+      line-height: var(--is-font-line-height-heading);
+      letter-spacing: -0.02em;
+      margin: 0 0 24px;
+      color: var(--is-color-text-primary);
+    }
+    .slide-heading {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-slide-heading);
+      font-weight: 700;
+      line-height: var(--is-font-line-height-heading);
+      letter-spacing: -0.015em;
+      margin: 0 0 28px;
+      color: var(--is-color-text-primary);
+    }
+    .slide-sub {
+      font-size: 28px;
+      line-height: var(--is-font-line-height-body);
+      color: var(--is-color-text-muted);
+      margin: 0;
+      max-width: 1400px;
+    }
+
+    .slide-cover-banner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 28px;
+      border-radius: var(--is-radius-md);
+      border: 2px solid var(--deck-status-border);
+      border-left: 8px solid var(--deck-status-fg);
+      background: var(--deck-status-bg);
+      color: var(--is-color-text-primary);
+      font-size: var(--is-font-size-slide-body);
+      margin-bottom: 24px;
+    }
+    .slide-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 18px;
+      border-radius: var(--is-radius-sm);
+      font-weight: 700;
+      font-size: var(--is-font-size-slide-body);
+      color: var(--deck-status-fg);
+      background: var(--is-color-bg-surface);
+      border: 2px solid var(--deck-status-border);
+      white-space: nowrap;
+    }
+    .slide-cover-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 48px;
+      padding-top: 28px;
+      border-top: 2px solid var(--is-color-border-default);
+      font-size: var(--is-font-size-slide-body);
+    }
+    .slide-meta-label {
+      display: block;
+      font-size: var(--is-font-size-slide-body);
+      color: var(--is-color-text-muted);
+      font-weight: 600;
+    }
+    .slide-meta-val {
+      display: block;
+      font-size: var(--is-font-size-slide-body);
+      color: var(--is-color-text-primary);
+      font-weight: 600;
+    }
+    .slide-meta-val.mono { font-family: var(--deck-font-mono); }
+
+    .slide-body-zone {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-height: 0;
+    }
+    .slide-lead {
+      font-size: 28px;
+      line-height: var(--is-font-line-height-body);
+      color: var(--is-color-text-muted);
+      margin: 0;
+    }
+    .slide-bullets {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .slide-bullets li {
+      position: relative;
+      padding-left: 36px;
+      font-size: 28px;
+      line-height: var(--is-font-line-height-body);
+    }
+    .slide-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--is-color-brand-primary);
+    }
+
+    .slide-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      flex: 1 1 auto;
+    }
+    .slide-card {
+      background: var(--is-color-bg-canvas);
+      border: 2px solid var(--is-color-border-default);
+      border-radius: var(--is-radius-md);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .slide-card-title {
+      font-family: var(--deck-font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--is-color-brand-primary);
+      margin: 0;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--is-color-border-subtle);
+    }
+    .slide-card .slide-bullets li { font-size: var(--is-font-size-slide-body); }
+    .slide-card .slide-bullets li::before { top: 14px; width: 10px; height: 10px; }
+
+    .slide-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+    }
+    .metric-card {
+      background: var(--is-color-bg-canvas);
+      border: 2px solid var(--is-color-border-default);
+      border-top: 6px solid var(--is-color-brand-primary);
+      border-radius: var(--is-radius-md);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .metric-val {
+      font-family: var(--deck-font-display);
+      font-size: var(--is-font-size-slide-title);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--is-color-brand-primary);
+      margin: 0;
+    }
+    .metric-label {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--is-color-text-primary);
+      margin: 0;
+    }
+    .metric-note {
+      font-size: var(--is-font-size-slide-body);
+      color: var(--is-color-text-muted);
+      margin: 0;
+    }
+    .slide-takeaway {
+      padding: 24px 32px;
+      border-radius: var(--is-radius-md);
+      background: var(--is-color-bg-tint);
+      border-left: 6px solid var(--is-color-brand-primary);
+      font-size: var(--is-font-size-slide-body);
+      font-weight: 600;
+      color: var(--is-color-text-primary);
+    }
+
+    .slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--is-font-size-slide-body);
+    }
+    .slide-table th, .slide-table td {
+      padding: 18px 24px;
+      text-align: left;
+      border-bottom: 2px solid var(--is-color-border-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+    .slide-table thead th {
+      background: var(--is-color-bg-canvas);
+      border-bottom: 3px solid var(--is-color-brand-primary);
+      font-weight: 700;
+      color: var(--is-color-text-primary);
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20px;
+      margin-top: auto;
+      border-top: 2px solid var(--is-color-border-subtle);
+      font-size: var(--is-font-size-slide-body);
+      color: var(--is-color-text-muted);
+    }
+    .slide-footer-num {
+      font-family: var(--deck-font-mono);
+      font-weight: 600;
+    }
+
+    /* Deep Navy Section Divider & Closing Slides (B02 §5.7.3 WCAG AA pairings) */
+    .slide--navy {
+      background: var(--deck-navy);
+      color: var(--deck-white);
+    }
+    .slide--navy .slide-spine-red { background: var(--deck-navy-red); }
+    .slide--navy .slide-spine-blue { background: var(--deck-navy-blue); }
+    .slide--navy .slide-eyebrow { color: var(--deck-navy-blue); }
+    .slide--navy .slide-title { color: var(--deck-white); }
+    .slide--navy .slide-sub { color: var(--deck-navy-subtle); }
+    .slide--navy .slide-footer {
+      border-top-color: var(--deck-navy-border);
+      color: var(--deck-navy-muted);
+    }
+    .navy-rule {
+      width: 120px;
+      height: 8px;
+      background: var(--deck-navy-red);
+      margin-bottom: 32px;
+      border-radius: 2px;
+    }
+    .slide--section .slide-inner {
+      padding: 96px 128px 64px 128px;
+      justify-content: center;
+    }
+    .slide--closing .slide-inner {
+      padding: 80px 128px 64px 128px;
+      justify-content: space-between;
+    }
+    .closing-contact {
+      font-size: 28px;
+      color: var(--deck-navy-blue);
+      font-weight: 600;
+      margin: 16px 0 0;
+    }
+    .closing-legal {
+      font-size: var(--is-font-size-slide-body);
+      color: var(--deck-navy-muted);
+      padding-top: 24px;
+      border-top: 2px solid var(--deck-navy-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Status color mapping on cover slide (E02 §5.2.2) */
+    .slide[data-status="Draft"], .slide[data-status="Sync Required"] {
+      --deck-status-fg: var(--is-color-status-warning);
+      --deck-status-bg: var(--is-color-status-warning-bg);
+      --deck-status-border: var(--is-color-status-warning-border);
+    }
+    .slide[data-status="In Review"], .slide[data-status="Planned"] {
+      --deck-status-fg: var(--is-color-status-informative);
+      --deck-status-bg: var(--is-color-status-informative-bg);
+      --deck-status-border: var(--is-color-status-informative-border);
+    }
+    .slide[data-status="Deprecated"] {
+      --deck-status-fg: var(--is-color-status-danger);
+      --deck-status-bg: var(--is-color-status-danger-bg);
+      --deck-status-border: var(--is-color-status-danger-border);
+    }
+
+    /* ---------- Present Mode ---------- */
+    .present-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--deck-navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .present-overlay[hidden] { display: none; }
+    .present-hud {
+      position: fixed;
+      bottom: var(--is-space-4);
+      right: var(--is-space-4);
+      display: flex;
+      gap: var(--is-space-2);
+      z-index: 95;
+    }
+
+    /* ---------- Modal Dialogs ---------- */
+    dialog {
+      max-width: 480px;
+      width: calc(100% - 32px);
+      padding: var(--is-space-6);
+      border: 1px solid var(--is-card-border);
+      border-radius: var(--is-card-radius);
+      background: var(--is-color-bg-surface);
+      color: var(--is-color-text-primary);
+      box-shadow: var(--is-shadow-action);
+    }
+    dialog::backdrop { background: var(--deck-backdrop); }
+    dialog h2 { font-family: var(--deck-font-display); font-size: var(--is-font-size-section-title); margin: 0 0 var(--is-space-2); }
+    .dlg-actions { display: flex; justify-content: flex-end; gap: var(--is-space-2); margin-top: var(--is-space-5); }
+
+    /* ---------- Offscreen Measurement & Print Deck ---------- */
+    .print-deck { display: none; }
+    .measure-host {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1920px;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @media (max-width: 1023px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--is-color-border-default); }
+    }
+
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: var(--is-color-bg-surface);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .app, .present-overlay, .measure-host, dialog { display: none !important; }
+      .print-deck {
+        display: block !important;
+      }
+      .print-deck .slide {
+        break-after: page;
+        page-break-after: always;
+      }
+      .print-deck .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#stage-main">Skip to slide preview</a>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">{{SYMBOL}}</div>
+        <div>
+          <h1 class="brand-title">Presentation Deck Master</h1>
+          <p class="brand-sub">TPL-E04-02 · 16:9 (1920 × 1080 px) · E04 (v2.3)</p>
+        </div>
+      </div>
+      <div class="actions" role="toolbar" aria-label="Deck actions">
+        <button type="button" class="btn btn-sm" id="btn-theme" aria-pressed="false">Dark theme</button>
+        <button type="button" class="btn btn-sm" id="btn-sample">Load sample</button>
+        <button type="button" class="btn btn-sm" id="btn-reset">Reset</button>
+        <button type="button" class="btn btn-sm" id="btn-save">Save filled copy</button>
+        <button type="button" class="btn btn-sm" id="btn-present">Present</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export">Export 16:9 PDF</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Deck editor">
+        <div class="tabs" role="tablist" aria-label="Editor panels">
+          <button type="button" class="tab-btn" role="tab" id="tab-slides" aria-controls="panel-slides" aria-selected="true">Slides</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-deck" aria-controls="panel-deck" aria-selected="false">Deck Details</button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- SLIDES PANEL -->
+          <div id="panel-slides" class="panel" role="tabpanel" aria-labelledby="tab-slides">
+            <section class="section-block" aria-labelledby="h-slide-list">
+              <h2 id="h-slide-list">Slide order</h2>
+              <ul class="slide-list" id="slide-list"></ul>
+              <div class="add-slide-bar">
+                <label class="sr-only" for="new-slide-layout">New slide layout</label>
+                <select class="select" id="new-slide-layout" aria-label="New slide layout">
+                  <option value="content">Content (bullets)</option>
+                  <option value="two-col">Two-column comparison</option>
+                  <option value="metrics">Key metrics (3 KPIs)</option>
+                  <option value="table">Data table</option>
+                  <option value="section">Section divider (Deep Navy)</option>
+                </select>
+                <button type="button" class="btn" id="btn-add-slide">Add slide</button>
+              </div>
+            </section>
+
+            <section class="section-block" id="slide-editor" aria-labelledby="h-slide-edit">
+              <h2 id="h-slide-edit">Selected slide</h2>
+
+              <div class="field" id="wrap-eyebrow">
+                <div class="field-head"><label for="s-eyebrow">Eyebrow / category</label><span class="char-count" id="c-eyebrow"></span></div>
+                <input class="input" id="s-eyebrow" type="text" maxlength="48" placeholder="Section label or document type">
+              </div>
+
+              <div class="field" id="wrap-heading">
+                <div class="field-head"><label for="s-heading">Slide heading</label><span class="char-count" id="c-heading"></span></div>
+                <input class="input" id="s-heading" type="text" maxlength="90" placeholder="Clear, action-oriented headline">
+                <span class="field-err" id="e-heading"></span>
+              </div>
+
+              <div class="field" id="wrap-lead">
+                <div class="field-head"><label for="s-lead">Lead / subtitle</label><span class="char-count" id="c-lead"></span></div>
+                <textarea class="textarea" id="s-lead" maxlength="220" placeholder="Optional concise supporting summary"></textarea>
+              </div>
+
+              <div class="field" id="wrap-bullets">
+                <div class="field-head"><label for="s-bullets">Key points (one per line)</label><span class="char-count" id="c-bullets"></span></div>
+                <textarea class="textarea" id="s-bullets" maxlength="900" placeholder="Enter one bullet point per line (3–5 points recommended)"></textarea>
+                <p class="helper">All slide text stays at 24 px or larger (E04 §5.2.6).</p>
+              </div>
+
+              <div id="wrap-twocol" hidden>
+                <div class="field">
+                  <div class="field-head"><label for="s-left-title">Left column heading</label><span class="char-count" id="c-left-title"></span></div>
+                  <input class="input" id="s-left-title" type="text" maxlength="48" placeholder="Current state">
+                </div>
+                <div class="field">
+                  <div class="field-head"><label for="s-left-bullets">Left column points (one per line)</label><span class="char-count" id="c-left-bullets"></span></div>
+                  <textarea class="textarea" id="s-left-bullets" maxlength="480" placeholder="One point per line"></textarea>
+                </div>
+                <div class="field">
+                  <div class="field-head"><label for="s-right-title">Right column heading</label><span class="char-count" id="c-right-title"></span></div>
+                  <input class="input" id="s-right-title" type="text" maxlength="48" placeholder="Proposed state">
+                </div>
+                <div class="field">
+                  <div class="field-head"><label for="s-right-bullets">Right column points (one per line)</label><span class="char-count" id="c-right-bullets"></span></div>
+                  <textarea class="textarea" id="s-right-bullets" maxlength="480" placeholder="One point per line"></textarea>
+                </div>
+              </div>
+
+              <div id="wrap-metrics" hidden>
+                <div class="field-row">
+                  <div class="field"><label for="s-m1-val">Metric 1 value</label><input class="input mono" id="s-m1-val" type="text" maxlength="16" placeholder="100%"></div>
+                  <div class="field"><label for="s-m1-lbl">Metric 1 label</label><input class="input" id="s-m1-lbl" type="text" maxlength="36" placeholder="Standards approved"></div>
+                </div>
+                <div class="field"><label for="s-m1-note">Metric 1 context</label><input class="input" id="s-m1-note" type="text" maxlength="90" placeholder="Brief supporting detail"></div>
+
+                <div class="field-row">
+                  <div class="field"><label for="s-m2-val">Metric 2 value</label><input class="input mono" id="s-m2-val" type="text" maxlength="16" placeholder="73"></div>
+                  <div class="field"><label for="s-m2-lbl">Metric 2 label</label><input class="input" id="s-m2-lbl" type="text" maxlength="36" placeholder="WCAG AA pairs"></div>
+                </div>
+                <div class="field"><label for="s-m2-note">Metric 2 context</label><input class="input" id="s-m2-note" type="text" maxlength="90" placeholder="Brief supporting detail"></div>
+
+                <div class="field-row">
+                  <div class="field"><label for="s-m3-val">Metric 3 value</label><input class="input mono" id="s-m3-val" type="text" maxlength="16" placeholder="0"></div>
+                  <div class="field"><label for="s-m3-lbl">Metric 3 label</label><input class="input" id="s-m3-lbl" type="text" maxlength="36" placeholder="Open waivers"></div>
+                </div>
+                <div class="field"><label for="s-m3-note">Metric 3 context</label><input class="input" id="s-m3-note" type="text" maxlength="90" placeholder="Brief supporting detail"></div>
+
+                <div class="field">
+                  <div class="field-head"><label for="s-takeaway">Key takeaway (optional)</label><span class="char-count" id="c-takeaway"></span></div>
+                  <input class="input" id="s-takeaway" type="text" maxlength="140" placeholder="Single-line executive summary">
+                </div>
+              </div>
+
+              <div id="wrap-table" hidden>
+                <div class="field">
+                  <div class="field-head"><label for="s-table">Table data (pipe-separated: Header | Header)</label><span class="char-count" id="c-table"></span></div>
+                  <textarea class="textarea" id="s-table" maxlength="1200" placeholder="Wave | Scope | Target Date&#10;Wave 1 | Series A | 2027-02-20"></textarea>
+                  <p class="helper">First line is the header row. Separate columns with `|`. Empty cells render as `—` (C04 §5.4.1).</p>
+                </div>
+              </div>
+
+              <div id="wrap-closing" hidden>
+                <div class="field">
+                  <div class="field-head"><label for="s-contact">Contact or closing line</label><span class="char-count" id="c-contact"></span></div>
+                  <input class="input" id="s-contact" type="text" maxlength="110" placeholder="standards@irvantri.example · irvantri.example">
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- DECK METADATA PANEL -->
+          <div id="panel-deck" class="panel" role="tabpanel" aria-labelledby="tab-deck" hidden>
+            <section class="section-block" aria-labelledby="h-deck-meta">
+              <h2 id="h-deck-meta">Cover &amp; governance metadata</h2>
+              <div class="field">
+                <div class="field-head"><label for="m-category">Deck category</label><span class="char-count" id="c-m-category"></span></div>
+                <input class="input" id="m-category" type="text" maxlength="48" placeholder="Executive Briefing">
+              </div>
+              <div class="field">
+                <div class="field-head"><label for="m-title">Deck title</label><span class="char-count" id="c-m-title"></span></div>
+                <input class="input" id="m-title" type="text" maxlength="96" placeholder="Architecture Governance Update">
+                <span class="field-err" id="e-m-title"></span>
+              </div>
+              <div class="field">
+                <div class="field-head"><label for="m-subtitle">Deck subtitle</label><span class="char-count" id="c-m-subtitle"></span></div>
+                <textarea class="textarea" id="m-subtitle" maxlength="180" placeholder="Concise scope and intended audience"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="m-status">Lifecycle status</label>
+                  <select class="select" id="m-status">
+                    <option value="Approved">Approved</option>
+                    <option value="Draft">Draft</option>
+                    <option value="In Review">In Review</option>
+                    <option value="Planned">Planned</option>
+                    <option value="Sync Required">Sync Required</option>
+                    <option value="Deprecated">Deprecated</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="m-version">Version</label>
+                  <input class="input mono" id="m-version" type="text" maxlength="16" placeholder="v1.0.0">
+                  <span class="field-err" id="e-m-version"></span>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="m-date">Issue date (ISO 8601)</label>
+                  <input class="input mono" id="m-date" type="text" maxlength="10" placeholder="2026-11-29">
+                  <span class="field-err" id="e-m-date"></span>
+                </div>
+                <div class="field">
+                  <label for="m-year">Copyright year</label>
+                  <input class="input mono" id="m-year" type="text" maxlength="4" placeholder="2026">
+                  <span class="field-err" id="e-m-year"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="m-owner">Presenter / Owner</label>
+                <input class="input" id="m-owner" type="text" maxlength="80" placeholder="Hary Irfantri">
+                <span class="field-err" id="e-m-owner"></span>
+              </div>
+              <p class="helper">Non-Approved decks automatically display their C02 status and version on the cover slide (E04 §5.2.5). Closing slides preserve mandatory A03 attribution (E04 §5.2.2).</p>
+            </section>
+          </div>
+        </div>
+
+        <div class="dock">
+          <button type="button" class="dock-head" id="dock-head" aria-expanded="false" aria-controls="dock-list">
+            <span>Preflight</span>
+            <span class="dock-pill ok" id="dock-pill">Ready</span>
+          </button>
+          <ul class="dock-list" id="dock-list" hidden></ul>
+        </div>
+      </aside>
+
+      <main class="stage" id="stage-main" tabindex="-1" aria-label="Slide preview">
+        <div class="stage-bar">
+          <span class="stage-meta" id="stage-readout">Slide 1 of 6 · 1920 × 1080 px (16:9)</span>
+          <div class="actions">
+            <button type="button" class="btn btn-sm" id="btn-prev">Previous</button>
+            <button type="button" class="btn btn-sm" id="btn-next">Next</button>
+          </div>
+        </div>
+        <div class="stage-viewport" id="stage-viewport">
+          <div class="stage-frame" id="stage-frame">
+            <div class="stage-scaler" id="stage-scaler"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-screen Present Mode -->
+  <div class="present-overlay" id="present-overlay" role="dialog" aria-modal="true" aria-label="Presentation mode" hidden>
+    <div id="present-frame">
+      <div class="stage-scaler" id="present-scaler"></div>
+    </div>
+    <div class="present-hud">
+      <button type="button" class="btn btn-sm" id="present-prev">Prev</button>
+      <button type="button" class="btn btn-sm" id="present-next">Next</button>
+      <button type="button" class="btn btn-primary btn-sm" id="present-exit">Exit (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Export Block Dialog (E01 §5.5.5) -->
+  <dialog id="block-dlg" aria-labelledby="block-title">
+    <h2 id="block-title">Fix preflight issues before exporting</h2>
+    <p>Resolve the items below (including any slide canvas overflow) so the 16:9 PDF conforms to E04 §5.2 and E01 §5.5.5.</p>
+    <ul class="dock-list" id="block-list"></ul>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-primary" id="block-close">Review issues</button>
+    </div>
+  </dialog>
+
+  <!-- Reset Confirmation Dialog -->
+  <dialog id="reset-dlg" aria-labelledby="reset-title">
+    <h2 id="reset-title">Reset deck to blank starter?</h2>
+    <p>This replaces all current slides and metadata with a clean three-slide starter deck.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="reset-cancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="reset-confirm">Reset deck</button>
+    </div>
+  </dialog>
+
+  <!-- Offscreen 1920x1080 overflow measurement host + Print container -->
+  <div class="measure-host" id="measure-host" aria-hidden="true"></div>
+  <div class="print-deck" id="print-deck" aria-hidden="true"></div>
+  <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Embedded SVG templates for JS rendering -->
+  <template id="tpl-lockup-light">{{LOCKUP_LIGHT}}</template>
+  <template id="tpl-lockup-white">{{LOCKUP_WHITE}}</template>
+  <script type="application/json" id="saved">null</script>
+  <script>
+{{APP_JS}}
+  </script>
+</body>
+</html>

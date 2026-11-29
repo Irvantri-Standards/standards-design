@@ -6,12 +6,12 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.1.4` |
+| **Version** | `v2.1.5` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-29` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.1.1)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.2.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `D05 (v1.1.1)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.3.1)`, `E05 (v2.2.0)` |
+| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.1.1)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.2.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `D05 (v1.1.1)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.3.2)`, `E05 (v2.2.0)` |
 
 ---
 
@@ -143,13 +143,13 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.0.8)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.1)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.0)`), `TPL-E01-03` (`E01 (v2.4)`), `TPL-E01-06` (`E01 (v2.6)`) | `Approved` |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.0.9)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.1)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.0)`), `TPL-E01-03` (`E01 (v2.4)`), `TPL-E01-06` (`E01 (v2.6)`), `TPL-E04-02` (`E04 (v2.3)`) | `Approved` |
 | **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.1.1)`, `A04 (v1.2.1)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.2.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `D05 (v1.1.1)` | `Approved` |
-| **Series E — Documents & Print** | `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.3.1)`, `E05 (v2.2.0)` | `Approved` |
-| **Compiled Publications** | `PUB-01 (v2.2.1)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
+| **Series E — Documents & Print** | `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.3.2)`, `E05 (v2.2.0)` | `Approved` |
+| **Compiled Publications** | `PUB-01 (v2.2.2)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
@@ -157,6 +157,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.5` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E04 (v2.3.2)`, `TPL-E04-02` (`E04 (v2.3)`, Approved), `PUB-01 (v2.2.2)`, and `Library-Index.md (v2.0.9)`. | Hary Irfantri |
 | `v2.1.4` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E05 (v2.2.0)`, `PUB-01 (v2.2.1)`, and `Library-Index.md (v2.0.8)` (`REC-A04-024`). | Hary Irfantri |
 | `v2.1.3` | `2026-11-28` | Errata | Synchronized governing standards and Table 6 build manifest to `B02 (v2.1.0)`, `D01 (v1.1.0)`, `D04 (v1.3.0)`, `AST-D01-01`–`02` (`D01 (v1.1)`), `PUB-01 (v2.2.0)`, and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
 | `v2.1.2` | `2026-11-28` | Errata | Synchronized governing standards and Table 6 build manifest to `E01 (v2.6.2)`, `E05 (v2.1.0)`, `PUB-01 (v2.1.3)`, and `Library-Index.md (v2.0.4)` (`REC-A04-020`). | Hary Irfantri |
@@ -176,4 +177,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.1.4` · Compiled `2026-11-29` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.1.5` · Compiled `2026-11-29` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
