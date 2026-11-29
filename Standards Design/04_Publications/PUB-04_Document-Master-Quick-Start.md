@@ -6,12 +6,12 @@
 | **Title** | Formal Document Master Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.1.1` |
+| **Version** | `v1.1.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-29` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E05 (v2.1.0)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E05 (v2.2.0)` |
 
 ---
 
@@ -66,14 +66,15 @@ Table: Common export blocks and their fixes
 | `E01` | `v2.6.2` |
 | `E02` | `v1.1.1` |
 | `E03` | `v1.1.1` |
-| `E05` | `v2.1.0` |
+| `E05` | `v2.2.0` |
 | `TPL-E01-06` | `E01 (v2.6)` |
-| `Library-Index.md` | `v2.0.7` |
+| `Library-Index.md` | `v2.0.8` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.2` | `2026-11-29` | Errata | Refreshed governing standards and Section 5.1 source manifest to `E05 (v2.2.0)` and `Library-Index.md (v2.0.8)` (`REC-A04-024`). | Hary Irfantri |
 | `v1.1.1` | `2026-11-29` | Errata | Refreshed Section 5.1 `Library-Index.md` source manifest citation to `v2.0.7` (`REC-A04-023`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-28` | Minor | Updated Step 6 to document the built-in browser **Finish digital PDF** control (removing the mandatory Python step for digital releases, closing `REC-A04-017` `U-01`) and refreshed the Section 5 manifest to `E01 (v2.6.2)`, `E05 (v2.1.0)`, and `Library-Index.md (v2.0.4)` (`REC-A04-020`). | Hary Irfantri |
 | `v1.0.0` | `2026-11-28` | Major | Initial approved quick-start for `TPL-E01-06` authors: six-step workflow and the five most common export blocks. | Hary Irfantri |

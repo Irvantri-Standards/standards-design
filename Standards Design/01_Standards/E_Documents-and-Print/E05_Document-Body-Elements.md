@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E05` |
-| **Version** | `v2.1.0` |
+| **Version** | `v2.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -132,7 +132,7 @@ Raw `HTML` in the body SHALL render as literal text.
 * Superscript and subscript at `75%` of the surrounding size.
 * Inline code in `Noto Sans Mono` (`B03 §5.1.2`) at `0.875 em` on **Surface Muted** with a `4 px` radius (`B04 §5.2.1`).
 * Keyboard keys in `Noto Sans Mono` at `0.875 em` with a `1 px` **Text Muted** outline and a `4 px` radius.
-* Links in **Brand Blue** with an underline. Links SHALL remain live in the digital `PDF`.
+* Links in **Brand Blue** with an underline. Links SHALL use an allowed scheme (`https:`, `http:`, `mailto:`, or an internal `#` fragment); disallowed schemes (such as `javascript:`) SHALL render as plain label text without an active link target. Links SHALL remain live in the digital `PDF`.
 
 ### 5.3 Lists
 **5.3.1** Lists SHALL nest no deeper than three levels. A fourth level SHALL cause an Export Block.
@@ -194,18 +194,18 @@ Raw `HTML` in the body SHALL render as literal text.
 ### 5.6 Figures & Diagrams
 **5.6.1** Every figure SHALL carry a caption below it labelled `Figure N.` in sequence (`C04 §5.4.4`), styled as table captions (`5.4.1`). Every figure SHALL carry alternative text describing its content (`D04 §5.1.1`). A figure without a caption or alternative text SHALL cause an Export Block.
 
-**5.6.2** Figure images SHALL be embedded in the file (`E01 §5.5.8`). Raster images in `PNG` or Joint Photographic Experts Group (`JPEG`) format SHALL be placed at `300` pixels per inch of their native size and never enlarged. They MAY appear in the digital edition. A press export containing a raster image SHALL cause a press Export Block naming the figure. Press files carry only fixed `B02` Cyan-Magenta-Yellow-Key (`CMYK`) builds, and no automated raster conversion is approved (`E03 §5.3.1`). Figures for printed documents SHALL be `SVG`.
+**5.6.2** Figure images SHALL be embedded in the file (`E01 §5.5.8`) using `PNG`, Joint Photographic Experts Group (`JPEG`), or `SVG` format only; unsupported formats (such as Graphics Interchange Format (`GIF`) or `WebP`), unresolved image references, or malformed embedded `data:` URIs SHALL cause an Export Block. Raster images in `PNG` or `JPEG` format SHALL be placed at `300` pixels per inch of their native size, capped to the available figure width, and never enlarged. They MAY appear in the digital edition; a press export containing any raster image SHALL cause a press Export Block naming the figure. Press files carry only fixed `B02` Cyan-Magenta-Yellow-Key (`CMYK`) builds, and no automated raster conversion is approved (`E03 §5.3.1`). Figures for printed documents SHALL be `SVG`.
 
-**5.6.3** Figures SHALL center within the `170 mm` text block, SHALL NOT exceed it, and SHALL NOT split across pages. Two images in one figure SHALL sit side by side at equal width with an `8 mm` gutter (`B04 §5.1.3`). They SHALL carry sub-labels `(a)` and `(b)` from their alternative text and one caption from a `Figure:` line.
+**5.6.3** Figures SHALL center within the `170 mm` text block, SHALL NOT exceed it, and SHALL NOT split across pages; a figure wider than `170 mm` or taller than the printable page region SHALL cause an Export Block. Two images in one figure SHALL sit side by side at equal width with an `8 mm` gutter (`B04 §5.1.3`). They SHALL carry sub-labels `(a)` and `(b)` from their alternative text and one caption from a `Figure:` line. An image embedded inline inside body prose, a table cell, a list, or a heading, or a figure containing more than two images, SHALL cause an Export Block.
 
-**5.6.4** Diagrams SHALL follow `B05 §5.2.1`. Nodes SHALL use a `1.5 px` **Text Muted** outline and a `4 px` radius on **Pure White**. One emphasized node MAY use a **Deep Navy** fill with **Pure White** text. Connectors SHALL be `1.5 px` **Deep Navy** straight or right-angle lines with solid arrowheads. Labels SHALL use the Text Typeface at `9 pt` minimum. Diagrams SHALL use only `B02` colors and SHALL be vector `SVG`.
+**5.6.4** Diagrams SHALL follow `B05 §5.2.1`. Nodes SHALL use a `1.5 px` **Text Muted** outline and a `4 px` radius on **Pure White**. One emphasized node MAY use a **Deep Navy** fill with **Pure White** text. Connectors SHALL be `1.5 px` **Deep Navy** straight or right-angle lines with solid arrowheads. Labels SHALL use the Text Typeface at `9 pt` minimum. Diagrams SHALL use only `B02` colors and SHALL be vector `SVG`. Embedded `SVG` figures SHALL contain only safe static vector elements; active scripts, inline event handlers, `<foreignObject>`, Synchronized Multimedia Integration Language (`SMIL`) animation elements, external resource references, or off-palette colors SHALL be stripped and SHALL cause an Export Block (`E01 §5.5.8`).
 
 **5.6.5** Data charts SHALL follow `B05 §5.2.2`–`§5.2.3` and SHALL be embedded as vector `SVG`.
 
 ### 5.7 References & Cross-References
-**5.7.1** Footnote markers SHALL render as superscript numerals in **Brand Blue**, numbered in sequence through the document. Footnote text SHALL render at the foot of the same page in the Text Typeface at `9 pt` in **Text Muted**, below a `30 mm` **Border Default** rule.
+**5.7.1** Footnote markers SHALL render as superscript numerals in **Brand Blue**, numbered in sequence through the document. Footnote text SHALL render at the foot of the same page in the Text Typeface at `9 pt` in **Text Muted**, below a `30 mm` **Border Default** rule. Unused, missing, or circular footnote definitions SHALL cause an Export Block.
 
-**5.7.2** Cross-references SHALL render the current label of their target (`Section 2.1`, `Table 3`, `Figure 2`) and, where requested, its page number. A cross-reference to a missing target SHALL cause an Export Block.
+**5.7.2** Cross-references SHALL render the current label of their target (`Section 2.1`, `Table 3`, `Figure 2`) and, where requested, its page number. A cross-reference or internal link to a missing target SHALL cause an Export Block. Custom `{#id}` anchors SHALL be unique within the document and SHALL NOT collide with Document Object Model (`DOM`) identifiers reserved by the `HTML` Authoring Master interface (`D04 §5.3.1`); duplicate or reserved identifiers SHALL cause an Export Block.
 
 **5.7.3** A References section SHALL list citations as a numbered list with an `8 mm` hanging indent. Entries SHALL follow `C04 §5.5.1`–`§5.5.4`.
 
@@ -225,7 +225,7 @@ Raw `HTML` in the body SHALL render as literal text.
 
 **5.8.2** The Contents SHALL list Heading 1 and Heading 2 entries, appendices, and back-matter sections with their numbers and page numbers, generated from the layout. Lists of Tables and Figures SHALL list each label, caption, and page number.
 
-**5.8.3** Each appendix SHALL start a new page and be lettered in sequence (`Appendix A`). Its headings SHALL be numbered `A.1`, `A.1.1`. Its tables and figures SHALL be numbered `Table A1` and `Figure A1`.
+**5.8.3** Each appendix SHALL start a new page and be lettered in sequence (`Appendix A` through `Appendix Z`, maximum `26` appendices). Its headings SHALL be numbered `A.1`, `A.1.1`. Its tables and figures SHALL be numbered `Table A1` and `Figure A1`. Out-of-order appendix lettering or a twenty-seventh appendix SHALL cause an Export Block.
 
 **5.8.4** Glossary terms SHALL be a definition list in alphabetical order. Acronyms SHALL follow `C01 §5.3.3`.
 
@@ -236,11 +236,11 @@ Raw `HTML` in the body SHALL render as literal text.
 **5.8.7** Where a document is set for two-sided print, each Heading 1 and appendix SHALL start on a right-hand page. An inserted empty page SHALL display `This page is intentionally left blank.` centered in the Text Typeface at `10 pt` in **Text Muted**, with the running header and footer kept.
 
 ### 5.9 Page Furniture & PDF Structure
-**5.9.1** The running header MAY display the current Heading 1 text at `8 pt` in **Text Muted** within the `E01 §5.2` header region.
+**5.9.1** The running header MAY display the current Heading 1 text at `8 pt` in **Text Muted** within the `E01 §5.2` header region. Where displayed, the Heading 1 text SHALL fit within that running-header slot; a Heading 1 that overflows the slot SHALL cause an Export Block (`E01 §5.5.5`).
 
 **5.9.2** Digital and press `PDF` exports SHALL contain bookmarks for Headings 1–3 and appendices. They SHALL set the document title and author properties from the cover title and Owner fields and the language to `en-US` (`C01 §5.6.1`). Where the browser print dialog does not write these, the author SHALL finish the digital `PDF` before distribution using either the `HTML` Authoring Master's built-in **Finish digital PDF** control (offline in the browser) or `tools/pdf_finish.py`; `tools/press_export.py` sets them on the press file.
 
-**5.9.3** An `HTML` Authoring Master SHALL list every active Export Block in an Accessible Rich Internet Applications (`ARIA`) Live Region (`D04 §5.3.2`), each naming the element and the fix (`E01 §5.5.5`).
+**5.9.3** An `HTML` Authoring Master SHALL list every active Export Block in an Accessible Rich Internet Applications (`ARIA`) Live Region (`D04 §5.3.2`), each naming the element and the fix (`E01 §5.5.5`). Cover metadata and Revision History entries SHALL reject unreplaced zero placeholders (`v0.0.0` version strings per `E02 §5.1.4` and `REC-A04-000` waiver identifiers per `E02 §5.3.5`) with an Export Block.
 
 ## 6. Conformance & Verification
 
@@ -249,14 +249,14 @@ A formal document body or `HTML` Authoring Master conforms to `E05` if and only 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `E05-C1` | Body syntax follows Table 1 (`5.1.1`), every element renders from `AST-D01-01` tokens (`5.1.2`), excluded features are absent and raw `HTML` renders as text (`5.1.3`), and paste conversion keeps structure, drops styling, and replaces remote images (`5.1.4`). | Template & paste test |
-| `E05-C2` | Body text, paragraph spacing, and widow and orphan control (`5.2.1`), heading values (`5.2.2`), numbering and keep-with-next (`5.2.3`), and inline styles with live links (`5.2.4`) match. | Rendered `PDF` measurement |
+| `E05-C2` | Body text, paragraph spacing, and widow and orphan control (`5.2.1`), heading values (`5.2.2`), numbering and keep-with-next (`5.2.3`), and inline styles with allowed-scheme live links (`5.2.4`) match. | Rendered `PDF` & sanitizer test |
 | `E05-C3` | Lists stop at three levels (`5.3.1`) and use the specified markers, numerals, checkboxes, and definition indent (`5.3.2`–`5.3.5`). | Rendered `PDF` measurement |
 | `E05-C4` | Tables carry sequential captions (`5.4.1`), specified text and rules (`5.4.2`), aligned numeric columns with units (`5.4.3`), repeated headers and unsplit rows (`5.4.4`), blank-cell blocking (`5.4.5`), source lines (`5.4.6`), Totals Rows (`5.4.7`), and landscape handling (`5.4.8`). | Rendered `PDF` & block test |
 | `E05-C5` | Code blocks (`5.5.1`), quotations (`5.5.2`), callouts with text labels (`5.5.3`), summary box (`5.5.4`), note and example blocks (`5.5.5`), requirement clauses (`5.5.6`), Sign-Off Blocks (`5.5.7`), and rules (`5.5.8`) match. | Rendered `PDF` measurement |
-| `E05-C6` | Figures carry captions and alternative text (`5.6.1`), are embedded at `300` pixels per inch with raster images blocked from press export (`5.6.2`), follow placement rules (`5.6.3`), and diagrams and charts follow `B05` and the specified styles (`5.6.4`, `5.6.5`). | Figure audit & block test |
-| `E05-C7` | Footnotes (`5.7.1`), cross-references with missing-target blocking (`5.7.2`), and References entries (`5.7.3`) match. | Rendered `PDF` & block test |
-| `E05-C8` | Parts follow the required order (`5.8.1`) with generated contents and lists (`5.8.2`), appendix numbering (`5.8.3`), glossary order (`5.8.4`), distribution list (`5.8.5`), back page (`5.8.6`), and two-sided handling (`5.8.7`). | Document structure audit |
-| `E05-C9` | Running header section text, if used, fits the `E01` header region (`5.9.1`); `PDF` exports carry bookmarks, title, author, and `en-US` language (`5.9.2`); and Export Blocks are announced in a Live Region (`5.9.3`). | `PDF` metadata & accessibility audit |
+| `E05-C6` | Figures carry captions and alternative text (`5.6.1`), enforce `PNG`/`JPEG`/`SVG` allowlist and valid URIs at `300` pixels per inch with raster images blocked from press export (`5.6.2`), follow placement and size limits (`5.6.3`), and diagrams and charts follow `B05` and reject active, external, or off-palette `SVG` content (`5.6.4`, `5.6.5`). | Figure audit, security & block test |
+| `E05-C7` | Footnotes with missing/unused/circular blocking (`5.7.1`), cross-references with missing-target and duplicate/reserved `{#id}` blocking (`5.7.2`), and References entries (`5.7.3`) match. | Rendered `PDF` & block test |
+| `E05-C8` | Parts follow the required order (`5.8.1`) with generated contents and lists (`5.8.2`), appendix numbering and `26`-appendix cap (`5.8.3`), glossary order (`5.8.4`), distribution list (`5.8.5`), back page (`5.8.6`), and two-sided handling (`5.8.7`). | Document structure audit & block test |
+| `E05-C9` | Running header section text fits the `E01` header region or triggers an Export Block (`5.9.1`); `PDF` exports carry bookmarks, title, author, and `en-US` language (`5.9.2`); and Export Blocks (including `v0.0.0` / `REC-A04-000` placeholders) are announced in a Live Region (`5.9.3`). | `PDF` metadata, accessibility & block audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -268,6 +268,7 @@ None. `TPL-E01-06` renders its body to this standard and is registered under `E0
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.0` | `2026-11-29` | Minor | Codified GOV-01 HTML Authoring Master validation and Export Block rules across Clauses 5.2.4, 5.6.2–5.6.4, 5.7.1–5.7.2, 5.8.3, 5.9.1, and 5.9.3 (allowed link schemes, PNG/JPEG/SVG format and URI allowlist, active/external SVG rejection, 300 ppi raster width capping, reserved DOM anchor IDs, 26-appendix cap, running-header Heading 1 overflow block, and v0.0.0/REC-A04-000 placeholder rejection), aligned Section 6 criteria E05-C2 and E05-C6–E05-C9, and refreshed citing publications (REC-A04-024). | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Updated Clause 5.9.2 to allow authors to finish digital PDF exports offline in the browser via the HTML Authoring Master's built-in Finish digital PDF control (alongside tools/pdf_finish.py), closing REC-A04-017 observation U-01; aligned Next Review to Series E Wave 5 (2027-05-23) per A01 §5.6.2 and REC-A04-020. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Aligned document strokes, markers, rules, and diagram node outlines (`5.2.4`, `5.3.2`, `5.3.4`, `5.4.7`, `5.5.7`, `5.6.4`) to **Text Muted** (`B02 v2.0.0 §5.2.2`), renamed the Section 3 library reference to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |
 | `v1.0.0` | `2026-11-28` | Major | Initial approved release. Set `{landscape}` tables to rotate on a portrait page (`5.4.8`), raster figures to digital-only with a press Export Block (`5.6.2`), dropped `{wide}` figures and added `Figure:` caption lines (`5.6.3`, Table 1), named `tools/pdf_finish.py` for bookmarks and document properties (`5.9.2`), and fixed callout and list text at the body size (`5.1.2`). Pre-Release Gate `REC-A04-015`. | Hary Irfantri |
