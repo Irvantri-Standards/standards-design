@@ -868,17 +868,21 @@ def check_html_masters(rep: Report):
             problems.append(("live-region", "no ARIA Live Region for messages (E01 §5.5.9)"))
         for pid, msg in problems:
             rep.fail(c, f"html-master.{pid}:{code}", f"{code}: {msg}.")
-    # TPL-E01-06 is generated from tools/document-master/; the committed file must equal a fresh build.
-    try:
-        import build_document_master as bdm
-        if bdm.OUT.exists():
-            same = bdm.OUT.read_text(encoding="utf-8") == bdm.build()
-            rep.measure(c, code="TPL-E01-06", built_from="tools/document-master/", matches_source=same)
-            if not same:
-                rep.fail(c, "html-master.build:TPL-E01-06",
-                         "TPL-E01-06: the committed template differs from tools/document-master/; run tools/build_document_master.py.")
-    except ImportError:
-        pass
+    # TPL-E01-06 and TPL-E04-02 are generated from tools/*-master/; committed files must equal a fresh build.
+    for mod_name, code, src_dir, cmd in [
+        ("build_document_master", "TPL-E01-06", "tools/document-master/", "tools/build_document_master.py"),
+        ("build_presentation_master", "TPL-E04-02", "tools/presentation-master/", "tools/build_presentation_master.py"),
+    ]:
+        try:
+            mod = __import__(mod_name)
+            if mod.OUT.exists():
+                same = mod.OUT.read_text(encoding="utf-8") == mod.build()
+                rep.measure(c, code=code, built_from=src_dir, matches_source=same)
+                if not same:
+                    rep.fail(c, f"html-master.build:{code}",
+                             f"{code}: the committed template differs from {src_dir}; run {cmd}.")
+        except ImportError:
+            pass
     c["summary"] = f"{len(html_master_pins())} HTML templates measured; {n_applies} pinned to a profile version and enforced"
 
 

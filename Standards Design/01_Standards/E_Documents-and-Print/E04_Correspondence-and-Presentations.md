@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E04` |
-| **Version** | `v2.3.1` |
+| **Version** | `v2.3.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -157,13 +157,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TPL-E04-01` | Official Letterhead Template (Print) | `03_Templates/TPL-E04-01_Official-Letterhead-Print.pdf` | `E04 (v2.0)` | `Approved` | Press-ready A4 official letterhead (`E03` `PDF/X-4`, `FOGRA39` / `ISO` Coated v2 `CMYK`, `2 mm` full-bleed top `24%` / `76%` split accent bar with `3 mm` bleed and `3 mm`-offset `100%` K crop marks, `20 mm` L/R and `16 mm` T/B Safe Margins, rule-free header with `72 mm` curve-outlined `AST-B01-03` lockup and `ISO` 8601 Date/Reference block, rule-free stationery footer with `A03` attribution, embedded `B03 (v2.0.0)` Noto fonts; print on `≥ 120 g/m²` archival stock; Approved `2026-11-26`; footer raised one `4 mm` step (lowest ink `19.39 mm` above trim) and neutral inks moved to `B02 (v1.3.0) §5.6.1` builds on `2026-11-27` per `REC-A04-009` (`F-03`, `U-01`)) |
-| `TPL-E04-02` | Presentation Deck Master | `03_Templates/TPL-E04-02_Presentation-Master.html` | `E04 (v2.1)` | `Planned` | `16:9` widescreen concise pitch deck master (`HTML/CSS` to `sRGB` `PDF`, `E04 §5.2`, `E01 §5.4`) with minimalist `B03` Display/Text hierarchy, `B02` palette, and cover/closing attribution slides |
+| `TPL-E04-02` | Presentation Deck Master | `03_Templates/TPL-E04-02_Presentation-Master.html` | `E04 (v2.3)` | `Approved` | Single-file offline `16:9` (`1920 px × 1080 px`) `HTML` Authoring Master (`E04 §5.2`, `§5.4.4`; `E01 §5.5`) with `6` slide layouts (Cover, Content, Two-Column, Key Metrics, Data Table, Section Divider, and Closing), `64 px` / `40 px` / `24 px` `B03` type scale (`≥ 24 px` minimum enforced), `AST-D01-02` light and dark themes, live `1920 × 1080` canvas overflow blocking, `C02`/`E02` non-approved cover banner, inline `AST-B01-01`/`03`/`04` marks, `A03` closing attribution, Filled Copy saving, Present Mode, and `16:9` `sRGB` `PDF` export; embeds `5` `06_Dependencies/Fonts/` files byte-identical; built from `tools/presentation-master/` by `tools/build_presentation_master.py` (Approved `2026-11-29`) |
 | `TPL-E04-03` | Official Letterhead Template (Digital) | `03_Templates/TPL-E04-03_Official-Letterhead-Digital.pdf` | `E04 (v2.0)` | `Approved` | Digital A4 official letterhead (`E01 §5.4` `sRGB`, zero bleed/crop marks, `2 mm` top-edge `24%` / `76%` split accent bar, `20 mm` L/R and `16 mm` T/B Safe Margins, rule-free header with `72 mm` curve-outlined `AST-B01-03` lockup and `ISO` 8601 Date/Reference block, rule-free stationery footer with `A03` attribution, embedded `B03 (v2.0.0)` Noto fonts, live selectable text; Approved `2026-11-26`; footer raised one `4 mm` step (lowest ink `19.30 mm` above trim) on `2026-11-27` per `REC-A04-009` (`F-03`)) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.3.2` | `2026-11-29` | Errata | Promoted TPL-E04-02 (03_Templates/TPL-E04-02_Presentation-Master.html) from Planned to Approved and re-pinned to E04 (v2.3) in Section 7 per A01 §5.5.7. | Hary Irfantri |
 | `v2.3.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v2.3.0` | `2026-11-28` | Minor | Added `5.4.3` applying the `E01 §5.5` `HTML` Authoring Master Profile to page-based letterhead and memorandum templates created or revised from `2026-11-28`, `5.4.4` applying it to `HTML` slide masters on the `1920 px × 1080 px` canvas, and `5.4.5` permitting native or Cloud-Native Office File companions for slide and workbook templates; extended `E04-C4`; added `D03` and `D04` and updated the `Library-Index.md` reference floor (`v1.2.24`) in Section 3, per `REC-A04-014`. Existing templates keep their pins. | Hary Irfantri |
 | `v2.2.0` | `2026-11-27` | Minor | Added `5.2.6` slide type scale (`64 px` title, `40 px` heading, `24 px` body minimum, line heights `1.2` / `1.5`) published as `AST-D01-01` tokens, added `D01` to Section 3, and extended `E04-C2`, per `REC-A04-009` (`F-02`); updated Section 7 notes for `TPL-E04-01` and `TPL-E04-03` after the footer move and `B02 (v1.3.0)` ink sync (`F-03`, `U-01`). | Hary Irfantri |
