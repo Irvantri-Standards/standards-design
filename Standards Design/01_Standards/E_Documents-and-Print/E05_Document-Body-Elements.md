@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E05` |
-| **Version** | `v2.2.0` |
+| **Version** | `v2.2.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-05-23` |
@@ -262,12 +262,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 ## 7. Linked Artifacts
 
-None. `TPL-E01-06` renders its body to this standard and is registered under `E01` (`E01 §5.5.11`).
+None. **Standards Pageworks** (`REC-A03-001`, `E01 §5.5.12`) renders formal document bodies to this standard (superseding retired `TPL-E01-06` per `REC-A04-027`).
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.1` | `2026-11-29` | Errata | Updated Section 7 Linked Artifacts note to cite Standards Pageworks (REC-A03-001, E01 §5.5.12) superseding retired TPL-E01-06 per REC-A04-027. | Hary Irfantri |
 | `v2.2.0` | `2026-11-29` | Minor | Codified GOV-01 HTML Authoring Master validation and Export Block rules across Clauses 5.2.4, 5.6.2–5.6.4, 5.7.1–5.7.2, 5.8.3, 5.9.1, and 5.9.3 (allowed link schemes, PNG/JPEG/SVG format and URI allowlist, active/external SVG rejection, 300 ppi raster width capping, reserved DOM anchor IDs, 26-appendix cap, running-header Heading 1 overflow block, and v0.0.0/REC-A04-000 placeholder rejection), aligned Section 6 criteria E05-C2 and E05-C6–E05-C9, and refreshed citing publications (REC-A04-024). | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Updated Clause 5.9.2 to allow authors to finish digital PDF exports offline in the browser via the HTML Authoring Master's built-in Finish digital PDF control (alongside tools/pdf_finish.py), closing REC-A04-017 observation U-01; aligned Next Review to Series E Wave 5 (2027-05-23) per A01 §5.6.2 and REC-A04-020. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Aligned document strokes, markers, rules, and diagram node outlines (`5.2.4`, `5.3.2`, `5.3.4`, `5.4.7`, `5.5.7`, `5.6.4`) to **Text Muted** (`B02 v2.0.0 §5.2.2`), renamed the Section 3 library reference to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |

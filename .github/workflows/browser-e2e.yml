@@ -1,37 +1,27 @@
 name: Browser E2E verification
 
-# Runs reproducible Playwright Chromium verification against:
-#   1. TPL-E01-06 Formal Document Master (offline load, blank state, confirmation,
-#      sample render, Press Preview, Export Blocks + Go to + Live Region, A4 PDF).
-#   2. AST-D03-02 Component Gallery + AST-D03-01 Component Kit + AST-D01-02 Tokens
-#      (320/768/1280px reflow, 3px Brand Blue focus ring, dialog, axe-core WCAG 2.2 AA).
+# Runs reproducible Playwright Chromium verification against active browser assets:
+#   - AST-D03-02 Component Gallery + AST-D03-01 Component Kit + AST-D01-02 Tokens
+#     (320/768/1280px reflow, 3px Brand Blue focus ring, dialog, axe-core WCAG 2.2 AA).
+#
+# Interactive document, cover, and 16:9 presentation E2E verification lives in
+# Standards Pageworks (haryirfantri/irvantri, apps/Standards-Pageworks/) following
+# legacy template retirement per REC-A04-027.
 
 on:
   pull_request:
     paths:
-      - "tools/document-master/**"
-      - "tools/build_document_master.py"
-      - "tools/presentation-master/**"
-      - "tools/build_presentation_master.py"
       - "tools/build_tokens_css.py"
-      - "tools/e2e/**"
+      - "tools/e2e/verify_component_gallery.mjs"
       - "Standards Design/02_Assets/AST-D01-*"
       - "Standards Design/02_Assets/AST-D03-*"
-      - "Standards Design/03_Templates/TPL-E01-03_Formal-Cover-Digital.html"
-      - "Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html"
-      - "Standards Design/03_Templates/TPL-E04-02_Presentation-Master.html"
       - ".github/workflows/browser-e2e.yml"
   push:
     branches: [main]
     paths:
-      - "tools/document-master/**"
-      - "tools/presentation-master/**"
-      - "tools/e2e/**"
+      - "tools/e2e/verify_component_gallery.mjs"
       - "Standards Design/02_Assets/AST-D01-*"
       - "Standards Design/02_Assets/AST-D03-*"
-      - "Standards Design/03_Templates/TPL-E01-03_Formal-Cover-Digital.html"
-      - "Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html"
-      - "Standards Design/03_Templates/TPL-E04-02_Presentation-Master.html"
   workflow_dispatch:
 
 permissions:
@@ -58,80 +48,12 @@ jobs:
           set -o pipefail
           node tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
 
-      - name: Verify TPL-E01-03 Formal Document Cover in Chromium
-        run: |
-          set -o pipefail
-          node tools/e2e/verify_cover_template.mjs 2>&1 | tee /tmp/e2e-cover.log
-
-      - name: Verify TPL-E04-02 Presentation Deck Master in Chromium
-        run: |
-          set -o pipefail
-          node tools/e2e/verify_presentation_master.mjs \
-            --export-pdf /tmp/tpl-e04-02-slides.pdf 2>&1 | tee /tmp/e2e-slides.log
-
-      - name: Verify TPL-E01-06 Formal Document Master in Chromium
-        run: |
-          set -o pipefail
-          node tools/e2e/verify_document_master.mjs \
-            --export-pdf /tmp/tpl-e01-06-digital.pdf \
-            --finished-pdf /tmp/tpl-e01-06-finished.pdf 2>&1 | tee /tmp/e2e-master.log
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Preflight browser-finished digital PDFs (E05 §5.9.2, E01-C4, E04-C2)
-        run: |
-          pip install -r tools/requirements.txt
-          python3 - <<'PY' 2>&1 | tee -a /tmp/e2e-master.log
-          import sys
-          from pathlib import Path
-          from pypdf import PdfReader
-          sys.path.insert(0, "tools")
-          import library_checks as lc
-
-          pdf = Path("/tmp/tpl-e01-06-finished.pdf")
-          r = PdfReader(str(pdf))
-          root = r.trailer["/Root"]
-          meta = r.metadata or {}
-          assert meta.get("/Title"), f"Missing /Title: {meta}"
-          assert meta.get("/Author"), f"Missing /Author: {meta}"
-          assert str(root.get("/Lang")) == "en-US", f"Unexpected /Lang: {root.get('/Lang')}"
-          vp = root.get("/ViewerPreferences")
-          assert vp and bool(vp.get("/DisplayDocTitle")) is True, f"Missing DisplayDocTitle: {vp}"
-          assert len(r.outline) >= 5, f"Expected >= 5 top-level/nested bookmarks, got {len(r.outline)}"
-
-          rep = lc.Report([])
-          pal = lc.load_palette()
-          lc.pdf_checks(rep, pal, [(pdf, False)])
-          fails = [f for c in rep.checks for f in c["findings"] if f["status"] == "fail"]
-          assert not fails, f"Digital PDF preflight failed: {fails}"
-          print(f"PASS pypdf preflight (TPL-E01-06): {len(r.pages)} pages, title={meta['/Title']!r}, author={meta['/Author']!r}, lang={root['/Lang']!r}, outline_entries={len(r.outline)}, 0 preflight findings")
-
-          # Verify TPL-E04-02 exported 16:9 presentation PDF (E04 §5.2.1, E01 §5.4.3)
-          slides_pdf = Path("/tmp/tpl-e04-02-slides.pdf")
-          rs = PdfReader(str(slides_pdf))
-          assert len(rs.pages) == 7, f"Expected 7 slide pages, got {len(rs.pages)}"
-          for idx, page in enumerate(rs.pages, start=1):
-              w = float(page.mediabox.width)
-              h = float(page.mediabox.height)
-              ratio = w / h
-              assert abs(ratio - (16 / 9)) < 0.02, f"Slide {idx} aspect ratio {ratio:.4f} != 16:9 ({w}x{h}pt)"
-          text_sample = rs.pages[0].extract_text() or ""
-          assert "Quarterly Architecture Review" in text_sample, f"Expected selectable cover title in PDF, got: {text_sample[:120]!r}"
-          print(f"PASS pypdf 16:9 check (TPL-E04-02): {len(rs.pages)} slides, {float(rs.pages[0].mediabox.width):.1f}x{float(rs.pages[0].mediabox.height):.1f}pt (ratio={float(rs.pages[0].mediabox.width)/float(rs.pages[0].mediabox.height):.4f}), selectable text verified")
-          PY
-
       - name: Publish E2E summary
         if: always()
         run: |
-          for pair in "AST-D03-02 Component Gallery:/tmp/e2e-gallery.log" "TPL-E01-03 Formal Document Cover:/tmp/e2e-cover.log" "TPL-E04-02 Presentation Master:/tmp/e2e-slides.log" "TPL-E01-06 Formal Document Master:/tmp/e2e-master.log"; do
-            TITLE="${pair%%:*}"
-            LOG="${pair#*:}"
-            if [ -f "$LOG" ]; then
-              echo "### ${TITLE}" >> "$GITHUB_STEP_SUMMARY"
-              echo '```text' >> "$GITHUB_STEP_SUMMARY"
-              cat "$LOG" >> "$GITHUB_STEP_SUMMARY"
-              echo '```' >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
+          if [ -f /tmp/e2e-gallery.log ]; then
+            echo "### AST-D03-02 Component Gallery" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/e2e-gallery.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

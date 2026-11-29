@@ -117,7 +117,7 @@ def render_blocks(stats: dict) -> tuple[str, str]:
         "| --- | ---: | --- |",
         f"| Normative standards | {len(stats['stds'])} | Binding rules across active Series {stats['series_range']} ({stats['std_range']}) |",
         f"| Master assets | {len(stats['assets'])} | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |",
-        f"| Executable templates | {len(stats['tpls_active'])} active | Single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`) and official letterheads (`TPL-E04-01`/`03`){planned_note} |",
+        f"| Executable templates | {len(stats['tpls_active'])} active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks**{planned_note} |",
         f"| Compiled publications | {len(stats['pubs'])} | Human-facing and AI-facing reference documents ({pub_range}) |",
         f"| Governance records | {len(stats['recs'])} | Reviews, audits, and measured Pre-Release Gates ({rec_range}) |",
     ])
