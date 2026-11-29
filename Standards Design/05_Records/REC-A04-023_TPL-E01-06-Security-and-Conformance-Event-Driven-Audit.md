@@ -48,8 +48,8 @@ This Governance Record (`REC-`) documents the Event-Driven Audit and Pre-Release
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 182 --is-* references resolved across 4 files |
 | `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 73 required pairings, 7 informative, 12 quoted ratios verified |
 | `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 134 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in GitHub Actions `library-checks` run `46217160892` (`PASS`, 15/15 checks, 0 failing, 0 known) and `e2e` run `46217160895` (`Preflight browser-finished digital PDF`) |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4`, `E05 §5.9.2` | Pass | Verified in GitHub Actions `library-checks` run `46217160892` (`TPL-E01-03` + `TPL-E01-06` `PDF/X-4` press exports + non-zero `H1`–`H3` bookmarks + `tools/tests/test_pdf_outline.py` pass) |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in GitHub Actions `library-checks` run `46217569269` (`PASS`, 15/15 checks, 0 failing, 0 known) and `e2e` run `46217569246` (`Preflight browser-finished digital PDF`) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4`, `E05 §5.9.2` | Pass | Verified in GitHub Actions `library-checks` run `46217569269` (`TPL-E01-03` + `TPL-E01-06` `PDF/X-4` press exports + non-zero `H1`–`H3` bookmarks + `tools/tests/test_pdf_outline.py` pass) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 2 HTML templates measured; 1 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared |
 
@@ -100,6 +100,6 @@ This Governance Record (`REC-`) documents the Event-Driven Audit and Pre-Release
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass` (all 17 verified findings `F-01`–`F-17` closed; `V-01` verified conforming; `U-01` deferred to `E05 v2.2.0` by Approver decision).
-* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46217160892`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46217160892) and `e2e` run [`46217160895`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46217160895) on commit `651eb12` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46217569269`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46217569269) and `e2e` run [`46217569246`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46217569246) on commit `218a53c` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
