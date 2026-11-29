@@ -1,6 +1,6 @@
 name: Publish design-system package
 
-# Builds the downstream npm package from AST-D01-01, AST-D01-02, and AST-D03-01
+# Builds the downstream npm package from AST-D01-01, AST-D01-02, AST-D03-01, and AST-B01-*
 # and either uploads a dry-run tarball artifact or publishes to GitHub Packages
 # (https://npm.pkg.github.com) on demand.
 
@@ -18,6 +18,10 @@ on:
         description: "Package scope (must match GitHub owner/org for GitHub Packages)"
         type: string
         default: "@haryirfantri"
+      version:
+        description: "Optional explicit SemVer override (leave empty to use D01 version)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -44,11 +48,14 @@ jobs:
 
       - name: Build package bundle
         run: |
+          args=(--out-dir dist --scope "${{ inputs.scope }}")
           if [ "${{ inputs.mode }}" = "github-packages" ]; then
-            python3 tools/build_tokens_exports.py --out-dir dist --scope "${{ inputs.scope }}" --registry "https://npm.pkg.github.com"
-          else
-            python3 tools/build_tokens_exports.py --out-dir dist --scope "${{ inputs.scope }}"
+            args+=(--registry "https://npm.pkg.github.com")
           fi
+          if [ -n "${{ inputs.version }}" ]; then
+            args+=(--version "${{ inputs.version }}")
+          fi
+          python3 tools/build_tokens_exports.py "${args[@]}"
 
       - name: Pack tarball
         working-directory: dist

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `C02` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-04-15` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -114,6 +114,7 @@ This section consolidates shared terms used across Standards Design. Specialized
 | Registered Name | Architectural Tier | Status | Effective Date | Retirement Date | Scope & Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Irvantri Standards Design System` | `Tier 2` | `Active` | `2026-11-24` | `—` | Authoritative digital design system, token architecture, component patterns, and compiled brand guide; its short name `Standards Design` also names the library of normative standards, master assets, templates, compiled publications, and governance records |
+| `Standards Pageworks` | `Tier 3` | `Active` | `2026-11-29` | `—` | Internal authoring software product for Formal Documents (`E01`, `E05`), Formal Covers (`E01`), and `16:9` Presentations (`E04 §5.2`), authorized by `REC-A03-001` under `A03 §5.1.3`–`§5.1.5` with mandatory `Irvantri Standards` primary attribution |
 
 **5.3.3** Internal project codenames SHALL NOT appear in external deliverables, public `URL` paths, client portals, or Approved standards (`A03 §5.4.2`).
 
@@ -173,6 +174,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-11-29` | Minor | Registered Standards Pageworks (Tier 3, Active, effective 2026-11-29) in the Offering Register (Clause 5.3.2) per REC-A03-001 and Clause 5.5.2. | Hary Irfantri |
 | `v1.2.0` | `2026-11-28` | Minor | Merged the library offering into the `Irvantri Standards Design System` row of the Offering Register (`5.3.2`), recording `Standards Design` as its short name, removed the retired functional descriptor for the former library name, updated Sections 2.1, 3, and 4, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |
 | `v1.1.0` | `2026-11-24` | Minor | Registered `Irvantri Standards Design System` (`Tier 2`, `Active`) in the Offering Register (`5.3.2`) per `5.5.2` and removed obsolete pre-approval reference note. | Hary Irfantri |
 | `v1.0.0` | `2026-11-22` | Major | Initial approved baseline of `C02` (Terminology & Controlled Vocabulary), establishing the shared library glossary rules, acronym expansion and exemption registry, `Tier 2`/`Tier 3` offering name register, fixed controlled status vocabularies, and prohibited terms table. | Hary Irfantri |

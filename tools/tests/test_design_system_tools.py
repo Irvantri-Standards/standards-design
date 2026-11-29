@@ -54,10 +54,22 @@ class TokenExportsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "dist"
             written = bte.export_bundle(out)
-            self.assertEqual(
-                set(written.keys()),
-                {"tokens.css", "components.css", "tokens.ts", "tokens.tailwind.css", "tailwind.preset.cjs", "package.json"},
-            )
+            expected_core = {
+                "tokens.css",
+                "components.css",
+                "tokens.ts",
+                "tokens.mjs",
+                "tokens.d.ts",
+                "marks.mjs",
+                "marks.d.ts",
+                "tokens.tailwind.css",
+                "tailwind.preset.cjs",
+                "package.json",
+            }
+            expected_marks = {f"marks/{out_name}" for _, _, _, out_name in bte.BRAND_MARKS}
+            expected_icons = {f"icons/{out_name}" for _, out_name in bte.BRAND_ICONS}
+            self.assertEqual(set(written.keys()), expected_core | expected_marks | expected_icons)
+
             ts = (out / "tokens.ts").read_text(encoding="utf-8")
             self.assertIn('"semantic.color.brand-primary": "#074C96"', ts)
             self.assertIn('"semantic.space.9": "36px"', ts)
@@ -66,6 +78,21 @@ class TokenExportsTests(unittest.TestCase):
             self.assertIn('"semantic.focus.ring-color": "#66B2FF"', ts)
             self.assertIn("export const themes = {", ts)
             self.assertIn('"var(--is-color-brand-primary)"', ts)
+
+            dts = (out / "tokens.d.ts").read_text(encoding="utf-8")
+            self.assertIn('readonly "semantic.color.brand-primary": "#074C96";', dts)
+            self.assertIn("export type TokenKey = keyof typeof tokens;", dts)
+
+            marks_dts = (out / "marks.d.ts").read_text(encoding="utf-8")
+            self.assertIn("readonly parentLockup: string;", marks_dts)
+            self.assertIn("export type MarkKey = keyof typeof marks;", marks_dts)
+
+            for _, _, src_name, out_name in bte.BRAND_MARKS:
+                svg = (out / "marks" / out_name).read_text(encoding="utf-8")
+                self.assertIn("<svg", svg, src_name)
+                self.assertIn("viewBox=", svg, src_name)
+            for _, out_name in bte.BRAND_ICONS:
+                self.assertGreater((out / "icons" / out_name).stat().st_size, 0, out_name)
 
             css = (out / "tokens.css").read_text(encoding="utf-8")
             self.assertIn('[data-theme="dark"]', css)
@@ -79,23 +106,42 @@ class TokenExportsTests(unittest.TestCase):
             pkg = json.loads((out / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["name"], "@irvantri/design-system")
             self.assertEqual(pkg["version"], "1.1.0")
+            self.assertEqual(pkg["type"], "module")
+            self.assertEqual(pkg["exports"]["./tokens"], {"types": "./tokens.d.ts", "import": "./tokens.mjs"})
+            self.assertEqual(pkg["exports"]["./marks"], {"types": "./marks.d.ts", "import": "./marks.mjs"})
+            self.assertIn("./marks/*", pkg["exports"])
+            self.assertIn("./icons/*", pkg["exports"])
             self.assertIn("./tailwind.css", pkg["exports"])
 
-            # Verify custom scope + registry emits publishConfig and drops private:true
+            # Verify custom scope + registry + explicit version emits publishConfig and drops private:true
             out_gh = Path(tmp) / "dist-gh"
-            bte.export_bundle(out_gh, scope="@haryirfantri", registry="https://npm.pkg.github.com")
+            bte.export_bundle(out_gh, scope="@haryirfantri", registry="https://npm.pkg.github.com", version="v1.2.0")
             pkg_gh = json.loads((out_gh / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg_gh["name"], "@haryirfantri/design-system")
+            self.assertEqual(pkg_gh["version"], "1.2.0")
             self.assertNotIn("private", pkg_gh)
             self.assertEqual(pkg_gh["publishConfig"]["registry"], "https://npm.pkg.github.com")
 
-            # Verify Tailwind v3 CommonJS preset is valid JS and loads in Node
+            # Verify Tailwind v3 CommonJS preset loads in Node
             proc = subprocess.run(
                 ["node", "-e", f"const p = require({json.dumps(str(out / 'tailwind.preset.cjs'))}); if (!p.theme.extend.colors['is-brand-primary']) process.exit(1);"],
                 capture_output=True,
                 text=True,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
+
+            # Verify ESM tokens.mjs and marks.mjs load cleanly in Node
+            esm_check = (
+                f"import {{ tokens, darkTokens, cssVars }} from {json.dumps((out / 'tokens.mjs').as_uri())};"
+                f"import {{ marks, markMeta }} from {json.dumps((out / 'marks.mjs').as_uri())};"
+                "if (tokens['semantic.color.brand-primary'] !== '#074C96') process.exit(1);"
+                "if (darkTokens['semantic.color.bg-canvas'] !== '#0B1120') process.exit(2);"
+                "if (cssVars['semantic.color.brand-primary'] !== 'var(--is-color-brand-primary)') process.exit(3);"
+                "if (!marks.parentLockup.includes('<svg') || markMeta.parentLockup.code !== 'AST-B01-03') process.exit(4);"
+                "if (markMeta.parentLockup.viewBox !== '0 0 664 160') process.exit(5);"
+            )
+            proc_esm = subprocess.run(["node", "--input-type=module", "-e", esm_check], capture_output=True, text=True)
+            self.assertEqual(proc_esm.returncode, 0, proc_esm.stderr)
 
 
 class UndefinedCssVarTests(unittest.TestCase):
