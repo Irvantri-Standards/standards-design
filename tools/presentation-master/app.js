@@ -440,7 +440,7 @@
       const footerOver = footer ? footer.getBoundingClientRect().bottom > artRect.bottom + 1 : false;
       const bodyHitsFooter =
         bodyZone && footer && bodyZone.lastElementChild
-          ? bodyZone.lastElementChild.getBoundingClientRect().bottom > footer.getBoundingClientRect().top - 4
+          ? bodyZone.lastElementChild.getBoundingClientRect().bottom > footer.getBoundingClientRect().top + 1
           : false;
       if (artOver || innerOver || bodyOver || footerOver || bodyHitsFooter) {
         over.add(idx);

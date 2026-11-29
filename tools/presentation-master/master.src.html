@@ -745,11 +745,12 @@
     }
 
     .slide-footer {
+      flex: 0 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding-top: 20px;
-      margin-top: auto;
+      margin-top: 24px;
       border-top: 2px solid var(--is-color-border-subtle);
       font-size: var(--is-font-size-slide-body);
       color: var(--is-color-text-muted);
@@ -784,6 +785,7 @@
       padding: 96px 128px 64px 128px;
       justify-content: center;
     }
+    .slide--section .slide-footer { margin-top: auto; }
     .slide--closing .slide-inner {
       padding: 80px 128px 64px 128px;
       justify-content: space-between;
