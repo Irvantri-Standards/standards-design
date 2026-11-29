@@ -30,6 +30,7 @@ FONTS = [  # family, file, weight, style
     ("Noto Sans Local", "Noto Sans/NotoSans-Bold.ttf", 700, "normal"),
     ("Noto Sans Mono Local", "Noto Sans Mono/NotoSansMono-Regular.ttf", 400, "normal"),
     ("Noto Sans Mono Local", "Noto Sans Mono/NotoSansMono-SemiBold.ttf", 600, "normal"),
+    ("Noto Sans Mono Local", "Noto Sans Mono/NotoSansMono-Bold.ttf", 700, "normal"),
 ]
 SCRIPTS = {
     "JS_MARKED": "marked/marked.umd.js",
@@ -62,7 +63,8 @@ def build() -> str:
     parts = {
         "FONTS": fonts,
         "SYMBOL": inline_svg(LIB / "02_Assets/AST-B01-01_Primary-Symbol.svg", "Irvantri Standards"),
-        "LOCKUP": inline_svg(LIB / "02_Assets/AST-B01-03_Parent-Lockup.svg", "Irvantri Standards"),
+        "SYMBOL_DARK": inline_svg(LIB / "02_Assets/AST-B01-02_White-Symbol.svg", "Irvantri Standards"),
+        "LOCKUP": inline_svg(LIB / "02_Assets/AST-B01-03_Parent-Lockup.svg", "Irvantri Standards — A member of Irvantri Group"),
         "DIAGRAM": (SRC / "authoring-flow.svg").read_text(encoding="utf-8").strip(),
         "PDF_FINISH_JS": (SRC / "pdf-finish.js").read_text(encoding="utf-8"),
         "APP_JS": (SRC / "app.js").read_text(encoding="utf-8"),

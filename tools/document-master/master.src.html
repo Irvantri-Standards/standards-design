@@ -9,14 +9,14 @@
   Governing Standard:  E01 (v2.6.2) — Formal Document Layout (HTML Authoring Master Profile, §5.5)
   Body Elements:       E05 (v2.1.0) — Document Body Elements
   Aligned Standards:   A01 (v2.0.0), A02 (v2.0.0), A03 (v1.1.1), A04 (v1.2.1),
-                       B01 (v2.1.1), B02 (v2.0.0), B03 (v2.0.0), B04 (v1.2.0), B05 (v1.2.0),
-                       C01 (v1.1.2), C02 (v1.2.0), C04 (v1.0.2), D01 (v1.0.4), D03 (v2.0.1),
-                       D04 (v1.2.1), E02 (v1.1.1), E03 (v1.1.1)
+                       B01 (v2.1.1), B02 (v2.1.0), B03 (v2.0.0), B04 (v1.2.0), B05 (v1.2.0),
+                       C01 (v1.1.2), C02 (v1.2.0), C04 (v1.0.2), D01 (v1.1.0), D03 (v2.0.1),
+                       D04 (v1.3.0), E02 (v1.1.1), E03 (v1.1.1)
   Editions:            Digital: "Export A4 PDF" (E01 §5.4), then "Finish digital PDF" (or
                        tools/pdf_finish.py) for bookmarks and document properties (E05 §5.9.2).
                        Print: "Export press PDF", then tools/press_export.py for PDF/X-4
                        (E01 §5.3.4, E03 §5.4.1).
-  Master Assets:       AST-B01-03 (B01 v2.0), AST-D01-01 (D01 v1.0)
+  Master Assets:       AST-B01-01/02/03 (B01 v2.1), AST-D01-01 (D01 v1.1)
   Dependencies:        06_Dependencies/Fonts/ (SIL OFL-1.1) and 06_Dependencies/Scripts/ (MIT),
                        embedded byte-identical (Dependencies-Manifest.md v2.1.1)
   Built by:            tools/build_document_master.py from tools/document-master/master.src.html.
@@ -25,6 +25,7 @@
 <style>
 {{FONTS}}
 :root {
+  color-scheme: light;
   --is-color-brand-primary: #074C96;
   --is-color-brand-accent: #DE0029;
   --is-color-brand-deep: #092B55;
@@ -61,30 +62,145 @@
   --is-space-2: 8px;
   --is-space-3: 12px;
   --is-space-4: 16px;
-  --is-space-5: 20px;
   --is-space-6: 24px;
   --is-space-8: 32px;
-  --is-radius-none: 0px;
   --is-radius-sm: 4px;
   --is-radius-md: 8px;
-  --is-radius-lg: 12px;
-  --is-shadow-card: 0 2px 8px rgba(15, 23, 42, 0.06);
   --is-shadow-action: 0 2px 6px rgba(15, 23, 42, 0.12);
   --is-focus-ring-width: 3px;
   --is-focus-ring-offset: 3px;
   --is-focus-ring-color: #074C96;
+  --is-button-primary-bg: #074C96;
+  --is-button-primary-bg-hover: #102F60;
+  --is-button-primary-text: #FFFFFF;
+  --is-button-secondary-bg: #FFFFFF;
+  --is-button-secondary-bg-hover: #EFF6FF;
+  --is-button-secondary-text: #092B55;
+  --is-button-secondary-border: #5F6C7E;
+  --is-button-min-height: 44px;
+  --is-button-gap-compact: 12px;
+  --is-input-bg: #FFFFFF;
+  --is-input-border: #5F6C7E;
+  --is-input-border-error: #A42332;
+  --is-input-min-height: 44px;
+}
+
+/* Optional dark mode for authoring chrome only (D01 §5.2.3, B02 §5.7); document stage stays light paper */
+html[data-ui-theme="dark"] .ui,
+html[data-ui-theme="dark"] .skip {
+  color-scheme: dark;
+  --is-color-brand-primary: #66B2FF;
+  --is-color-brand-accent: #FF4D6D;
+  --is-color-brand-deep: #E2E8F0;
+  --is-color-brand-secondary: #93C5FD;
+  --is-color-bg-canvas: #0B1120;
+  --is-color-bg-surface: #111C2E;
+  --is-color-bg-muted: #1A2740;
+  --is-color-bg-tint: #142A4C;
+  --is-color-border-default: #334766;
+  --is-color-border-subtle: #1E2E47;
+  --is-color-text-primary: #F8FAFC;
+  --is-color-text-muted: #A3B3C9;
+  --is-color-text-inverse: #0B1120;
+  --is-color-text-mono: #F8FAFC;
+  --is-color-status-informative: #66B2FF;
+  --is-color-status-informative-bg: #0E223D;
+  --is-color-status-informative-border: #25568E;
+  --is-color-status-success: #6EE7A8;
+  --is-color-status-success-bg: #0C291C;
+  --is-color-status-success-border: #1F6E47;
+  --is-color-status-warning: #FCD34D;
+  --is-color-status-warning-bg: #2E1F08;
+  --is-color-status-warning-border: #8A5A12;
+  --is-color-status-danger: #FF8A96;
+  --is-color-status-danger-bg: #351218;
+  --is-color-status-danger-border: #8F2D3A;
+  --is-color-status-neutral: #CBD5E1;
+  --is-color-status-neutral-bg: #1E293B;
+  --is-color-status-neutral-border: #475569;
+  --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --is-focus-ring-color: #66B2FF;
+  --is-button-primary-bg: #66B2FF;
+  --is-button-primary-bg-hover: #93C5FD;
+  --is-button-primary-text: #0B1120;
+  --is-button-secondary-bg: #111C2E;
+  --is-button-secondary-bg-hover: #142A4C;
+  --is-button-secondary-text: #E2E8F0;
+  --is-button-secondary-border: #A3B3C9;
+  --is-input-bg: #111C2E;
+  --is-input-border: #A3B3C9;
+  --is-input-border-error: #FF8A96;
+}
+html[data-ui-theme="dark"] .ui-head .sym-light { display: none; }
+html[data-ui-theme="dark"] .ui-head .sym-dark { display: inline-flex; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-ui-theme="light"]) .ui,
+  html:not([data-ui-theme="light"]) .skip {
+    color-scheme: dark;
+    --is-color-brand-primary: #66B2FF;
+    --is-color-brand-accent: #FF4D6D;
+    --is-color-brand-deep: #E2E8F0;
+    --is-color-brand-secondary: #93C5FD;
+    --is-color-bg-canvas: #0B1120;
+    --is-color-bg-surface: #111C2E;
+    --is-color-bg-muted: #1A2740;
+    --is-color-bg-tint: #142A4C;
+    --is-color-border-default: #334766;
+    --is-color-border-subtle: #1E2E47;
+    --is-color-text-primary: #F8FAFC;
+    --is-color-text-muted: #A3B3C9;
+    --is-color-text-inverse: #0B1120;
+    --is-color-text-mono: #F8FAFC;
+    --is-color-status-informative: #66B2FF;
+    --is-color-status-informative-bg: #0E223D;
+    --is-color-status-informative-border: #25568E;
+    --is-color-status-success: #6EE7A8;
+    --is-color-status-success-bg: #0C291C;
+    --is-color-status-success-border: #1F6E47;
+    --is-color-status-warning: #FCD34D;
+    --is-color-status-warning-bg: #2E1F08;
+    --is-color-status-warning-border: #8A5A12;
+    --is-color-status-danger: #FF8A96;
+    --is-color-status-danger-bg: #351218;
+    --is-color-status-danger-border: #8F2D3A;
+    --is-color-status-neutral: #CBD5E1;
+    --is-color-status-neutral-bg: #1E293B;
+    --is-color-status-neutral-border: #475569;
+    --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+    --is-focus-ring-color: #66B2FF;
+    --is-button-primary-bg: #66B2FF;
+    --is-button-primary-bg-hover: #93C5FD;
+    --is-button-primary-text: #0B1120;
+    --is-button-secondary-bg: #111C2E;
+    --is-button-secondary-bg-hover: #142A4C;
+    --is-button-secondary-text: #E2E8F0;
+    --is-button-secondary-border: #A3B3C9;
+    --is-input-bg: #111C2E;
+    --is-input-border: #A3B3C9;
+    --is-input-border-error: #FF8A96;
+  }
+  html:not([data-ui-theme="light"]) .ui-head .sym-light { display: none; }
+  html:not([data-ui-theme="light"]) .ui-head .sym-dark { display: inline-flex; }
 }
 
 /* ===== Authoring interface (screen only, suppressed in print: E01 §5.3.3) ===== */
 html, body { margin: 0; background: var(--is-color-bg-muted); color: var(--is-color-text-primary); font-family: var(--is-font-family-text); }
-.skip { position: absolute; left: -9999px; top: 0; }
+:focus-visible { outline: var(--is-focus-ring-width) solid var(--is-focus-ring-color); outline-offset: var(--is-focus-ring-offset); }
+.skip { position: absolute; left: -9999px; top: 0; color: var(--is-color-brand-primary); }
 .skip:focus { left: var(--is-space-4); top: var(--is-space-4); z-index: 50; background: var(--is-color-bg-surface); padding: var(--is-space-2) var(--is-space-3); border-radius: var(--is-radius-sm); }
 .app { display: grid; grid-template-columns: minmax(360px, 460px) 1fr; height: 100vh; }
-.ui { overflow: auto; background: var(--is-color-bg-surface); border-right: 1px solid var(--is-color-border-subtle); display: flex; flex-direction: column; }
-.ui-head { padding: var(--is-space-4) var(--is-space-6) var(--is-space-3); border-bottom: 1px solid var(--is-color-border-subtle); display: flex; gap: var(--is-space-3); align-items: center; }
+.ui { overflow: auto; background: var(--is-color-bg-surface); color: var(--is-color-text-primary); border-right: 1px solid var(--is-color-border-subtle); display: flex; flex-direction: column; }
+.ui-head { padding: var(--is-space-4) var(--is-space-6) var(--is-space-3); border-bottom: 1px solid var(--is-color-border-subtle); display: flex; flex-direction: column; gap: var(--is-space-3); }
+.ui-head-top { display: flex; gap: var(--is-space-3); align-items: center; }
+.ui-head .sym-light, .ui-head .sym-dark { flex: none; display: inline-flex; align-items: center; }
+.ui-head .sym-dark { display: none; }
 .ui-head svg { width: 28px; height: 28px; flex: none; }
 .ui-head h1 { font: 800 17px/1.2 var(--is-font-family-display); margin: 0; }
 .ui-head p { margin: 2px 0 0; font-size: 12px; color: var(--is-color-text-muted); }
+.ui-theme-row { display: flex; align-items: center; justify-content: space-between; gap: var(--is-space-3); }
+.ui-theme-row label { font-size: 12px; font-weight: 600; color: var(--is-color-text-muted); white-space: nowrap; }
+.ui-theme-row select { width: auto; min-width: 132px; }
 .ui-body { padding: var(--is-space-4) var(--is-space-6); flex: 1; }
 .restore { margin: 0 0 var(--is-space-4); padding: var(--is-space-3); border: 1px solid var(--is-color-status-informative-border); background: var(--is-color-status-informative-bg); border-radius: var(--is-radius-md); font-size: 13px; }
 .restore[hidden] { display: none; }
@@ -102,29 +218,29 @@ html, body { margin: 0; background: var(--is-color-bg-muted); color: var(--is-co
 .cheat code { font-family: var(--is-font-family-mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cheat-more { font-size: 12px; color: var(--is-color-text-muted); margin: var(--is-space-2) 0 0; }
 .issues h2 .n { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--is-color-status-danger); margin-left: var(--is-space-1); }
-details.group { border-bottom: 1px solid var(--is-color-border-subtle); padding: var(--is-space-3) 0; }
-details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--is-color-text-muted); padding: var(--is-space-1) 0; }
+details.group { border-bottom: 1px solid var(--is-color-border-subtle); padding: var(--is-space-2) 0; }
+details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--is-color-text-muted); padding: var(--is-space-2) 0; line-height: 28px; min-height: var(--is-button-min-height); box-sizing: border-box; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--is-space-3); margin-top: var(--is-space-3); }
 .field { display: grid; gap: var(--is-space-1); align-content: start; }
 .field.wide { grid-column: 1 / -1; }
+.field.images-field { margin-top: var(--is-space-3); }
 .field label, .field .lbl { font-weight: 600; font-size: 13px; }
 .field .help { font-size: 12px; color: var(--is-color-text-muted); margin: 0; }
 .field .err { font-size: 12px; color: var(--is-color-status-danger); margin: 0; font-weight: 600; }
 .field .err:empty { display: none; }
-.field .count { font-size: 11px; color: var(--is-color-text-muted); text-align: right; font-variant-numeric: tabular-nums; }
-.ui input[type="text"], .ui select, .ui textarea { box-sizing: border-box; width: 100%; min-width: 0; font: 400 14px var(--is-font-family-text); color: var(--is-color-text-primary); border: 1px solid var(--is-color-text-muted); border-radius: var(--is-radius-sm); padding: 8px 10px; background: var(--is-color-bg-surface); min-height: 40px; }
+.ui input[type="text"], .ui select, .ui textarea { box-sizing: border-box; width: 100%; min-width: 0; font: 400 14px var(--is-font-family-text); color: var(--is-color-text-primary); border: 1px solid var(--is-input-border); border-radius: var(--is-radius-sm); padding: 8px 10px; background: var(--is-input-bg); min-height: var(--is-input-min-height); }
 .ui textarea { font-family: var(--is-font-family-mono); font-size: 13px; line-height: 1.5; resize: vertical; }
 .ui textarea#f-body { min-height: 420px; }
-.ui [aria-invalid="true"] { border-color: var(--is-color-status-danger); }
-.ui :focus-visible { outline: var(--is-focus-ring-width) solid var(--is-focus-ring-color); outline-offset: 2px; }
-.check { display: flex; gap: var(--is-space-2); align-items: center; font-size: 13px; font-weight: 500; min-height: 32px; }
+.ui [aria-invalid="true"] { border-color: var(--is-input-border-error); }
+.check { display: flex; gap: var(--is-space-2); align-items: center; font-size: 13px; font-weight: 500; min-height: var(--is-button-min-height); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--is-color-brand-primary); }
 .toolbar { display: flex; flex-wrap: wrap; gap: var(--is-space-2); margin: var(--is-space-2) 0; }
-.btn { font: 600 13px var(--is-font-family-text); border: 1px solid var(--is-color-text-muted); background: var(--is-color-bg-surface); color: var(--is-color-text-primary); border-radius: var(--is-radius-sm); padding: 6px 12px; cursor: pointer; min-height: 36px; }
-.btn:hover { background: var(--is-color-bg-tint); }
-.btn.primary { background: var(--is-color-brand-primary); border-color: var(--is-color-brand-primary); color: var(--is-color-text-inverse); }
-.btn.primary:hover { background: var(--is-color-brand-secondary); }
+.btn { font: 600 13px var(--is-font-family-text); border: 1px solid var(--is-button-secondary-border); background: var(--is-button-secondary-bg); color: var(--is-button-secondary-text); border-radius: var(--is-radius-sm); padding: 8px 12px; cursor: pointer; min-height: var(--is-button-min-height); box-sizing: border-box; }
+.btn:hover { background: var(--is-button-secondary-bg-hover); }
+.btn.primary { background: var(--is-button-primary-bg); border-color: var(--is-button-primary-bg); color: var(--is-button-primary-text); }
+.btn.primary:hover { background: var(--is-button-primary-bg-hover); border-color: var(--is-button-primary-bg-hover); }
 .btn[aria-pressed="true"] { background: var(--is-color-bg-tint); border-color: var(--is-color-brand-primary); color: var(--is-color-brand-primary); }
+.ui .goto-btn { min-height: var(--is-button-min-height); padding: var(--is-space-2) var(--is-space-3); margin-top: var(--is-space-1); }
 .images { list-style: none; padding: 0; margin: var(--is-space-2) 0 0; display: grid; gap: var(--is-space-2); }
 .images li { display: flex; gap: var(--is-space-2); align-items: center; font-size: 12px; border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: var(--is-space-1) var(--is-space-2); }
 .images li code { flex: 1; font-family: var(--is-font-family-mono); overflow-wrap: anywhere; }
@@ -137,8 +253,8 @@ details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; le
 .actions { display: flex; flex-wrap: wrap; gap: var(--is-space-2); position: sticky; bottom: 0; background: var(--is-color-bg-surface); padding: var(--is-space-3) var(--is-space-6); border-top: 1px solid var(--is-color-border-subtle); }
 .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .status-line { font-size: 12px; color: var(--is-color-text-muted); padding: 0 var(--is-space-6) var(--is-space-2); min-height: 1.4em; }
-.stage { overflow: auto; padding: var(--is-space-8) var(--is-space-4); }
-.stage:focus { outline: none; }
+.stage { color-scheme: light; overflow: auto; padding: var(--is-space-8) var(--is-space-4); background: var(--is-color-bg-muted); color: var(--is-color-text-primary); }
+.stage:focus:not(:focus-visible) { outline: none; }
 
 @media screen {
   .pagedjs_pages { display: flex; flex-direction: column; align-items: center; gap: 10mm; }
@@ -150,11 +266,15 @@ details.group > summary { cursor: pointer; font-size: 12px; font-weight: 700; le
   .app { grid-template-columns: 1fr; height: auto; }
   .ui { border-right: 0; }
 }
+@media (max-width: 767px) {
+  .grid { grid-template-columns: 1fr; }
+  .toolbar, .actions, .row { gap: var(--is-button-gap-compact); }
+}
 @media print {
   .ui, .skip, .live { display: none !important; }
   .pagedjs_pages > .pagedjs_page:last-child, .pagedjs_pages > .press-sheet:last-child, .press-sheet:last-child > .pagedjs_page { break-after: auto !important; page-break-after: auto !important; }
   .app { display: block; height: auto; }
-  .stage { padding: 0; overflow: visible; }
+  .stage { padding: 0; overflow: visible; background: var(--is-color-bg-surface); }
   html, body { background: var(--is-color-bg-surface); }
   .pagedjs_page, .press-sheet { box-shadow: none !important; }
 }
@@ -186,8 +306,19 @@ html.press-view .pagedjs_pages { gap: 6mm; }
 <div class="app">
   <aside class="ui" aria-label="Document fields and actions">
     <header class="ui-head">
-      {{SYMBOL}}
-      <div><h1>Formal Document Master</h1><p>TPL-E01-06. Fill the fields and write the body. The frame and styles are locked.</p></div>
+      <div class="ui-head-top">
+        <span class="sym-light">{{SYMBOL}}</span><span class="sym-dark">{{SYMBOL_DARK}}</span>
+        <div><h1>Formal Document Master</h1><p>TPL-E01-06. Fill the fields and write the body. The frame and styles are locked.</p></div>
+      </div>
+      <div class="ui-theme-row">
+        <label for="ui-theme">Interface theme</label>
+        <select id="ui-theme" aria-describedby="h-ui-theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <span class="live" id="h-ui-theme">Changes the authoring panel only. The document preview and exported PDF always stay light.</span>
+      </div>
     </header>
     <div class="ui-body">
       <div class="restore" id="restore" hidden role="region" aria-label="Restore unsaved work">
@@ -219,17 +350,17 @@ html.press-view .pagedjs_pages { gap: 6mm; }
       <details class="group" open>
         <summary>Cover and metadata</summary>
         <div class="grid">
-          <div class="field wide"><label for="f-title">Document title</label><input type="text" id="f-title" maxlength="90" placeholder="For example, Supplier Onboarding Procedure" aria-describedby="e-title"><p class="err" id="e-title"></p></div>
+          <div class="field wide"><label for="f-title">Document title</label><input type="text" id="f-title" maxlength="90" aria-required="true" placeholder="For example, Supplier Onboarding Procedure" aria-describedby="e-title"><p class="err" id="e-title"></p></div>
           <div class="field wide"><label for="f-subtitle">Subtitle</label><input type="text" id="f-subtitle" maxlength="140" placeholder="One line on what the document covers" aria-describedby="e-subtitle"><p class="err" id="e-subtitle"></p></div>
           <div class="field"><label for="f-category">Category</label><input type="text" id="f-category" maxlength="40" placeholder="For example, Procedure" aria-describedby="e-category"><p class="err" id="e-category"></p></div>
-          <div class="field"><label for="f-identifier">Identifier</label><input type="text" id="f-identifier" maxlength="24" placeholder="For example, PRC-014" aria-describedby="e-identifier"><p class="err" id="e-identifier"></p></div>
-          <div class="field"><label for="f-version">Version</label><input type="text" id="f-version" maxlength="14" placeholder="vMAJOR.MINOR.ERRATA, such as v1.0.0" aria-describedby="e-version"><p class="err" id="e-version"></p></div>
+          <div class="field"><label for="f-identifier">Identifier</label><input type="text" id="f-identifier" maxlength="24" aria-required="true" placeholder="For example, PRC-014" aria-describedby="e-identifier"><p class="err" id="e-identifier"></p></div>
+          <div class="field"><label for="f-version">Version</label><input type="text" id="f-version" maxlength="14" aria-required="true" placeholder="vMAJOR.MINOR.ERRATA, such as v1.0.0" aria-describedby="e-version"><p class="err" id="e-version"></p></div>
           <div class="field"><label for="f-status">Status</label><select id="f-status" aria-describedby="e-status"><option>Planned</option><option selected>Draft</option><option>In Review</option><option>Approved</option><option>Sync Required</option><option>Deprecated</option></select><p class="err" id="e-status"></p></div>
-          <div class="field"><label for="f-date">Issue date</label><input type="text" id="f-date" maxlength="10" placeholder="YYYY-MM-DD" inputmode="numeric" aria-describedby="e-date"><p class="err" id="e-date"></p></div>
-          <div class="field"><label for="f-owner">Owner</label><input type="text" id="f-owner" maxlength="60" placeholder="Full name of the Owner" aria-describedby="e-owner"><p class="err" id="e-owner"></p></div>
-          <div class="field wide"><label for="f-approver">Approver</label><input type="text" id="f-approver" maxlength="60" placeholder="Full name of the Approver" aria-describedby="e-approver"><p class="err" id="e-approver"></p></div>
+          <div class="field"><label for="f-date">Issue date</label><input type="text" id="f-date" maxlength="10" aria-required="true" placeholder="YYYY-MM-DD" aria-describedby="e-date"><p class="err" id="e-date"></p></div>
+          <div class="field"><label for="f-owner">Owner</label><input type="text" id="f-owner" maxlength="60" aria-required="true" placeholder="Full name of the Owner" aria-describedby="e-owner"><p class="err" id="e-owner"></p></div>
+          <div class="field wide"><label for="f-approver">Approver</label><input type="text" id="f-approver" maxlength="60" aria-required="true" placeholder="Full name of the Approver" aria-describedby="e-approver"><p class="err" id="e-approver"></p></div>
           <div class="field"><label for="f-superseded">Superseded by</label><input type="text" id="f-superseded" maxlength="24" placeholder="Code of the replacing document (Deprecated only)" aria-describedby="e-superseded"><p class="err" id="e-superseded"></p></div>
-          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-000, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
+          <div class="field"><label for="f-waiver">Waiver ID</label><input type="text" id="f-waiver" maxlength="11" placeholder="REC-A04-001, only under a waiver" aria-describedby="e-waiver"><p class="err" id="e-waiver"></p></div>
           <div class="field"><label for="f-waiver-expiry">Waiver expiry</label><input type="text" id="f-waiver-expiry" maxlength="10" placeholder="YYYY-MM-DD, only under a waiver" aria-describedby="e-waiver-expiry"><p class="err" id="e-waiver-expiry"></p></div>
         </div>
       </details>
@@ -237,24 +368,24 @@ html.press-view .pagedjs_pages { gap: 6mm; }
       <details class="group" open>
         <summary>Body</summary>
         <div class="toolbar" role="toolbar" aria-label="Insert an element at the cursor">
-          <button type="button" class="btn" data-ins="table">Table</button>
-          <button type="button" class="btn" data-ins="callout">Callout</button>
-          <button type="button" class="btn" data-ins="code">Code</button>
-          <button type="button" class="btn" data-ins="quote">Quote</button>
-          <button type="button" class="btn" data-ins="figure">Figure</button>
-          <button type="button" class="btn" data-ins="footnote">Footnote</button>
-          <button type="button" class="btn" data-ins="clause">Clause</button>
-          <button type="button" class="btn" data-ins="signoff">Sign-off</button>
-          <button type="button" class="btn" data-ins="appendix">Appendix</button>
-          <button type="button" class="btn" data-ins="break">Page break</button>
+          <button type="button" class="btn" data-ins="table" aria-label="Insert table">Table</button>
+          <button type="button" class="btn" data-ins="callout" aria-label="Insert callout">Callout</button>
+          <button type="button" class="btn" data-ins="code" aria-label="Insert code block">Code</button>
+          <button type="button" class="btn" data-ins="quote" aria-label="Insert quotation">Quote</button>
+          <button type="button" class="btn" data-ins="figure" aria-label="Insert figure">Figure</button>
+          <button type="button" class="btn" data-ins="footnote" aria-label="Insert footnote">Footnote</button>
+          <button type="button" class="btn" data-ins="clause" aria-label="Insert requirement clause">Clause</button>
+          <button type="button" class="btn" data-ins="signoff" aria-label="Insert sign-off block">Sign-off</button>
+          <button type="button" class="btn" data-ins="appendix" aria-label="Insert appendix">Appendix</button>
+          <button type="button" class="btn" data-ins="break" aria-label="Insert page break">Page break</button>
         </div>
         <div class="field wide">
           <label for="f-body">Body (Markdown)</label>
-          <textarea id="f-body" maxlength="400000" spellcheck="true" placeholder="Write the body in Markdown, or paste from Word or Google Docs. Start each chapter with a level-1 heading (# Chapter title)." aria-describedby="h-body e-body"></textarea>
+          <textarea id="f-body" maxlength="400000" aria-required="true" spellcheck="true" placeholder="Write the body in Markdown, or paste from Word or Google Docs. Start each chapter with a level-1 heading (# Chapter title)." aria-describedby="h-body e-body"></textarea>
           <p class="help" id="h-body">Pasting from Word or Google Docs keeps headings, lists, tables, emphasis and images, and drops fonts, colors and spacing (E05 §5.1.4).</p>
           <p class="err" id="e-body"></p>
         </div>
-        <div class="field wide" style="margin-top: var(--is-space-3)">
+        <div class="field wide images-field">
           <span class="lbl" id="l-images">Images</span>
           <div class="toolbar"><button type="button" class="btn" id="btn-add-image" aria-describedby="h-images">Add image</button><input type="file" id="f-image" accept="image/svg+xml,image/png,image/jpeg" multiple hidden></div>
           <p class="help" id="h-images">Images are stored inside this file. Refer to one in the body by its name, such as ![What it shows](image-1.png "Caption").</p>
@@ -323,7 +454,7 @@ Term
         <summary>Front and back matter</summary>
         <div class="grid">
           <div class="field wide"><label for="f-distribution">Distribution list</label><textarea id="f-distribution" rows="4" maxlength="4000" placeholder="One person per line: Name | Role | Organization. Leave empty for no list." aria-describedby="e-distribution"></textarea><p class="err" id="e-distribution"></p></div>
-          <div class="field wide"><label for="f-history">Revision history</label><textarea id="f-history" rows="6" maxlength="20000" placeholder="| Version | Date | Type | Summary of Changes | Approver |" aria-describedby="h-history e-history"></textarea><p class="help" id="h-history">A Markdown table, newest version first (E02 §5.1.3).</p><p class="err" id="e-history"></p></div>
+          <div class="field wide"><label for="f-history">Revision history</label><textarea id="f-history" rows="6" maxlength="20000" aria-required="true" placeholder="| Version | Date | Type | Summary of Changes | Approver |" aria-describedby="h-history e-history"></textarea><p class="help" id="h-history">A Markdown table, newest version first (E02 §5.1.3).</p><p class="err" id="e-history"></p></div>
         </div>
       </details>
 
@@ -367,7 +498,7 @@ Term
   @top-right { content: element(hdrRight); vertical-align: top; padding-top: 16mm; }
   @bottom-left { content: element(ftrLeft); vertical-align: top; padding-top: 7mm; }
   @bottom-right { content: "Page " counter(page) " of " counter(pages); vertical-align: top; padding-top: 7mm;
-    font-family: var(--is-font-family-text); font-size: 8pt; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
+    font-family: var(--is-font-family-text); font-size: 8pt; font-variant-numeric: tabular-nums; color: var(--is-color-text-muted); text-align: right; white-space: nowrap; }
   @footnote { border-top: 0; padding-top: 3mm; }
 }
 @page back { size: A4; margin: 0; }
@@ -380,15 +511,17 @@ Term
   color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
 .badge i { width: 1.6mm; height: 1.6mm; background: var(--st-fg); display: inline-block; }
 .run-hdr-right .badge { margin-top: 4mm; }
-.run-hdr-right .secname { display: block; margin-top: 2mm; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); max-width: 84mm; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-hdr-right.has-banner .badge { margin-top: 0; }
+.run-hdr-right .secname { display: block; margin-top: 2mm; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); max-width: 92mm; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-hdr-right.has-banner .secname { margin-top: 1.5mm; }
 .run-ftr-left { font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); white-space: nowrap; }
 .run-ftr-left .sep { margin: 0 2.4mm; color: var(--is-color-border-default); }
 .run-ftr-left code { font-family: var(--is-font-family-mono); font-size: 8pt; color: var(--is-color-text-primary); }
 .banner { border-radius: var(--is-radius-md); padding: 3mm 4mm; font: 600 9pt/1.4 var(--is-font-family-text); color: var(--st-fg); background: var(--st-bg); border: 1px solid var(--st-border); }
-.banner.hb { margin-top: 2mm; padding: 1.2mm 2.4mm; font-size: 7pt; max-width: 84mm; margin-left: auto; text-align: left; }
+.banner.hb { margin-top: 1.5mm; padding: 1mm 2mm; font-size: 7pt; line-height: 1.3; max-width: 92mm; margin-left: auto; text-align: left; }
 
 /* ===== Cover (TPL-E01-03 geometry: 24 mm inner, 20 mm outer, 16 mm top and bottom, 4 mm spine) ===== */
-.cover { position: relative; width: 210mm; height: 296mm; box-sizing: border-box; padding: 16mm 20mm 0 24mm; }
+.cover { position: relative; width: 210mm; height: 296.8mm; overflow: hidden; box-sizing: border-box; padding: 16mm 20mm 0 24mm; }
 
 .cover .chead { display: flex; justify-content: space-between; align-items: flex-start; }
 .cover .chead svg { width: 80mm; height: auto; }
@@ -397,7 +530,7 @@ Term
 .cover .eyebrow { font: 700 9pt var(--is-font-family-text); letter-spacing: .12em; text-transform: uppercase; color: var(--is-color-brand-primary); margin-bottom: 4mm; min-height: 1em; }
 .cover .dtitle { font: 800 30pt/1.15 var(--is-font-family-display); letter-spacing: -0.02em; color: var(--is-color-brand-deep); margin: 0 0 4mm; }
 .cover .dsub { font: 400 13pt/1.45 var(--is-font-family-text); color: var(--is-color-text-muted); margin: 0; max-width: 140mm; }
-.cover .panel { position: absolute; left: 24mm; right: 20mm; bottom: 16mm; border-top: 1px solid var(--is-color-border-default); padding-top: 6mm; }
+.cover .panel { position: absolute; left: 24mm; right: 20mm; bottom: 15.8mm; border-top: 1px solid var(--is-color-border-default); padding-top: 6mm; }
 .cover dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm 8mm; margin: 0 0 8mm; }
 .cover dt { font: 700 7.5pt var(--is-font-family-text); letter-spacing: .12em; text-transform: uppercase; color: var(--is-color-text-muted); margin-bottom: 1mm; }
 .cover dd { margin: 0; font: 500 10.5pt var(--is-font-family-text); overflow-wrap: anywhere; }
@@ -405,14 +538,15 @@ Term
 .cover .cfoot { font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); }
 
 /* ===== Back page (E05 §5.8.6) ===== */
-.back { page: back; position: relative; width: 210mm; height: 296mm; box-sizing: border-box; break-before: page; }
-.back .bwrap { position: absolute; left: 20mm; right: 20mm; bottom: 16mm; }
+.back { page: back; position: relative; width: 210mm; height: 296.8mm; overflow: hidden; box-sizing: border-box; break-before: page; }
+.back .bwrap { position: absolute; left: 20mm; right: 20mm; bottom: 15.8mm; }
 .back svg { width: 72mm; height: auto; display: block; margin-bottom: 6mm; }
 .back p { margin: 0; font: 400 8pt var(--is-font-family-text); color: var(--is-color-text-muted); }
 
 /* ===== Review watermark (E02 §5.3.3): Display Typeface, Border Default, 12% ===== */
+.wm .pagedjs_page_content { position: relative; }
 .wm .pagedjs_page_content::before { content: var(--wm-text); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-35deg);
-  font: 800 72pt var(--is-font-family-display); color: var(--is-color-border-default); opacity: 0.12; white-space: nowrap; pointer-events: none; z-index: 0; }
+  font: 800 56pt var(--is-font-family-display); color: var(--is-color-border-default); opacity: 0.12; white-space: nowrap; pointer-events: none; z-index: 0; }
 
 /* ===== Main flow ===== */
 .main { page: main; }
@@ -451,6 +585,8 @@ Term
 /* Lists (E05 §5.3) */
 .doc ul, .doc ol { margin: 0 0 4mm; padding-left: 7mm; }
 .doc li { margin: 0 0 1.5mm; }
+.doc li > p { margin: 0 0 1.5mm; }
+.doc li > p:last-child { margin-bottom: 0; }
 .doc li > ul, .doc li > ol { margin: 1.5mm 0 0; }
 .doc ul { list-style: none; }
 .doc ul > li { position: relative; }
@@ -507,7 +643,7 @@ Term
 .doc .summary { break-inside: avoid; margin: 0 0 6mm; padding: 4mm; background: var(--is-color-bg-tint); border-top: 2px solid var(--is-color-brand-deep); --c-fg: var(--is-color-brand-deep); }
 .doc .note-block { break-inside: avoid; margin: 0 0 4mm; padding: 3mm 4mm; background: var(--is-color-bg-canvas); border-left: 2px solid var(--is-color-border-default); }
 .doc .clause { padding-left: 16mm; text-indent: -16mm; }
-.doc .clause .cn { display: inline-block; width: 16mm; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
+.doc .clause .cn { display: inline-block; min-width: 16mm; padding-right: 2mm; box-sizing: border-box; text-indent: 0; font-weight: 700; color: var(--is-color-brand-primary); font-variant-numeric: tabular-nums; }
 .doc .signoff { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; margin: 0 0 6mm; }
 .doc .signoff .sig { border: 1px solid var(--is-color-border-subtle); border-radius: var(--is-radius-sm); padding: 4mm; font-size: 10.5pt; }
 .doc .signoff .sig dl { margin: 0; display: grid; grid-template-columns: 16mm 1fr; gap: 1mm 3mm; }

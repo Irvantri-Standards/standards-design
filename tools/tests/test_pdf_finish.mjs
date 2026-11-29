@@ -116,7 +116,7 @@ function buildXrefStreamPdf() {
 // Test 1: encodePdfString ASCII vs UTF-16BE
 assert.equal(encodePdfString("Hello (World)"), "(Hello \\(World\\))");
 assert.equal(encodePdfString("Appendix A — Guide"), "<FEFF0041007000700065006E0064006900780020004100202014002000470075006900640065>");
-console.log("PASS 1/5: PDF string encoding (ASCII + UTF-16BE)");
+console.log("PASS 1/6: PDF string encoding (ASCII + UTF-16BE)");
 
 // Test 2: Classic PDF with nested H1/H2/H3/Appendix outline + Unicode title/author
 {
@@ -156,7 +156,7 @@ console.log("PASS 1/5: PDF string encoding (ASCII + UTF-16BE)");
   });
   assert.equal(res2.pages, 5);
   assert.equal(res2.bookmarks, 1);
-  console.log("PASS 2/5: Classic xref incremental update, nested outlines, and chained /Prev");
+  console.log("PASS 2/6: Classic xref incremental update, nested outlines, and chained /Prev");
 }
 
 // Test 3: Real Chromium PDF fixture (tools/fixtures/TPL-E01-06_press-layout.pdf)
@@ -175,7 +175,7 @@ console.log("PASS 1/5: PDF string encoding (ASCII + UTF-16BE)");
   assert.ok(res.pages >= 10, `Expected multi-page fixture, got ${res.pages}`);
   assert.equal(res.bookmarks, 3);
   assert.ok(Buffer.from(res.bytes.subarray(0, fixture.length)).equals(fixture), "Original PDF bytes must remain untouched");
-  console.log(`PASS 3/5: Real Chromium PDF fixture finished (${res.pages} pages, ${res.bookmarks} bookmarks)`);
+  console.log(`PASS 3/6: Real Chromium PDF fixture finished (${res.pages} pages, ${res.bookmarks} bookmarks)`);
 }
 
 // Test 4: PDF 1.5+ /XRef stream + /FlateDecode + PNG Up predictor + /ObjStm
@@ -192,7 +192,7 @@ console.log("PASS 1/5: PDF string encoding (ASCII + UTF-16BE)");
   const tail = Buffer.from(res.bytes.subarray(pdf15.length)).toString("latin1");
   assert.ok(tail.includes("/Type /XRef"), "Incremental update on xref-stream PDF must emit /Type /XRef stream");
   assert.ok(tail.includes("/Lang (en-US)"), "Catalog updated from /ObjStm must carry /Lang (en-US)");
-  console.log("PASS 4/5: PDF 1.5 /XRef stream (PNG Up predictor) + /ObjStm");
+  console.log("PASS 4/6: PDF 1.5 /XRef stream (PNG Up predictor) + /ObjStm");
 }
 
 // Test 5: Error handling (encrypted, wrong page count, non-PDF)
@@ -211,5 +211,106 @@ console.log("PASS 1/5: PDF string encoding (ASCII + UTF-16BE)");
     finishPdf(Buffer.from("not a pdf"), { title: "T", author: "A", outline: [] }),
     /not a valid PDF/i,
   );
-  console.log("PASS 5/5: Error guards (encrypted, page mismatch, invalid PDF)");
+  console.log("PASS 5/6: Error guards (encrypted, page mismatch, invalid PDF)");
+}
+
+// Test 6: Regression tests for H-08 (spaced /Filter array, array /DecodeParms, indirect /Length, stale /Outlines removal, non-zero gen)
+{
+  // 6a: /XRef stream with spaced /Filter [ /FlateDecode ], array /DecodeParms [ << /Predictor 12 /Columns 6 >> ], indirect /Length 6 0 R
+  const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+  let pos = chunks[0].length;
+  const offsets = new Map();
+  const push = (buf) => { chunks.push(buf); pos += buf.length; };
+
+  offsets.set(3, pos);
+  push(Buffer.from("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>\nendobj\n", "latin1"));
+
+  const obj1 = "<< /Type /Catalog /Pages 2 0 R /Outlines 99 0 R >>";
+  const obj2 = "<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+  const header = `1 0 2 ${obj1.length + 1} `;
+  const stmDef = zlib.deflateSync(Buffer.from(header + obj1 + "\n" + obj2, "latin1"));
+  offsets.set(4, pos);
+  push(Buffer.from(`4 0 obj\n<< /Type /ObjStm /N 2 /First ${header.length} /Filter [ /FlateDecode ] /Length 7 0 R >>\nstream\n`, "latin1"));
+  push(stmDef);
+  push(Buffer.from("\nendstream\nendobj\n", "latin1"));
+
+  offsets.set(7, pos);
+  push(Buffer.from(`7 0 obj\n${stmDef.length}\nendobj\n`, "latin1"));
+
+  const xrefPos = pos;
+  offsets.set(5, xrefPos);
+  const rawRows = [
+    [0, 0, 255],
+    [2, 4, 0],
+    [2, 4, 1],
+    [1, offsets.get(3), 0],
+    [1, offsets.get(4), 0],
+    [1, xrefPos, 0],
+    [1, 0, 0], // placeholder for 6
+    [1, offsets.get(7), 0],
+  ];
+  const flat = Buffer.alloc(rawRows.length * 6);
+  for (let i = 0; i < rawRows.length; i++) {
+    const [t, f2, f3] = rawRows[i];
+    flat[i * 6] = t;
+    flat.writeUInt32BE(f2, i * 6 + 1);
+    flat[i * 6 + 5] = f3;
+  }
+  const pred = Buffer.alloc(rawRows.length * 7);
+  for (let r = 0; r < rawRows.length; r++) {
+    pred[r * 7] = 2;
+    for (let c = 0; c < 6; c++) {
+      const cur = flat[r * 6 + c];
+      const up = r > 0 ? flat[(r - 1) * 6 + c] : 0;
+      pred[r * 7 + 1 + c] = (cur - up) & 0xff;
+    }
+  }
+  const xrefDef = zlib.deflateSync(pred);
+  push(Buffer.from(
+    `5 0 obj\n<< /Type /XRef /Size 8 /W [1 4 1] /Root 1 0 R /Filter [ /FlateDecode ] `
+    + `/DecodeParms [ << /Predictor 12 /Columns 6 >> ] /Length ${xrefDef.length} >>\nstream\n`,
+    "latin1"
+  ));
+  push(xrefDef);
+  push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+
+  const pdf6a = Buffer.concat(chunks);
+  const res6a = await finishPdf(pdf6a, {
+    title: "Regression H-08",
+    author: "Tester",
+    outline: [],
+    expectedPages: 1,
+  });
+  assert.equal(res6a.pages, 1);
+  assert.equal(res6a.bookmarks, 0);
+  const tail6a = Buffer.from(res6a.bytes.subarray(pdf6a.length)).toString("latin1");
+  assert.ok(!tail6a.includes("/Outlines"), "Empty outline must clear stale /Outlines from Catalog");
+
+  // 6b: Non-zero generation number preservation on Catalog (1 2 obj)
+  const parts = ["%PDF-1.4\n"];
+  let p2 = parts[0].length;
+  const o2 = new Map();
+  const add2 = (num, gen, body) => {
+    o2.set(num, { pos: p2, gen });
+    const s = `${num} ${gen} obj\n${body}\nendobj\n`;
+    parts.push(s);
+    p2 += s.length;
+  };
+  add2(1, 2, "<< /Type /Catalog /Pages 2 0 R >>");
+  add2(2, 0, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  add2(3, 0, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>");
+  const xp2 = p2;
+  let xr2 = `xref\n0 4\n0000000000 65535 f \n`;
+  for (let i = 1; i <= 3; i++) {
+    xr2 += `${String(o2.get(i).pos).padStart(10, "0")} ${String(o2.get(i).gen).padStart(5, "0")} n \n`;
+  }
+  xr2 += `trailer\n<< /Size 4 /Root 1 2 R >>\nstartxref\n${xp2}\n%%EOF\n`;
+  parts.push(xr2);
+  const pdf6b = Buffer.from(parts.join(""), "latin1");
+  const res6b = await finishPdf(pdf6b, { title: "Gen Test", author: "Tester", outline: [], expectedPages: 1 });
+  const tail6b = Buffer.from(res6b.bytes.subarray(pdf6b.length)).toString("latin1");
+  assert.ok(tail6b.includes("1 2 obj\n"), "Updated Catalog must preserve non-zero generation 2");
+  assert.ok(tail6b.includes("00002 n \n"), "Incremental xref must record generation 00002");
+
+  console.log("PASS 6/6: Regression tests (spaced /Filter array, array /DecodeParms, indirect /Length, stale /Outlines, non-zero gen)");
 }

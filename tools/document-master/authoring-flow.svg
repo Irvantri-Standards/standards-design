@@ -26,7 +26,7 @@
     <text x="325" y="106" font-size="13" font-weight="700" fill="#FFFFFF">TPL-E01-06</text>
     <text x="325" y="124" font-size="12" fill="#FFFFFF">E01 frame, E05 styles</text>
     <text x="562" y="52" font-size="13" font-weight="700" fill="#0F172A">Digital A4 PDF</text>
-    <text x="562" y="70" font-size="12" fill="#5F6C7E">pdf_finish.py</text>
+    <text x="562" y="70" font-size="12" fill="#5F6C7E">Finish digital PDF</text>
     <text x="562" y="162" font-size="13" font-weight="700" fill="#0F172A">Press PDF/X-4</text>
     <text x="562" y="180" font-size="12" fill="#5F6C7E">press_export.py</text>
   </g>

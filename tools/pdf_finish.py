@@ -53,9 +53,11 @@ def contents_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
     """(level, text, page index) from the Contents page entries (number, title, printed page)."""
     import unicodedata
     entries = []
-    for page in reader.pages[1:8]:
+    for page in reader.pages[1:]:
         lines = [unicodedata.normalize("NFKC", ln).strip() for ln in (page.extract_text() or "").splitlines()]
         if "Contents" not in lines:
+            if entries:
+                break
             continue
         for ln in lines[lines.index("Contents") + 1:]:
             # Text order differs by extractor: "1.2 6Title" (page first) or "1.2 Title 6" (page last).
@@ -119,10 +121,12 @@ def finish(src: Path, out: Path, title: str | None, author: str | None) -> dict:
     writer._root_object[NameObject("/Lang")] = TextStringObject("en-US")
     writer.add_metadata({"/Title": title, "/Author": author})
     if hasattr(writer, "_root_object"):
+        from pypdf.generic import DictionaryObject, BooleanObject
         prefs = writer._root_object.get("/ViewerPreferences")
         if prefs is None:
-            from pypdf.generic import DictionaryObject, BooleanObject
             writer._root_object[NameObject("/ViewerPreferences")] = DictionaryObject({NameObject("/DisplayDocTitle"): BooleanObject(True)})
+        else:
+            prefs.get_object()[NameObject("/DisplayDocTitle")] = BooleanObject(True)
     with open(out, "wb") as fh:
         writer.write(fh)
     check = PdfReader(str(out))
