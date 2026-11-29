@@ -1813,10 +1813,17 @@
     articles.forEach((art, idx) => {
       const inner = art.querySelector(".slide-inner");
       const bodyZone = art.querySelector(".slide-body-zone");
+      const footer = art.querySelector(".slide-footer");
+      const artRect = art.getBoundingClientRect();
       const artOver = art.scrollHeight > 1081 || art.scrollWidth > 1921;
       const innerOver = inner ? inner.scrollHeight > inner.clientHeight + 2 || inner.scrollWidth > inner.clientWidth + 2 : false;
       const bodyOver = bodyZone ? bodyZone.scrollHeight > bodyZone.clientHeight + 2 : false;
-      if (artOver || innerOver || bodyOver) {
+      const footerOver = footer ? footer.getBoundingClientRect().bottom > artRect.bottom + 1 : false;
+      const bodyHitsFooter =
+        bodyZone && footer && bodyZone.lastElementChild
+          ? bodyZone.lastElementChild.getBoundingClientRect().bottom > footer.getBoundingClientRect().top - 4
+          : false;
+      if (artOver || innerOver || bodyOver || footerOver || bodyHitsFooter) {
         over.add(idx);
       }
       // Verify E04 §5.2.6 minimum 24 px slide text

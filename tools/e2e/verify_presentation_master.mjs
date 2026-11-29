@@ -147,8 +147,8 @@ try {
   await page.click("#tab-slides");
   await page.click('[data-select="1"]');
   const originalBullets = await page.inputValue("#s-bullets");
-  const overflowBullets = Array.from({ length: 18 }, (_, i) => `Overflow check line ${i + 1}: Deliberately exceeding the 1080 px vertical slide budget to verify E01 §5.5.5 blocking.`).join("\n");
-  await page.fill("#s-bullets", overflowBullets.slice(0, 900));
+  const overflowBullets = Array.from({ length: 18 }, (_, i) => `Overflow check item ${i + 1} exceeding vertical slide height`).join("\n");
+  await page.fill("#s-bullets", overflowBullets);
   const beforeBlockedPrint = await page.evaluate(() => window.__printCalls);
   await page.click("#btn-export");
   const blockState = await page.evaluate(() => ({
