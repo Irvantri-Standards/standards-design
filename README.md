@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.0.10` · **Last updated:** 2026-11-29
+> **Status:** Approved · **Register:** `v2.0.11` · **Last updated:** 2026-11-29
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -27,7 +27,7 @@ Select the entry point that matches the task:
 | Task | Primary entry points |
 | :--- | :--- |
 | **Browse the full controlled catalog** | [Library Index (`Library-Index.md`)](Standards%20Design/Library-Index.md) — active versions, statuses, owners, review dates, and artifact pins |
-| **Author a formal A4 document** | [Formal Document Master (`TPL-E01-06`)](Standards%20Design/03_Templates/TPL-E01-06_Formal-Document-Master.html) · [Quick-Start Guide (`PUB-04`)](Standards%20Design/04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Cover Template (`TPL-E01-03`)](Standards%20Design/03_Templates/TPL-E01-03_Formal-Cover-Digital.html) |
+| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/haryirfantri/irvantri/tree/main/apps/Standards-Pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](Standards%20Design/04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](Standards%20Design/03_Templates/) |
 | **Build a web interface or product** | [Brand & Design System Guide (`PUB-01`)](Standards%20Design/04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · [Tokens `JSON`](Standards%20Design/02_Assets/AST-D01-01_Design-Tokens.json) & [`CSS`](Standards%20Design/02_Assets/AST-D01-02_Design-Tokens.css) · [Component Kit](Standards%20Design/02_Assets/AST-D03-01_Component-Kit.css) & [Gallery](Standards%20Design/02_Assets/AST-D03-02_Component-Gallery.html) |
 | **Configure an AI coding assistant** | [AI Design System Context (`PUB-03` / `DESIGN.md`)](Standards%20Design/04_Publications/PUB-03_AI-Design-System-Context.md) |
 | **Read the institutional overview** | [Company Overview (`PUB-02`)](Standards%20Design/04_Publications/PUB-02_Company-Overview.md) |
@@ -44,9 +44,9 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | --- | ---: | --- |
 | Normative standards | 23 | Binding rules across active Series A–E (`A01`–`E05`) |
 | Master assets | 27 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 5 active | Single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`) and official letterheads (`TPL-E04-01`/`03`) |
+| Executable templates | 2 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 4 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-04`) |
-| Governance records | 27 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`026`) |
+| Governance records | 28 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`027`) |
 <!-- END:README-COUNTS -->
 
 ---
@@ -93,7 +93,7 @@ Standards Design/               Controlled library root (mirrored one-way to Goo
 ├── Library-Index.md            Authoritative master register
 ├── 01_Standards/               Normative standards (Series A–E)
 ├── 02_Assets/                  Brand marks (SVG/PNG/ICO), tokens (JSON/CSS), component kit & gallery
-├── 03_Templates/               Executable HTML authoring masters and print/digital letterheads
+├── 03_Templates/               Active print and digital letterhead templates (TPL-E04-01/03)
 ├── 04_Publications/            Compiled handbooks, AI context (DESIGN.md), and quick-start guide
 ├── 05_Records/                 Immutable reviews, audits, and Pre-Release Gate records (REC-A04-*)
 └── 06_Dependencies/            Tracked third-party fonts, scripts, ICC profile & SHA-256 manifest
@@ -108,7 +108,7 @@ AGENTS.md                       Contributor and AI agent playbook & release chec
 
 ## Tooling & verification
 
-Generated artifacts (`AST-D01-02_Design-Tokens.css`, `TPL-E01-06_Formal-Document-Master.html`, and the status/count blocks in `README.md`) are built from source and verified for zero drift in CI. Never edit generated outputs by hand.
+Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks in `README.md`) are built from source and verified for zero drift in CI. Never edit generated outputs by hand.
 
 | Command | Purpose |
 | :--- | :--- |
@@ -117,11 +117,11 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css`, `TPL-E01-06_Formal-Document
 | `python3 tools/bump.py <CODE\|INDEX> <major\|minor\|errata> --note "..."` | Bump versions across headers, Revision History, `Library-Index.md`, `Sync Required` pins, and `README.md` |
 | `python3 tools/new_rec.py --title "..." --report check-report/check-report.json --register` | Scaffold the next `REC-A04-NNN` with measured CI evidence and register it in `Library-Index.md` |
 | `python3 tools/governance_watch.py` | Check upcoming standard reviews, Scheduled Consistency Review cadence, and waiver/known-issue expiries |
-| `make build` / `make build-check` | Regenerate or drift-check `AST-D01-02`, `TPL-E01-06`, and `README.md` stats |
+| `make build` / `make build-check` | Regenerate or drift-check `AST-D01-02`, `PUB-01` embedded tokens, and `README.md` stats |
 | `make build-dist` | Build downstream `@irvantri/design-system` bundle (`tokens.css`, `components.css`, `tokens.ts`, Tailwind v3/v4) in `dist/` |
 | `make publish-dry` / `make publish` | Preview or execute one-way publish from `main` to the Google Drive Distribution Mirror |
-| `node tools/e2e/verify_component_gallery.mjs` / `verify_document_master.mjs` | Run Chromium E2E, `320`/`768`/`1280 px` reflow, and `axe-core` WCAG 2.2 AA verification |
-| `python3 tools/press_export.py <file.pdf>` / `tools/pdf_finish.py <file.pdf>` | Convert HTML master press exports to `PDF/X-4` (`FOGRA39`) or finalize digital A4 PDF bookmarks/metadata |
+| `node tools/e2e/verify_component_gallery.mjs` | Run Chromium E2E, `320`/`768`/`1280 px` reflow, and `axe-core` WCAG 2.2 AA verification on `AST-D03-02` |
+| `python3 tools/press_export.py <file.pdf>` / `tools/pdf_finish.py <file.pdf>` | Convert press layout exports to `PDF/X-4` (`FOGRA39`) or finalize digital A4 PDF bookmarks/metadata |
 
 See [tools/README.md](tools/README.md) for detailed check coverage and [Dependencies-Manifest.md](Standards%20Design/06_Dependencies/Dependencies-Manifest.md) for third-party checksums and licenses.
 

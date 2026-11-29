@@ -13,8 +13,6 @@ Rebuild these from their sources and verify with `--check`:
 | Generated file | Source | Rebuild command |
 | :--- | :--- | :--- |
 | `Standards Design/02_Assets/AST-D01-02_Design-Tokens.css` | `AST-D01-01_Design-Tokens.json` | `python3 tools/build_tokens_css.py` |
-| `Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html` | `tools/document-master/*` | `python3 tools/build_document_master.py` |
-| `Standards Design/03_Templates/TPL-E04-02_Presentation-Master.html` | `tools/presentation-master/*` | `python3 tools/build_presentation_master.py` |
 | `README.md` (status & counts blocks) | `Standards Design/Library-Index.md` | `python3 tools/build_readme.py` |
 
 ## 3. Release checklist (before opening a PR)

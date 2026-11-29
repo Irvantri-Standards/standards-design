@@ -20,14 +20,10 @@ check: test build-check ## Run unit tests, drift guards, and all 15 library chec
 
 build: ## Regenerate all derived artifacts from source
 	$(PY) tools/build_tokens_css.py
-	$(PY) tools/build_document_master.py
-	$(PY) tools/build_presentation_master.py
 	$(PY) tools/build_readme.py
 
 build-check: ## Verify all generated artifacts are drift-free
 	$(PY) tools/build_tokens_css.py --check
-	$(PY) tools/build_document_master.py --check
-	$(PY) tools/build_presentation_master.py --check
 	$(PY) tools/build_readme.py --check
 	$(PY) tools/sync_pub01.py --check
 

@@ -3,14 +3,14 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E04` |
-| **Version** | `v2.3.2` |
+| **Version** | `v2.4.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |
-| **Governs** | `TPL-E04-01`, `TPL-E04-02`, `TPL-E04-03` |
+| **Governs** | `TPL-E04-01`, `TPL-E04-03` |
 
 ## 1. Purpose
 
@@ -129,6 +129,8 @@ A member of Irvantri Group
 
 **5.4.5** Where users edit slides or workbooks in an office tool, a slide deck master or workbook template MAY also exist as a native or Cloud-Native Office File (`A02 §5.4.6`). It SHALL hold its own `TPL-E04` code. A slide file SHALL apply the `5.2.1` geometry and the `5.2.6` type scale. A workbook template SHALL meet Section `5.5`.
 
+**5.4.6** **Standards Pageworks** (`REC-A03-001`, `haryirfantri/irvantri`, `apps/Standards-Pageworks/`) is the authoritative interactive authoring environment for `16:9` presentation slide decks governed by Section `5.2`. **Standards Pageworks** SHALL meet Clauses `5.2.1`–`5.2.6`, `5.4.4`, and `E01 §5.5.12`, operate offline without external runtime requests, and preserve backwards-compatible Filled Copy import from retired `TPL-E04-02` files.
+
 ### 5.5 Operational Spreadsheets & Workbooks
 **5.5.1** Manually authored operational workbooks SHALL include a leading `Overview` tab recording title, version (`vMAJOR.MINOR.ERRATA`), `C02` status, Owner, and last updated date (`YYYY-MM-DD`) (`A01 §5.5.1`, `C04 §5.1.1`). The `Overview` tab SHALL display `Irvantri Standards Pte. Ltd.` and `A member of Irvantri Group` (`A03 §5.2.3`, `§5.3.3`).
 
@@ -147,7 +149,7 @@ A letterhead, memorandum, presentation deck, operational workbook, email signatu
 | `E04-C1` | Letterheads and memoranda use A4 / `4 mm` geometry (`5.1.1`), `B01` lockup within `16 mm` Safe Margins (`5.1.2`), required `A03`/`ISO` 8601 attribution (`5.1.3`), formal `en-US` copy without contractions or parent-entity binding (`5.1.4`), `120 g/m²` archival stock when printed (`5.1.5`), and `E01 §5.4` digital `PDF` rules when distributed electronically (`5.1.6`). | Correspondence & channel audit |
 | `E04-C2` | Slide decks use `16:9` (`1920 px × 1080 px`) aligned to `4 px` (`5.2.1`), display `B01`/`A03` cover and closing attribution (`5.2.2`), use the `B03` Display Typeface and `16 pt` minimum Text Typeface meeting `WCAG` 2.2 Level AA contrast (`5.2.3`), omit external codenames (`5.2.4`), mark non-Approved review decks (`5.2.5`), and apply the `64 px` / `40 px` / `24 px` slide type scale with no slide text below `24 px` (`5.2.6`). | Slide master & deck audit |
 | `E04-C3` | Corporate email signatures use `HTML` or plain text with sans-serif fallbacks without full-signature raster images (`5.3.1`), follow the mandatory ordered block (`5.3.2`), use an `AST-B01`-derived Primary Master Lockup or Primary Symbol `PNG` without embedding the Parent-Endorsed Lockup (`5.3.3`), and omit unused lines, unofficial abbreviations, personal numbers, quotes, hype, altered endorsements, or unauthorized badges (`5.3.4`). | Email client & copy check |
-| `E04-C4` | Shared correspondence and slide templates are registered as `TPL-E04` in `Library-Index.md` and Section 7 pinned to `E04 (vMAJOR.MINOR)` (`5.4.1`), company descriptions reproduce approved `C01 §5.5.1` boilerplates verbatim (`5.4.2`), page-based templates meet `E01 §5.5` (`5.4.3`), `HTML` slide masters meet the listed `E01 §5.5` clauses on the `16:9` canvas (`5.4.4`), and native companion files meet `5.2.1` and `5.2.6` or Section `5.5` (`5.4.5`). | Template & boilerplate audit |
+| `E04-C4` | Shared correspondence and slide templates are registered as `TPL-E04` in `Library-Index.md` and Section 7 pinned to `E04 (vMAJOR.MINOR)` (`5.4.1`), company descriptions reproduce approved `C01 §5.5.1` boilerplates verbatim (`5.4.2`), page-based templates meet `E01 §5.5` (`5.4.3`), `HTML` slide masters meet the listed `E01 §5.5` clauses on the `16:9` canvas (`5.4.4`), native companion files meet `5.2.1` and `5.2.6` or Section `5.5` (`5.4.5`), and **Standards Pageworks** meets `5.2.1`–`5.2.6`, `5.4.4`, `E01 §5.5.12`, offline operation, and retired `TPL-E04-02` Filled Copy import (`5.4.6`). | Template, app & boilerplate audit |
 | `E04-C5` | Operational workbooks include a leading `Overview` tab with required metadata and `A03` attribution (`5.5.1`), apply `B03` typography, frozen headers, and `WCAG` 2.2 Level AA `B02` styling (`5.5.2`), enforce `C04` units, `YYYY-MM-DD` dates, non-blank cells, and `C02` status styling (`5.5.3`), and register shared workbook templates as `TPL-E04` (`5.5.4`). | Workbook & template audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
@@ -157,13 +159,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TPL-E04-01` | Official Letterhead Template (Print) | `03_Templates/TPL-E04-01_Official-Letterhead-Print.pdf` | `E04 (v2.0)` | `Approved` | Press-ready A4 official letterhead (`E03` `PDF/X-4`, `FOGRA39` / `ISO` Coated v2 `CMYK`, `2 mm` full-bleed top `24%` / `76%` split accent bar with `3 mm` bleed and `3 mm`-offset `100%` K crop marks, `20 mm` L/R and `16 mm` T/B Safe Margins, rule-free header with `72 mm` curve-outlined `AST-B01-03` lockup and `ISO` 8601 Date/Reference block, rule-free stationery footer with `A03` attribution, embedded `B03 (v2.0.0)` Noto fonts; print on `≥ 120 g/m²` archival stock; Approved `2026-11-26`; footer raised one `4 mm` step (lowest ink `19.39 mm` above trim) and neutral inks moved to `B02 (v1.3.0) §5.6.1` builds on `2026-11-27` per `REC-A04-009` (`F-03`, `U-01`)) |
-| `TPL-E04-02` | Presentation Deck Master | `03_Templates/TPL-E04-02_Presentation-Master.html` | `E04 (v2.3)` | `Approved` | Single-file offline `16:9` (`1920 px × 1080 px`) `HTML` Authoring Master (`E04 §5.2`, `§5.4.4`; `E01 §5.5`) with `6` slide layouts (Cover, Content, Two-Column, Key Metrics, Data Table, Section Divider, and Closing), `64 px` / `40 px` / `24 px` `B03` type scale (`≥ 24 px` minimum enforced), `AST-D01-02` light and dark themes, live `1920 × 1080` canvas overflow blocking, `C02`/`E02` non-approved cover banner, inline `AST-B01-01`/`03`/`04` marks, `A03` closing attribution, Filled Copy saving, Present Mode, and `16:9` `sRGB` `PDF` export; embeds `5` `06_Dependencies/Fonts/` files byte-identical; built from `tools/presentation-master/` by `tools/build_presentation_master.py` (Approved `2026-11-29`) |
+| `TPL-E04-02` | Presentation Deck Master | `99_Archive/TPL-E04-02_Presentation-Master_2026-11-29.html` | `E04 (v2.3)` | `Deprecated` | Single-file offline `16:9` (`1920 px × 1080 px`) `HTML` Authoring Master (`E04 §5.2`, `§5.4.4`; `E01 §5.5`). Superseded by **Standards Pageworks** (`v1.0`, `REC-A03-001`, `5.4.6`) following measured Phase 4 output parity verification and moved unmodified to `99_Archive/` on `2026-11-29` per `REC-A04-027` (`A01 §5.7.3`); code locked against reuse (`A02 §5.3.2`) |
 | `TPL-E04-03` | Official Letterhead Template (Digital) | `03_Templates/TPL-E04-03_Official-Letterhead-Digital.pdf` | `E04 (v2.0)` | `Approved` | Digital A4 official letterhead (`E01 §5.4` `sRGB`, zero bleed/crop marks, `2 mm` top-edge `24%` / `76%` split accent bar, `20 mm` L/R and `16 mm` T/B Safe Margins, rule-free header with `72 mm` curve-outlined `AST-B01-03` lockup and `ISO` 8601 Date/Reference block, rule-free stationery footer with `A03` attribution, embedded `B03 (v2.0.0)` Noto fonts, live selectable text; Approved `2026-11-26`; footer raised one `4 mm` step (lowest ink `19.30 mm` above trim) on `2026-11-27` per `REC-A04-009` (`F-03`)) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.4.0` | `2026-11-29` | Minor | Designated Standards Pageworks (REC-A03-001) as authoritative 16:9 presentation authoring environment (5.4.6), extended E04-C4, removed TPL-E04-02 from Governs, and deprecated TPL-E04-02 to 99_Archive/ per REC-A04-027. | Hary Irfantri |
 | `v2.3.2` | `2026-11-29` | Errata | Promoted TPL-E04-02 (03_Templates/TPL-E04-02_Presentation-Master.html) from Planned to Approved and re-pinned to E04 (v2.3) in Section 7 per A01 §5.5.7. | Hary Irfantri |
 | `v2.3.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v2.3.0` | `2026-11-28` | Minor | Added `5.4.3` applying the `E01 §5.5` `HTML` Authoring Master Profile to page-based letterhead and memorandum templates created or revised from `2026-11-28`, `5.4.4` applying it to `HTML` slide masters on the `1920 px × 1080 px` canvas, and `5.4.5` permitting native or Cloud-Native Office File companions for slide and workbook templates; extended `E04-C4`; added `D03` and `D04` and updated the `Library-Index.md` reference floor (`v1.2.24`) in Section 3, per `REC-A04-014`. Existing templates keep their pins. | Hary Irfantri |
