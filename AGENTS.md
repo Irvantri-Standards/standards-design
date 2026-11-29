@@ -40,3 +40,11 @@ python3 tools/publish_drive.py --dry-run --fail-on-drift  # confirm 0 pending ac
 - The default `--archive-policy versioned` snapshots outgoing files to `99_Archive/` only on `MAJOR`/`MINOR` changes (`A01 §5.7.2`) or file removals (`A01 §5.7.3`). Never delete anything in `99_Archive/`.
 - If `gdrive` is not connected in your session, tell the Owner clearly that Drive still needs publishing from `main`.
 - GitHub Actions (`.github/workflows/tag-release.yml`) automatically creates the annotated `register-vX.Y.Z` tag on `main` when `Library-Index.md` changes.
+
+## 5. Agent skills & guardrails
+- [archify explainer: on-demand]
+- [archify pr: on-demand]
+- **`archify` / `archify-pr`:** Use for internal engineering diagrams, PR walkthroughs, and local Code Analysis only. Never place raw Archify HTML inside `Standards Design/` (brand/visual deliverables remain governed by `B01`–`B05` and `D01`–`D05`). Keep `ARCHIFY_UPDATE_CHECK_DISABLED=1` and `ARCHIFY_UPDATE_NOTICE_DISABLED=1` set.
+- **`modern-web-guidance`:** Use for modern web platform APIs, accessibility, sanitization, and performance on top of `Standards Design` tokens (`AST-D01`, `AST-D03`, `PUB-03`). Verify Chromium `@media print` / E2E parity (`tools/e2e/`) before adopting new CSS features in `TPL-E01-*` masters.
+- **`security-audit`:** Use Guidance mode for focused reviews and Full Audit mode only for explicit codebase audits. Keep audit outputs outside this repository (`~/security-audit-skill/...`).
+- **Engineering & verification skills (`domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `tdd`, `diagnosing-bugs`, `writing-for-agents`, `verification-before-completion`):** Follow these for module design, behavior-first tests, root-cause debugging, and fresh verification evidence before any completion claim (`A04` measured-gate discipline); keep `Standards Design/` terminology and precedence authoritative (`A01 §5.1.4`, `C02`).
