@@ -43,8 +43,8 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 182 --is-* references resolved across 4 files |
 | `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 73 required pairings, 7 informative, 12 quoted ratios verified |
 | `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 135 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pending CI | Verified in GitHub Actions `library-checks` job (`pypdf` required) |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pending CI | Verified in GitHub Actions `library-checks` job (`pypdf` + Ghostscript) |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in GitHub Actions `library-checks` run `46237773825` (`PASS`, 15/15 checks, 0 failing, 0 known) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Verified in GitHub Actions `library-checks` run `46237773825` (`TPL-E01-03` + `TPL-E01-06` `PDF/X-4` press exports + bookmarks + `test_pdf_outline.py` pass) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 2 HTML templates measured; 1 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared |
 
@@ -66,6 +66,6 @@ None (closes `REC-A04-023` deferred observation `U-01` / `GOV-01`).
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`.
-* **Automated Check:** Pending GitHub Actions CI on release pull request; cite the exact CI run URL and commit SHA via `tools/new_rec.py --cite-ci` once pull request checks pass (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46237773825`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46237773825) on commit `81ec013` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
