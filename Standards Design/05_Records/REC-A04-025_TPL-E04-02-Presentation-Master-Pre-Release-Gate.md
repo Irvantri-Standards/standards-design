@@ -44,8 +44,8 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 246 --is-* references resolved across 5 files |
 | `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 73 required pairings, 7 informative, 12 quoted ratios verified |
 | `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 138 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Fail | Pending CI (`pypdf` not installed in local VM; updated after CI pass) |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Fail | Pending CI (`pypdf` not installed in local VM; updated after CI pass) |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in CI `library-checks` run `46249330257` (15/15 checks passed, 0 failing) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Verified in CI `library-checks` run `46249330257` (15/15 checks passed, 0 failing) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 3 HTML templates measured; 2 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared |
 
@@ -53,8 +53,8 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
-| `TPL-E04-02` | `E04-C2` | Pass | Exact `1920 px × 1080 px` (`16:9`) canvas on `4 px` grid; Parent-Endorsed Lockup (`AST-B01-03`/`04`, `340 px` ≥ `260 px` minimum) on Cover and Closing; `© [YYYY] Irvantri Standards Pte. Ltd. All rights reserved.` on Closing; `64 px` / `40 px` / `24 px` slide scale with runtime `≥ 24 px` floor verified in `verify_presentation_master.mjs`; `C02`/`E02` non-approved cover banner verified. |
-| `TPL-E04-02` | `E04-C4`, `E01-C5` | Pass | Static `html-master` check verified zero literal colors (`§5.5.3`), declared character limits on all fields (`§5.5.4`), `Save filled copy` + `beforeunload` (`§5.5.6`), zero remote requests + 5 byte-identical embedded Noto fonts (`§5.5.8`), ARIA live region (`§5.5.9`), and exact match with `tools/presentation-master/` via `build_presentation_master.py --check`. Runtime overflow blocking (`§5.5.5`), Filled Copy reload (`§5.5.6`), Present Mode keyboard navigation, and `axe-core` WCAG 2.2 AA (light & dark) verified in `browser-e2e` CI. |
+| `TPL-E04-02` | `E04-C2` | Pass | Exact `1920 px × 1080 px` (`16:9`) canvas on `4 px` grid; Parent-Endorsed Lockup (`AST-B01-03`/`04`, `340 px` ≥ `260 px` minimum) on Cover and Closing; `© [YYYY] Irvantri Standards Pte. Ltd. All rights reserved.` on Closing; `64 px` / `40 px` / `24 px` slide scale with runtime `≥ 24 px` floor verified in CI `browser-e2e` run [`46249330254`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46249330254) (`verify_presentation_master.mjs`); `C02`/`E02` non-approved cover banner and 7-slide `16:9` selectable-text `PDF` (`pypdf`) verified. |
+| `TPL-E04-02` | `E04-C4`, `E01-C5` | Pass | Static `html-master` check verified zero literal colors (`§5.5.3`), declared character limits on all fields (`§5.5.4`), `Save filled copy` + `beforeunload` (`§5.5.6`), zero remote requests + 5 byte-identical embedded Noto fonts (`§5.5.8`), ARIA live region (`§5.5.9`), and exact match with `tools/presentation-master/` via `build_presentation_master.py --check`. Runtime overflow blocking (`§5.5.5`), Filled Copy reload (`§5.5.6`), Present Mode keyboard navigation, and `axe-core` WCAG 2.2 AA (0 violations in light & dark themes) verified in CI `browser-e2e` run [`46249330254`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46249330254). |
 | `E04 (v2.3.2)`, `PUB-01`–`PUB-03` | `A01-C10`, `E04-C4` | Pass | `pin-sync` verified 32 active pins including `TPL-E04-02` (`E04 (v2.3)`); `pub-manifest` verified all 72 source standard references across 4 publications. |
 
 ## 5. Non-Conformity Register (`A04 (v1.2.1) §5.2.2`)
@@ -64,6 +64,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`.
-* **Automated Check:** Local `python3 tools/library_checks.py` passed all 13 non-`pypdf` checks (`make test` & `make build-check` 100% pass). Cite GitHub Actions `library-checks` and `browser-e2e` CI run URLs once PR checks pass (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`46249330257`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46249330257) (15 checks, 0 failing) and `browser-e2e` run [`46249330254`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46249330254) (`AST-D03-02`, `TPL-E01-03`, `TPL-E04-02` + `16:9` `pypdf` check, and `TPL-E01-06` + `pypdf` preflight) on commit `6144c20` both completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
