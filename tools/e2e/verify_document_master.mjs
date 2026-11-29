@@ -59,9 +59,17 @@ await page.addInitScript(() => {
   };
 });
 
-const readySeq = () => page.evaluate(() => Number(document.documentElement.dataset.ready || 0));
+const waitIdle = () => page.waitForFunction(() => !document.documentElement.dataset.busy, null, { timeout: 45000 });
+const readySeq = async () => {
+  await waitIdle();
+  return page.evaluate(() => Number(document.documentElement.dataset.ready || 0));
+};
 const waitRenderAfter = (prev) =>
-  page.waitForFunction((n) => Number(document.documentElement.dataset.ready || 0) > n, prev, { timeout: 45000 });
+  page.waitForFunction(
+    (n) => Number(document.documentElement.dataset.ready || 0) > n && !document.documentElement.dataset.busy,
+    prev,
+    { timeout: 45000 },
+  );
 
 await page.goto(url, { waitUntil: "load" });
 await waitRenderAfter(0);
@@ -169,7 +177,7 @@ const selLen = await page.evaluate(() => {
   return ta.selectionEnd - ta.selectionStart;
 });
 assert.ok(selLen > 0, "Go to button must select the offending text in #f-body");
-console.log(`PASS 7/9: Export Blocks (${blockInfo.issuesN}), Live Region, and Go to selection verified`);
+console.log(`PASS 7/10: Export Blocks (${blockInfo.issuesN}), Live Region, and Go to selection verified`);
 
 // 8. Optional UI dark mode keeps document stage strictly light; watermark + circular footnote + reserved ID guards work
 await page.selectOption("#ui-theme", "dark");

@@ -1142,11 +1142,13 @@
 
   async function preview() {
     if (busy) { again = true; return; }
-    clearTimeout(timer);
+    clearTimeout(timer); timer = null;
     busy = true;
+    document.documentElement.dataset.busy = '1';
     const seq = ++renderSeq;
     setStatus('Laying out pages…');
     const t0 = performance.now();
+    let ok = false;
     try {
       let built = buildDocument(null, false);
       await layout(built.html);
@@ -1180,13 +1182,19 @@
       showIssues();
       const total = document.querySelectorAll('#stage .pagedjs_page').length;
       setStatus(`${total} pages laid out in ${Math.round(performance.now() - t0)} ms.`);
-      document.documentElement.dataset.ready = String(seq);
+      ok = true;
     } catch (err) {
       setStatus('The preview could not be laid out. Check the body syntax and try again.');
       console.error(err);
     }
     busy = false;
-    if (again) { again = false; preview(); }
+    if (again) {
+      again = false;
+      preview();
+    } else {
+      delete document.documentElement.dataset.busy;
+      if (ok) document.documentElement.dataset.ready = String(seq);
+    }
   }
 
   function decorate() {
