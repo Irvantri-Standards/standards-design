@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A03` |
-| **Version** | `v1.1.1` |
+| **Version** | `v1.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-25` |
+| **Effective Date** | `2026-11-29` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -161,12 +161,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 ## 7. Linked Artifacts
 
-None.
+* `REC-A03-001` — `05_Records/REC-A03-001_Standards-Pageworks-Tier-3-Sub-Brand-Approval.md` (`Approved`, `Tier 3` Endorsed Sub-Brand approval for `Standards Pageworks` per Clauses `5.1.3`–`5.1.5`).
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.0` | `2026-11-29` | Minor | Authorized Standards Pageworks as a Tier 3 Endorsed Sub-Brand per REC-A03-001 (Clauses 5.1.3-5.1.5, 5.7.1) and linked REC-A03-001 in Section 7. | Hary Irfantri |
 | `v1.1.1` | `2026-11-25` | Errata | Restored Section 3 normative reference parity (added `C01`, removed unused `Library-Index.md` and obsolete pre-approval note), tightened or split 30+ word sentences in `5.1.3`, `5.2.1`–`5.2.2`, `5.3.4`, `5.5.1`, `5.6.1`, and `5.7.1`, and confirmed `D02 (v2.0.0)` alignment per `REC-A04-005` (`F-09`, `F-10`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-22` | Minor | Permitted single trailing period on Endorsement Line in prose boilerplates (`5.3.2`), removed unused `C01` normative reference, tightened `A03-C3`, added `A03-C8`, replaced vague qualifier in `5.2.1`, fixed double period in `5.2.4` and list punctuation in `5.3.3`, expanded `URL`, and split 30+ word sentences per `REC-A04-001`. | Hary Irfantri |
 | `v1.0.0` | `2026-11-20` | Major | Initial approved baseline of `A03` (Entity & Brand Architecture), locking Branded House model, authoritative legal entities (`Irvantri Standards Pte. Ltd.`, `Irvantri Group Pte. Ltd.`), verbatim Endorsement Line, co-branding rules, and copyright attribution. | Hary Irfantri |

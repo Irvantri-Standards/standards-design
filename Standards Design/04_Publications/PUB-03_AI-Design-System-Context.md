@@ -242,14 +242,14 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.2` |
+| **Version** | `v1.4.3` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-29` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.1.1)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.2.0)`, `C04 (v1.0.2)`, `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E04 (v2.3.2)`, `E05 (v2.2.0)` |
+| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)`, `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E04 (v2.3.2)`, `E05 (v2.2.0)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-29` from **Standards Design** (`Library-Index.md (v2.0.9)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-29` from **Standards Design** (`Library-Index.md (v2.0.10)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -480,10 +480,10 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.0.9)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.1)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.0)`), `TPL-E04-02` (`E04 (v2.3)`) | `Approved` |
-| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.1.1)`, `A04 (v1.2.1)` | `Approved` |
+| **Master Registers & Assets** | `Library-Index.md (v2.0.10)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.1)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.0)`), `TPL-E04-02` (`E04 (v2.3)`) | `Approved` |
+| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)` | `Approved` |
-| **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.2.0)`, `C04 (v1.0.2)` | `Approved` |
+| **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.6.2)`, `E02 (v1.1.1)`, `E04 (v2.3.2)`, `E05 (v2.2.0)` | `Approved` |
 
@@ -491,6 +491,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.3` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `A03 (v1.2.0)`, `C02 (v1.3.0)`, and `Library-Index.md (v2.0.10)` (`REC-A03-001`). | Hary Irfantri |
 | `v1.4.2` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `E04 (v2.3.2)`, `TPL-E04-02` (`E04 (v2.3)`, Approved), and `Library-Index.md (v2.0.9)`. | Hary Irfantri |
 | `v1.4.1` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `E05 (v2.2.0)` (`GOV-01` Export Block codification) and `Library-Index.md (v2.0.8)` (`REC-A04-024`). | Hary Irfantri |
 | `v1.4.0` | `2026-11-28` | Minor | Synchronized source standards, Precedence Notice, and Table 4 manifest to `B02 (v2.1.0)` (approved digital dark-surface palette `§5.7`), `D01 (v1.1.0)` (`[data-theme="dark"]` & `prefers-color-scheme: dark`, `space.9`), `D04 (v1.3.0)` (`#66B2FF` dark-surface focus ring), `AST-D01-01`–`02` (`D01 (v1.1)`), and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
