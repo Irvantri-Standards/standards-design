@@ -34,19 +34,19 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Check | Cites | Result | Measured Scope |
 | :--- | :--- | :--- | :--- |
-| `register-sync` | `A01 (header metadata)`, `A02-C3`, `A02-C5`, `A02-C9` | Pass | 23 standard headers compared; 85 registered paths resolved |
+| `register-sync` | `A01 (header metadata)`, `A02-C3`, `A02-C5`, `A02-C9` | Pass | 23 standard headers compared; 86 registered paths resolved |
 | `readme-sync` | `A01 §5.8.1` | Pass | README.md checked against Library-Index.md (v2.0.10) |
 | `pin-sync` | `A01 §5.5.3`, `A01 §5.7.4`, `A02 §5.7.2` | Pass | 32 active AST-/TPL- pins verified against governing standards and Section 7 |
 | `pub-manifest` | `A01-C10`, `A01 §5.7.5` | Pass | 4 publications checked (72 source standard references verified) |
 | `revision-history` | `A01 §5.2`, `A01 §5.5.5` | Pass | 24 documents verified (header Version == newest Revision History row) |
-| `review-due` | `A01 §5.6.5`, `A04 §5.1.3`, `A04 §5.4.9` | Pass | 23 standard review dates (0 due within 30d) and 26 governance records checked |
+| `review-due` | `A01 §5.6.5`, `A04 §5.1.3`, `A04 §5.4.9` | Pass | 23 standard review dates (0 due within 30d) and 27 governance records checked |
 | `palette` | `B02-C1`, `B02-C2`, `D01-C2` | Pass | 46 files scanned, 1174 hex values against 46 palette entries |
 | `token-parity` | `D01-C2`, `D01-C3`, `B02-C1` | Pass | 201 tokens (96 colour, 2 themes) compared with B02; embedded copies compared with master |
 | `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 246 --is-* references resolved across 5 files |
 | `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 73 required pairings, 7 informative, 12 quoted ratios verified |
-| `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 138 relative references resolved |
-| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pending CI | Verified in GitHub Actions `library-checks` with `pypdf` |
-| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pending CI | Verified in GitHub Actions `library-checks` with `pypdf` |
+| `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 139 relative references resolved |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | Verified in GitHub Actions `library-checks` run `46258962241` with `pypdf` (`15/15` passing, `0` failing) |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Verified in GitHub Actions `library-checks` run `46258962241` with `pypdf` (`15/15` passing, `0` failing) |
 | `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | 3 HTML templates measured; 2 pinned to a profile version and enforced |
 | `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 20 checksummed files compared |
 
@@ -64,7 +64,7 @@ None.
 
 ## 6. Closure Verification (`A04 (v1.2.1) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pass` (pending final CI citation via `tools/new_rec.py --cite-ci`).
-* **Automated Check:** Pending CI run URL citation once pull request checks pass (`A04 §5.1.7`).
+* **Gate Verdict:** `Pass`.
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings (`15/15` checks passing). The continuous integration (`CI`) `library-checks` run [`46258962241`](https://github.com/haryirfantri/irvantri-standards/actions/runs/46258962241) on commit `93b3c39` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
