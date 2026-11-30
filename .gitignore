@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 dist/
 .archify/
+node_modules/
+.stitch/
