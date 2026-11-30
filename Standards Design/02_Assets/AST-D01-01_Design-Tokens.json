@@ -7,9 +7,9 @@
     "entity": "Irvantri Standards Pte. Ltd.",
     "offering": "Irvantri Standards Design System",
     "governingStandard": "D01",
-    "pinnedVersion": "D01 (v1.1)",
+    "pinnedVersion": "D01 (v1.2)",
     "status": "Approved",
-    "generatedDate": "2026-11-28",
+    "generatedDate": "2026-11-30",
     "owner": "Hary Irfantri",
     "approver": "Hary Irfantri",
     "sourceStandards": {
@@ -18,16 +18,16 @@
       "B03": "v2.0.0",
       "B04": "v1.2.0",
       "B05": "v1.2.0",
-      "C02": "v1.2.0",
+      "C02": "v1.3.0",
       "C04": "v1.0.2",
-      "D01": "v1.1.0",
-      "D02": "v2.0.1",
-      "D03": "v2.0.1",
+      "D01": "v1.2.0",
+      "D02": "v2.1.0",
+      "D03": "v2.1.0",
       "D04": "v1.3.0",
-      "E01": "v2.6.2",
+      "E01": "v2.7.0",
       "E02": "v1.1.1",
-      "E04": "v2.3.1",
-      "E05": "v2.1.0"
+      "E04": "v2.4.0",
+      "E05": "v2.2.1"
     },
     "defaultTheme": "light",
     "supportedThemes": [
@@ -698,6 +698,54 @@
         }
       }
     },
+    "motion": {
+      "duration": {
+        "fast": {
+          "$value": "150ms",
+          "$type": "duration",
+          "$extensions": {
+            "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4"
+          }
+        },
+        "moderate": {
+          "$value": "250ms",
+          "$type": "duration",
+          "$extensions": {
+            "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4"
+          }
+        },
+        "none": {
+          "$value": "0ms",
+          "$type": "duration",
+          "$extensions": {
+            "source": "B05 §5.4.2, D01 §5.2.4"
+          }
+        }
+      },
+      "easing": {
+        "standard": {
+          "$value": "cubic-bezier(0.2, 0, 0, 1)",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "source": "D01 §5.2.4"
+          }
+        },
+        "decelerate": {
+          "$value": "cubic-bezier(0, 0, 0, 1)",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "source": "D01 §5.2.4"
+          }
+        },
+        "accelerate": {
+          "$value": "cubic-bezier(0.3, 0, 1, 1)",
+          "$type": "cubicBezier",
+          "$extensions": {
+            "source": "D01 §5.2.4"
+          }
+        }
+      }
+    },
     "icon": {
       "size-sm": {
         "$value": "16px",
@@ -951,6 +999,62 @@
         "$extensions": {
           "cssVar": "--is-color-status-neutral-border"
         }
+      },
+      "on-brand-primary": {
+        "$value": "{primitive.color.neutral.pure-white}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-brand-primary",
+          "source": "B02 §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-danger": {
+        "$value": "{primitive.color.neutral.pure-white}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-danger",
+          "source": "B02 §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-informative-bg": {
+        "$value": "{primitive.color.semantic.informative-fg}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-informative-bg",
+          "source": "B02 §5.3.1, §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-success-bg": {
+        "$value": "{primitive.color.semantic.success-fg}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-success-bg",
+          "source": "B02 §5.3.1, §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-warning-bg": {
+        "$value": "{primitive.color.semantic.warning-fg}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-warning-bg",
+          "source": "B02 §5.3.1, §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-danger-bg": {
+        "$value": "{primitive.color.semantic.danger-fg}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-danger-bg",
+          "source": "B02 §5.3.1, §5.5.1, D01 §5.2.5"
+        }
+      },
+      "on-status-neutral-bg": {
+        "$value": "{primitive.color.semantic.neutral-fg}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-status-neutral-bg",
+          "source": "B02 §5.3.1, §5.5.1, D01 §5.2.5"
+        }
       }
     },
     "font": {
@@ -1203,6 +1307,59 @@
           "source": "D04 §5.2.4"
         }
       }
+    },
+    "motion": {
+      "duration-state-change": {
+        "$value": "{primitive.motion.duration.fast}",
+        "$type": "duration",
+        "$extensions": {
+          "cssVar": "--is-motion-duration-state-change",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4",
+          "reducedMotion": "{primitive.motion.duration.none}"
+        }
+      },
+      "duration-surface-enter": {
+        "$value": "{primitive.motion.duration.moderate}",
+        "$type": "duration",
+        "$extensions": {
+          "cssVar": "--is-motion-duration-surface-enter",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4",
+          "reducedMotion": "{primitive.motion.duration.none}"
+        }
+      },
+      "duration-surface-exit": {
+        "$value": "{primitive.motion.duration.fast}",
+        "$type": "duration",
+        "$extensions": {
+          "cssVar": "--is-motion-duration-surface-exit",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4",
+          "reducedMotion": "{primitive.motion.duration.none}"
+        }
+      },
+      "easing-standard": {
+        "$value": "{primitive.motion.easing.standard}",
+        "$type": "cubicBezier",
+        "$extensions": {
+          "cssVar": "--is-motion-easing-standard",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4"
+        }
+      },
+      "easing-enter": {
+        "$value": "{primitive.motion.easing.decelerate}",
+        "$type": "cubicBezier",
+        "$extensions": {
+          "cssVar": "--is-motion-easing-enter",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4"
+        }
+      },
+      "easing-exit": {
+        "$value": "{primitive.motion.easing.accelerate}",
+        "$type": "cubicBezier",
+        "$extensions": {
+          "cssVar": "--is-motion-easing-exit",
+          "source": "B05 §5.4.1–§5.4.2, D01 §5.2.4"
+        }
+      }
     }
   },
   "component": {
@@ -1222,7 +1379,7 @@
         }
       },
       "primary-text": {
-        "$value": "{semantic.color.text-inverse}",
+        "$value": "{semantic.color.on-brand-primary}",
         "$type": "color",
         "$extensions": {
           "cssVar": "--is-button-primary-text"
@@ -1565,6 +1722,34 @@
           },
           "status-neutral-border": {
             "$value": "{primitive.color.semantic.neutral-fg}",
+            "$type": "color"
+          },
+          "on-brand-primary": {
+            "$value": "{primitive.color.dark.canvas}",
+            "$type": "color"
+          },
+          "on-status-danger": {
+            "$value": "{primitive.color.dark.canvas}",
+            "$type": "color"
+          },
+          "on-status-informative-bg": {
+            "$value": "{primitive.color.dark.brand-blue}",
+            "$type": "color"
+          },
+          "on-status-success-bg": {
+            "$value": "{primitive.color.dark.success-fg}",
+            "$type": "color"
+          },
+          "on-status-warning-bg": {
+            "$value": "{primitive.color.dark.warning-fg}",
+            "$type": "color"
+          },
+          "on-status-danger-bg": {
+            "$value": "{primitive.color.dark.danger-fg}",
+            "$type": "color"
+          },
+          "on-status-neutral-bg": {
+            "$value": "{primitive.color.neutral.border-default}",
             "$type": "color"
           }
         },

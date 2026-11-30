@@ -1,6 +1,6 @@
 /*
  * Irvantri Standards Design System — Component Kit
- * Code: AST-D03-01 | Governing Standard: D03 | Pinned: D03 (v2.0)
+ * Code: AST-D03-01 | Governing Standard: D03 | Pinned: D03 (v2.1)
  * Requires: AST-D01-02_Design-Tokens.css (load it first)
  * Rules: every color, size, radius and shadow comes from an --is- custom property
  * (D01 §5.3.1, B02 §5.4.3). No raw hex values appear in this file.
@@ -39,12 +39,15 @@
   font: inherit; font-weight: 600;
   border: 1px solid transparent; border-radius: var(--is-button-radius);
   cursor: pointer; text-decoration: none;
+  /* Name each animated property; never transition: all (D01 §5.2.4) */
+  transition: background-color var(--is-motion-duration-state-change) var(--is-motion-easing-standard),
+              box-shadow var(--is-motion-duration-state-change) var(--is-motion-easing-standard);
 }
 .is-btn--primary { background: var(--is-button-primary-bg); color: var(--is-button-primary-text); box-shadow: var(--is-shadow-action); }
 .is-btn--primary:hover { background: var(--is-button-primary-bg-hover); }
 .is-btn--secondary { background: var(--is-button-secondary-bg); color: var(--is-button-secondary-text); border-color: var(--is-button-secondary-border); }
 .is-btn--secondary:hover { background: var(--is-button-secondary-bg-hover); }
-.is-btn--danger { background: var(--is-color-status-danger); color: var(--is-color-text-inverse); }
+.is-btn--danger { background: var(--is-color-status-danger); color: var(--is-color-on-status-danger); }
 /* Hover and Active also change shape cues, not color alone (D03 §5.1.3) */
 .is-btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
 .is-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
@@ -69,7 +72,13 @@
 }
 .is-textarea { min-height: calc(var(--is-input-min-height) * 2); resize: vertical; }
 .is-input::placeholder { color: var(--is-color-text-muted); }
-.is-input:disabled, .is-select:disabled { background: var(--is-color-bg-muted); border-style: dashed; cursor: not-allowed; }
+.is-input:disabled, .is-select:disabled, .is-textarea:disabled { background: var(--is-color-bg-muted); border-style: dashed; cursor: not-allowed; }
+/* Read-only: focusable and selectable, solid border, muted fill (D03 §5.2.6) */
+.is-input[readonly], .is-textarea[readonly] { background: var(--is-color-bg-muted); }
+/* Leading icon: decorative, never the only label (D03 §5.2.6, B05 §5.1) */
+.is-input-icon { position: relative; display: flex; align-items: center; }
+.is-input-icon > svg { position: absolute; left: var(--is-space-3); width: var(--is-icon-size-md); height: var(--is-icon-size-md); color: var(--is-color-text-muted); pointer-events: none; }
+.is-input-icon > .is-input { width: 100%; padding-left: calc(var(--is-space-3) * 2 + var(--is-icon-size-md)); }
 .is-field--error .is-input, .is-field--error .is-select, .is-field--error .is-textarea {
   border: 2px solid var(--is-input-border-error);
 }
@@ -87,12 +96,12 @@
   border: 1px solid; border-radius: var(--is-badge-radius);
   white-space: nowrap;
 }
-.is-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.is-badge--informative { color: var(--is-color-status-informative); background: var(--is-color-status-informative-bg); border-color: var(--is-color-status-informative-border); }
-.is-badge--success { color: var(--is-color-status-success); background: var(--is-color-status-success-bg); border-color: var(--is-color-status-success-border); }
-.is-badge--warning { color: var(--is-color-status-warning); background: var(--is-color-status-warning-bg); border-color: var(--is-color-status-warning-border); }
-.is-badge--danger { color: var(--is-color-status-danger); background: var(--is-color-status-danger-bg); border-color: var(--is-color-status-danger-border); }
-.is-badge--neutral { color: var(--is-color-status-neutral); background: var(--is-color-status-neutral-bg); border-color: var(--is-color-status-neutral-border); }
+.is-badge::before { content: ""; width: 6px; height: 6px; border-radius: var(--is-radius-none); background: currentColor; } /* square cue (E02 §5.2.2) */
+.is-badge--informative { color: var(--is-color-on-status-informative-bg); background: var(--is-color-status-informative-bg); border-color: var(--is-color-status-informative-border); }
+.is-badge--success { color: var(--is-color-on-status-success-bg); background: var(--is-color-status-success-bg); border-color: var(--is-color-status-success-border); }
+.is-badge--warning { color: var(--is-color-on-status-warning-bg); background: var(--is-color-status-warning-bg); border-color: var(--is-color-status-warning-border); }
+.is-badge--danger { color: var(--is-color-on-status-danger-bg); background: var(--is-color-status-danger-bg); border-color: var(--is-color-status-danger-border); }
+.is-badge--neutral { color: var(--is-color-on-status-neutral-bg); background: var(--is-color-status-neutral-bg); border-color: var(--is-color-status-neutral-border); }
 
 /* ---------- Banners and alerts ---------- */
 .is-banner {
@@ -120,6 +129,57 @@
 .is-table th, .is-table td { padding: var(--is-space-3) var(--is-space-4); text-align: left; border-bottom: 1px solid var(--is-color-border-subtle); vertical-align: top; }
 .is-table thead th { background: var(--is-color-bg-canvas); font-weight: 600; border-bottom: 1px solid var(--is-color-border-default); }
 .is-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+/* Sticky header inside a scroll region (D03 §5.3.4, D02 §5.4.3) */
+.is-table--sticky thead th { position: sticky; top: 0; z-index: 1; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--is-color-border-default); }
+
+/* ---------- Interactive badges and counts (D03 §5.3.5) ---------- */
+.is-chip {
+  display: inline-flex; align-items: center; gap: var(--is-space-2);
+  min-height: var(--is-button-min-height); padding: 0 var(--is-space-3);
+  font: inherit; font-weight: 600; color: var(--is-color-text-primary);
+  background: var(--is-color-bg-surface); border: 1px solid var(--is-input-border); border-radius: var(--is-badge-radius);
+  cursor: pointer;
+  transition: background-color var(--is-motion-duration-state-change) var(--is-motion-easing-standard);
+}
+.is-chip:hover { background: var(--is-color-bg-tint); }
+.is-chip[aria-pressed="true"] { background: var(--is-color-bg-tint); border: 2px solid var(--is-color-brand-primary); color: var(--is-color-brand-deep); }
+.is-chip[aria-pressed="true"]::before { content: "\2713"; } /* check glyph, not color alone (B02 §5.5.2) */
+.is-count {
+  display: inline-block; min-width: var(--is-space-6); padding: 0 var(--is-space-1);
+  font-size: var(--is-font-size-eyebrow); font-weight: 700; line-height: 1.5; text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--is-color-on-status-neutral-bg); background: var(--is-color-status-neutral-bg);
+  border: 1px solid var(--is-color-status-neutral-border); border-radius: var(--is-badge-radius);
+}
+
+/* ---------- Custom select / listbox (D03 §5.2.5) ---------- */
+.is-listbox-field { position: relative; }
+.is-listbox-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--is-space-2); width: 100%;
+  min-height: var(--is-input-min-height); padding: var(--is-space-2) var(--is-space-3);
+  font: inherit; text-align: left; color: var(--is-color-text-primary);
+  background: var(--is-input-bg); border: 1px solid var(--is-input-border); border-radius: var(--is-input-radius);
+  cursor: pointer;
+}
+.is-listbox-trigger::after { content: "\25BE"; color: var(--is-color-text-muted); }
+.is-listbox {
+  position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + var(--is-space-1));
+  max-height: calc(var(--is-input-min-height) * 6); overflow-y: auto;
+  margin: 0; padding: var(--is-space-1) 0; list-style: none;
+  background: var(--is-color-bg-surface); border: 1px solid var(--is-input-border); border-radius: var(--is-input-radius);
+  box-shadow: var(--is-shadow-action);
+}
+.is-listbox[hidden] { display: none; }
+.is-option {
+  display: flex; align-items: center; gap: var(--is-space-2);
+  min-height: var(--is-input-min-height); padding: 0 var(--is-space-3);
+  color: var(--is-color-text-primary); cursor: pointer;
+}
+.is-option::before { content: ""; width: var(--is-icon-size-sm); text-align: center; }
+.is-option[aria-selected="true"] { font-weight: 600; }
+.is-option[aria-selected="true"]::before { content: "\2713"; } /* selected cue, not color alone */
+.is-option:hover { background: var(--is-color-bg-muted); }
+.is-option.is-active { background: var(--is-color-bg-tint); box-shadow: inset 0 0 0 var(--is-focus-ring-width) var(--is-focus-ring-color); }
 
 @media (max-width: 767px) {
   .is-table--reflow caption { display: block; width: 100%; }
@@ -135,6 +195,38 @@
 /* ---------- Confirmation dialog (D03 §5.4.1, D04 §5.2.2) ---------- */
 .is-dialog { max-width: 480px; width: calc(100% - 2 * var(--is-space-4)); padding: var(--is-space-6); border: 1px solid var(--is-card-border); border-radius: var(--is-card-radius); box-shadow: var(--is-shadow-action); color: var(--is-color-text-primary); background: var(--is-color-bg-surface); }
 .is-dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+.is-dialog[open] { animation: is-surface-enter var(--is-motion-duration-surface-enter) var(--is-motion-easing-enter); }
+.is-dialog__header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--is-space-4); }
+@keyframes is-surface-enter { from { opacity: 0; transform: translateY(var(--is-space-2)); } }
+
+/* ---------- Command palette (D03 §5.6.2) ---------- */
+.is-palette { max-width: 640px; margin-top: var(--is-space-16); padding: 0; }
+.is-palette .is-input { width: 100%; border: 0; border-bottom: 1px solid var(--is-input-border); border-radius: var(--is-radius-none); padding: var(--is-space-4); }
+.is-palette .is-listbox { position: static; max-height: 360px; border: 0; border-radius: var(--is-radius-none); box-shadow: none; }
+.is-palette__group { margin: 0; padding: var(--is-space-3) var(--is-space-4) var(--is-space-1); font-size: var(--is-font-size-eyebrow); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--is-color-text-muted); }
+.is-palette .is-option { justify-content: space-between; padding: 0 var(--is-space-4); }
+.is-palette .is-option::before { display: none; }
+.is-kbd { font-family: var(--is-font-family-mono); font-size: var(--is-font-size-eyebrow); color: var(--is-color-text-muted); }
+.is-palette__empty { margin: 0; padding: var(--is-space-6) var(--is-space-4); color: var(--is-color-text-muted); }
+
+/* ---------- App shell feedback and scroll regions (D02 §5.4) ---------- */
+.is-status-line {
+  display: flex; flex-wrap: wrap; gap: var(--is-space-4); align-items: center;
+  min-height: var(--is-space-9); padding: var(--is-space-2) var(--is-space-4);
+  font-size: var(--is-font-size-body-ui); color: var(--is-color-text-muted);
+  background: var(--is-color-bg-surface); border-top: 1px solid var(--is-color-border-subtle);
+}
+.is-notice-region { position: fixed; z-index: 20; left: 50%; bottom: var(--is-space-6); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--is-space-4)); }
+.is-notice {
+  display: flex; gap: var(--is-space-3); align-items: center;
+  padding: var(--is-space-3) var(--is-space-4);
+  color: var(--is-color-text-primary); background: var(--is-color-bg-surface);
+  border: 1px solid var(--is-color-border-default); border-left: 4px solid var(--is-color-brand-primary); border-radius: var(--is-banner-radius);
+  box-shadow: var(--is-shadow-action);
+  animation: is-surface-enter var(--is-motion-duration-surface-enter) var(--is-motion-easing-enter);
+}
+.is-notice p { margin: 0; }
+.is-scroll-region { overflow: auto; overscroll-behavior: contain; }
 .is-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--is-button-gap-compact); margin-top: var(--is-space-6); }
 
 /* ---------- Empty state (D03 §5.4.2) ---------- */

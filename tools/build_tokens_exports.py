@@ -83,6 +83,20 @@ def collect_css_tokens(master: dict, theme_name: str | None = None) -> list[dict
     return out
 
 
+def _collect_reduced_motion(master: dict) -> list[dict]:
+    """Tokens overridden under prefers-reduced-motion: reduce (D01 §5.2.4, B05 §5.4.2)."""
+    toks = btc.resolve_theme_tokens(master)
+    out: list[dict] = []
+    for tier in ("semantic", "component"):
+        for name, t in toks.items():
+            if not name.startswith(tier + "."):
+                continue
+            rm = t.get("$extensions", {}).get("reducedMotion")
+            if rm is not None and t.get("$extensions", {}).get("cssVar"):
+                out.append({"path": name, "value": btc.resolve(toks, rm)})
+    return out
+
+
 def _collect_dark_overrides(master: dict, items: list[dict]) -> list[dict]:
     dark_items = collect_css_tokens(master, "dark") if isinstance(master.get("themes", {}).get("dark"), dict) else []
     light_map = {it["path"]: it["value"] for it in items}
@@ -105,6 +119,9 @@ def build_typescript(master: dict, items: list[dict]) -> str:
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
     lines += ["} as const;", "", "export const darkTokens = {"]
     for it in dark_overrides:
+        lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
+    lines += ["} as const;", "", "export const reducedMotionTokens = {"]
+    for it in _collect_reduced_motion(master):
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
     lines += ["} as const;", "", "export const themes = {", "  light: tokens,", "  dark: { ...tokens, ...darkTokens },", "} as const;", "", "export const cssVars = {"]
     for it in items:
@@ -138,6 +155,9 @@ def build_tokens_mjs(master: dict, items: list[dict]) -> str:
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
     lines += ["});", "", "export const darkTokens = Object.freeze({"]
     for it in dark_overrides:
+        lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
+    lines += ["});", "", "export const reducedMotionTokens = Object.freeze({"]
+    for it in _collect_reduced_motion(master):
         lines.append(f"  {json.dumps(it['path'])}: {json.dumps(it['value'])},")
     lines += [
         "});",
@@ -173,6 +193,9 @@ def build_tokens_dts(master: dict, items: list[dict]) -> str:
         lines.append(f"  readonly {json.dumps(it['path'])}: {json.dumps(it['value'])};")
     lines += ["};", "", "export declare const darkTokens: {"]
     for it in dark_overrides:
+        lines.append(f"  readonly {json.dumps(it['path'])}: {json.dumps(it['value'])};")
+    lines += ["};", "", "export declare const reducedMotionTokens: {"]
+    for it in _collect_reduced_motion(master):
         lines.append(f"  readonly {json.dumps(it['path'])}: {json.dumps(it['value'])};")
     lines += ["};", "", "export declare const themes: {", "  readonly light: typeof tokens;", "  readonly dark: {"]
     for it in items:
@@ -278,6 +301,10 @@ def _tailwind_key(css_var: str) -> tuple[str, str] | None:
         return "radius", css_var.removeprefix("--is-radius-")
     if css_var.startswith("--is-shadow-"):
         return "shadow", css_var.removeprefix("--is-shadow-")
+    if css_var.startswith("--is-motion-duration-"):
+        return "duration", css_var.removeprefix("--is-motion-duration-")
+    if css_var.startswith("--is-motion-easing-"):
+        return "ease", css_var.removeprefix("--is-motion-easing-")
     return None
 
 
@@ -296,6 +323,8 @@ def build_tailwind_v4(master: dict, items: list[dict]) -> str:
         if not mapped:
             continue
         cat, key = mapped
+        if cat == "duration":
+            continue  # Tailwind v4 has no duration theme namespace; use duration-(--is-motion-duration-*)
         lines.append(f"  --{cat}-is-{key}: var({it['cssVar']});")
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -309,6 +338,8 @@ def build_tailwind_v3_preset(master: dict, items: list[dict]) -> str:
         "spacing": {},
         "borderRadius": {},
         "boxShadow": {},
+        "transitionDuration": {},
+        "transitionTimingFunction": {},
     }
     cat_map = {
         "color": "colors",
@@ -316,6 +347,8 @@ def build_tailwind_v3_preset(master: dict, items: list[dict]) -> str:
         "spacing": "spacing",
         "radius": "borderRadius",
         "shadow": "boxShadow",
+        "duration": "transitionDuration",
+        "ease": "transitionTimingFunction",
     }
     for it in items:
         mapped = _tailwind_key(it["cssVar"])

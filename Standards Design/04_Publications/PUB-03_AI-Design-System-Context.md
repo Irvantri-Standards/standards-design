@@ -33,6 +33,12 @@ colors:
   neutral: "#475569"
   neutral-bg: "#F1F5F9"
   neutral-border: "#CBD5E1"
+  on-error: "#FFFFFF"
+  on-info-bg: "#074C96"
+  on-success-bg: "#166534"
+  on-warning-bg: "#92400E"
+  on-error-bg: "#A42332"
+  on-neutral-bg: "#475569"
 typography:
   slide-title:
     fontFamily: "Noto Sans Display"
@@ -163,6 +169,73 @@ components:
     rounded: "{rounded.sm}"
     padding: "{spacing.md}"
     height: "{spacing.touch}"
+  input-error:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.md}"
+    height: "{spacing.touch}"
+  input-disabled:
+    backgroundColor: "{colors.surface-muted}"
+    textColor: "{colors.neutral}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.md}"
+    height: "{spacing.touch}"
+  input-readonly:
+    backgroundColor: "{colors.surface-muted}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.md}"
+    height: "{spacing.touch}"
+  listbox-option:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    height: "{spacing.touch}"
+  listbox-option-active:
+    backgroundColor: "{colors.surface-tint}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    height: "{spacing.touch}"
+  chip-default:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.sm}"
+    height: "{spacing.touch}"
+  chip-selected:
+    backgroundColor: "{colors.surface-tint}"
+    textColor: "{colors.secondary}"
+    typography: "{typography.label-lg}"
+    rounded: "{rounded.sm}"
+    padding: "{spacing.sm}"
+    height: "{spacing.touch}"
+  dialog:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.lg}"
+  command-palette:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.md}"
+  status-line:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.on-surface-muted}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.sm}"
   card-default:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.on-surface}"
@@ -183,31 +256,31 @@ components:
     padding: "{spacing.md}"
   badge-approved:
     backgroundColor: "{colors.success-bg}"
-    textColor: "{colors.success}"
+    textColor: "{colors.on-success-bg}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs}"
   badge-in-review:
     backgroundColor: "{colors.info-bg}"
-    textColor: "{colors.info}"
+    textColor: "{colors.on-info-bg}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs}"
   badge-draft:
     backgroundColor: "{colors.warning-bg}"
-    textColor: "{colors.warning}"
+    textColor: "{colors.on-warning-bg}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs}"
   badge-deprecated:
     backgroundColor: "{colors.error-bg}"
-    textColor: "{colors.error}"
+    textColor: "{colors.on-error-bg}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs}"
   badge-neutral:
     backgroundColor: "{colors.neutral-bg}"
-    textColor: "{colors.neutral}"
+    textColor: "{colors.on-neutral-bg}"
     typography: "{typography.label-sm}"
     rounded: "{rounded.sm}"
     padding: "{spacing.xs}"
@@ -242,14 +315,14 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.4` |
+| **Version** | `v1.5.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-29` |
+| **Effective Date** | `2026-11-30` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)`, `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
+| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)`, `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-29` from **Standards Design** (`Library-Index.md (v2.0.11)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-30` from **Standards Design** (`Library-Index.md (v2.0.13)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -300,6 +373,7 @@ All digital Hexadecimal (`HEX`) values are written in uppercase with a leading `
 | **Neutral** | Archived / Inactive / Disabled | `{colors.neutral}` (`#475569`) | `{colors.neutral-bg}` (`#F1F5F9`) | `{colors.neutral-border}` (`#CBD5E1`) |
 
 * **Web Content Accessibility Guidelines (`WCAG`) 2.2 Level AA Contrast (`B02 §5.5.1`, `D04`):** Standard text meets `≥ 4.5:1`; large headings and User Interface (`UI`) borders meet `≥ 3:1`. Every semantic status pairs color with an exact `C02` text label and a `6 px`–`8 px` solid square visual cue.
+* **Paired Ink Tokens (`D01 §5.2.5`):** Take text and icon color on a filled or tinted surface from its `on-*` token: `{colors.on-primary}` / `--is-color-on-brand-primary` on Brand Blue, `{colors.on-error}` / `--is-color-on-status-danger` on a Danger fill, and `{colors.on-info-bg}`, `{colors.on-success-bg}`, `{colors.on-warning-bg}`, `{colors.on-error-bg}`, `{colors.on-neutral-bg}` / `--is-color-on-status-[role]-bg` on the five status surfaces. Each pair is verified at `≥ 4.5:1` in the light and dark themes.
 
 ---
 
@@ -355,7 +429,7 @@ Depth is communicated primarily through surface tone contrast (`{colors.surface}
 * **Card Elevation (`--is-shadow-card`):** `0 2px 8px rgba(15, 23, 42, 0.06)`
 * **Action Elevation (`--is-shadow-action`):** `0 2px 6px rgba(15, 23, 42, 0.12)`
 * **Focus Indicator (`D04 §5.2.4`):** `outline: 3px solid #074C96; outline-offset: 3px;`
-* **Motion (`B05 §5.4`):** Keep state transitions `≤ 300ms` with `prefers-reduced-motion` support; prohibit flashing or erratic decorative motion.
+* **Motion (`B05 §5.4`, `D01 §5.2.4`):** Use only the Motion Tokens: `--is-motion-duration-state-change` (`150ms`: hover, press, toggle), `--is-motion-duration-surface-enter` (`250ms`: dialogs, menus, notices appearing), and `--is-motion-duration-surface-exit` (`150ms`), with `--is-motion-easing-standard`, `--is-motion-easing-enter`, and `--is-motion-easing-exit`. Durations drop to `0ms` under `prefers-reduced-motion: reduce`. Name each animated property and never use `transition: all`. Never add flashing or decorative motion.
 
 ---
 
@@ -375,12 +449,42 @@ Depth is communicated primarily through surface tone contrast (`{colors.surface}
 
 * **Buttons (`D03`):** `44px` minimum height (`{spacing.touch}`), `{rounded.sm}` (`4px`) radius, `16px`–`20px` horizontal padding. Primary uses `{colors.primary}` background with `{colors.on-primary}` text (hover `{colors.primary-hover}`); Secondary uses `{colors.surface}` with `1px solid {colors.on-surface-muted}` border and `{colors.secondary}` text (hover `{colors.surface-tint}`).
 * **Status Badges (`E02 §5.2.2`):** `{rounded.sm}` (`4px`), `1px` semantic border, semantic background tint, `6px` solid square marker (`border-radius: 0`), and exact Title Case `C02` text (`Approved`, `In Review`, `Draft`, `Planned`, `Sync Required`, `Deprecated`).
+* **Inputs (`D03 §5.2.6`):** Error uses a `2px` `{colors.error}` border, a glyph, and a message. Disabled uses a dashed border, `{colors.surface-muted}` fill, and helper text naming the prerequisite. Read-only keeps a solid border and `{colors.surface-muted}` fill and stays focusable. Leading icons are decorative (`aria-hidden="true"`, `20px`) and never replace the visible label.
+* **Selects (`D03 §5.2.5`):** Prefer the native `select`. A custom listbox uses a trigger button plus `role="listbox"` / `role="option"` with `aria-selected`; supports Arrow keys, `Home`, `End`, `Enter`, `Escape`, and type-ahead; uses `44px` options with a check glyph on the selected option; and returns focus to the trigger.
+* **Interactive Badges (`D03 §5.3.5`):** Filter toggles are `button` elements with `aria-pressed`, `44px` tall, `{rounded.sm}` (`4px`), with a check glyph and `2px` `{colors.primary}` border when on. Never pills, and never the lifecycle status colors unless filtering by that exact status. Count badges use `tabular-nums`.
+* **Dialogs & Command Palette (`D03 §5.6`):** Use the native `dialog` element with a visible title. Focus moves in, `Tab` stays inside, `Escape` closes, and focus returns to the opener. The command palette opens with `Ctrl+K` / `Cmd+K` and a visible button, uses a `combobox` input driving a grouped `listbox` via `aria-activedescendant`, lists `Recent` first when available, shows an empty state, and reuses button labels and working shortcuts.
+* **App Shell Feedback (`D02 §5.4`):** Show steady state (save state, status, counts) in a persistent status line. Confirm actions with a short notice in one polite `role="status"` region that never takes focus, stays at least `5s`, pauses on hover or focus, and never auto-dismisses errors. Multi-pane shells at `≥ 768px` may scroll panes locally; each scroll region is keyboard reachable and named, and tables inside keep a sticky, opaque header row (`D03 §5.3.4`).
 * **Provenance Callout (`D03 §5.4.3`):** `{colors.info-bg}` fill (`#EFF6FF`), `4px` left border `{colors.primary}` (`#074C96`), `{rounded.md}` (`8px`) radius, `16px 20px` padding.
 * **Minimalist Data Tables (`C04 §5.4`):** Zero vertical gridlines and zero outer box borders. Header row uses `{colors.canvas}` fill, `{colors.secondary}` bold text, and `2px solid {colors.secondary}` bottom border; body rows use `{colors.surface}` fill and `1px solid {colors.border-subtle}` bottom hairline. Never leave cells blank (populate `None` or `—`).
 * **Brand Mark Assets (`B01 v2.1.0`):** Source all logos verbatim from approved `02_Assets/` Scalable Vector Graphics (`SVG`) masters (`AST-B01-01` Primary Symbol `≥ 28px`/`12 mm`; `AST-B01-02` White Symbol `≥ 28px`/`12 mm`; `AST-B01-03` Full-Color Parent-Endorsed Lockup `4.15:1` `≥ 260px`/`64 mm`; `AST-B01-04` White Parent-Endorsed Lockup `4.15:1` `≥ 260px`/`64 mm`) with at least `0.25×` Primary Symbol width unobstructed Clear Space on all four sides.
 * **Favicons & App Icons (`B01 v2.1.0 §5.3.4`, `§5.4.4`, `§5.6.2`; `B05 §5.1.4`):** Below `28px`, never shrink the Primary Symbol; use `AST-B01-17_Small-Format-Symbol.svg` (`16px`–`27px`, switches to white under `prefers-color-scheme: dark`) or `AST-B01-18_White-Small-Format-Symbol.svg` on dark surfaces. Web pages link `AST-B01-17` as `<link rel="icon" type="image/svg+xml">`, `AST-B01-19_Favicon.ico` as the fallback, and `AST-B01-21_Apple-Touch-Icon.png` as `apple-touch-icon`; web app manifests list `AST-B01-22_App-Icon-192.png` and `AST-B01-23_App-Icon-512.png`. Never redraw the symbol as a `UI` icon or place it in any frame other than the Pure White App Icon Tile.
 
 * **Formal Document Bodies (`E05`, `E01 §5.5.11`–`§5.5.12`):** Author formal documents, covers, and `16:9` decks in **Standards Pageworks** (`REC-A03-001`, `haryirfantri/irvantri`, `apps/Standards-Pageworks/`) as Markdown; the authoring environment owns every visual value. Headings: Heading 1 `22pt`/`800` `{colors.secondary}` on a new page, Heading 2 `15pt`/`700`, Heading 3 `12.5pt`/`700`, Heading 4 `12pt`/`700` Text Typeface, numbered `1`, `1.1`, `1.1.1`. Body `12pt`/`1.5`; tables and code `10.5pt`; footnotes and source lines `9pt`. Table captions sit above (`Table N.`), figure captions below (`Figure N.`); every figure needs alternative text. Callouts use GitHub alert syntax (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) mapped to the `B02` semantic roles with a text label. Never use raw `HTML`, text colour or font changes, highlight, underline for emphasis, emoji, merged cells, or syntax colouring.
+
+---
+
+## Normative Document Metadata
+
+Authoring tools and agents that produce controlled documents (such as **Standards Pageworks**) apply these rules. They summarize the cited clauses; the clauses prevail.
+
+**Table 4.** Controlled Status Values by Item Class (`C02 §5.4.1`)
+
+| Item Class | Permitted Status Strings |
+| :--- | :--- |
+| Normative Standards (`A01`–`H99`) | `Planned`, `Draft`, `In Review`, `Approved`, `Deprecated` |
+| Master Assets (`AST-`), Executable Templates (`TPL-`), Compiled Publications (`PUB-`) | `Planned`, `Approved`, `Sync Required`, `Deprecated` |
+| Governance Records (`REC-`) | `Open`, `Approved`, `Rejected`, `Expired`, `Revoked`, `Closed` |
+| Logged Audit Findings (`REC-A04`) | `Open`, `Waived`, `Closed` |
+
+* **Status strings (`C02 §5.4.1`–`§5.4.2`, `E02 §5.2.1`):** Offer only the set for the item's class, in exact Title Case. Never use `WIP`, `Final`, `Pending`, `Active Standard`, or `Retired`. `Sync Required` never applies to a normative standard.
+* **Version (`A01 §5.5.1`–`§5.5.2`, `E02 §5.1.1`–`§5.1.2`, `§5.1.4`):** Always `vMAJOR.MINOR.ERRATA`, shown in the mono face on the cover metadata panel and running footer. Pre-release drafts use `v0.Y.0`; the first `Approved` release is `v1.0.0`, so `Approved` with `MAJOR = 0` is invalid.
+* **Revision type (`A01 §5.5.3`–`§5.5.5`):** `Major` for any altered or removed `SHALL`, renumbered clause, or invalidated output; `Minor` for new clauses or scope; `Errata` for editorial fixes with no change in meaning; `Pre-Release` for `v0.Y.0` drafts.
+* **Dates (`C04 §5.1.1`, `A01 §5.2.7`, `§5.6.1`):** ISO 8601 `YYYY-MM-DD` in every metadata field, register, and revision row. A `Next Review` date falls after the `Effective Date`.
+* **Cover metadata (`E01 §5.1.3`, `§5.2.2`):** Record `Version`, `Status`, and dates as above, and keep the Endorsement Line and copyright line (Overview) on the cover, colophon, or running footer. Never leave a required field blank (`C04 §5.4.1`).
+* **Revision History (`E02 §5.1.3`, `A01 §5.2.3`):** A reverse-chronological table with `Version`, `Date`, `Type`, `Summary of Changes`, and `Approver`; the newest row equals the header `Version`.
+* **Non-Approved marking (`E02 §5.3.1`–`§5.3.2`):** Every non-`Approved` formal document shows the verbatim banner `[STATUS] — [Version] | Non-Binding Working Copy. Do not distribute as an Approved baseline.` on the cover and running header.
+* **Waivers (`E02 §5.3.5`):** Deliverables released under an active `A04` waiver show its `Waiver ID` and `Expiry Date`.
+* **Exports (`E01 §5.5.6`, `E05 §5.9.2`):** Real exports use the browser print path and file downloads. Never adopt a design-tool rule that forbids `window.print()` or downloads.
 
 ---
 
@@ -476,21 +580,22 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 ## Appendix C — Publication Build Manifest & Revision History (`A01 §5.7.5`, `E02 §5.1.3`)
 
-**Table 4.** Publication Build Manifest — `PUB-03` (Compiled `2026-11-29`)
+**Table 5.** Publication Build Manifest — `PUB-03` (Compiled `2026-11-30`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.0.11)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.1)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.0)`) | `Approved` |
+| **Master Registers & Assets** | `Library-Index.md (v2.0.13)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.2)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.1)`) | `Approved` |
 | **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)` | `Approved` |
-| **Series D — Digital Systems** | `D01 (v1.1.0)`, `D02 (v2.0.1)`, `D03 (v2.0.1)`, `D04 (v1.3.0)` | `Approved` |
+| **Series D — Digital Systems** | `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` | `Approved` |
 
-**Table 5.** Revision History — `PUB-03`
+**Table 6.** Revision History — `PUB-03`
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.5.0` | `2026-11-30` | Minor | Added the Normative Document Metadata section (Table 4 per-class status sets per `C02 §5.4.1`, and version, revision type, date, cover, revision history, banner, waiver, and export rules citing `A01 §5.5`, `E01 §5.1.3`, `E02`, and `C04 §5.1.1`); added Paired Ink Tokens (`D01 §5.2.5`) to Colors and YAML `on-*` colors with badge text bound to them; replaced the Motion note with the `D01 §5.2.4` Motion Tokens; added input states, custom listbox, Interactive Badges, dialogs and Command Palette (`D03 v2.1.0`), and app shell feedback (`D02 §5.4`) to Components and YAML; renumbered the manifest and revision tables to Tables 5 and 6; and synchronized source standards, Precedence Notice, and Table 5 manifest to `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, and `Library-Index.md (v2.0.13)` (`REC-A04-030`). | Hary Irfantri |
 | `v1.4.4` | `2026-11-29` | Errata | Updated Formal Document Bodies authoring note to `Standards Pageworks` (`E01 §5.5.12`) and synchronized source standards, Precedence Notice, and Table 4 manifest to `E01 (v2.7.0)`, `E04 (v2.4.0)`, `E05 (v2.2.1)`, and `Library-Index.md (v2.0.11)`, removing deprecated `TPL-E04-02` (`REC-A04-027`). | Hary Irfantri |
 | `v1.4.3` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `A03 (v1.2.0)`, `C02 (v1.3.0)`, and `Library-Index.md (v2.0.10)` (`REC-A03-001`). | Hary Irfantri |
 | `v1.4.2` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `E04 (v2.3.2)`, `TPL-E04-02` (`E04 (v2.3)`, Approved), and `Library-Index.md (v2.0.9)`. | Hary Irfantri |

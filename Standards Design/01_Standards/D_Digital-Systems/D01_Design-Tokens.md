@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D01` |
-| **Version** | `v1.1.0` |
+| **Version** | `v1.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-30` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -43,6 +43,7 @@ The following documents are referenced in this standard. For undated references,
 * `B02` — Color System.
 * `B03` — Typography.
 * `B04` — Grids, Spacing & Graphic Devices.
+* `B05` — Iconography, Diagrams & Visuals.
 * `C02` — Terminology & Controlled Vocabulary.
 * `C04` — Data, Dates & Citation Formatting.
 * `D02` — Responsive Shells & Navigation.
@@ -53,6 +54,8 @@ The following documents are referenced in this standard. For undated references,
 
 For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. For the purposes of this standard, the following definitions apply:
 * **Alias Token:** A semantic token referencing a primitive token by functional role or User Interface (`UI`) state rather than raw visual value.
+* **Motion Token:** A design token storing a transition duration or easing curve applied to interface state changes and surfaces entering or leaving the view.
+* **Paired Ink Token:** An `on-*` semantic color token naming the text and icon color to use on a specific filled or tinted background token in each approved theme.
 * **Design Token:** A named, machine-readable key-value pair representing an atomic visual or typographic property (Hexadecimal (`HEX`) color, spacing length, font family, or radius).
 * **Primitive Token:** A foundational token storing an approved raw value from `B02`, `B03`, or `B04` without context-specific role assignment.
 * **Token Tier:** A layered token abstraction (`Primitive`, `Semantic`, or `Component`) that separates raw brand values from contextual roles.
@@ -76,6 +79,10 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 
 **5.2.3** Digital interfaces (`D01`–`D04`) SHALL use the approved light surface theme (`#FFFFFF` / `#F8FAFC`) as the default `:root` theme. Digital interfaces MAY enable the approved dark theme (`B02 §5.7`), emitted from `AST-D01-01` `themes.dark` via `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` (suppressed when `[data-theme="light"]` is explicitly set). Unapproved themes or ad-hoc dark-surface overrides SHALL NOT be introduced without `B02 §5.5.1` and `§5.7` contrast verification.
 
+**5.2.4** Motion Tokens SHALL store durations in milliseconds no longer than `300 ms` (`B05 §5.4.1`). `AST-D01-01` SHALL define three duration roles (`state-change` `150 ms`, `surface-enter` `250 ms`, `surface-exit` `150 ms`) and matching easing curves (`standard`, `enter`, `exit`). Generated `CSS` SHALL set every duration token to `0ms` inside `@media (prefers-reduced-motion: reduce)` (`B05 §5.4.2`). Components SHALL name each animated property and SHALL NOT use `transition: all`.
+
+**5.2.5** Every semantic background token that carries text or icons as a filled control or status surface SHALL have a Paired Ink Token (`--is-color-on-[background]`) in the default and dark themes. Each pairing SHALL reuse an approved `B02 §5.1.1`–`§5.3.1` or `§5.7.1`–`§5.7.2` value and SHALL meet the `4.5:1` text minimum (`B02 §5.5.1`), verified by the library contrast check. Components SHALL take text color on those surfaces from the Paired Ink Token.
+
 ### 5.3 Design-to-Code Synchronization & Master Assets
 **5.3.1** Published token packages SHALL be generated from a single source-of-truth `JSON` token definition. Generated `CSS` or style files SHALL NOT be edited manually downstream without re-running token validation.
 
@@ -90,7 +97,7 @@ A token schema, stylesheet, or digital implementation conforms to `D01` if and o
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `D01-C1` | Tokens follow the three-tier hierarchy (`5.1.1`), use `--is-` kebab-case naming (`5.1.2`), and contain zero codenames or informal status labels (`5.1.3`). | Token & lint audit |
-| `D01-C2` | Color tokens match `B02` `#RRGGBB` values and danger/error text rules (`5.2.1`), typography/spacing/units match `B03`, `B04`, and `C04` (`5.2.2`), and both default light and optional dark themes pass `B02` contrast verification (`5.2.3`). | Schema & contrast audit |
+| `D01-C2` | Color tokens match `B02` `#RRGGBB` values and danger/error text rules (`5.2.1`), typography/spacing/units match `B03`, `B04`, and `C04` (`5.2.2`), both default light and optional dark themes pass `B02` contrast verification (`5.2.3`), motion durations stay at or below `300 ms` and drop to `0ms` under reduced motion without `transition: all` (`5.2.4`), and every Paired Ink Token meets `4.5:1` on its background in both themes (`5.2.5`). | Schema, contrast & motion audit |
 | `D01-C3` | Token packages derive from a single `JSON` source without manual downstream drift (`5.3.1`), `MAJOR` governing updates trigger `Sync Required` (`5.3.2`), and master token files are registered as `AST-D01` (`5.3.3`). | Build & register audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
@@ -99,13 +106,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.1)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark`, `space.9`) generating `CSS` custom properties |
-| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.1)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, and `prefers-color-scheme: dark`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
+| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.2)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark`, `space.9`, Motion Tokens and Paired Ink Tokens per `5.2.4`–`5.2.5`) generating `CSS` custom properties |
+| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.2)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.0` | `2026-11-30` | Minor | Added Motion Tokens (5.2.4: 150/250/150 ms durations within the B05 §5.4.1 300 ms cap, easing curves, 0ms under prefers-reduced-motion, no transition: all) and Paired Ink Tokens (5.2.5: on-brand-primary, on-status-danger, and on-status-*-bg in light and dark, 4.5:1 verified); defined both terms, added B05 to Section 3, extended D01-C2, and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.2), per REC-A04-030. No existing SHALL or HEX value changed. | Hary Irfantri |
 | `v1.1.0` | `2026-11-28` | Minor | Extended Clauses 5.2.1 and 5.2.3 and Check D01-C2 for the approved dark theme (B02 §5.7) emitted via [data-theme="dark"] and prefers-color-scheme: dark from AST-D01-01 themes.dark while retaining light as the default :root theme; added space.9 (36px) and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.1) in Section 7. | Hary Irfantri |
 | `v1.0.4` | `2026-11-28` | Errata | Registered `AST-D01-02` (generated `CSS` custom properties) in the `Governs` header and Section 7, renamed the library reference in Section 3 to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v1.0.3` | `2026-11-25` | Errata | Populated `Governs` header (`AST-D01-01` per `A01 §5.2.8`), updated `Library-Index.md` reference floor in Section 3 (`A01 §5.5.7`), and confirmed `D02 (v2.0.0)` and `D03 (v2.0.0)` alignment alongside `AST-D01-01` metadata sync per `REC-A04-005` (`F-03`, `F-07`). | Hary Irfantri |

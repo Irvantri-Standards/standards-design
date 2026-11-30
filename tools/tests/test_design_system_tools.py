@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import build_tokens_css as btc  # noqa: E402
 import build_tokens_exports as bte  # noqa: E402
 import library_checks as lc  # noqa: E402
 import sync_pub01  # noqa: E402
@@ -105,7 +106,7 @@ class TokenExportsTests(unittest.TestCase):
 
             pkg = json.loads((out / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["name"], "@irvantri/design-system")
-            self.assertEqual(pkg["version"], "1.1.0")
+            self.assertEqual(pkg["version"], "1.2.0")
             self.assertEqual(pkg["type"], "module")
             self.assertEqual(pkg["exports"]["./tokens"], {"types": "./tokens.d.ts", "import": "./tokens.mjs"})
             self.assertEqual(pkg["exports"]["./marks"], {"types": "./marks.d.ts", "import": "./marks.mjs"})
@@ -142,6 +143,95 @@ class TokenExportsTests(unittest.TestCase):
             )
             proc_esm = subprocess.run(["node", "--input-type=module", "-e", esm_check], capture_output=True, text=True)
             self.assertEqual(proc_esm.returncode, 0, proc_esm.stderr)
+
+
+class MotionAndPairedInkTokenTests(unittest.TestCase):
+    """D01 §5.2.4 motion tokens and §5.2.5 paired on-* ink tokens."""
+
+    MINI = {
+        "meta": {"file": "x.json", "pinnedVersion": "D01 (v1.2)"},
+        "primitive": {
+            "motion": {
+                "fast": {"$value": "150ms", "$type": "duration"},
+                "none": {"$value": "0ms", "$type": "duration"},
+                "ease": {"$value": "cubic-bezier(0.2, 0, 0, 1)", "$type": "cubicBezier"},
+            },
+            "white": {"$value": "#FFFFFF", "$type": "color"},
+        },
+        "semantic": {
+            "motion": {
+                "duration-state-change": {
+                    "$value": "{primitive.motion.fast}",
+                    "$type": "duration",
+                    "$extensions": {"cssVar": "--is-motion-duration-state-change", "reducedMotion": "{primitive.motion.none}"},
+                },
+                "easing-standard": {
+                    "$value": "{primitive.motion.ease}",
+                    "$type": "cubicBezier",
+                    "$extensions": {"cssVar": "--is-motion-easing-standard"},
+                },
+            },
+            "on": {"$value": "{primitive.white}", "$type": "color", "$extensions": {"cssVar": "--is-color-on-brand-primary"}},
+        },
+    }
+
+    def test_reduced_motion_block_zeroes_durations_only(self):
+        css = btc.build(self.MINI, "2026-11-30")
+        self.assertIn("--is-motion-duration-state-change: 150ms;", css)
+        self.assertIn("--is-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);", css)
+        block = css.split("@media (prefers-reduced-motion: reduce)", 1)[1]
+        self.assertIn("--is-motion-duration-state-change: 0ms;", block)
+        self.assertNotIn("--is-motion-easing-standard", block)
+
+    def test_no_reduced_motion_block_without_overrides(self):
+        mini = json.loads(json.dumps(self.MINI))
+        del mini["semantic"]["motion"]["duration-state-change"]["$extensions"]["reducedMotion"]
+        self.assertNotIn("prefers-reduced-motion", btc.build(mini, "2026-11-30"))
+
+    def test_live_tokens_keep_motion_within_b05_cap(self):
+        master = json.loads((LIB / "02_Assets/AST-D01-01_Design-Tokens.json").read_text(encoding="utf-8"))
+        toks = btc.resolve_theme_tokens(master)
+        durations = {n: btc.resolve(toks, t["$value"]) for n, t in toks.items()
+                     if n.startswith("semantic.motion.duration")}
+        self.assertEqual(len(durations), 3, durations)
+        for name, val in durations.items():
+            self.assertRegex(val, r"^\d+ms$", name)
+            self.assertLessEqual(int(val[:-2]), 300, f"{name} exceeds B05 §5.4.1 300 ms")
+            rm = toks[name]["$extensions"].get("reducedMotion")
+            self.assertEqual(btc.resolve(toks, rm), "0ms", name)
+
+    def test_every_on_ink_token_is_in_a_contrast_pair_for_both_themes(self):
+        master = json.loads((LIB / "02_Assets/AST-D01-01_Design-Tokens.json").read_text(encoding="utf-8"))
+        on_tokens = {n for n, _ in btc.flatten(master) if n.startswith("semantic.color.on-")}
+        self.assertGreaterEqual(len(on_tokens), 7)
+        cfg = json.loads((REPO / "tools/contrast-pairs.json").read_text(encoding="utf-8"))
+        covered = {(p.get("theme", "light"), p["fg"]) for p in cfg["pairs"] if p["min"] >= 4.5}
+        for name in sorted(on_tokens):
+            for theme in ("light", "dark"):
+                self.assertIn((theme, name), covered, f"{name} has no 4.5:1 pair in the {theme} theme (D01 §5.2.5)")
+
+    def test_exports_carry_reduced_motion_and_tailwind_motion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "dist"
+            bte.export_bundle(out)
+            ts = (out / "tokens.ts").read_text(encoding="utf-8")
+            self.assertIn("export const reducedMotionTokens = {", ts)
+            self.assertIn('"semantic.motion.duration-state-change": "0ms"', ts)
+            mjs = (out / "tokens.mjs").read_text(encoding="utf-8")
+            self.assertIn("export const reducedMotionTokens = Object.freeze({", mjs)
+            dts = (out / "tokens.d.ts").read_text(encoding="utf-8")
+            self.assertIn("export declare const reducedMotionTokens: {", dts)
+            tw4 = (out / "tokens.tailwind.css").read_text(encoding="utf-8")
+            self.assertIn("--ease-is-standard: var(--is-motion-easing-standard);", tw4)
+            proc = subprocess.run(
+                ["node", "-e",
+                 f"const p = require({json.dumps(str(out / 'tailwind.preset.cjs'))});"
+                 "const e = p.theme.extend;"
+                 "if (e.transitionDuration['is-state-change'] !== 'var(--is-motion-duration-state-change)') process.exit(1);"
+                 "if (e.transitionTimingFunction['is-standard'] !== 'var(--is-motion-easing-standard)') process.exit(2);"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
 class UndefinedCssVarTests(unittest.TestCase):
