@@ -10,6 +10,9 @@ Usage (from the repository root):
 Rules applied (D01 §5.1–§5.3):
   * 5.1.1 three tiers: primitives are resolved; semantic and component tiers are emitted.
   * 5.1.2 names come from each token's $extensions.cssVar and must match --is-[a-z0-9-]+.
+  * 5.2.3 the approved dark theme is emitted for [data-theme="dark"] and prefers-color-scheme: dark.
+  * 5.2.4 tokens carrying $extensions.reducedMotion are overridden inside
+          @media (prefers-reduced-motion: reduce) (B05 §5.4.2).
   * 5.3.1 the CSS is generated, never edited by hand; --check proves zero drift.
 """
 from __future__ import annotations
@@ -136,6 +139,20 @@ def build(master: dict, date: str) -> str:
             out.extend("  " + ln for ln in dark_lines)
             out.append("  }")
             out.append("}")
+
+    reduced: list[str] = []
+    for tier, name, var in ordered_vars:
+        rm = toks[name].get("$extensions", {}).get("reducedMotion")
+        if rm is not None:
+            reduced.append(f"    {var}: {resolve(toks, rm)};")
+    if reduced:
+        out.append("")
+        out.append("/* Reduced Motion (D01 §5.2.4, B05 §5.4.2) */")
+        out.append("@media (prefers-reduced-motion: reduce) {")
+        out.append("  :root {")
+        out.extend(reduced)
+        out.append("  }")
+        out.append("}")
     return "\n".join(out)
 
 

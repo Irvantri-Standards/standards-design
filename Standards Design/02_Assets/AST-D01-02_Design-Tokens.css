@@ -1,7 +1,7 @@
 /*
  * Standards Design (Irvantri Standards Design System) — Generated CSS Custom Properties
- * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.1)
- * Compiled: 2026-11-28 | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)
+ * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.2)
+ * Compiled: 2026-11-30 | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)
  */
 :root {
   color-scheme: light;
@@ -35,6 +35,13 @@
   --is-color-status-neutral: #475569;
   --is-color-status-neutral-bg: #F1F5F9;
   --is-color-status-neutral-border: #CBD5E1;
+  --is-color-on-brand-primary: #FFFFFF;
+  --is-color-on-status-danger: #FFFFFF;
+  --is-color-on-status-informative-bg: #074C96;
+  --is-color-on-status-success-bg: #166534;
+  --is-color-on-status-warning-bg: #92400E;
+  --is-color-on-status-danger-bg: #A42332;
+  --is-color-on-status-neutral-bg: #475569;
   --is-font-family-display: 'Noto Sans Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;
   --is-font-family-text: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;
   --is-font-family-mono: 'Noto Sans Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace;
@@ -69,6 +76,12 @@
   --is-focus-ring-width: 3px;
   --is-focus-ring-offset: 3px;
   --is-focus-ring-color: #074C96;
+  --is-motion-duration-state-change: 150ms;
+  --is-motion-duration-surface-enter: 250ms;
+  --is-motion-duration-surface-exit: 150ms;
+  --is-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --is-motion-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --is-motion-easing-exit: cubic-bezier(0.3, 0, 1, 1);
   /* Component Tier */
   --is-button-primary-bg: #074C96;
   --is-button-primary-bg-hover: #102F60;
@@ -137,6 +150,13 @@
   --is-color-status-neutral: #CBD5E1;
   --is-color-status-neutral-bg: #1E293B;
   --is-color-status-neutral-border: #475569;
+  --is-color-on-brand-primary: #0B1120;
+  --is-color-on-status-danger: #0B1120;
+  --is-color-on-status-informative-bg: #66B2FF;
+  --is-color-on-status-success-bg: #6EE7A8;
+  --is-color-on-status-warning-bg: #FCD34D;
+  --is-color-on-status-danger-bg: #FF8A96;
+  --is-color-on-status-neutral-bg: #CBD5E1;
   --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
   --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
   --is-focus-ring-color: #66B2FF;
@@ -193,6 +213,13 @@
     --is-color-status-neutral: #CBD5E1;
     --is-color-status-neutral-bg: #1E293B;
     --is-color-status-neutral-border: #475569;
+    --is-color-on-brand-primary: #0B1120;
+    --is-color-on-status-danger: #0B1120;
+    --is-color-on-status-informative-bg: #66B2FF;
+    --is-color-on-status-success-bg: #6EE7A8;
+    --is-color-on-status-warning-bg: #FCD34D;
+    --is-color-on-status-danger-bg: #FF8A96;
+    --is-color-on-status-neutral-bg: #CBD5E1;
     --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
     --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
     --is-focus-ring-color: #66B2FF;
@@ -214,5 +241,14 @@
     --is-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
     --is-provenance-bg: #142A4C;
     --is-provenance-border: #66B2FF;
+  }
+}
+
+/* Reduced Motion (D01 §5.2.4, B05 §5.4.2) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --is-motion-duration-state-change: 0ms;
+    --is-motion-duration-surface-enter: 0ms;
+    --is-motion-duration-surface-exit: 0ms;
   }
 }

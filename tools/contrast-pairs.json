@@ -542,6 +542,126 @@
       "min": 4.5,
       "use": "Dark error text on surface",
       "clause": "B02 §5.7.2, §5.5.1"
+    },
+    {
+      "fg": "semantic.color.on-brand-primary",
+      "bg": "semantic.color.brand-primary",
+      "min": 4.5,
+      "use": "paired ink on Brand Blue fill",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-brand-primary",
+      "bg": "semantic.color.brand-secondary",
+      "min": 4.5,
+      "use": "paired ink on Brand Blue hover fill",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-danger",
+      "bg": "semantic.color.status-danger",
+      "min": 4.5,
+      "use": "paired ink on Danger fill (destructive button)",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-informative-bg",
+      "bg": "semantic.color.status-informative-bg",
+      "min": 4.5,
+      "use": "paired ink on Informative status surface",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-success-bg",
+      "bg": "semantic.color.status-success-bg",
+      "min": 4.5,
+      "use": "paired ink on Success status surface",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-warning-bg",
+      "bg": "semantic.color.status-warning-bg",
+      "min": 4.5,
+      "use": "paired ink on Warning status surface",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-danger-bg",
+      "bg": "semantic.color.status-danger-bg",
+      "min": 4.5,
+      "use": "paired ink on Danger status surface",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "fg": "semantic.color.on-status-neutral-bg",
+      "bg": "semantic.color.status-neutral-bg",
+      "min": 4.5,
+      "use": "paired ink on Neutral status surface",
+      "clause": "B02 §5.5.1, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-brand-primary",
+      "bg": "semantic.color.brand-primary",
+      "min": 4.5,
+      "use": "Dark paired ink on Brand Blue fill",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-brand-primary",
+      "bg": "semantic.color.brand-secondary",
+      "min": 4.5,
+      "use": "Dark paired ink on Brand Blue hover fill",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-danger",
+      "bg": "semantic.color.status-danger",
+      "min": 4.5,
+      "use": "Dark paired ink on Danger fill (destructive button)",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-informative-bg",
+      "bg": "semantic.color.status-informative-bg",
+      "min": 4.5,
+      "use": "Dark paired ink on Informative status surface",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-success-bg",
+      "bg": "semantic.color.status-success-bg",
+      "min": 4.5,
+      "use": "Dark paired ink on Success status surface",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-warning-bg",
+      "bg": "semantic.color.status-warning-bg",
+      "min": 4.5,
+      "use": "Dark paired ink on Warning status surface",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-danger-bg",
+      "bg": "semantic.color.status-danger-bg",
+      "min": 4.5,
+      "use": "Dark paired ink on Danger status surface",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-status-neutral-bg",
+      "bg": "semantic.color.status-neutral-bg",
+      "min": 4.5,
+      "use": "Dark paired ink on Neutral status surface",
+      "clause": "B02 §5.5.1, §5.7.2, D01 §5.2.5"
     }
   ],
   "informative": [

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D03` |
-| **Version** | `v2.0.1` |
+| **Version** | `v2.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-11-30` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -20,7 +20,7 @@ This standard defines the structural, behavioral, accessibility, and copy alignm
 
 ### 2.1 In Scope
 This standard applies to:
-* All interactive controls, buttons, form fields, validation patterns, data tables, status indicators, dialogs, and empty states used in **Irvantri Standards** digital interfaces (`D01`–`D05`).
+* All interactive controls, buttons, form fields, custom selects, validation patterns, data tables, status indicators and interactive badges, dialogs, command palettes, and empty states used in **Irvantri Standards** digital interfaces (`D01`–`D05`).
 * All component-tier token bindings and interaction states governed by `D01` and `D02`.
 
 ### 2.2 Out of Scope
@@ -42,6 +42,7 @@ The following documents are referenced in this standard. For undated references,
 * `C02` — Terminology & Controlled Vocabulary.
 * `C03` — Technical & User Experience (UX) Writing.
 * `C04` — Data, Dates & Citation Formatting.
+* `D01` — Design Tokens & Architecture.
 * `D02` — Responsive Shells & Navigation.
 * `D04` — Accessibility & Usability.
 
@@ -49,8 +50,11 @@ The following documents are referenced in this standard. For undated references,
 
 For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. For the purposes of this standard, the following definitions apply:
 * **Component State:** The visual and interactive condition of a `UI` control or container—such as Default, Hover, Focus, Active, Disabled, Error, or Loading.
+* **Command Palette:** A modal search dialog, opened by keyboard shortcut or visible control, that lists matching commands and destinations and runs the active result.
 * **Confirmation Dialog:** A modal or inline prompt requiring explicit user acknowledgment before executing a significant or irreversible action.
+* **Interactive Badge:** A compact badge-styled control (filter toggle or chip) that changes state when activated, as opposed to a read-only Status Badge.
 * **Data Table:** A structured tabular grid displaying multi-column records, statuses, or quantitative values (`C04`).
+* **Custom Listbox:** A non-native select control built from a trigger button and a popup list of options exposed with the `ARIA` `listbox` and `option` roles.
 * **Form Control:** An interactive input element—such as a text field, select menu, checkbox, or radio group—accepting user input or selection.
 
 ## 5. Requirements
@@ -75,12 +79,20 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 
 **5.2.4** Inline field validation SHALL trigger on field blur or form submission rather than interrupting initial keystroke entry (`C03 §5.2.4`).
 
+**5.2.5** Select menus SHOULD use the native `select` element. A Custom Listbox MAY be used where options need richer content or styling. A Custom Listbox SHALL expose `listbox` and `option` roles with `aria-selected`, track the active option with `aria-activedescendant` or roving focus, and support Arrow keys, `Home`, `End`, `Enter` or `Space` to choose, `Escape` to close without change, and type-ahead (`D04 §5.2.1`). Closing SHALL return focus to the trigger. Each option SHALL meet the target size in Clause `5.1.2` and mark the selected option with a non-color cue (`B02 §5.5.2`).
+
+**5.2.6** Text inputs SHALL distinguish Default, Focus, Error, Disabled, and Read-only states without relying on color alone (`5.1.3`). Error SHALL use a heavier **Danger** border with a glyph and message (`5.2.2`); Disabled SHALL use a dashed border with helper text (`5.1.5`); Read-only SHALL keep a solid border, a muted fill, and keyboard focus so the value can be selected and copied. A leading icon inside an input SHALL be decorative (`aria-hidden="true"`), follow `B05 §5.1` sizes, and SHALL NOT replace the visible label (`5.2.1`).
+
 ### 5.3 Data Tables & Status Indicators
 **5.3.1** Data tables SHALL include explicit column headers, contain zero blank cells (`None` or `—` per `C04 §5.4.1`), and state shared units in numeric headers (`C04 §5.4.2`). Numeric columns SHALL use Tabular Numerals (`B03 §5.3.1`).
 
 **5.3.2** Status badges and lifecycle indicators SHALL use exact `C02 §5.4.1` controlled status strings without informal synonyms (`C02 §5.4.2`). Indicators SHALL pair semantic colors (`B02 §5.3.1`) with text or icon cues (`B02 §5.5.2`) and omit exclamation marks (`!`) (`C03 §5.3.3`).
 
 **5.3.3** On Compact viewports (`320 px` through `767 px` per `D02 §5.1.1`–`§5.1.2`), multi-column Data Tables SHOULD reflow into summary cards preserving status semantics (`5.3.2`) and reading order (`D04 §5.2.2`).
+
+**5.3.4** Data Tables placed in a Local Scroll Region (`D02 §5.4.3`) that is shorter than the table SHOULD keep the header row sticky at the top of the region. A sticky header SHALL use an opaque surface fill and keep its bottom rule visible while content scrolls beneath it.
+
+**5.3.5** Interactive Badges SHALL be `button` elements exposing their state (`aria-pressed` for toggles), SHALL meet the target size in Clause `5.1.2`, and SHALL use the `4 px` radius (`B04 §5.2.1`–`§5.2.2`). The on state SHALL add a non-color cue such as a check glyph or heavier border (`B02 §5.5.2`). Interactive Badges SHALL NOT reuse the lifecycle status styling of Clause `5.3.2` unless they filter by that exact `C02 §5.4.1` status. Numeric count badges SHALL use Tabular Numerals (`B03 §5.3.1`).
 
 ### 5.4 Confirmation Dialogs, Empty States & Provenance
 **5.4.1** Destructive action confirmations SHALL state the target item and permanent consequence (`C03 §5.3.1`) and provide a specific verb-object primary action button (`C03 §5.3.2`).
@@ -96,6 +108,13 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 
 **5.5.3** Dense work surfaces, forms, and data tables SHALL NOT include decorative waves, orbital rings, or ornamental background graphics (`B04 §5.3.4`).
 
+### 5.6 Modal Dialogs & Command Palette
+**5.6.1** Modal dialogs SHALL use the native `dialog` element opened as a modal or an element with `role="dialog"` and `aria-modal="true"`, named by a visible title. Opening a dialog SHALL move focus inside it. While open, `Tab` SHALL cycle within the dialog and `Escape` SHALL close it, so focus is never trapped (`D04 §5.2.2`). Closing SHALL return focus to the control that opened it. Dialog enter and exit transitions SHALL use the `D01 §5.2.4` Motion Tokens.
+
+**5.6.2** A Command Palette SHALL open from both a keyboard shortcut (`Ctrl+K`, or `Cmd+K` on macOS) and a visible control. Its search field SHALL be a `combobox` controlling a `listbox` of results through `aria-activedescendant`. Arrow keys SHALL move the active result, `Enter` SHALL run it, and `Escape` SHALL close the palette (`5.6.1`). Results SHALL be grouped under visible headings, MAY list recently run commands first under the heading `Recent`, and SHALL show an empty state per Clause `5.4.2` when nothing matches.
+
+**5.6.3** Command Palette entries SHALL reuse the verb-object labels of the equivalent buttons (`5.1.1`). Where a command has a keyboard shortcut, the entry SHALL show it as text and the shortcut SHALL work outside the palette.
+
 ## 6. Conformance & Verification
 
 A digital component, form, table, dialog, or interface conforms to `D03` if and only if all of the following objective checks pass:
@@ -107,6 +126,7 @@ A digital component, form, table, dialog, or interface conforms to `D03` if and 
 | `D03-C3` | Data tables include headers, zero blank cells, shared units, and Tabular Numerals (`5.3.1`), and status indicators use `C02` controlled strings, non-color cues, and zero exclamation marks (`5.3.2`). | Table & status badge audit |
 | `D03-C4` | Destructive confirmations state item, consequence, and verb-object action (`5.4.1`), empty states explain absence and provide valid recovery actions (`5.4.2`), and read-only or version-pinned records display non-color provenance callouts (`5.4.3`). | Dialog, empty-state & provenance review |
 | `D03-C5` | Operational views display controlled lifecycle states per `C02 §5.4.1` with zero prohibited synonyms, render domain flags (incomplete, exempt, locked) distinct from lifecycle badges (`5.5.1`), and omit decorative background graphics on dense work surfaces (`5.5.3`). | Operational `UI` audit |
+| `D03-C6` | Custom Listboxes follow the `listbox` keyboard and focus-return pattern with `44 px` options and non-color selection (`5.2.5`); inputs distinguish Error, Disabled, and Read-only states with non-color cues and decorative leading icons (`5.2.6`); tables in scroll regions keep an opaque sticky header (`5.3.4`); Interactive Badges are stateful `44 px` buttons with a `4 px` radius and non-color on state (`5.3.5`); modal dialogs move, contain, and return focus and close on `Escape` (`5.6.1`); and the Command Palette opens by shortcut and visible control, uses the `combobox`/`listbox` pattern with grouped results and an empty state (`5.6.2`), and reuses button labels and working shortcuts (`5.6.3`). | Keyboard, `ARIA` & `axe-core` audit (`AST-D03-02`) |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -114,13 +134,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.0)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors |
-| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.0)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state |
+| `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.1)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors, including the `5.2.5`–`5.2.6`, `5.3.4`–`5.3.5`, and `5.6` components and `D02 §5.4` shell feedback classes |
+| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.1)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `tools/e2e/verify_component_gallery.mjs` |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.0` | `2026-11-30` | Minor | Added Custom Listbox (5.2.5), input Error/Disabled/Read-only and leading-icon states (5.2.6), sticky table headers in scroll regions (5.3.4), Interactive Badges (5.3.5), and Section 5.6 Modal Dialogs & Command Palette (5.6.1–5.6.3); defined Command Palette, Custom Listbox, and Interactive Badge; added D01 to Section 3; added D03-C6; and re-pinned AST-D03-01 and AST-D03-02 to D03 (v2.1), per REC-A04-030. Radii stay 4 px and pills stay prohibited (B04 §5.2.2). | Hary Irfantri |
 | `v2.0.1` | `2026-11-28` | Errata | Registered `AST-D03-01` (`Component-Kit.css`) and `AST-D03-02` (`Component-Gallery.html`) in the `Governs` header and Section 7 per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v2.0.0` | `2026-11-25` | Major | Resolved `C02` status conflict by restricting controlled lifecycle badges in `5.5.1` strictly to `C02 §5.4.1` values, prohibiting `Pending`, and separating domain record flags (`incomplete`, `exempt`, `locked`) into distinct non-color badges or provenance callouts; replaced `pending` in `5.5.2`; aligned `5.3.3` with `D02 (v2.0.0)` `320 px` reflow; and updated `D03-C5` per `REC-A04-005` (`F-05`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-24` | Minor | Added single primary action (`5.1.4`) and explained disabled control (`5.1.5`) defaults, blur/submit inline validation (`5.2.4`), Compact table summary-card reflow (`5.3.3`), version-pinned provenance callouts (`5.4.3`), Operational Interface Discipline (`5.5.1`–`5.5.3`), `D03-C5`, and `B05`/`D02` references. | Hary Irfantri |

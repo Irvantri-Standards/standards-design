@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AST-D03-02 — Irvantri Standards Design System Component Gallery</title>
   <!--
-    Code: AST-D03-02 | Governing Standard: D03 | Pinned: D03 (v2.0)
+    Code: AST-D03-02 | Governing Standard: D03 | Pinned: D03 (v2.1)
     Loads AST-D01-02 (generated tokens) and AST-D03-01 (component kit) from the same folder.
     Every component below uses kit classes only; no inline colors.
   -->
@@ -20,6 +20,9 @@
     .g-header .g-wrap { padding-top: var(--is-space-6); padding-bottom: var(--is-space-6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--is-space-4); }
     .g-skip { position: absolute; left: var(--is-space-4); top: -100px; }
     .g-skip:focus { top: var(--is-space-4); }
+    .g-shell { border: 1px solid var(--is-card-border); border-radius: var(--is-card-radius); overflow: hidden; background: var(--is-color-bg-surface); }
+    .g-shell .is-scroll-region { max-height: 240px; }
+    .g-shell__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--is-space-3); padding: var(--is-space-3) var(--is-space-4); border-bottom: 1px solid var(--is-color-border-subtle); }
     @media (max-width: 767px) { .g-wrap { padding: var(--is-space-6) var(--is-space-4); } }
   </style>
 </head>
@@ -32,7 +35,10 @@
         <h1 class="is-page-title">Component gallery</h1>
         <p class="is-muted">Reference rendering of every <span class="is-mono">AST-D03-01</span> component and state. Active normative standards prevail over this gallery.</p>
       </div>
-      <button class="is-btn is-btn--secondary" type="button" id="theme-toggle" aria-pressed="false">Switch to dark theme</button>
+      <div class="is-btn-row">
+        <button class="is-btn is-btn--secondary" type="button" id="open-palette" aria-keyshortcuts="Control+K Meta+K">Open command palette <span class="is-kbd">Ctrl+K</span></button>
+        <button class="is-btn is-btn--secondary" type="button" id="theme-toggle" aria-pressed="false">Switch to dark theme</button>
+      </div>
     </div>
   </header>
 
@@ -85,6 +91,37 @@
           <textarea class="is-textarea" id="f-notes" name="notes"></textarea>
           <span class="is-helper">Notes appear in the revision history.</span>
         </div>
+        <div class="is-field">
+          <span class="is-label" id="f-class-label">Item class</span>
+          <div class="is-listbox-field">
+            <button class="is-listbox-trigger" type="button" id="f-class" aria-haspopup="listbox" aria-expanded="false" aria-controls="f-class-list" aria-labelledby="f-class-label f-class">Normative standard</button>
+            <div class="is-listbox" id="f-class-list" role="listbox" tabindex="-1" aria-labelledby="f-class-label" hidden>
+              <div class="is-option" role="option" id="opt-std" aria-selected="true">Normative standard</div>
+              <div class="is-option" role="option" id="opt-ast" aria-selected="false">Master asset</div>
+              <div class="is-option" role="option" id="opt-tpl" aria-selected="false">Executable template</div>
+              <div class="is-option" role="option" id="opt-pub" aria-selected="false">Compiled publication</div>
+              <div class="is-option" role="option" id="opt-rec" aria-selected="false">Governance record</div>
+            </div>
+          </div>
+          <span class="is-helper">Custom listbox: arrow keys, Home, End, Enter, Escape and type-ahead (D03 §5.2.5).</span>
+        </div>
+        <div class="is-field">
+          <label class="is-label" for="f-search">Search the library</label>
+          <div class="is-input-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input class="is-input" id="f-search" name="search" type="search" placeholder="Code or title, such as B02">
+          </div>
+        </div>
+        <div class="is-field">
+          <label class="is-label" for="f-ref">Reference</label>
+          <input class="is-input" id="f-ref" name="ref" type="text" value="REC-A04-030" readonly aria-describedby="f-ref-help">
+          <span class="is-helper" id="f-ref-help">Read-only. Assigned when the record is created.</span>
+        </div>
+        <div class="is-field">
+          <label class="is-label" for="f-approver">Approver</label>
+          <input class="is-input" id="f-approver" name="approver" type="text" disabled aria-describedby="f-approver-help">
+          <span class="is-helper" id="f-approver-help">Set the status to In Review to choose an Approver.</span>
+        </div>
         <label class="is-check"><input type="checkbox" name="notify" checked> Notify the Approver</label>
       </form>
     </section>
@@ -124,6 +161,60 @@
       </table>
     </section>
 
+    <section class="g-section" aria-labelledby="h-filters">
+      <h2 class="is-section-title" id="h-filters">Interactive badges and counts</h2>
+      <div class="is-card g-stack">
+        <div class="is-btn-row" role="group" aria-label="Filter by series">
+          <button class="is-chip" type="button" aria-pressed="true">Series B <span class="is-count">5</span></button>
+          <button class="is-chip" type="button" aria-pressed="false">Series D <span class="is-count">5</span></button>
+          <button class="is-chip" type="button" aria-pressed="false">Series E <span class="is-count">5</span></button>
+        </div>
+        <p class="is-helper">Filter toggles are buttons with a 4 px radius and a check glyph when on; they never reuse lifecycle badge styling (D03 §5.3.5).</p>
+      </div>
+    </section>
+
+    <section class="g-section" aria-labelledby="h-overlays">
+      <h2 class="is-section-title" id="h-overlays">Dialogs and command palette</h2>
+      <div class="is-card g-stack">
+        <div class="is-btn-row">
+          <button class="is-btn is-btn--secondary" type="button" id="open-settings">Edit export settings</button>
+        </div>
+        <p class="is-helper">Dialogs keep Tab inside while open, close with Escape, and return focus to the control that opened them (D03 §5.6.1). Press Ctrl+K or Cmd+K anywhere to open the command palette (D03 §5.6.2).</p>
+      </div>
+    </section>
+
+    <section class="g-section" aria-labelledby="h-shell">
+      <h2 class="is-section-title" id="h-shell">App shell feedback and scroll regions</h2>
+      <div class="g-shell">
+        <div class="g-shell__bar">
+          <p class="is-panel-title" style="margin:0">Revision history</p>
+          <button class="is-btn is-btn--primary" type="button" id="save-draft">Save draft</button>
+        </div>
+        <div class="is-scroll-region" tabindex="0" role="region" aria-label="Revision history, scrollable">
+          <table class="is-table is-table--sticky">
+            <caption class="is-muted" style="padding: var(--is-space-3) var(--is-space-4) 0">Sticky header inside a local scroll region (D02 §5.4.3, D03 §5.3.4)</caption>
+            <thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">Type</th></tr></thead>
+            <tbody>
+              <tr><td class="is-mono">v2.1.0</td><td class="is-mono">2026-11-30</td><td>Minor</td></tr>
+              <tr><td class="is-mono">v2.0.1</td><td class="is-mono">2026-11-28</td><td>Errata</td></tr>
+              <tr><td class="is-mono">v2.0.0</td><td class="is-mono">2026-11-25</td><td>Major</td></tr>
+              <tr><td class="is-mono">v1.1.0</td><td class="is-mono">2026-11-24</td><td>Minor</td></tr>
+              <tr><td class="is-mono">v1.0.1</td><td class="is-mono">2026-11-23</td><td>Errata</td></tr>
+              <tr><td class="is-mono">v1.0.0</td><td class="is-mono">2026-11-22</td><td>Major</td></tr>
+              <tr><td class="is-mono">v0.2.0</td><td class="is-mono">2026-11-22</td><td>Pre-Release</td></tr>
+              <tr><td class="is-mono">v0.1.0</td><td class="is-mono">2026-11-22</td><td>Pre-Release</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="is-status-line" aria-label="Document status">
+          <span id="save-state">Not saved</span>
+          <span>Draft · v0.2.0</span>
+          <span>8 revisions</span>
+        </footer>
+      </div>
+      <p class="is-helper">Steady state stays in the status line; a short notice confirms the action and is announced politely (D02 §5.4.1–§5.4.2).</p>
+    </section>
+
     <section class="g-section" aria-labelledby="h-patterns">
       <h2 class="is-section-title" id="h-patterns">Empty state and provenance</h2>
       <div class="g-grid">
@@ -150,6 +241,26 @@
       <button class="is-btn is-btn--danger" type="button" id="confirm-delete">Delete draft</button>
     </div>
   </dialog>
+  <dialog class="is-dialog" id="settings" aria-labelledby="settings-title">
+    <div class="is-dialog__header">
+      <h2 class="is-panel-title" id="settings-title">Export settings</h2>
+      <button class="is-btn is-btn--secondary" type="button" id="settings-close">Close settings</button>
+    </div>
+    <label class="is-check"><input type="checkbox" checked> Include the revision history</label>
+    <div class="is-dialog__actions">
+      <button class="is-btn is-btn--secondary" type="button" id="settings-cancel">Cancel</button>
+      <button class="is-btn is-btn--primary" type="button" id="settings-save">Save settings</button>
+    </div>
+  </dialog>
+
+  <dialog class="is-dialog is-palette" id="palette" aria-label="Command palette">
+    <input class="is-input" id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Type a command" placeholder="Type a command" autocomplete="off">
+    <div class="is-listbox" id="palette-list" role="listbox" aria-label="Commands"></div>
+    <p class="is-palette__empty" id="palette-empty" hidden>No commands match. Check the spelling or clear the search.</p>
+  </dialog>
+
+  <div class="is-notice-region" id="notices" role="status" aria-live="polite"></div>
+
   <script>
     const d = document.getElementById('confirm');
     document.getElementById('open-dialog').addEventListener('click', () => d.showModal());
@@ -162,6 +273,209 @@
       toggle.setAttribute('aria-pressed', String(dark));
       toggle.textContent = dark ? 'Switch to light theme' : 'Switch to dark theme';
     });
+
+    // Interactive badges toggle aria-pressed (D03 §5.3.5)
+    document.querySelectorAll('.is-chip').forEach((chip) => chip.addEventListener('click', () => {
+      chip.setAttribute('aria-pressed', String(chip.getAttribute('aria-pressed') !== 'true'));
+    }));
+
+    // Return focus to the opener after any dialog closes (D03 §5.6.1)
+    const openDialog = (dlg, opener) => {
+      dlg.showModal();
+      dlg.addEventListener('close', () => { if (opener && opener.isConnected) opener.focus(); }, { once: true });
+    };
+
+    // Non-destructive modal dialog
+    const settings = document.getElementById('settings');
+    const openSettings = document.getElementById('open-settings');
+    openSettings.addEventListener('click', () => openDialog(settings, openSettings));
+    for (const id of ['settings-close', 'settings-cancel', 'settings-save']) {
+      document.getElementById(id).addEventListener('click', () => settings.close());
+    }
+
+    // Steady status line + transient notice (D02 §5.4.1–§5.4.2)
+    const notices = document.getElementById('notices');
+    const notify = (text) => {
+      notices.replaceChildren();
+      const n = document.createElement('div');
+      n.className = 'is-notice';
+      const p = document.createElement('p');
+      p.textContent = text;
+      n.append(p);
+      notices.append(n);
+      let timer;
+      const arm = () => { timer = setTimeout(() => n.remove(), 6000); };
+      n.addEventListener('mouseenter', () => clearTimeout(timer));
+      n.addEventListener('mouseleave', arm);
+      arm();
+    };
+    const saveDraft = () => {
+      document.getElementById('save-state').textContent = 'Saved in this browser';
+      notify('Draft saved.');
+    };
+    document.getElementById('save-draft').addEventListener('click', saveDraft);
+
+    // Custom listbox (D03 §5.2.5): collapsible listbox keyboard pattern
+    (() => {
+      const trigger = document.getElementById('f-class');
+      const list = document.getElementById('f-class-list');
+      const opts = [...list.querySelectorAll('[role="option"]')];
+      let active = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+      let typed = '', typedAt = 0;
+      const setActive = (i) => {
+        active = Math.max(0, Math.min(opts.length - 1, i));
+        opts.forEach((o, j) => o.classList.toggle('is-active', j === active));
+        list.setAttribute('aria-activedescendant', opts[active].id);
+        opts[active].scrollIntoView({ block: 'nearest' });
+      };
+      const open = () => {
+        list.hidden = false;
+        trigger.setAttribute('aria-expanded', 'true');
+        setActive(opts.findIndex((o) => o.getAttribute('aria-selected') === 'true'));
+        list.focus();
+      };
+      const close = (commit) => {
+        if (commit) {
+          opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === active)));
+          trigger.textContent = opts[active].textContent;
+        }
+        list.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        list.removeAttribute('aria-activedescendant');
+        trigger.focus();
+      };
+      trigger.addEventListener('click', () => (list.hidden ? open() : close(false)));
+      trigger.addEventListener('keydown', (e) => {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); }
+      });
+      list.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+        else if (k === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+        else if (k === 'Home') { e.preventDefault(); setActive(0); }
+        else if (k === 'End') { e.preventDefault(); setActive(opts.length - 1); }
+        else if (k === 'Enter' || k === ' ') { e.preventDefault(); close(true); }
+        else if (k === 'Escape') { e.preventDefault(); close(false); }
+        else if (k === 'Tab') { close(true); }
+        else if (k.length === 1 && /\S/.test(k)) {
+          const now = Date.now();
+          typed = (now - typedAt > 600 ? '' : typed) + k.toLowerCase();
+          typedAt = now;
+          const hit = opts.findIndex((o) => o.textContent.toLowerCase().startsWith(typed));
+          if (hit >= 0) setActive(hit);
+        }
+      });
+      opts.forEach((o, j) => o.addEventListener('click', () => { setActive(j); close(true); }));
+      document.addEventListener('click', (e) => {
+        if (!list.hidden && !list.contains(e.target) && e.target !== trigger) close(false);
+      });
+    })();
+
+    // Command palette (D03 §5.6.2): Ctrl+K / Cmd+K, combobox + grouped listbox, recents
+    (() => {
+      const dlg = document.getElementById('palette');
+      const input = document.getElementById('palette-input');
+      const list = document.getElementById('palette-list');
+      const empty = document.getElementById('palette-empty');
+      const opener = document.getElementById('open-palette');
+      const go = (id) => () => document.getElementById(id).scrollIntoView();
+      const commands = [
+        { label: 'Save draft', group: 'Actions', key: 'Ctrl+S', run: saveDraft },
+        { label: 'Edit export settings', group: 'Actions', run: () => openDialog(settings, opener) },
+        { label: 'Switch theme', group: 'Actions', run: () => toggle.click() },
+        { label: 'Go to buttons', group: 'Sections', run: go('h-buttons') },
+        { label: 'Go to form fields', group: 'Sections', run: go('h-forms') },
+        { label: 'Go to data table', group: 'Sections', run: go('h-table') },
+      ];
+      const recent = [];
+      let shown = [], active = 0;
+      const render = () => {
+        const q = input.value.trim().toLowerCase();
+        const match = commands.filter((c) => c.label.toLowerCase().includes(q));
+        const groups = [];
+        if (!q && recent.length) groups.push(['Recent', recent.slice(0, 3)]);
+        for (const g of ['Actions', 'Sections']) {
+          const items = match.filter((c) => c.group === g);
+          if (items.length) groups.push([g, items]);
+        }
+        list.replaceChildren();
+        shown = [];
+        groups.forEach(([name, items], gi) => {
+          const grp = document.createElement('div');
+          grp.setAttribute('role', 'group');
+          grp.setAttribute('aria-labelledby', `pg-${gi}`);
+          const head = document.createElement('p');
+          head.className = 'is-palette__group';
+          head.id = `pg-${gi}`;
+          head.setAttribute('role', 'presentation');
+          head.textContent = name;
+          grp.append(head);
+          for (const c of items) {
+            const o = document.createElement('div');
+            o.className = 'is-option';
+            o.setAttribute('role', 'option');
+            o.id = `pc-${shown.length}`;
+            o.setAttribute('aria-selected', 'false');
+            const label = document.createElement('span');
+            label.textContent = c.label;
+            o.append(label);
+            if (c.key) {
+              const k = document.createElement('span');
+              k.className = 'is-kbd';
+              k.textContent = c.key;
+              o.append(k);
+            }
+            const idx = shown.length;
+            o.addEventListener('click', () => { active = idx; runActive(); });
+            grp.append(o);
+            shown.push({ el: o, cmd: c });
+          }
+          list.append(grp);
+        });
+        empty.hidden = shown.length > 0;
+        list.hidden = shown.length === 0;
+        setActive(0);
+      };
+      const setActive = (i) => {
+        if (!shown.length) { input.removeAttribute('aria-activedescendant'); return; }
+        active = (i + shown.length) % shown.length;
+        shown.forEach((s, j) => {
+          s.el.classList.toggle('is-active', j === active);
+          s.el.setAttribute('aria-selected', String(j === active));
+        });
+        input.setAttribute('aria-activedescendant', shown[active].el.id);
+        shown[active].el.scrollIntoView({ block: 'nearest' });
+      };
+      const runActive = () => {
+        const hit = shown[active];
+        if (!hit) return;
+        dlg.close();
+        const i = recent.indexOf(hit.cmd);
+        if (i >= 0) recent.splice(i, 1);
+        recent.unshift(hit.cmd);
+        hit.cmd.run();
+      };
+      const openPalette = () => {
+        if (dlg.open) return;
+        input.value = '';
+        render();
+        openDialog(dlg, document.activeElement instanceof HTMLElement ? document.activeElement : opener);
+        input.focus();
+      };
+      opener.addEventListener('click', openPalette);
+      document.addEventListener('keydown', (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        const key = e.key.toLowerCase();
+        if (key === 'k') { e.preventDefault(); openPalette(); }
+        else if (key === 's') { e.preventDefault(); saveDraft(); }  // shortcut shown in the palette (D03 §5.6.3)
+      });
+      input.addEventListener('input', render);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); runActive(); }
+      });
+    })();
   </script>
 </body>
 </html>
