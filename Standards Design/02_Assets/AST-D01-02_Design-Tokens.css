@@ -1,7 +1,7 @@
 /*
  * Standards Design (Irvantri Standards Design System) — Generated CSS Custom Properties
- * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.2)
- * Compiled: 2026-11-30 | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)
+ * Single Source: 02_Assets/AST-D01-01_Design-Tokens.json | Pinned: D01 (v1.3)
+ * Compiled: 2026-12-03 | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)
  */
 :root {
   color-scheme: light;
@@ -45,17 +45,19 @@
   --is-font-family-display: 'Noto Sans Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;
   --is-font-family-text: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;
   --is-font-family-mono: 'Noto Sans Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace;
-  --is-font-size-eyebrow: 12px;
-  --is-font-size-body-ui: 14px;
+  --is-font-size-eyebrow: 11px;
+  --is-font-size-body-ui: 13px;
   --is-font-size-body-doc: 16px;
   --is-font-size-panel-title: 16px;
-  --is-font-size-section-title: 20px;
-  --is-font-size-page-title: 32px;
+  --is-font-size-section-title: 14px;
+  --is-font-size-page-title: 22px;
   --is-font-size-slide-title: 64px;
   --is-font-size-slide-heading: 40px;
   --is-font-size-slide-body: 24px;
   --is-font-line-height-heading: 1.2;
   --is-font-line-height-body: 1.5;
+  --is-font-size-body-ui-lg: 14px;
+  --is-font-size-code-ui: 12px;
   --is-space-1: 4px;
   --is-space-2: 8px;
   --is-space-3: 12px;
@@ -71,10 +73,12 @@
   --is-radius-sm: 4px;
   --is-radius-md: 8px;
   --is-radius-lg: 12px;
-  --is-shadow-card: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --is-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
   --is-shadow-action: 0 2px 6px rgba(15, 23, 42, 0.12);
-  --is-focus-ring-width: 3px;
-  --is-focus-ring-offset: 3px;
+  --is-shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.12);
+  --is-shadow-dialog: 0 16px 40px rgba(15, 23, 42, 0.16);
+  --is-focus-ring-width: 2px;
+  --is-focus-ring-offset: 2px;
   --is-focus-ring-color: #074C96;
   --is-motion-duration-state-change: 150ms;
   --is-motion-duration-surface-enter: 250ms;
@@ -95,17 +99,19 @@
   --is-button-min-height: 44px;
   --is-button-gap-compact: 12px;
   --is-button-radius: 4px;
+  --is-button-height-compact: 30px;
   --is-input-bg: #FFFFFF;
   --is-input-border: #5F6C7E;
   --is-input-border-error: #A42332;
   --is-input-min-height: 44px;
   --is-input-radius: 4px;
+  --is-input-height-compact: 36px;
   --is-badge-radius: 4px;
   --is-banner-radius: 8px;
   --is-card-bg: #FFFFFF;
   --is-card-border: #CBD5E1;
   --is-card-radius: 8px;
-  --is-card-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --is-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   --is-feature-radius: 12px;
   --is-provenance-bg: #EFF6FF;
   --is-provenance-border: #074C96;
@@ -159,6 +165,8 @@
   --is-color-on-status-neutral-bg: #CBD5E1;
   --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
   --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --is-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --is-shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.56);
   --is-focus-ring-color: #66B2FF;
   /* Component Tier (Dark) */
   --is-button-primary-bg: #66B2FF;
@@ -222,6 +230,8 @@
     --is-color-on-status-neutral-bg: #CBD5E1;
     --is-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.32);
     --is-shadow-action: 0 2px 6px rgba(0, 0, 0, 0.42);
+    --is-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --is-shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.56);
     --is-focus-ring-color: #66B2FF;
     /* Component Tier (Dark) */
     --is-button-primary-bg: #66B2FF;
@@ -242,6 +252,22 @@
     --is-provenance-bg: #142A4C;
     --is-provenance-border: #66B2FF;
   }
+}
+
+/* Approved Irvantri Brand Theme (D01 §5.2.3, B02 §5.8) */
+[data-theme="irvantri"] {
+  color-scheme: light;
+  /* Semantic Tier (Irvantri) */
+  --is-color-bg-canvas: #EEF4FC;
+  --is-color-bg-muted: #E6EFFB;
+  --is-color-bg-tint: #DCE6FA;
+  --is-color-border-default: #C2D0EC;
+  --is-color-border-subtle: #C8D8F0;
+  /* Component Tier (Irvantri) */
+  --is-button-secondary-bg-hover: #DCE6FA;
+  --is-button-disabled-bg: #E6EFFB;
+  --is-card-border: #C2D0EC;
+  --is-provenance-bg: #DCE6FA;
 }
 
 /* Reduced Motion (D01 §5.2.4, B05 §5.4.2) */

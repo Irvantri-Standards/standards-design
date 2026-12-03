@@ -11,7 +11,7 @@
 | **Effective Date** | `2026-11-30` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)`, `D05 (v1.1.1)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
+| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
 
 ---
 
@@ -130,8 +130,8 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 ### 4.3 Visual & Editorial System Summary (`B01`–`B04`, `C01`, `E01`, `PUB-01`)
 
 * **Primary Brand Palette (`B02 §5.1.1`):** Core brand colors are Brand Blue (`#074C96`), Signal Red (`#DE0029`), Deep Navy (`#092B55`), and Royal Navy (`#102F60`). These pair with a calibrated neutral scale and five-state semantic colors meeting Web Content Accessibility Guidelines (`WCAG`) 2.2 Level AA contrast (`B02 §5.3.1`, `§5.5.1`).
-* **Marks & Signature Graphic Device (`B01 §5.3`, `B04 §5.3.1`):** Formal covers may display a `24%` Signal Red (`#DE0029`) and `76%` Deep Navy (`#092B55`) split accent bar in horizontal or `4 mm` vertical left-spine orientation (`B04 (v1.2.0) §5.3.1`, `E01 §5.1.1`). Official marks preserve `0.25×` Primary Symbol width Clear Space (`B01 §5.3.1`) and `260 px` digital / `64 mm` print Parent-Endorsed Lockup minimums (`B01 (v2.1.0) §5.3.2`). Browser tabs and other renders from `16 px` to below `28 px` use the registered Small-Format Symbol, and app icons use the Pure White App Icon Tile (`B01 (v2.1.0) §5.3.4`, `§5.6.2`).
-* **Brand Typography (`B03 (v2.0.0) §5.1.1`–`§5.1.3`):** The unified `SIL OFL-1.1` Noto Sans superfamily governs all controlled deliverables. `Noto Sans Display` serves display headings and `Noto Sans` serves body prose and tables. `Noto Sans Mono` (with `Liberation Mono`, `DejaVu Sans Mono`, and system monospace fallbacks) formats version identifiers, codes, and file paths.
+* **Marks & Signature Graphic Device (`B01 §5.3`, `B04 §5.3.1`):** Formal covers may display a `24%` Signal Red (`#DE0029`) and `76%` Deep Navy (`#092B55`) split accent bar in horizontal or `4 mm` vertical left-spine orientation (`B04 (v1.3.0) §5.3.1`, `E01 §5.1.1`). Official marks preserve `0.25×` Primary Symbol width Clear Space (`B01 §5.3.1`) and `260 px` digital / `64 mm` print Parent-Endorsed Lockup minimums (`B01 (v2.1.0) §5.3.2`). Browser tabs and other renders from `16 px` to below `28 px` use the registered Small-Format Symbol, and app icons use the Pure White App Icon Tile (`B01 (v2.1.0) §5.3.4`, `§5.6.2`).
+* **Brand Typography (`B03 (v3.0.0) §5.1.1`–`§5.1.3`):** The unified `SIL OFL-1.1` Noto Sans superfamily governs all controlled deliverables. `Noto Sans Display` serves display headings and `Noto Sans` serves body prose and tables. `Noto Sans Mono` (with `Liberation Mono`, `DejaVu Sans Mono`, and system monospace fallbacks) formats version identifiers, codes, and file paths.
 * **Editorial Posture (`C01 §5.1.1`–`§5.1.2`, `§5.6.1`):** Communications use objective, matter-of-fact United States English (`en-US`) grounded in verifiable facts and observable outcomes. Unsubstantiated superlatives and promotional hyperbole are excluded.
 
 ---
@@ -144,11 +144,11 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.0.13)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.2)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.1)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
-| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)` | `Approved` |
-| **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)` | `Approved` |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.1.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
+| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
+| **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
-| **Series D — Digital Systems** | `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)`, `D05 (v1.1.1)` | `Approved` |
+| **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` | `Approved` |
 | **Compiled Publications** | `PUB-01 (v2.2.5)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
@@ -158,12 +158,12 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v2.2.2` | `2026-11-30` | Errata | Synchronized governing standards and Table 6 build manifest to `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `AST-D01-01`–`02` (`D01 (v1.2)`), `AST-D03-01`–`02` (`D03 (v2.1)`), `PUB-01 (v2.2.5)`, and `Library-Index.md (v2.0.13)` (`REC-A04-030`). | Hary Irfantri |
+| `v2.2.2` | `2026-11-30` | Errata | Synchronized governing standards and Table 6 build manifest to `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `AST-D01-01`–`02` (`D01 (v1.3)`), `AST-D03-01`–`02` (`D03 (v2.2)`), `PUB-01 (v2.2.5)`, and `Library-Index.md (v2.1.0)` (`REC-A04-030`). | Hary Irfantri |
 | `v2.2.1` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E01 (v2.7.0)`, `E04 (v2.4.0)`, `E05 (v2.2.1)`, `PUB-01 (v2.2.4)`, and `Library-Index.md (v2.0.11)`, removing deprecated `TPL-E01-03`/`06`/`E04-02` (`REC-A04-027`). | Hary Irfantri |
-| `v2.2.0` | `2026-11-29` | Minor | Added `Standards Pageworks` (`Tier 3`, `Active`, `REC-A03-001`) to Section 3.1 / Table 3 and synchronized governing standards and Table 6 build manifest to `A03 (v1.2.0)`, `C02 (v1.3.0)`, `PUB-01 (v2.2.3)`, and `Library-Index.md (v2.0.10)`. | Hary Irfantri |
+| `v2.2.0` | `2026-11-29` | Minor | Added `Standards Pageworks` (`Tier 3`, `Active`, `REC-A03-001`) to Section 3.1 / Table 3 and synchronized governing standards and Table 6 build manifest to `A03 (v1.3.0)`, `C02 (v1.3.0)`, `PUB-01 (v2.2.3)`, and `Library-Index.md (v2.0.10)`. | Hary Irfantri |
 | `v2.1.5` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E04 (v2.3.2)`, `TPL-E04-02` (`E04 (v2.3)`, Approved), `PUB-01 (v2.2.2)`, and `Library-Index.md (v2.0.9)`. | Hary Irfantri |
 | `v2.1.4` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E05 (v2.2.0)`, `PUB-01 (v2.2.1)`, and `Library-Index.md (v2.0.8)` (`REC-A04-024`). | Hary Irfantri |
-| `v2.1.3` | `2026-11-28` | Errata | Synchronized governing standards and Table 6 build manifest to `B02 (v2.1.0)`, `D01 (v1.1.0)`, `D04 (v1.3.0)`, `AST-D01-01`–`02` (`D01 (v1.1)`), `PUB-01 (v2.2.0)`, and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
+| `v2.1.3` | `2026-11-28` | Errata | Synchronized governing standards and Table 6 build manifest to `B02 (v2.2.0)`, `D01 (v1.1.0)`, `D04 (v2.0.0)`, `AST-D01-01`–`02` (`D01 (v1.1)`), `PUB-01 (v2.2.0)`, and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
 | `v2.1.2` | `2026-11-28` | Errata | Synchronized governing standards and Table 6 build manifest to `E01 (v2.6.2)`, `E05 (v2.1.0)`, `PUB-01 (v2.1.3)`, and `Library-Index.md (v2.0.4)` (`REC-A04-020`). | Hary Irfantri |
 | `v2.1.1` | `2026-11-28` | Errata | Corrected the Table 6 `PUB-01` reference to `v2.1.2` and synchronized Table 6 to `Library-Index.md (v2.0.3)`. | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Unified Standards Design baseline (`REC-A04-016`): merged the Offering Register table (`C02 v1.2.0`), renamed Section 3 headings and precedence notice to `Standards Design`, updated active standard count to `23`, and synced Table 6 to `Library-Index.md (v2.0.0)`, `PUB-01 (v2.1.0)`, and `AST-D01-02`/`AST-D03-01`–`02`. | Hary Irfantri |
@@ -175,7 +175,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 | `v2.0.3` | `2026-11-27` | Errata | Corrected the Table 6 template pins to `TPL-E01-01`, `TPL-E01-02`, and `TPL-E01-04` at `E01 (v2.0)` and `TPL-E01-03` at `E01 (v2.2)` (`REC-A04-009` `F-05`), and synchronized Table 6 to `PUB-01 (v2.0.4)` and `Library-Index.md (v1.2.18)`. | Hary Irfantri |
 | `v2.0.2` | `2026-11-27` | Errata | Synchronized the governing standards and Table 6 build manifest to `B02 (v1.2.0)`, `PUB-01 (v2.0.3)`, and `Library-Index.md (v1.2.15)`, and corrected the precedence notice compile date. | Hary Irfantri |
 | `v2.0.1` | `2026-11-27` | Errata | Refreshed the governing standards and Table 6 build manifest to A02 (v1.3.0), E01 (v2.2.0), E04 (v2.1.1), TPL-E01-01–TPL-E01-04 pinned to E01 (v2.2), and Library-Index.md (v1.2.14). | Hary Irfantri |
-| `v2.0.0` | `2026-11-26` | Major | Recompiled `PUB-02` to `v2.0.0` closing `REC-A04-006` (`F-02`) and `REC-A04-007` (`F-03`): updated Section 4.3 typography summary to the `B03 (v2.0.0)` Noto Sans superfamily (`Noto Sans Display`, `Noto Sans`, `Noto Sans Mono`), added `B01 (v2.0.0)` `260 px` / `64 mm` lockup minimums and `B04 (v1.2.0)` `4 mm` vertical left-spine accent bar orientation, updated Section 3.1/3.2 to reference `06_Dependencies/` and `Library-Index.md` §9, and refreshed the header and Table 6 build manifest across all 22 live `Approved` standards (`Library-Index.md (v1.2.4)`), `Dependencies-Manifest.md (v2.0.0)`, `AST-B01-01`–`04`, `TPL-E01-01`–`04`, and `PUB-01 (v2.0.0)`. | Hary Irfantri |
+| `v2.0.0` | `2026-11-26` | Major | Recompiled `PUB-02` to `v2.0.0` closing `REC-A04-006` (`F-02`) and `REC-A04-007` (`F-03`): updated Section 4.3 typography summary to the `B03 (v3.0.0)` Noto Sans superfamily (`Noto Sans Display`, `Noto Sans`, `Noto Sans Mono`), added `B01 (v2.0.0)` `260 px` / `64 mm` lockup minimums and `B04 (v1.3.0)` `4 mm` vertical left-spine accent bar orientation, updated Section 3.1/3.2 to reference `06_Dependencies/` and `Library-Index.md` §9, and refreshed the header and Table 6 build manifest across all 22 live `Approved` standards (`Library-Index.md (v1.2.4)`), `Dependencies-Manifest.md (v2.0.0)`, `AST-B01-01`–`04`, `TPL-E01-01`–`04`, and `PUB-01 (v2.0.0)`. | Hary Irfantri |
 | `v1.0.0` | `2026-11-25` | Major | Initial approved release of `PUB-02` (Irvantri Standards Company Overview) synchronized with all 22 live `Approved` standards (`Library-Index.md (v1.1.25)`), `D03 (v2.0.0)` operational state discipline, fenced `C01 §5.5.1` boilerplates, sequential `Table 1`–`Table 7` captions (`C04 §5.4.4`), `A02 §5.7.2` version-pinned citations, and `E02 §5.1.1` footer attribution. | Hary Irfantri |
 | `v0.1.0` | `2026-11-25` | Pre-Release | Initial pre-release draft of `PUB-02` synthesized from `A03 (v1.1.0)`, `C01 (v1.1.0)`, `C02 (v1.1.0)`, and `Library-Index.md (v1.1.22)`. | Hary Irfantri |
 

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B02` |
-| **Version** | `v2.1.0` |
+| **Version** | `v2.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-03-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -161,7 +161,7 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 | **Dark Border Subtle** | `#1E2E47` | `30, 46, 71` | Hairline structural dividers and dark table row rules |
 | **Dark Border Default** | `#334766` | `51, 71, 102` | Decorative dark card and table borders (`1.82:1` on Dark Surface; non-control only) |
 | **Dark Text Muted** | `#A3B3C9` | `163, 179, 201` | Secondary metadata, helper text, and input or control boundaries on dark surfaces (`8.01:1` on Dark Surface) |
-| **Brand Blue Dark** | `#66B2FF` | `102, 178, 255` | Interactive links, primary button fill, and `3 px` Focus Indicators on dark surfaces (`7.63:1` on Dark Surface, `6.30:1` on Deep Navy) |
+| **Brand Blue Dark** | `#66B2FF` | `102, 178, 255` | Interactive links, primary button fill, and `2 px` Focus Indicators on dark surfaces (`7.63:1` on Dark Surface, `6.30:1` on Deep Navy) |
 | **Brand Blue Dark Hover** | `#93C5FD` | `147, 197, 253` | Hover fill for dark-theme primary actions (`10.44:1` with Dark Canvas ink) |
 | **Signal Red Dark** | `#FF4D6D` | `255, 77, 109` | Dark-surface signature accent rules and active markers (`5.32:1` on Dark Surface, `4.39:1` on Deep Navy) |
 
@@ -182,7 +182,39 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 * Raw **Signal Red** (`#DE0029`, `2.78:1` on Deep Navy) SHALL NOT be used for non-text accent markers or rules; interfaces SHALL use **Signal Red Dark** (`#FF4D6D`, `4.39:1` on Deep Navy, `5.32:1` on Dark Surface) and SHALL keep it out of body and error text (`5.3.2`, `5.4.2`).
 * Input and selectable-control boundaries SHALL use **Dark Text Muted** (`#A3B3C9`, `8.01:1` on Dark Surface) rather than **Dark Border Default** (`#334766`).
 
-**5.7.4** Dark-surface palette values (`5.7.1`–`5.7.2`) apply exclusively to digital screen themes (`D01`). Commercial print production (`E03`) remains strictly governed by Clauses `5.1.1` and `5.6.1`.
+**5.7.4** Digital authoring workspaces implementing high-duration dark reading surfaces MAY use the calibrated workspace palette tokens below (all exceeding `WCAG` 2.2 Level AA contrast):
+
+| Role | HEX | RGB | Approved Digital Role |
+| :--- | :--- | :--- | :--- |
+| **Dark Workspace Text** | `#DCE3F0` | `220, 227, 240` | Softened high-legibility dark body ink (`13.25:1` on Dark Surface) |
+| **Dark Workspace Muted** | `#A7B2C6` | `167, 178, 198` | Secondary workspace metadata on dark surfaces (`7.99:1` on Dark Surface) |
+| **Dark Workspace Tint** | `#163058` | `22, 48, 88` | Active dark workspace tint and hero background |
+| **Dark Workspace On-Tint** | `#D6E3FF` | `214, 227, 255` | High-contrast ink on Dark Workspace Tint |
+| **Dark Workspace Hover** | `#AAC7FF` | `170, 199, 255` | Secondary dark primary hover fill |
+| **Dark Danger Surface Soft** | `#4A181C` | `74, 24, 28` | Dark danger badge and callout background |
+| **Dark Danger Text Soft** | `#FFDAD6` | `255, 218, 214` | Dark danger badge ink (`11.30:1` on `#4A181C`) |
+| **Dark Success Surface Soft** | `#133224` | `19, 50, 36` | Dark success badge and callout background |
+| **Dark Warning Surface Soft** | `#36260E` | `54, 38, 14` | Dark warning badge and callout background |
+| **Dark On-Danger Deep** | `#410002` | `65, 0, 2` | Inverse ink on luminous dark danger fills |
+| **Light Neutral Deep** | `#424751` | `66, 71, 81` | High-contrast light neutral badge and muted surface ink (`8.51:1` on `#F1F5F9`) |
+| **Light Success Surface Soft** | `#ECFDF3` | `236, 253, 243` | Soft light success badge surface |
+| **Light Danger Surface Soft** | `#FFEDEA` | `255, 237, 234` | Soft light danger badge surface |
+| **Light Danger Text Deep** | `#93000A` | `147, 0, 10` | Deep light danger badge ink on `#FFEDEA` |
+
+**5.7.5** Dark-surface palette values (`5.7.1`–`5.7.4`) apply exclusively to digital screen themes (`D01`). Commercial print production (`E03`) remains strictly governed by Clauses `5.1.1` and `5.6.1`.
+
+### 5.8 Irvantri Brand-Surface Theme Palette (`[data-theme="irvantri"]`)
+**5.8.1** Digital interfaces implementing the approved optional **Irvantri** brand theme (`D01 §5.2.3`) SHALL use the calibrated tonal cobalt surface scale below:
+
+| Role | HEX | RGB | Approved Digital Role |
+| :--- | :--- | :--- | :--- |
+| **Irvantri Hero** | `#073A7A` | `7, 58, 122` | Primary hero banner fill (`11.08:1` with Pure White text) |
+| **Irvantri Top Bar** | `#DCE6FA` | `220, 230, 250` | Tonal application top bar and active rail tint (`11.25:1` with Deep Navy ink) |
+| **Irvantri Top Bar Border** | `#C2D0EC` | `194, 208, 236` | Subtle structural divider for Irvantri top bars |
+| **Irvantri Rail Surface** | `#E6EFFB` | `230, 239, 251` | Left and right workspace rails (`15.39:1` with Text Primary) |
+| **Irvantri Rail Border** | `#C8D8F0` | `200, 216, 240` | Subtle structural divider for Irvantri rails |
+| **Irvantri Table Header** | `#EBF2FC` | `235, 242, 252` | Tonal table header surface |
+| **Irvantri Canvas** | `#EEF4FC` | `238, 244, 252` | Primary Irvantri workspace canvas (`16.14:1` with Text Primary) |
 
 ## 6. Conformance & Verification
 
@@ -207,6 +239,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.0` | `2026-12-03` | Minor | Added Section 5.8 Irvantri Brand-Surface Theme Palette and Clause 5.7.4 calibrated workspace palette tokens; updated focus ring reference to 2 px. | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Added Section 5.7 (5.7.1–5.7.4) defining the calibrated digital dark-surface neutral, interactive, and semantic palettes plus dark-surface pairing rules for Brand Blue Dark (#66B2FF), Signal Red Dark (#FF4D6D), and Dark Text Muted (#A3B3C9) on dark surfaces and Deep Navy; extended 5.4.3 and added Check B02-C6. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Standardized interactive control boundaries and document strokes on **Text Muted** (`#5F6C7E`, `5.34:1` on white) in `5.2.1`, `5.2.2`, and `B02-C2`, retiring the separate **Border Strong** (`#64748B`) neutral entry from `5.2.1` and `5.6.1` while retaining all other `5.6.1` fixed `ISO` Coated v2 `CMYK` builds, and added `E05` to Sections 2.1, 3, and 5.2.1 per `REC-A04-016`. | Hary Irfantri |
 | `v1.3.0` | `2026-11-27` | Minor | Added `5.6.1` fixed `ISO` Coated v2 `CMYK` builds for the neutral scale and semantic palette, measured against the library color profile, and extended `B02-C1`, per `REC-A04-009` (`U-01`). | Hary Irfantri |

@@ -36,7 +36,7 @@ Under `A03 §5.1.4`, a `Tier 3` Endorsed Sub-Brand is permitted when an offering
 
 Approval is subject to the following ongoing conditions:
 
-1. **Primary Master Brand attribution (`A03 §5.1.5`):** `Standards Pageworks` SHALL display the Master Brand name (`Irvantri Standards`) in its primary application header, lockup, and generated document or presentation attribution in accordance with `B01` and `C02`.
+1. **Primary Master Brand attribution (`A03 §5.1.5`–`§5.1.6`):** `Standards Pageworks` SHALL display the Master Brand name (`Irvantri Standards`) on its landing hero, about metadata, and generated document or presentation attribution in accordance with `B01` and `C02`. Per the Digital Software & Application UI Exception (`A03 §5.1.6`), compact application chrome (collapsed sticky bar and inner editor top bars) MAY omit `Irvantri Standards` and display `Symbol + Pageworks` provided the official Primary Symbol (`B01 §5.1.1`) is shown.
 2. **Design system provenance (`D01`, `D03`, `B01`):** `Standards Pageworks` SHALL consume canonical tokens (`AST-D01-01`/`02`), component styles (`AST-D03-01`), and brand marks (`AST-B01-*`) published from `Standards Design` (`@haryirfantri/design-system`).
 3. **Output conformance (`E01`, `E04`, `E05`):** All Formal Documents, Formal Covers, and `16:9` Presentations exported from `Standards Pageworks` SHALL conform to `A03`, `B01`–`B05`, `C02`, `C04`, `E01`, `E02`, `E04`, and `E05`, including verbatim `A03 §5.3.1` and `§5.6.1` notices.
 4. **Legacy template freeze:** Active `03_Templates/` masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`) remain `Approved` and frozen in `Standards Design` until `Standards Pageworks` v1.0 passes a formal output parity gate (`REC-A04`).
