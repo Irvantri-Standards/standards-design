@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A03` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-29` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -81,6 +81,8 @@ For terms shared across the library, refer to `C02`, `A01`, and `A02`. For the p
 * The offering is bound by joint-venture or partnership governance obligations requiring a distinct name.
 
 **5.1.5** Every approved `Tier 3` Endorsed Sub-Brand SHALL display the Master Brand name (`Irvantri Standards`) in its primary header, cover, or lockup in accordance with `B01` and `C02`.
+
+**5.1.6** **Digital Software & Application UI Exception:** Within interactive digital software and application chrome (such as application top bars, collapsed sticky navigation bars, and inner editor toolbars), the Master Brand wordmark (`Irvantri Standards`) MAY be omitted provided the official **Irvantri Standards** Primary Symbol (`B01 §5.1.1`) is displayed. In such interfaces, the recommended compact lockup is **Symbol + Product Name** (for example, `Symbol + Pageworks`) for UI simplicity, while landing heroes, about dialogs, and exported deliverables SHALL retain full Master Brand attribution.
 
 ### 5.2 Authoritative Corporate & Legal Identity
 **5.2.1** This standard is the single authoritative source of truth for the corporate and legal entity identifiers of Irvantri Standards. The exact strings below SHALL be reproduced without alteration across all in-scope touchpoints in Clause `2.1`. `C02` SHALL mirror these entries by reference to `A03`:
@@ -167,6 +169,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-03` | Minor | Added Clause 5.1.6 Digital Software & Application UI Exception permitting Symbol + Product Name in compact app chrome. | Hary Irfantri |
 | `v1.2.0` | `2026-11-29` | Minor | Authorized Standards Pageworks as a Tier 3 Endorsed Sub-Brand per REC-A03-001 (Clauses 5.1.3-5.1.5, 5.7.1) and linked REC-A03-001 in Section 7. | Hary Irfantri |
 | `v1.1.1` | `2026-11-25` | Errata | Restored Section 3 normative reference parity (added `C01`, removed unused `Library-Index.md` and obsolete pre-approval note), tightened or split 30+ word sentences in `5.1.3`, `5.2.1`–`5.2.2`, `5.3.4`, `5.5.1`, `5.6.1`, and `5.7.1`, and confirmed `D02 (v2.0.0)` alignment per `REC-A04-005` (`F-09`, `F-10`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-22` | Minor | Permitted single trailing period on Endorsement Line in prose boilerplates (`5.3.2`), removed unused `C01` normative reference, tightened `A03-C3`, added `A03-C8`, replaced vague qualifier in `5.2.1`, fixed double period in `5.2.4` and list punctuation in `5.3.3`, expanded `URL`, and split 30+ word sentences per `REC-A04-001`. | Hary Irfantri |

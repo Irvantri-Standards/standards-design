@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D03` |
-| **Version** | `v2.1.0` |
+| **Version** | `v2.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-30` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -62,7 +62,7 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 ### 5.1 Buttons, Controls & Interaction States
 **5.1.1** Interactive buttons and controls SHALL open with imperative verb-object labels (`C03 §5.1.1`), use sentence case (`C03 §5.1.2`), and SHALL NOT use `OK`, `Yes`, or `Click Here` as standalone labels.
 
-**5.1.2** Interactive controls SHALL meet the `44 px × 44 px` minimum target size or Web Content Accessibility Guidelines (`WCAG`) 2.2 Level AA target-size requirement (`B04 §5.1.4`, `B02 §5.5.1`). Control spacing and corner radii SHALL align to `B04 §5.1.1` and `§5.2.1`.
+**5.1.2** Interactive controls SHALL meet the `44 px × 44 px` touch-target floor on Compact viewports (`320 px`–`767 px`). On desktop viewports (`768 px+`), workspace interfaces MAY apply the 3-tier Desktop Compact Density scale (`30 px` compact buttons/dropdowns, `36 px` inputs/search/segmented controls, `44 px` hero CTAs and panel headers; `B04 §5.1.4`). Control spacing and corner radii SHALL align to `B04 §5.1.1` and `§5.2.1`.
 
 **5.1.3** Component states SHALL distinguish Default, Hover, Focus, Active, and Disabled visually without relying on color alone (`B02 §5.5.2`), and keyboard focus indicators SHALL remain clearly visible (`D04`).
 
@@ -115,6 +115,9 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 
 **5.6.3** Command Palette entries SHALL reuse the verb-object labels of the equivalent buttons (`5.1.1`). Where a command has a keyboard shortcut, the entry SHALL show it as text and the shortcut SHALL work outside the palette.
 
+### 5.7 Subtle Custom Scrollbars
+**5.7.1** Scrollable workspace panels and Local Scroll Regions (`D02 §5.4.3`) SHOULD apply subtle custom scrollbars (`8 px` transparent track, `4 px` thumb with `4 px` corner radius and `2 px` transparent inset border, and `scrollbar-gutter: stable`) calibrated to Light, Irvantri, and Dark modes in `AST-D03-01` to prevent horizontal layout shift and preserve dense multi-pane readability.
+
 ## 6. Conformance & Verification
 
 A digital component, form, table, dialog, or interface conforms to `D03` if and only if all of the following objective checks pass:
@@ -134,13 +137,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.1)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors, including the `5.2.5`–`5.2.6`, `5.3.4`–`5.3.5`, and `5.6` components and `D02 §5.4` shell feedback classes |
-| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.1)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `tools/e2e/verify_component_gallery.mjs` |
+| `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.2)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors, including the `5.2.5`–`5.2.6`, `5.3.4`–`5.3.5`, and `5.6` components and `D02 §5.4` shell feedback classes |
+| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.2)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `tools/e2e/verify_component_gallery.mjs` |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.0` | `2026-12-03` | Minor | Extended Clause 5.1.2 for Desktop Compact Density height tiers and added Section 5.7 Subtle Custom Scrollbars (AST-D03-01). | Hary Irfantri |
 | `v2.1.0` | `2026-11-30` | Minor | Added Custom Listbox (5.2.5), input Error/Disabled/Read-only and leading-icon states (5.2.6), sticky table headers in scroll regions (5.3.4), Interactive Badges (5.3.5), and Section 5.6 Modal Dialogs & Command Palette (5.6.1–5.6.3); defined Command Palette, Custom Listbox, and Interactive Badge; added D01 to Section 3; added D03-C6; and re-pinned AST-D03-01 and AST-D03-02 to D03 (v2.1), per REC-A04-030. Radii stay 4 px and pills stay prohibited (B04 §5.2.2). | Hary Irfantri |
 | `v2.0.1` | `2026-11-28` | Errata | Registered `AST-D03-01` (`Component-Kit.css`) and `AST-D03-02` (`Component-Gallery.html`) in the `Governs` header and Section 7 per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v2.0.0` | `2026-11-25` | Major | Resolved `C02` status conflict by restricting controlled lifecycle badges in `5.5.1` strictly to `C02 §5.4.1` values, prohibiting `Pending`, and separating domain record flags (`incomplete`, `exempt`, `locked`) into distinct non-color badges or provenance callouts; replaced `pending` in `5.5.2`; aligned `5.3.3` with `D02 (v2.0.0)` `320 px` reflow; and updated `D03-C5` per `REC-A04-005` (`F-05`). | Hary Irfantri |
