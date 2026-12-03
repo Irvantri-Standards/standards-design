@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B04` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-25` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-03-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -65,7 +65,7 @@ For terms shared across the library, refer to `C02` and `C04`. For the purposes 
 
 **5.1.3** Multi-column layout grids in web interfaces (`D02`) and formal publications (`E01`, `PUB-`) SHALL maintain consistent gutters across sibling columns within each container.
 
-**5.1.4** Interactive targets (`D03`, `D04`) SHALL provide a `44 px × 44 px` hit area or meet Web Content Accessibility Guidelines (`WCAG`) 2.2 Level AA target-size criteria (`B02 §5.5.1`).
+**5.1.4** Interactive targets (`D03`, `D04`) SHALL maintain a `44 px × 44 px` touch-target floor on Compact viewports (`320 px`–`767 px`). On desktop viewports (`768 px+`), operational workspaces MAY apply the 3-tier Desktop Compact Density height scale (`30 px` compact controls/dropdowns, `36 px` inputs/search/segmented controls, `44 px` hero CTAs and panel headers), all exceeding the `WCAG` 2.2 Level AA `24 px` target-size minimum (`B02 §5.5.1`).
 
 **5.1.5** Adjacent interactive touch targets on Compact viewports (`D02 §5.1.1`) SHALL maintain a minimum separation of `12 px` (`C04 §5.3.2`).
 
@@ -74,7 +74,7 @@ For terms shared across the library, refer to `C02` and `C04`. For the purposes 
 
 **5.2.2** Decorative rounded pills, excessive border rounding that distorts rectangular panels, and ad-hoc corner radii outside Clause `5.2.1` SHALL NOT be used in controlled templates (`TPL-`) or standard layouts.
 
-**5.2.3** Digital cards and primary action buttons MAY apply subtle neutral elevation shadows aligned to `B02 §5.4.4` without heavy blur radii or decorative glow effects.
+**5.2.3** Digital surfaces MAY apply the three-tier neutral elevation scale aligned to `B02 §5.4.4` without decorative glow effects: **Card** (`0 1px 3px rgba(15, 23, 42, 0.04)`), **Popover** (`0 10px 28px rgba(15, 23, 42, 0.12)`), and **Dialog** (`0 16px 40px rgba(15, 23, 42, 0.16)`), with calibrated dark-surface equivalents in `AST-D01-01`.
 
 ### 5.3 Signature Graphic Devices & Accent Rules
 **5.3.1** Formal document covers (`E01`) MAY display a `24%` **Signal Red** (`#DE0029`) and `76%` **Deep Navy** (`#092B55`) split accent bar (`B02 §5.1.1`, `C04 §5.2.3`). The bar MAY run horizontally across the page or vertically along the left spine edge at `4 mm` finished width (`5.1.2`, `E03 §5.1.4`).
@@ -108,6 +108,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-03` | Minor | Added 3-tier Desktop Compact Density height scale (30/36/44 px) in Clause 5.1.4 and 3-tier neutral elevation scale (Card/Popover/Dialog) in Clause 5.2.3. | Hary Irfantri |
 | `v1.2.0` | `2026-11-25` | Minor | Expanded `5.3.1` to permit either horizontal or `4 mm` vertical left-spine orientation for the `24%` **Signal Red** / `76%` **Deep Navy** cover accent bar, added an Informative Note on vertical segment placement, and aligned `B04-C4` verification wording. | Hary Irfantri |
 | `v1.1.1` | `2026-11-25` | Errata | Tightened or split 30+ word sentences in `5.1.1`–`5.1.2`, `5.1.4`, `5.2.1`, and `5.3.2` and confirmed `D02 (v2.0.0)` and `D03 (v2.0.0)` alignment per `REC-A04-005` (`F-10`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-24` | Minor | Added `12 px` minimum touch-target separation on Compact viewports (`5.1.5`), permitted subtle neutral elevation on cards and primary buttons (`5.2.3`), prohibited decorative motifs on dense operational work surfaces (`5.3.4`), updated `B04-C2` and `B04-C4`, and aligned Section 3 normative references. | Hary Irfantri |

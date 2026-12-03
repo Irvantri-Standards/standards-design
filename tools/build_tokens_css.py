@@ -140,6 +140,28 @@ def build(master: dict, date: str) -> str:
             out.append("  }")
             out.append("}")
 
+    if isinstance(master.get("themes", {}).get("irvantri"), dict):
+        irv_toks = resolve_theme_tokens(master, "irvantri")
+        irv_lines: list[str] = []
+        for tier, label in (("semantic", "Semantic Tier (Irvantri)"), ("component", "Component Tier (Irvantri)")):
+            tier_lines = []
+            for t_tier, name, var in ordered_vars:
+                if t_tier != tier:
+                    continue
+                ival = resolve(irv_toks, irv_toks[name]["$value"])
+                if ival != light_values[var]:
+                    tier_lines.append(f"  {var}: {ival};")
+            if tier_lines:
+                irv_lines.append(f"  /* {label} */")
+                irv_lines.extend(tier_lines)
+        if irv_lines:
+            out.append("")
+            out.append("/* Approved Irvantri Brand Theme (D01 §5.2.3, B02 §5.8) */")
+            out.append('[data-theme="irvantri"] {')
+            out.append("  color-scheme: light;")
+            out.extend(irv_lines)
+            out.append("}")
+
     reduced: list[str] = []
     for tier, name, var in ordered_vars:
         rm = toks[name].get("$extensions", {}).get("reducedMotion")

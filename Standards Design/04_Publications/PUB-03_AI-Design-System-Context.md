@@ -320,9 +320,9 @@ components:
 | **Effective Date** | `2026-11-30` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)`, `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
+| **Source Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-30` from **Standards Design** (`Library-Index.md (v2.0.13)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-11-30` from **Standards Design** (`Library-Index.md (v2.1.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -428,7 +428,7 @@ Depth is communicated primarily through surface tone contrast (`{colors.surface}
 
 * **Card Elevation (`--is-shadow-card`):** `0 2px 8px rgba(15, 23, 42, 0.06)`
 * **Action Elevation (`--is-shadow-action`):** `0 2px 6px rgba(15, 23, 42, 0.12)`
-* **Focus Indicator (`D04 §5.2.4`):** `outline: 3px solid #074C96; outline-offset: 3px;`
+* **Focus Indicator (`D04 §5.2.4`):** `outline: 2px solid #074C96; outline-offset: 3px;`
 * **Motion (`B05 §5.4`, `D01 §5.2.4`):** Use only the Motion Tokens: `--is-motion-duration-state-change` (`150ms`: hover, press, toggle), `--is-motion-duration-surface-enter` (`250ms`: dialogs, menus, notices appearing), and `--is-motion-duration-surface-exit` (`150ms`), with `--is-motion-easing-standard`, `--is-motion-easing-enter`, and `--is-motion-easing-exit`. Durations drop to `0ms` under `prefers-reduced-motion: reduce`. Name each animated property and never use `transition: all`. Never add flashing or decorative motion.
 
 ---
@@ -584,23 +584,23 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.0.13)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.2)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.1)`) | `Approved` |
-| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.2.0)`, `A04 (v1.2.1)` | `Approved` |
-| **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.1.0)`, `B03 (v2.0.0)`, `B04 (v1.2.0)`, `B05 (v1.2.0)` | `Approved` |
+| **Master Registers & Assets** | `Library-Index.md (v2.1.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | `Approved` |
+| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
+| **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C04 (v1.0.2)` | `Approved` |
-| **Series D — Digital Systems** | `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, `D04 (v1.3.0)` | `Approved` |
+| **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.0)`, `E02 (v1.1.1)`, `E04 (v2.4.0)`, `E05 (v2.2.1)` | `Approved` |
 
 **Table 6.** Revision History — `PUB-03`
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v1.5.0` | `2026-11-30` | Minor | Added the Normative Document Metadata section (Table 4 per-class status sets per `C02 §5.4.1`, and version, revision type, date, cover, revision history, banner, waiver, and export rules citing `A01 §5.5`, `E01 §5.1.3`, `E02`, and `C04 §5.1.1`); added Paired Ink Tokens (`D01 §5.2.5`) to Colors and YAML `on-*` colors with badge text bound to them; replaced the Motion note with the `D01 §5.2.4` Motion Tokens; added input states, custom listbox, Interactive Badges, dialogs and Command Palette (`D03 v2.1.0`), and app shell feedback (`D02 §5.4`) to Components and YAML; renumbered the manifest and revision tables to Tables 5 and 6; and synchronized source standards, Precedence Notice, and Table 5 manifest to `D01 (v1.2.0)`, `D02 (v2.1.0)`, `D03 (v2.1.0)`, and `Library-Index.md (v2.0.13)` (`REC-A04-030`). | Hary Irfantri |
+| `v1.5.0` | `2026-11-30` | Minor | Added the Normative Document Metadata section (Table 4 per-class status sets per `C02 §5.4.1`, and version, revision type, date, cover, revision history, banner, waiver, and export rules citing `A01 §5.5`, `E01 §5.1.3`, `E02`, and `C04 §5.1.1`); added Paired Ink Tokens (`D01 §5.2.5`) to Colors and YAML `on-*` colors with badge text bound to them; replaced the Motion note with the `D01 §5.2.4` Motion Tokens; added input states, custom listbox, Interactive Badges, dialogs and Command Palette (`D03 v2.1.0`), and app shell feedback (`D02 §5.4`) to Components and YAML; renumbered the manifest and revision tables to Tables 5 and 6; and synchronized source standards, Precedence Notice, and Table 5 manifest to `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, and `Library-Index.md (v2.1.0)` (`REC-A04-030`). | Hary Irfantri |
 | `v1.4.4` | `2026-11-29` | Errata | Updated Formal Document Bodies authoring note to `Standards Pageworks` (`E01 §5.5.12`) and synchronized source standards, Precedence Notice, and Table 4 manifest to `E01 (v2.7.0)`, `E04 (v2.4.0)`, `E05 (v2.2.1)`, and `Library-Index.md (v2.0.11)`, removing deprecated `TPL-E04-02` (`REC-A04-027`). | Hary Irfantri |
-| `v1.4.3` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `A03 (v1.2.0)`, `C02 (v1.3.0)`, and `Library-Index.md (v2.0.10)` (`REC-A03-001`). | Hary Irfantri |
+| `v1.4.3` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `A03 (v1.3.0)`, `C02 (v1.3.0)`, and `Library-Index.md (v2.0.10)` (`REC-A03-001`). | Hary Irfantri |
 | `v1.4.2` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `E04 (v2.3.2)`, `TPL-E04-02` (`E04 (v2.3)`, Approved), and `Library-Index.md (v2.0.9)`. | Hary Irfantri |
 | `v1.4.1` | `2026-11-29` | Errata | Synchronized source standards, Precedence Notice, and Table 4 manifest to `E05 (v2.2.0)` (`GOV-01` Export Block codification) and `Library-Index.md (v2.0.8)` (`REC-A04-024`). | Hary Irfantri |
-| `v1.4.0` | `2026-11-28` | Minor | Synchronized source standards, Precedence Notice, and Table 4 manifest to `B02 (v2.1.0)` (approved digital dark-surface palette `§5.7`), `D01 (v1.1.0)` (`[data-theme="dark"]` & `prefers-color-scheme: dark`, `space.9`), `D04 (v1.3.0)` (`#66B2FF` dark-surface focus ring), `AST-D01-01`–`02` (`D01 (v1.1)`), and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
+| `v1.4.0` | `2026-11-28` | Minor | Synchronized source standards, Precedence Notice, and Table 4 manifest to `B02 (v2.2.0)` (approved digital dark-surface palette `§5.7`), `D01 (v1.1.0)` (`[data-theme="dark"]` & `prefers-color-scheme: dark`, `space.9`), `D04 (v2.0.0)` (`#66B2FF` dark-surface focus ring), `AST-D01-01`–`02` (`D01 (v1.1)`), and `Library-Index.md (v2.0.5)`. | Hary Irfantri |
 | `v1.3.2` | `2026-11-28` | Errata | Synchronized the source standards, Precedence Notice, and Table 4 build manifest to `E01 (v2.6.2)`, `E05 (v2.1.0)`, and `Library-Index.md (v2.0.4)` (`REC-A04-020`). | Hary Irfantri |
 | `v1.3.1` | `2026-11-28` | Errata | Synchronized the Precedence Notice and Table 4 build manifest to `Library-Index.md (v2.0.3)`. | Hary Irfantri |
 | `v1.3.0` | `2026-11-28` | Minor | Unified Standards Design baseline (`REC-A04-016`): renamed library references to `Standards Design`, removed `border-strong` from YAML frontmatter, Table 1, and Appendix B CSS in favor of **Text Muted** (`{colors.on-surface-muted}` / `#5F6C7E`) per `B02 (v2.0.0)` and `E05 (v2.0.0)`, and synced Table 4 to `Library-Index.md (v2.0.0)` and `AST-D01-02`/`AST-D03-01`–`02`. | Hary Irfantri |
