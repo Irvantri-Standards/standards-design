@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D01` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-30` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -77,7 +77,7 @@ For terms shared across the library, refer to `C02`, `B02`, `B03`, and `B04`. Fo
 
 **5.2.2** Typography and spacing token values SHALL conform to `B03` and `B04`. Numeric unit formatting in token schemas and documentation SHALL follow `C04 §5.3.1`–`§5.3.4` (`16px` or `16 px` per syntax context).
 
-**5.2.3** Digital interfaces (`D01`–`D04`) SHALL use the approved light surface theme (`#FFFFFF` / `#F8FAFC`) as the default `:root` theme. Digital interfaces MAY enable the approved dark theme (`B02 §5.7`), emitted from `AST-D01-01` `themes.dark` via `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` (suppressed when `[data-theme="light"]` is explicitly set). Unapproved themes or ad-hoc dark-surface overrides SHALL NOT be introduced without `B02 §5.5.1` and `§5.7` contrast verification.
+**5.2.3** Digital interfaces (`D01`–`D04`) SHALL use the approved light surface theme (`#FFFFFF` / `#F8FAFC`) as the default `:root` theme. Digital interfaces MAY enable the approved dark theme (`B02 §5.7`, emitted from `AST-D01-01` `themes.dark` via `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)`, suppressed when `[data-theme="light"]` is explicitly set) and the approved optional **Irvantri** brand theme (`B02 §5.8`, emitted from `AST-D01-01` `themes.irvantri` via `[data-theme="irvantri"]`). Unapproved themes or ad-hoc overrides SHALL NOT be introduced without `B02 §5.5.1` contrast verification.
 
 **5.2.4** Motion Tokens SHALL store durations in milliseconds no longer than `300 ms` (`B05 §5.4.1`). `AST-D01-01` SHALL define three duration roles (`state-change` `150 ms`, `surface-enter` `250 ms`, `surface-exit` `150 ms`) and matching easing curves (`standard`, `enter`, `exit`). Generated `CSS` SHALL set every duration token to `0ms` inside `@media (prefers-reduced-motion: reduce)` (`B05 §5.4.2`). Components SHALL name each animated property and SHALL NOT use `transition: all`.
 
@@ -106,13 +106,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.2)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark`, `space.9`, Motion Tokens and Paired Ink Tokens per `5.2.4`–`5.2.5`) generating `CSS` custom properties |
-| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.2)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
+| `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.3)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark`, `space.9`, Motion Tokens and Paired Ink Tokens per `5.2.4`–`5.2.5`) generating `CSS` custom properties |
+| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.3)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-03` | Minor | Extended Clause 5.2.3 for approved optional [data-theme="irvantri"] theme and synced AST-D01-01/02 with 3-tier elevation, mandatory 2 px focus ring, compact heights, and B03 v3.0 UI scale. | Hary Irfantri |
 | `v1.2.0` | `2026-11-30` | Minor | Added Motion Tokens (5.2.4: 150/250/150 ms durations within the B05 §5.4.1 300 ms cap, easing curves, 0ms under prefers-reduced-motion, no transition: all) and Paired Ink Tokens (5.2.5: on-brand-primary, on-status-danger, and on-status-*-bg in light and dark, 4.5:1 verified); defined both terms, added B05 to Section 3, extended D01-C2, and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.2), per REC-A04-030. No existing SHALL or HEX value changed. | Hary Irfantri |
 | `v1.1.0` | `2026-11-28` | Minor | Extended Clauses 5.2.1 and 5.2.3 and Check D01-C2 for the approved dark theme (B02 §5.7) emitted via [data-theme="dark"] and prefers-color-scheme: dark from AST-D01-01 themes.dark while retaining light as the default :root theme; added space.9 (36px) and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.1) in Section 7. | Hary Irfantri |
 | `v1.0.4` | `2026-11-28` | Errata | Registered `AST-D01-02` (generated `CSS` custom properties) in the `Governs` header and Section 7, renamed the library reference in Section 3 to `Standards Design`, and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
