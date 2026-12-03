@@ -7,7 +7,7 @@
  *   1. Offline load from disk (file://): zero network requests, zero page/console errors.
  *   2. Responsive reflow at 320 px (Compact, D02 §5.1.1), 768 px (Medium), and 1280 px (Expanded):
  *      zero horizontal overflow, and `.is-table--reflow` switches to stacked cards below 768 px (D03 §5.3.3).
- *   3. Keyboard focus & visible 3 px Brand Blue focus indicator (D04 §5.2.3–5.2.4).
+ *   3. Keyboard focus & visible 2 px Brand Blue focus indicator (D04 §5.2.3–5.2.4).
  *   4. Confirmation <dialog id="confirm"> opens via #open-dialog and closes via #cancel.
  *   4a–4f. D03 v2.1 / D02 v2.1 / D01 v1.2 additions: custom listbox keyboard pattern (D03 §5.2.5),
  *      input states and interactive badge targets (D03 §5.2.6, §5.3.5), modal focus return (D03 §5.6.1),
@@ -84,7 +84,7 @@ try {
     };
   });
   assert.equal(tokenCheck.brandPrimary.toUpperCase(), "#074C96", "AST-D01-02 tokens must load");
-  assert.equal(tokenCheck.focusWidth, "3px", "Focus ring width must be 3px (D04 §5.2.3)");
+  assert.equal(tokenCheck.focusWidth, "2px", "Focus ring width must be 2px (D04 §5.2.3)");
   console.log("PASS 1/5: Tokens and component kit stylesheets loaded cleanly");
 
   // 2. Reflow check across 320 px (Compact), 768 px (Medium), and 1280 px (Expanded)
@@ -116,7 +116,7 @@ try {
   }
   console.log("PASS 2/5: Responsive reflow verified at 320 px, 768 px, and 1280 px (0 overflow)");
 
-  // 3. Keyboard focus & visible 3 px Brand Blue focus outline (D04 §5.2.3–5.2.4)
+  // 3. Keyboard focus & visible 2 px Brand Blue focus outline (D04 §5.2.3–5.2.4)
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.keyboard.press("Tab"); // Skip link
   await page.keyboard.press("Tab"); // Theme toggle button
@@ -134,7 +134,7 @@ try {
   });
   assert.equal(focusInfo.tag, "BUTTON", `Expected focus on button, got ${focusInfo.tag}`);
   assert.equal(focusInfo.outlineStyle, "solid", "Focus outline must be solid");
-  assert.equal(focusInfo.outlineWidth, "3px", "Focus outline must be 3px (D04 §5.2.3)");
+  assert.equal(focusInfo.outlineWidth, "2px", "Focus outline must be 2px (D04 §5.2.3)");
   assert.equal(focusInfo.outlineColor, "rgb(7, 76, 150)", "Light focus outline must be Brand Blue #074C96 (D04 §5.2.4)");
   console.log(`PASS 3/6: Light keyboard focus indicator verified (${focusInfo.outlineWidth} ${focusInfo.outlineStyle} ${focusInfo.outlineColor})`);
 
