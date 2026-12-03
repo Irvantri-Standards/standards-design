@@ -22,14 +22,14 @@ This Governance Record (`REC-`) grants formal Approver authorization under `A03 
 | **Status** | `Active` (`C02 §5.3.2`, effective `2026-11-29`) |
 | **Operating Entity** | `Irvantri Standards Pte. Ltd.` (`A member of Irvantri Group`) |
 | **Audience & Distribution** | Internal authoring software product only (not an external commercial offering) |
-| **Product Repository Path** | `haryirfantri/irvantri` (`apps/Standards-Pageworks/`) |
+| **Product Repository Path** | `haryirfantri/standards-pageworks` *(migrated from `haryirfantri/irvantri`, `apps/Standards-Pageworks/`)* |
 | **Normative Source of Truth** | `haryirfantri/irvantri-standards` (`Standards Design`) |
 
 ## 2. Qualification Criterion (`A03 §5.1.4`)
 
 Under `A03 §5.1.4`, a `Tier 3` Endorsed Sub-Brand is permitted when an offering requires separation as a **standalone software product**.
 
-* **Technical & lifecycle separation:** Interactive `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`) have grown into rich browser software applications (`3.55 MB`–`7.4 MB` per single file). Separating interactive authoring software from the normative standards library keeps `Standards Design` focused on standards, tokens, marks, and governance records while giving the authoring suite an independent build, dependency, and release lifecycle inside the private Group product repository (`haryirfantri/irvantri`).
+* **Technical & lifecycle separation:** Interactive `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`) have grown into rich browser software applications (`3.55 MB`–`7.4 MB` per single file). Separating interactive authoring software from the normative standards library keeps `Standards Design` focused on standards, tokens, marks, and governance records while giving the authoring suite an independent build, dependency, and release lifecycle inside its dedicated private product repository (`haryirfantri/standards-pageworks`).
 * **Unified internal tooling:** `Standards Pageworks` consolidates Formal Document (`E01`, `E05`), Formal Cover (`E01`), and `16:9` Presentation (`E04 §5.2`) authoring into one local-first User Interface (`UI`) backed by `Standards Design` tokens and marks.
 
 ## 3. Mandatory Brand & Attribution Conditions (`A03 §5.1.5`)

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E04` |
-| **Version** | `v2.4.0` |
+| **Version** | `v2.4.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-29` |
+| **Effective Date** | `2026-12-03` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -129,7 +129,7 @@ A member of Irvantri Group
 
 **5.4.5** Where users edit slides or workbooks in an office tool, a slide deck master or workbook template MAY also exist as a native or Cloud-Native Office File (`A02 §5.4.6`). It SHALL hold its own `TPL-E04` code. A slide file SHALL apply the `5.2.1` geometry and the `5.2.6` type scale. A workbook template SHALL meet Section `5.5`.
 
-**5.4.6** **Standards Pageworks** (`REC-A03-001`, `haryirfantri/irvantri`, `apps/Standards-Pageworks/`) is the authoritative interactive authoring environment for `16:9` presentation slide decks governed by Section `5.2`. **Standards Pageworks** SHALL meet Clauses `5.2.1`–`5.2.6`, `5.4.4`, and `E01 §5.5.12`, operate offline without external runtime requests, and preserve backwards-compatible Filled Copy import from retired `TPL-E04-02` files.
+**5.4.6** **Standards Pageworks** (`REC-A03-001`, `haryirfantri/standards-pageworks`) is the authoritative interactive authoring environment for `16:9` presentation slide decks governed by Section `5.2`. **Standards Pageworks** SHALL meet Clauses `5.2.1`–`5.2.6`, `5.4.4`, and `E01 §5.5.12`, operate offline without external runtime requests, and preserve backwards-compatible Filled Copy import from retired `TPL-E04-02` files.
 
 ### 5.5 Operational Spreadsheets & Workbooks
 **5.5.1** Manually authored operational workbooks SHALL include a leading `Overview` tab recording title, version (`vMAJOR.MINOR.ERRATA`), `C02` status, Owner, and last updated date (`YYYY-MM-DD`) (`A01 §5.5.1`, `C04 §5.1.1`). The `Overview` tab SHALL display `Irvantri Standards Pte. Ltd.` and `A member of Irvantri Group` (`A03 §5.2.3`, `§5.3.3`).
@@ -166,6 +166,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.4.1` | `2026-12-03` | Errata | Updated Standards Pageworks repository location to haryirfantri/standards-pageworks in §5.4.6. | Hary Irfantri |
 | `v2.4.0` | `2026-11-29` | Minor | Designated Standards Pageworks (REC-A03-001) as authoritative 16:9 presentation authoring environment (5.4.6), extended E04-C4, removed TPL-E04-02 from Governs, and deprecated TPL-E04-02 to 99_Archive/ per REC-A04-027. | Hary Irfantri |
 | `v2.3.2` | `2026-11-29` | Errata | Promoted TPL-E04-02 (03_Templates/TPL-E04-02_Presentation-Master.html) from Planned to Approved and re-pinned to E04 (v2.3) in Section 7 per A01 §5.5.7. | Hary Irfantri |
 | `v2.3.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |

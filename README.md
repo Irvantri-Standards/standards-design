@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.1.0` · **Last updated:** 2026-12-03
+> **Status:** Approved · **Register:** `v2.1.1` · **Last updated:** 2026-12-03
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -27,7 +27,7 @@ Select the entry point that matches the task:
 | Task | Primary entry points |
 | :--- | :--- |
 | **Browse the full controlled catalog** | [Library Index (`Library-Index.md`)](Standards%20Design/Library-Index.md) — active versions, statuses, owners, review dates, and artifact pins |
-| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/haryirfantri/irvantri/tree/main/apps/Standards-Pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](Standards%20Design/04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](Standards%20Design/03_Templates/) |
+| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/haryirfantri/standards-pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](Standards%20Design/04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](Standards%20Design/03_Templates/) |
 | **Build a web interface or product** | [Brand & Design System Guide (`PUB-01`)](Standards%20Design/04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · [Tokens `JSON`](Standards%20Design/02_Assets/AST-D01-01_Design-Tokens.json) & [`CSS`](Standards%20Design/02_Assets/AST-D01-02_Design-Tokens.css) · [Component Kit](Standards%20Design/02_Assets/AST-D03-01_Component-Kit.css) & [Gallery](Standards%20Design/02_Assets/AST-D03-02_Component-Gallery.html) |
 | **Configure an AI coding assistant** | [AI Design System Context (`PUB-03` / `DESIGN.md`)](Standards%20Design/04_Publications/PUB-03_AI-Design-System-Context.md) |
 | **Read the institutional overview** | [Company Overview (`PUB-02`)](Standards%20Design/04_Publications/PUB-02_Company-Overview.md) |
@@ -46,7 +46,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | Master assets | 27 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 2 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 4 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-04`) |
-| Governance records | 31 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`031`) |
+| Governance records | 32 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`033`) |
 <!-- END:README-COUNTS -->
 
 ---
