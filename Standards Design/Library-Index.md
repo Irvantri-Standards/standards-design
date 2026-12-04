@@ -114,6 +114,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 ### Series G — Processes & Delivery
 | Code | Standard | File | Version | Status | Owner | Next Review | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `G01` | Change Workflow & Roles | `01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md` | `v1.0.0` | `Approved` | Hary Irfantri | `2027-06-05` | Core tier for every repository where AI agents open pull requests: Repository Owner merge authority, Capability Codes and platform table, `R0`–`R2` Risk Classes, issue → branch → squash-merged pull request workflow, Decision Records (`REC-` in the Authoring Repository), `AGENTS.md` ≤ 150 lines with Project Profile and Conformance block; Conformance Date `2027-03-05`; governs `TPL-G01-01`–`TPL-G01-07` |
 
 ### Series H — Quality, Security & Information Integrity
 | Code | Standard | File | Version | Status | Owner | Next Review | Notes |

@@ -1,0 +1,281 @@
+# G01 — Change Workflow & Roles
+
+| Field | Value |
+| :--- | :--- |
+| **Code** | `G01` |
+| **Version** | `v1.0.0` |
+| **Status** | `Approved` |
+| **Effective Date** | `2026-12-05` |
+| **Next Review** | `2027-06-05` |
+| **Owner** | Hary Irfantri |
+| **Approver** | Hary Irfantri |
+| **Supersedes** | `None` |
+| **Governs** | `TPL-G01-01`, `TPL-G01-02`, `TPL-G01-03`, `TPL-G01-04`, `TPL-G01-05`, `TPL-G01-06`, `TPL-G01-07` |
+
+## 1. Purpose
+
+This standard establishes the change workflow and the roles for repositories in which artificial intelligence (`AI`) agents author changes. It sets who decides and who merges, how a task is routed to a platform by capability, how risk sets the depth of review, how a change moves from issue to merged pull request, how decisions are recorded, and which shared files carry the rules. It rests on nine principles:
+
+1. **GitHub holds all shared state.** Issues are the backlog, pull requests are work in flight, check results are the evidence, and `main` is the truth. Chat transcripts are disposable: anything worth keeping goes into one of those places or into a Decision Record.
+2. **Mechanisms over prose.** A rule that matters is enforced by a ruleset, a check, code ownership, or the deploy platform. A rule that exists only in prose is advice and is labeled as advice.
+3. **Every rule carries its reason and its enforcement.** A rule without a reason cannot be judged when circumstances change; a rule without an enforcement depends on someone remembering it.
+4. **Route by capability, not by brand.** A task states the capabilities it needs, and any platform that has them can take it.
+5. **Humans own decisions; automation reports.** Priority, merging, rollback, settings changes, and accepting decisions are human calls. Agents propose. Automation runs checks, deploys, and opens issues or pull requests, but never merges or rolls back.
+6. **Pin everything that decides a build or an agent's behavior** (`H02`). Upgrades are ordinary pull requests.
+7. **Use the fewest platforms that work.** Every extra platform adds instruction files, credentials, and failure modes.
+8. **Keep agent context small.** Shared documents describe rules and invariants, not inventories; agents load little up front and fetch detail when they need it.
+9. **Record decisions; never rewrite them.** A changed decision gets a new Decision Record that amends or supersedes the old one.
+
+Section 5 turns the principles that can be checked into clauses. The rest remain informative.
+
+## 2. Scope & Applicability
+
+### 2.1 In Scope
+This standard applies to every repository under the `haryirfantri` GitHub account or any Irvantri organization in which an AI agent creates branches, commits, or pull requests. It is a core-tier standard: it applies to every such repository, including the Authoring Repository (`A01 §5.9.1`). Clauses that open with "Where the repository deploys to production, …" apply only to repositories in the Deployed-App Profile (`C02`).
+
+### 2.2 Out of Scope
+This standard does not govern:
+* Tool versions, platform choices and repository-specific thresholds, which are recorded in each repository's profile.
+* Deployment, live smoke testing, regression handling, and rollback (governed by `G02`).
+* Rulesets, repository settings, and the content of Required Checks run in continuous integration (`CI`) (governed by `H01`).
+* Agent identity models, credentials, secrets, untrusted input, pinning, and changes to repository settings (governed by `H02`).
+* The lifecycle of controlled items in Standards Design, including their release and publication (governed by `A01`).
+* Step-by-step adoption checklists, tool click-paths, and reference implementations (`A01 §2.2`).
+
+**2.3 Conformance Date.** Repositories in scope SHALL conform to this standard from `2027-03-05`. Before that date, nonconformity with this standard is not a finding under `A04`.
+
+## 3. Normative References
+
+The following documents are referenced in this standard. For undated references, the latest approved edition applies.
+* `A01` — Document Control & Lifecycle.
+* `A04` — Compliance, Reviews & Exceptions.
+* `C02` — Terminology & Controlled Vocabulary.
+* `G02` — Release, Deploy & Rollback.
+* `H01` — Verification Gates & CI.
+* `H02` — Agent Access & Supply-Chain Security.
+
+## 4. Terms & Definitions
+
+For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For the *single-identity model* and *separate-identity model*, refer to `H02`. For the purposes of this standard, the following definitions apply:
+* **Capability Code:** One of the five fixed identifiers in `5.2.1` naming a capability that a task requires and a platform provides.
+* **Decision Record:** An Architecture Decision Record (`ADR`): one file recording one decision about the repository, with its status, date, decision, rationale, and consequence, in the form of `TPL-G01-04`.
+* **Handoff Note:** A comment in the form of `TPL-G01-05`, left on a pull request or issue when work stops unfinished, stating what exists, what was verified, what remains and why, the single next step, and known traps.
+* **Project Profile:** The section of a repository's `AGENTS.md` that records that repository's project-specific choices and its Conformance block (`5.8.4`, `5.8.5`).
+* **Shim:** A platform-specific instruction file whose only content is an import of `AGENTS.md`, plus at most one line telling the agent to read it.
+
+## 5. Requirements
+
+### 5.1 Roles & Authority
+**5.1.1** Each repository SHALL identify its Repository Owner as the code owner named for the R2 paths in `.github/CODEOWNERS` (`5.3.5`).
+
+**5.1.2** Pull requests into `main` SHALL be merged only by the Repository Owner, except as permitted by `5.1.3`. An Author SHALL NOT approve or merge its own pull request, and Automation SHALL NOT merge any pull request.
+
+> **Informative Note:** A pull request that the Repository Owner adds to a merge queue counts as merged by the Repository Owner. Rollback authority is set in `G02`; ruleset bypass in `H01`; the ban on agents changing settings or rulesets in `H02`.
+
+**5.1.3** An agent SHALL NOT merge a pull request unless the Project Profile records `Agents may merge: R0 only`, the `main` ruleset required by `H01` is active, and the pull request carries the `risk:R0` label. Agents SHALL NOT merge `R1` or `R2` pull requests.
+
+**5.1.4** Every `R1` and `R2` pull request SHALL be reviewed by a Change Reviewer that authored no commit on it. Under the separate-identity model, an approving review from such an identity satisfies this clause; under the single-identity model, the Repository Owner's merge after reading the diff, Risk Class, and any Handoff Note satisfies it.
+
+**5.1.5** Under the single-identity model, the body of every pull request that an agent opens SHALL name the agent's platform. Each commit an agent makes SHOULD end with a `Co-Authored-By:` trailer naming the platform, where the platform supports it.
+
+> **Informative Note:** Under the single-identity model all agents act through one account, so attribution in the pull request is the only record of which platform wrote a change.
+
+### 5.2 Capability Routing
+**5.2.1** Issues and Project Profiles SHALL express capabilities only with the following Capability Codes:
+
+| Code | Capability |
+| :--- | :--- |
+| `PATCH` | Edits existing files by line-level difference, not by rewriting the whole file |
+| `EXEC` | Runs the repository toolchain locally: install, typecheck, test, build |
+| `GH` | Creates branches, commits, and pull requests; reads issues, pull requests, and check results |
+| `PREVIEW` | Shows a live rendered preview while editing |
+| `WEB` | Reads live web pages, including the deployed site |
+
+**5.2.2** Every issue SHALL state the Capability Codes its task requires, including at least those listed for its task type below. An issue to edit an existing source file SHOULD also state `EXEC`.
+
+| Task Type | Minimum Capability Codes |
+| :--- | :--- |
+| Add, upgrade, or remove a dependency | `EXEC` + `GH` |
+| Edit an existing source file | `PATCH` + `GH` |
+| Create new files or edit documentation | `GH` |
+| Change spanning several repositories | `EXEC` + `GH` in each repository (`5.9.3`) |
+| User interface prototyping | `PREVIEW`; the pull request is opened by a platform with `PATCH` + `GH` |
+| `CI`, ruleset, or deploy diagnosis | `GH`, plus read access to deploy logs where the diagnosis needs them |
+| Audit or triage | `GH`, plus `WEB` where the deployed site is examined |
+| Review | `GH` |
+
+> **Informative Note:** Only the pinned package manager can regenerate a lockfile, and the frozen install in `H01` rejects a mismatched one. For edits, the risk is retyping a file, not its size: a whole-file rewrite can silently drop code anywhere in it. Audits produce issues, never code.
+
+**5.2.3** An Author SHALL work on an issue only on a platform whose platform-table row (`5.2.5`) lists every Capability Code the issue states. Where no listed platform holds them all, the issue SHALL be split into issues that each can be met.
+
+**5.2.4** A platform without `PATCH` SHALL NOT change an existing file unless the pull request lists every removed line or block and the Change Reviewer confirms in the pull request that each removal is intended.
+
+**5.2.5** The Project Profile SHALL contain a platform table giving, for each platform used, its entry file, its Capability Codes, the reason it is used, and the date it was last verified (`YYYY-MM-DD`). Every row SHALL state a reason, and every platform named in a pull request body SHALL appear in the table.
+
+> **Informative Note:** Usage-limit fallback is a valid reason, so several platforms with the same capabilities can be justified. A platform nobody can give a reason for is removed.
+
+### 5.3 Risk Classes
+**5.3.1** Every issue SHALL carry exactly one Risk Class label (`risk:R0`, `risk:R1`, or `risk:R2`). Every pull request SHALL state its Risk Class in its body, and that class SHALL NOT be lower than the label of the issue it implements. A pull request opened by Automation SHALL carry a Risk Class label.
+
+**5.3.2** A change that touches any `R2` category in `C02` or any path listed under the Project Profile's R2 paths SHALL be classed `R2`.
+
+**5.3.3** An `R2` pull request SHALL be reviewed by the Repository Owner before merging, and SHALL include a Decision Record where `5.7.1` applies.
+
+**5.3.4** Where the repository deploys to production, an `R2` pull request that changes a file deployed to production or used to build it SHALL record in its body the result of a manual check of its preview deployment (`G02`).
+
+**5.3.5** The repository SHALL contain `.github/CODEOWNERS`, based on `TPL-G01-06`, listing every R2 path recorded in the Project Profile with the Repository Owner as code owner.
+
+> **Informative Note:** Under the separate-identity model the `H01` ruleset requires code-owner review, so `R2` review is enforced whatever the issue says. Under the single-identity model `CODEOWNERS` can only flag a pull request; the Repository Owner's review before merging is the control, and the profile says so.
+
+### 5.4 Intake
+**5.4.1** The repository SHALL contain an issue template under `.github/ISSUE_TEMPLATE/` based on `TPL-G01-02`. Every change other than one opened by Automation SHALL start as a GitHub issue created from it, with each field completed and `none` written where a field does not apply.
+
+**5.4.2** An issue SHALL NOT combine a defect fix with restyling or refactoring.
+
+**5.4.3** The findings of an audit or triage task SHALL be recorded as GitHub issues, one per concern.
+
+**5.4.4** A decision by the Repository Owner that settles or changes how the repository works SHALL be recorded as a Decision Record (`5.7`) and referenced in a comment on the related issue. That issue SHALL close only when the pull request adding the Decision Record merges.
+
+**5.4.5** The Repository Owner SHOULD order the backlog with labels, milestones, or a project board, and SHOULD group a program of work under one label.
+
+### 5.5 Execution
+**5.5.1** Before editing, an Author SHOULD read `AGENTS.md`, the issue, any existing pull request and Handoff Note, and the Decision Records the issue links. It SHOULD read current state from GitHub rather than from memory or a status file, and SHOULD inspect the exact target files rather than assume that a symbol, key, or token exists.
+
+**5.5.2** Every change other than one made by Automation SHALL be made on a branch created from `main` and named `<type>/<issue-number>-<slug>`.
+
+> **Example:** `fix/142-print-margins`.
+
+**5.5.3** A pull request SHALL change only files within the scope stated in its issue. Where the scope has to grow, the Author SHALL record the new scope in a comment on the issue before pushing the out-of-scope change.
+
+**5.5.4** An Author with `EXEC` SHALL run the repository's check command before pushing and record the command and its result in the pull request body. An Author without `EXEC` SHALL state in the pull request body that the check was not run locally.
+
+**5.5.5** The repository SHALL contain `.github/pull_request_template.md` based on `TPL-G01-03`. Every pull request other than one opened by Automation SHALL use it, completing its Scope, Verification, Risk, and Status sections.
+
+**5.5.6** A pull request body SHALL use a closing keyword (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`) before an issue reference only for issues that the pull request completes, and SHALL reference every other related issue as `Refs #<n>`.
+
+> **Informative Note:** GitHub acts on closing keywords anywhere in the body, so an issue mentioned in an ordinary sentence such as "this does not fix #50" closes on merge.
+
+**5.5.7** An Author that stops before the work is finished SHALL commit the work in progress to the branch and post a Handoff Note on the pull request, or on the issue where no pull request exists.
+
+**5.5.8** The Status section of every open pull request SHALL state **Done**, **Not done and why**, and **Next** as of the last session that pushed to it. Every agent session SHOULD also end with that status report.
+
+### 5.6 Review & Merge
+**5.6.1** A pull request SHALL NOT be merged until its body records evidence for each acceptance criterion of its issue and confirms that every deletion is intended.
+
+**5.6.2** A merged pull request SHALL NOT add a file matched by the repository's ignore rules, or a lockfile of a package manager other than the one pinned in the repository.
+
+**5.6.3** Pull requests SHALL be merged into `main` by squash merge.
+
+> **Informative Note:** The `H01` ruleset requires Required Checks to pass on a branch that is up to date with `main`. With several pull requests ready, they are merged one at a time, and each later one updates its branch and re-runs its checks first.
+
+### 5.7 Record
+**5.7.1** A pull request that settles or changes a decision about the repository's architecture, workflow, tooling, identity model, credentials, or project rules SHALL include the Decision Record for that decision.
+
+**5.7.2** A pull request that adds a Decision Record SHALL state in its body the search made for text that still describes the replaced decision (comments, `CODEOWNERS` headers, documentation) and the files corrected, or `none found`.
+
+**5.7.3** The Authoring Repository (`A01 §5.9.1`) MAY record decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records. Where it does, those records satisfy `5.4.4`, `5.7.1`, and `5.7.2`, and `5.8.8` and item 5 of `5.8.9` do not apply to it.
+
+### 5.8 Shared Files
+**5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines.
+
+**5.8.2** `AGENTS.md` SHALL NOT contain inventories: lists that enumerate individual source files, components, or tests.
+
+**5.8.3** Every project rule in `AGENTS.md` SHALL be a row of a table with the columns `Rule`, `Why`, and `Enforced by`, with every cell filled. A rule that no mechanism enforces SHALL state `review` in its `Enforced by` cell.
+
+**5.8.4** The Project Profile SHALL record: the stack; the package manager and its exact version; the repository's commands, including the check command; the identity model and the credentials approach, each with its Decision Record (`H02`); the agent merge setting (`never` or `R0 only`); the platform table (`5.2.5`); the R2 paths; the project rules table (`5.8.3`); and each pinned third-party tool and skill with its source, version or commit, and purpose. Where the repository deploys to production, the Project Profile SHALL also record the deploy source and configuration file, whether previews are enabled, the rollback runbook location, and the values that `G02` and `H01` require the profile to record.
+
+**5.8.5** The Project Profile SHALL contain a Conformance block, based on `TPL-G01-01`, that lists each Series `G` and `H` standard the repository conforms to with its version, each deployed-app clause marked `N/A` with its reason, and each active waiver with its `REC-A04` identifier, waived clause, and Expiry Date, or `none`.
+
+> **Informative Note:** The Conformance block is the repository's conformance record (`C02`, *Deployed-App Profile*) and its conformance statement under `A04 §5.4.8`. An audit reads it together with the repository's settings, `CI` runs, and a sample of pull requests.
+
+**5.8.6** Every platform-specific instruction file SHALL be a Shim and SHALL NOT repeat any rule. For a platform that cannot read `AGENTS.md` from the repository, the platform table SHALL record `TPL-G01-07` as its entry file.
+
+> **Example:** `CLAUDE.md` and `GEMINI.md` are Shims: each holds `@AGENTS.md` and, at most, one line telling the agent to read it.
+
+**5.8.7** Repository skills SHALL be edited only in `.agents/skills/`. Every platform skill folder SHALL hold a copy of `.agents/skills/` generated by a committed sync script and SHALL NOT be a symbolic link.
+
+> **Informative Note:** On Windows without Developer Mode, Git checks a symbolic link out as a small text file, so the platform sees no skills. For example, `.claude/skills/` is a generated copy, never a link.
+
+**5.8.8** Each Decision Record SHALL be a separate file `docs/adr/NNNN-title.md` based on `TPL-G01-04` and SHALL be listed in `docs/adr/README.md`. Its status SHALL be one of `Proposed`, `Accepted`, `Accepted, amended by NNNN`, or `Superseded by NNNN`. Once a Decision Record is `Accepted`, only its status line SHALL change; a changed decision SHALL be recorded in a new Decision Record that amends or supersedes it.
+
+**5.8.9** The doc checks run by the `verify` Required Check (`H01`) SHALL fail when any of the following holds:
+1. A repository path quoted in `AGENTS.md`, `ARCHITECTURE.md`, or a Shim does not exist.
+2. A relative link does not resolve.
+3. A `§` reference in `AGENTS.md` to one of its own sections points to a section that does not exist.
+4. `AGENTS.md` exceeds 150 lines.
+5. `docs/adr/README.md` omits a Decision Record file.
+6. A Shim does not import `AGENTS.md`, or a skill copy differs from its source in `.agents/skills/`.
+
+**5.8.10** The repository SHALL NOT keep a session-state file that records work in progress, or an append-only decision log, in place of issues, Handoff Notes, and Decision Records.
+
+> **Example:** A `HANDOFF.md` session-state file or an append-only `DECISIONS.md` fails `5.8.10`. They copy what Git already knows, go stale, and cannot supersede a decision. An optional `ROADMAP.md` narrative is not a session-state file.
+
+**5.8.11** The repository SHOULD describe module boundaries, data flow, storage keys, and invariants in `ARCHITECTURE.md` at directory level, without a per-file listing.
+
+### 5.9 Parallel Work
+**5.9.1** Two sessions SHOULD work at the same time only on issues whose stated scopes share no file.
+
+**5.9.2** Two open pull requests SHOULD NOT both edit `AGENTS.md`. Where both have to, each SHOULD edit a different section, and the later one SHOULD update its branch after the first merges.
+
+> **Informative Note:** Disjoint files do not rule out semantic conflicts. The up-to-date-branch rule in `H01` re-runs `CI` on the second pull request before it merges, which catches them.
+
+**5.9.3** In a change spanning several repositories, the upstream pull request SHALL merge before the downstream pull request, and the downstream pull request SHALL sync to the merged upstream commit.
+
+### 5.10 Sessions & Context
+**5.10.1** An agent SHOULD use one session per issue and start a fresh session for unrelated work.
+
+**5.10.2** Automatic context compaction SHOULD stay on. Where the tool allows it, the compaction window SHOULD be capped well below the model's maximum.
+
+**5.10.3** An agent SHOULD compact at natural breaks, such as after a merge, with an instruction about what to keep, and SHOULD NOT compact in the middle of an edit.
+
+**5.10.4** After a compaction, and before reporting any setting or status, an agent SHOULD re-read the files and re-check pull request states, settings, and figures from GitHub, because a summary is not evidence.
+
+**5.10.5** An agent SHOULD send heavy reading, such as broad searches and long logs, to a subagent so that only its conclusion enters the main context.
+
+> **Informative Note:** With compaction off, a session that reaches its context limit stops, possibly mid-edit. Each turn re-sends the whole context, so a smaller window uses less of a platform's usage limit. For example, in Claude Code `/autocompact <tokens>` or the `autoCompactWindow` setting caps the window.
+
+### 5.11 Measurement & Review
+**5.11.1** The Repository Owner SHOULD track monthly, from GitHub data: rollbacks and reverts; `CI` failures on `main`; `regression` issues; median time from issue to merge; and pull requests in which review found changes outside scope. A proposal to change a project rule SHOULD cite the measures that show the rule is not working.
+
+**5.11.2** The Repository Owner SHALL re-verify every platform-table row at least once every three calendar months and update its last-verified date. No row's last-verified date SHALL be more than three calendar months before the date of an audit.
+
+> **Informative Note:** Platform capabilities change between releases, which is why the platform table carries a dated verification.
+
+## 6. Conformance & Verification
+
+From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records `5.3.4` and the deployed-app part of `5.8.4` as `N/A` in its Conformance block.
+
+| Check ID | Verification Criterion | Method |
+| :--- | :--- | :--- |
+| `G01-C1` | `CODEOWNERS` identifies the Repository Owner (`5.1.1`); every sampled merge into `main` was made by the Repository Owner, or by an agent only for a `risk:R0` pull request where the profile records `R0 only` and the `H01` ruleset is active (`5.1.2`, `5.1.3`); `R1` and `R2` pull requests carry review by a non-committing Change Reviewer (`5.1.4`); and under the single-identity model every agent pull request names its platform (`5.1.5`). | PR sample, Ruleset audit |
+| `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table has entry file, codes, reason, and date for every row and covers every platform named in a pull request (`5.2.5`). | PR sample, Profile review |
+| `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
+| `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
+| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); closing keywords appear only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); and the Status section is current (`5.5.8`). | PR sample, Repository audit |
+| `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
+| `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
+| `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
+| `G01-C9` | Platform instruction files are Shims or `TPL-G01-07` entries (`5.8.6`); skill folders are generated copies, not links (`5.8.7`); Decision Records follow the file, index, status, and immutability rules (`5.8.8`); the doc checks fail on each listed condition (`5.8.9`); and no status file exists (`5.8.10`). | Repository audit, CI log review |
+| `G01-C10` | In sampled changes spanning several repositories, the upstream pull request merged before the downstream one, which synced to the merged upstream commit (`5.9.3`). | PR sample |
+| `G01-C11` | Every platform-table row has a last-verified date within three calendar months of the audit date (`5.11.2`). | Profile review |
+
+Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
+
+## 7. Linked Artifacts
+
+| Code | Artifact | File | Pinned Version | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v1.0)` | `Approved` | `AGENTS.md` skeleton with the Project Profile and Conformance block (`5.8.1`–`5.8.5`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v1.0)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v1.0)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v1.0)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v1.0)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v1.0)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v1.0)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
+
+## 8. Revision History
+
+| Version | Date | Type | Summary of Changes | Approver |
+| :--- | :--- | :--- | :--- | :--- |
+| `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `G01` (Change Workflow & Roles), the first standard of Series `G`: roles and merge authority, capability routing, risk classes, intake, execution, review and merge, decision records, shared files and the Project Profile with its Conformance block, parallel work, sessions, and measurement, ported from Parts A1–A6, A10–A12, and B1 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
+| `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the stable workflow rules of the standalone development standard into `A01` anatomy, with checks `G01-C1`–`G01-C11` and templates `TPL-G01-01`–`TPL-G01-07`. | Hary Irfantri |
