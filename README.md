@@ -53,7 +53,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 
 ## Standards architecture
 
-Normative rules are organized into coded series (`A02`). Series **A–E** are active and binding; Series **F–H** are reserved for future activation.
+Normative rules are organized into coded series (`A02`). Series **A–E**, **G** and **H** are active and binding; Series **F** is reserved for future activation.
 
 | Series | Domain | Scope | Active codes |
 | :---: | :--- | :--- | :---: |
@@ -62,7 +62,9 @@ Normative rules are organized into coded series (`A02`). Series **A–E** are ac
 | [**C**](Standards%20Design/01_Standards/C_Information-and-Verbal/) | **Information & Verbal** | Voice & plain language, terminology, technical & UX writing, data, dates & citations | `C01`–`C04` |
 | [**D**](Standards%20Design/01_Standards/D_Digital-Systems/) | **Digital Systems** | Design tokens, responsive shells, interface components, accessibility, generated exports | `D01`–`D05` |
 | [**E**](Standards%20Design/01_Standards/E_Documents-and-Print/) | **Documents & Print** | Formal layout, versioning & draft marking, print specs, correspondence, body elements | `E01`–`E05` |
-| **F–H** | **Reserved** | Future activation: systems & engineering, delivery, quality & security | *Reserved* |
+| **F** | **Systems & Engineering** | Reserved for future activation | *Reserved* |
+| **G** | **Processes & Delivery** | Development workflow, agent-assisted delivery | `G01`–`G02` |
+| **H** | **Quality, Security & Information Integrity** | Quality gates, security, information integrity | `H01`–`H02` |
 
 ---
 

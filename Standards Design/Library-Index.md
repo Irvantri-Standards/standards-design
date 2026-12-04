@@ -57,8 +57,8 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | **D** | Digital Systems & Interfaces | Active | `D01`–`D05` |
 | **E** | Formal Documents & Print | Active | `E01`–`E05` |
 | **F** | Systems & Engineering | Reserved | Activated when operational need justifies formal standards |
-| **G** | Processes & Delivery | Reserved | Activated when operational need justifies formal standards |
-| **H** | Quality, Security & Information Integrity | Reserved | Activated when operational need justifies formal standards |
+| **G** | Processes & Delivery | Active | `G01`–`G02` |
+| **H** | Quality, Security & Information Integrity | Active | `H01`–`H02` |
 
 *Letters `I` onward remain unallocated for future expansion. Retired codes are locked permanently and never reused.*
 
@@ -72,7 +72,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | Code | Standard | File | Version | Status | Owner | Next Review | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `A01` | Document Control & Lifecycle | `01_Standards/A_Governance/A01_Document-Control.md` | `v2.0.0` | `Approved` | Hary Irfantri | `2027-02-20` | Ownership, approval, versioning (`vMAJOR.MINOR.ERRATA`), normative keywords, `Governs` header rule, Section 7 errata syncs, Git canonical history + Drive Cold Archive (`5.7`), register sync rules, hybrid GitHub Authoring Repository & Google Drive Distribution Mirror (`5.9`, `v2.0.0`) |
-| `A02` | Taxonomy, Coding & File Naming | `01_Standards/A_Governance/A02_Taxonomy-and-Naming.md` | `v2.0.0` | `Approved` | Hary Irfantri | `2027-02-20` | Series `A`–`H`, `Standards Design/` root (`5.5.1`), `CODE_Title-Words.ext`, extensionless Cloud-Native Office Files (`§5.4.6`, `§5.6.3`), English Title Case, artifact prefixes, `06_Dependencies/` (including `Scripts/`), Drive-only `99_Archive/` Cold Archive with collision-free suffixes (`5.6.1`), retirement, library citations |
+| `A02` | Taxonomy, Coding & File Naming | `01_Standards/A_Governance/A02_Taxonomy-and-Naming.md` | `v3.0.0` | `Approved` | Hary Irfantri | `2027-02-20` | Series `A`–`H`, `Standards Design/` root (`5.5.1`), `CODE_Title-Words.ext`, extensionless Cloud-Native Office Files (`§5.4.6`, `§5.6.3`), English Title Case, artifact prefixes, `06_Dependencies/` (including `Scripts/`), Drive-only `99_Archive/` Cold Archive with collision-free suffixes (`5.6.1`), retirement, library citations |
 | `A03` | Entity & Brand Architecture | `01_Standards/A_Governance/A03_Entity-and-Brand-Architecture.md` | `v1.3.0` | `Approved` | Hary Irfantri | `2027-02-20` | `Irvantri Standards Pte. Ltd.`, `Irvantri Group Pte. Ltd.`, Branded House model, Endorsement Line, co-branding, legal attribution |
 | `A04` | Compliance, Reviews & Exceptions | `01_Standards/A_Governance/A04_Compliance-and-Exceptions.md` | `v1.2.1` | `Approved` | Hary Irfantri | `2027-02-20` | Consistency audits, Section 6 conformance verification, non-conformity Service Level Agreements (`SLA`s), cross-standard conflicts, time-boxed waivers, `REC-` retention, recorded and measured Pre-Release Gates (`5.1.5`–`5.1.7`) |
 
@@ -110,6 +110,14 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `E03` | Print & Production Specifications | `01_Standards/E_Documents-and-Print/E03_Print-and-Production-Specifications.md` | `v1.1.1` | `Approved` | Hary Irfantri | `2027-05-23` | A4 trim, `4 mm`/`16 mm`/`20 mm` margins measured to the outermost ink, `3 mm` bleed, `100`–`250 g/m²` stocks, `ISO` Coated v2 `CMYK`, `PDF/X-4` prepress, Owner color proofs |
 | `E04` | Correspondence & Presentations | `01_Standards/E_Documents-and-Print/E04_Correspondence-and-Presentations.md` | `v2.4.1` | `Approved` | Hary Irfantri | `2027-05-23` | A4 print and digital letterheads/memos (`E01 §5.4`), `16:9` slide masters (`B03` Display/Text roles, `64`/`40`/`24 px` slide type scale), six-line corporate email signatures, `C01` boilerplates, operational spreadsheets and workbooks (`§5.5`); **Standards Pageworks** (`REC-A03-001`) designated as authoritative `16:9` presentation authoring environment (`§5.4.6`); governs `TPL-E04-01` and `TPL-E04-03` (`Approved`; `TPL-E04-02` `Deprecated` per `REC-A04-027`) |
 | `E05` | Document Body Elements | `01_Standards/E_Documents-and-Print/E05_Document-Body-Elements.md` | `v2.2.1` | `Approved` | Hary Irfantri | `2027-05-23` | Markdown body syntax and paste conversion for formal documents; heading, text, list, table (captions, repeated headers, blank-cell blocking, Totals Rows, rotated landscape tables), code, quotation, callout, summary, note, clause, sign-off, figure and diagram (`B05`), footnote, cross-reference and References styles; part order, appendices (`A`–`Z` cap), glossary, two-sided handling, `PDF` bookmarks and properties, and `HTML` Authoring Master Export Block / URI / `SVG` / placeholder rules (`v2.2.0`); rendered by **Standards Pageworks** (`E01 §5.5.12`, superseding `TPL-E01-06`) |
+
+### Series G — Processes & Delivery
+| Code | Standard | File | Version | Status | Owner | Next Review | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+
+### Series H — Quality, Security & Information Integrity
+| Code | Standard | File | Version | Status | Owner | Next Review | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 
 ---
 
@@ -232,7 +240,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | **Draft** | `0` | `—` |
 | **Planned** | `0` | `—` |
 | **Deprecated** | `0` | `—` |
-| **Reserved Series** | `3` | `F`, `G`, `H` |
+| **Reserved Series** | `1` | `F` |
 
 ---
 

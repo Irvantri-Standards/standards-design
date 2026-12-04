@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v2.0.0` |
+| **Version** | `v3.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-05` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -67,12 +67,12 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 | `D` | Digital Systems & Interfaces | Active |
 | `E` | Formal Documents & Print | Active |
 | `F` | Systems & Engineering | Reserved |
-| `G` | Processes & Delivery | Reserved |
-| `H` | Quality, Security & Information Integrity | Reserved |
+| `G` | Processes & Delivery | Active |
+| `H` | Quality, Security & Information Integrity | Active |
 
 **5.1.2** Series letters `I` through `Z` SHALL remain unallocated until formally assigned by Approver revision of this standard and `Library-Index.md`.
 
-**5.1.3** Reserved series (`F`, `G`, `H`) SHALL NOT receive subseries standard codes until formally activated in accordance with `A01 §5.4.4`.
+**5.1.3** Reserved series (`F`) SHALL NOT receive subseries standard codes until formally activated in accordance with `A01 §5.4.4`.
 
 ### 5.2 Identifier & Code Anatomy
 **5.2.1** Every identifier code and artifact prefix SHALL consist exclusively of uppercase American Standard Code for Information Interchange (`ASCII`) letters (`A`–`Z`), `ASCII` digits (`0`–`9`), and hyphens (`-`) joining code segments.
@@ -141,8 +141,8 @@ Standards Design/
 │   ├── D_Digital-Systems/
 │   ├── E_Documents-and-Print/
 │   ├── F_Systems-and-Engineering/ (created upon series activation)
-│   ├── G_Processes-and-Delivery/ (created upon series activation)
-│   └── H_Quality-Security-and-Integrity/ (created upon series activation)
+│   ├── G_Processes-and-Delivery/
+│   └── H_Quality-Security-and-Integrity/
 ├── 02_Assets/
 ├── 03_Templates/
 ├── 04_Publications/
@@ -158,7 +158,7 @@ The Google Drive Distribution Mirror SHALL additionally host `99_Archive/` as th
 
 **5.5.2** Every controlled file SHALL reside in the directory corresponding to its artifact layer and, for normative standards, its assigned series folder.
 
-**5.5.3** Folders for reserved series (`F`, `G`, `H`) SHALL NOT be created in the repository until the corresponding series is formally activated.
+**5.5.3** Folders for reserved series (`F`) SHALL NOT be created in the repository until the corresponding series is formally activated.
 
 **5.5.4** Third-party licensed packages and binaries required by controlled templates (`TPL-`) or deliverables SHALL reside unmodified inside `06_Dependencies/` rather than `02_Assets/`. Every package or standalone binary in `06_Dependencies/` SHALL be logged in `Dependencies-Manifest.md` with its path, upstream version, license, rights holder, and governing standard (`A03 §5.6.2`). Unmodified vendor subfolders and filenames inside `06_Dependencies/` are exempt from Clauses `5.4.1`–`5.4.5` to preserve upstream provenance.
 
@@ -197,7 +197,7 @@ A controlled file, folder, or citation conforms to `A02` if and only if all of t
 | `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact `Standards Design/` folder defined in `5.5.1`–`5.5.2`, with zero `99_Archive/` directory in GitHub's working tree. | Repository tree check |
 | `A02-C6` | Archived snapshots in Google Drive `99_Archive/` follow `5.6.1`–`5.6.3` collision-free naming, contain zero duplicate filenames, and remain unmodified after archival. | Drive archive inspection |
 | `A02-C7` | Cross-references match `[CODE] §[Clause]`, `[CODE] (vX.Y.Z) §[Clause]`, or `[CODE] (vX.Y)` syntax (`5.7.1`–`5.7.2`), and external bibliographic citations follow `C04` (`5.7.4`). | Document review |
-| `A02-C8` | Series `A`–`H` boundaries are preserved, `I`–`Z` remain unallocated, no reserved `F`/`G`/`H` folders exist prior to activation, `Library-Index.md` and `Dependencies-Manifest.md` remain uncoded, and internal references use bare codes (`5.1`, `5.2.4`–`5.2.5`, `5.5.3`). | Repository & register audit |
+| `A02-C8` | Series `A`–`H` boundaries are preserved, `I`–`Z` remain unallocated, no reserved `F` folder exists prior to activation, `Library-Index.md` and `Dependencies-Manifest.md` remain uncoded, and internal references use bare codes (`5.1`, `5.2.4`–`5.2.5`, `5.5.3`). | Repository & register audit |
 | `A02-C9` | Approved codes remain bound to their original subjects, and Title Slug edits sync in `Library-Index.md` on the same calendar date (`5.3.1`, `5.3.3`). | Register history check |
 | `A02-C10` | Third-party licensed packages and binaries reside unmodified in `06_Dependencies/` rather than `02_Assets/`, and `Dependencies-Manifest.md` logs path, upstream version, license, rights holder, and governing standard (`5.5.4`). | Dependency & manifest audit |
 
@@ -211,6 +211,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.0.0` | `2026-12-05` | Major | Activated Series G (Processes & Delivery) and H (Quality, Security & Information Integrity) per REC-<activation>; F remains reserved | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Renamed the library root to `Standards Design/`; updated `5.5.1` and `5.5.5` so GitHub holds the active working tree (`01_`–`06_` including `06_Dependencies/Scripts/`) while Google Drive uniquely hosts the append-only `99_Archive/` Cold Archive; updated `5.6.1`–`5.6.3` with collision-free archive suffixes (`_vX.Y.Z` for versioned files, `_YYYY-MM-DD` for unversioned assets/templates) and zero-duplicate enforcement; aligned `A02-C3`, `A02-C5`, and `A02-C6` per `REC-A04-016`. | Hary Irfantri |
 | `v1.3.0` | `2026-11-26` | Minor | Defined Cloud-Native Office File in Section 4, updated Section 2.1 scope, added `5.4.6` and `5.6.3` permitting extensionless active and `_vX.Y.Z` archived Google Workspace templates with explicit format declarations in `Library-Index.md` and Section 7, aligned `5.4.1`, `A02-C3`, and `A02-C6`, and updated the `Library-Index.md` reference floor (`v1.2.8`). | Hary Irfantri |
 | `v1.2.0` | `2026-11-26` | Minor | Added `06_Dependencies/` (`Color-Profiles/`, `Fonts/`, and uncoded `Dependencies-Manifest.md`) to `5.5.1` and `5.2.4`, added third-party package and binary provenance rules (`5.5.4`) with `A03` reference and `A02-C10`, defined Third-Party Dependency in Section 4, and exempted unmodified vendor subfolders and filenames in `06_Dependencies/` from `5.4.1`–`5.4.5`. | Hary Irfantri |
