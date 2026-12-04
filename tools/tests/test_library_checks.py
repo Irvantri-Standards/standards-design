@@ -150,6 +150,69 @@ class LibraryChecksCoreTests(unittest.TestCase):
         ids = {f["id"] for f in self._with_repo(run)}
         self.assertTrue(any(i.startswith("links.broken:README.md") for i in ids), ids)
 
+    # -- text templates (.md/.yml/.sh/.txt) in 03_Templates ----------------------
+
+    def _register_template(self, name: str):
+        row = (f"| `TPL-X` | Template | `03_Templates/{name}` | `B02` | `B02 (v2.0)` | `Approved` | Text |\n")
+        idx = self.lib / "Library-Index.md"
+        text = idx.read_text(encoding="utf-8").replace(
+            "\n## 6. Compiled Publications Register", "\n" + row + "\n## 6. Compiled Publications Register", 1
+        )
+        # keep the row inside the section 5 table (no blank line between rows)
+        text = text.replace("| Sample |\n\n" + row, "| Sample |\n" + row)
+        idx.write_text(text, encoding="utf-8")
+
+    def _register_findings(self):
+        def run():
+            rep = lc.Report([])
+            lc.check_register(rep)
+            return rep.checks[0]["findings"]
+        return self._with_repo(run)
+
+    def test_text_template_registered_passes_register_sync(self):
+        name = "TPL-G01-02_Issue-Template.md"
+        (self.lib / "03_Templates" / name).write_text("# Issue\n\nSteps to reproduce.\n", encoding="utf-8")
+        self._register_template(name)
+        self.assertEqual(self._register_findings(), [])
+
+    def test_unregistered_text_template_fails(self):
+        name = "TPL-G01-02_Issue-Template.md"
+        (self.lib / "03_Templates" / name).write_text("# Issue\n", encoding="utf-8")
+        ids = {f["id"] for f in self._register_findings()}
+        self.assertIn(f"register-sync.unregistered:03_Templates/{name}", ids)
+
+    def test_yaml_template_hex_ignored(self):
+        sha = "a" * 40
+        (self.lib / "03_Templates/TPL-H01-01_CI-Workflow.yml").write_text(
+            f"steps:\n  - uses: actions/checkout@{sha}\n", encoding="utf-8"
+        )
+
+        def run():
+            rep = lc.Report([])
+            lc.check_palette(rep, lc.load_palette())
+            return rep.checks[0]["findings"]
+
+        self.assertEqual([f for f in self._with_repo(run) if f["id"].startswith("palette.")], [])
+
+    def test_sh_and_txt_templates_register_and_skip_links_palette(self):
+        sh, txt = "TPL-H01-03_Setup.sh", "TPL-G01-06_Code-Owners.txt"
+        (self.lib / "03_Templates" / sh).write_text("#!/bin/sh\necho '#123456' [x](nope.md)\n", encoding="utf-8")
+        (self.lib / "03_Templates" / txt).write_text("* @owner [x](nope.md) #123456\n", encoding="utf-8")
+        self._register_template(sh)
+        self._register_template(txt)
+        self.assertEqual(self._register_findings(), [])
+
+        def run():
+            out = []
+            for fn in (lambda r: lc.check_links(r), lambda r: lc.check_palette(r, lc.load_palette())):
+                rep = lc.Report([])
+                fn(rep)
+                out += rep.checks[0]["findings"]
+            return out
+
+        (self.lib / "06_Dependencies/Dependencies-Manifest.md").write_text("# Manifest\n", encoding="utf-8")
+        self.assertEqual(self._with_repo(run), [])
+
     def test_dependencies_checksum_pass_and_tamper(self):
         font_dir = self.lib / "06_Dependencies/Fonts/Demo"
         font_dir.mkdir(parents=True)
