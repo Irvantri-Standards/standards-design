@@ -134,7 +134,7 @@ def build(master: dict, date: str) -> str:
             out.append("}")
             out.append("")
             out.append("@media (prefers-color-scheme: dark) {")
-            out.append('  :root:not([data-theme="light"]) {')
+            out.append('  :root:not([data-theme="light"]):not([data-theme="irvantri"]) {')
             out.append("    color-scheme: dark;")
             out.extend("  " + ln for ln in dark_lines)
             out.append("  }")
