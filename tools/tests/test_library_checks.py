@@ -155,12 +155,10 @@ class LibraryChecksCoreTests(unittest.TestCase):
     def _register_template(self, name: str):
         row = (f"| `TPL-X` | Template | `03_Templates/{name}` | `B02` | `B02 (v2.0)` | `Approved` | Text |\n")
         idx = self.lib / "Library-Index.md"
-        text = idx.read_text(encoding="utf-8").replace(
-            "\n## 6. Compiled Publications Register", "\n" + row + "\n## 6. Compiled Publications Register", 1
-        )
-        # keep the row inside the section 5 table (no blank line between rows)
-        text = text.replace("| Sample |\n\n" + row, "| Sample |\n" + row)
-        idx.write_text(text, encoding="utf-8")
+        text = idx.read_text(encoding="utf-8")
+        anchor = "| Sample |\n"  # last row of the section 5 table in MINI_INDEX
+        self.assertIn(anchor, text)
+        idx.write_text(text.replace(anchor, anchor + row, 1), encoding="utf-8")
 
     def _register_findings(self):
         def run():
@@ -194,13 +192,8 @@ class LibraryChecksCoreTests(unittest.TestCase):
 
         self.assertEqual([f for f in self._with_repo(run) if f["id"].startswith("palette.")], [])
 
-    def test_sh_and_txt_templates_register_and_skip_links_palette(self):
-        sh, txt = "TPL-H01-03_Setup.sh", "TPL-G01-06_Code-Owners.txt"
-        (self.lib / "03_Templates" / sh).write_text("#!/bin/sh\necho '#123456' [x](nope.md)\n", encoding="utf-8")
-        (self.lib / "03_Templates" / txt).write_text("* @owner [x](nope.md) #123456\n", encoding="utf-8")
-        self._register_template(sh)
-        self._register_template(txt)
-        self.assertEqual(self._register_findings(), [])
+    def _links_palette_findings(self):
+        (self.lib / "06_Dependencies/Dependencies-Manifest.md").write_text("# Manifest\n", encoding="utf-8")
 
         def run():
             out = []
@@ -210,8 +203,32 @@ class LibraryChecksCoreTests(unittest.TestCase):
                 out += rep.checks[0]["findings"]
             return out
 
-        (self.lib / "06_Dependencies/Dependencies-Manifest.md").write_text("# Manifest\n", encoding="utf-8")
-        self.assertEqual(self._with_repo(run), [])
+        return self._with_repo(run)
+
+    def test_sh_and_txt_templates_register_and_skip_links_palette(self):
+        sh, txt = "TPL-H01-03_Setup.sh", "TPL-G01-06_Code-Owners.txt"
+        (self.lib / "03_Templates" / sh).write_text("#!/bin/sh\necho '#123456' [x](nope.md)\n", encoding="utf-8")
+        (self.lib / "03_Templates" / txt).write_text("* @owner [x](nope.md) #123456\n", encoding="utf-8")
+        self._register_template(sh)
+        self._register_template(txt)
+        self.assertEqual(self._register_findings(), [])
+        self.assertEqual(self._links_palette_findings(), [])
+
+    def test_md_template_issue_refs_and_backtick_paths_clean(self):
+        name = "TPL-G01-03_PR-Template.md"
+        (self.lib / "03_Templates" / name).write_text(
+            "# PR\n\nSee `docs/adr/README.md` and `.github/CODEOWNERS`.\n\n"
+            "Closes #142\nRefs #N\nRefs #<issue>\n", encoding="utf-8")
+        self._register_template(name)
+        self.assertEqual(self._register_findings(), [])
+        self.assertEqual(self._links_palette_findings(), [])
+
+    def test_md_template_relative_link_is_broken(self):
+        name = "TPL-G01-03_PR-Template.md"
+        (self.lib / "03_Templates" / name).write_text("[ADR](docs/adr/README.md)\n", encoding="utf-8")
+        self._register_template(name)
+        ids = {f["id"] for f in self._links_palette_findings()}
+        self.assertTrue(any(i.startswith("links.broken:") and name in i for i in ids), ids)
 
     def test_dependencies_checksum_pass_and_tamper(self):
         font_dir = self.lib / "06_Dependencies/Fonts/Demo"
