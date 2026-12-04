@@ -1,0 +1,28 @@
+# TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Governed by H01 (v1.0). Copy, then replace every <placeholder>.
+# Add the `token-sync` job to a workflow that has schedule / workflow_dispatch triggers.
+# Requires the repository setting "Allow GitHub Actions to create and approve pull requests".
+jobs:
+  token-sync:
+    if: github.event_name != 'pull_request'     # schedule / workflow_dispatch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the sync branch
+      pull-requests: write   # open the sync PR
+      actions: write         # start the required checks
+    steps:
+      - uses: actions/checkout@<commit-sha>
+        with: { ref: main }
+      - id: sync
+        run: |
+          <regenerate the vendored file>
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.sync.outputs.changed == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$SYNC_BRANCH" && git commit -am "chore: sync from upstream" && git push --force origin "$SYNC_BRANCH"
+          N=$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then gh pr comment "$N" --body "Updated"; else gh pr create --base main --head "$SYNC_BRANCH" --label "risk:R2" --title "chore: sync from upstream" --body "Automated sync"; fi
+          gh workflow run ci.yml  --ref "$SYNC_BRANCH"   # GITHUB_TOKEN PRs don't trigger pull_request runs
+          gh workflow run e2e.yml --ref "$SYNC_BRANCH"
