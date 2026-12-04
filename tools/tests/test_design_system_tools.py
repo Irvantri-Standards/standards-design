@@ -99,6 +99,7 @@ class TokenExportsTests(unittest.TestCase):
             self.assertIn('[data-theme="dark"]', css)
             self.assertIn("@media (prefers-color-scheme: dark)", css)
             self.assertIn("--is-space-9: 36px;", css)
+            self.assertIn(':root:not([data-theme="light"]):not([data-theme="irvantri"])', css)
 
             tw4 = (out / "tokens.tailwind.css").read_text(encoding="utf-8")
             self.assertIn("@theme {", tw4)
@@ -286,6 +287,24 @@ class UndefinedCssVarTests(unittest.TestCase):
             finally:
                 lc.REPO, lc.LIB = orig_repo, orig_lib
             self.assertIn("token-css.pub01-drift:PUB-01", ids)
+
+
+class ThemeSelectorIsolationTests(unittest.TestCase):
+    """D01 §5.2.3 / B02 §5.8: OS dark mode must never override an explicit Irvantri theme."""
+
+    def test_os_dark_media_block_excludes_light_and_irvantri_themes(self):
+        master = json.loads((LIB / "02_Assets/AST-D01-01_Design-Tokens.json").read_text(encoding="utf-8"))
+        css = btc.build(master, "2026-12-04")
+        block = css.split("@media (prefers-color-scheme: dark) {", 1)[1].split("}", 1)[0]
+        self.assertIn(':root:not([data-theme="light"]):not([data-theme="irvantri"]) {', block)
+        self.assertIn('[data-theme="irvantri"] {', css)
+
+    def test_committed_css_excludes_irvantri_from_os_dark_media_block(self):
+        css = (LIB / "02_Assets/AST-D01-02_Design-Tokens.css").read_text(encoding="utf-8")
+        self.assertIn(
+            '@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]):not([data-theme="irvantri"]) {',
+            css,
+        )
 
 
 if __name__ == "__main__":
