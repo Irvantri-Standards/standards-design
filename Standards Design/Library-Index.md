@@ -7,7 +7,7 @@
 | **Version** | `v2.1.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
-| **Last Updated** | `2026-12-03` |
+| **Last Updated** | `2026-12-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Governing Rules** | `A01` (Document Control), `A02` (Taxonomy & Naming) |
@@ -89,7 +89,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | Code | Standard | File | Version | Status | Owner | Next Review | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `C01` | Voice, Tone & Plain Language | `01_Standards/C_Information-and-Verbal/C01_Voice-Tone-and-Plain-Language.md` | `v1.1.2` | `Approved` | Hary Irfantri | `2027-04-15` | Editorial posture, tone register matrix, plain-language rules, objectivity, approved company descriptions, United States English (`en-US`) mechanics |
-| `C02` | Terminology & Controlled Vocabulary | `01_Standards/C_Information-and-Verbal/C02_Terminology-and-Vocabulary.md` | `v1.3.0` | `Approved` | Hary Irfantri | `2027-04-15` | Shared library glossary, acronym expansion exemptions, `Tier 2`/`Tier 3` offering register (including `Irvantri Standards Design System`, short name `Standards Design`), controlled status vocabularies, and prohibited terms |
+| `C02` | Terminology & Controlled Vocabulary | `01_Standards/C_Information-and-Verbal/C02_Terminology-and-Vocabulary.md` | `v1.4.0` | `Approved` | Hary Irfantri | `2027-04-15` | Shared library glossary, acronym expansion exemptions, `Tier 2`/`Tier 3` offering register (including `Irvantri Standards Design System`, short name `Standards Design`), controlled status vocabularies, and prohibited terms |
 | `C03` | Technical & User Experience (`UX`) Writing | `01_Standards/C_Information-and-Verbal/C03_Technical-and-UX-Writing.md` | `v1.0.1` | `Approved` | Hary Irfantri | `2027-04-15` | User Interface (`UI`) copy, sentence-case microcopy, error messages, confirmations, empty states, and procedural writing (normative keywords governed by `A01 §5.3`) |
 | `C04` | Data, Dates & Citation Formatting | `01_Standards/C_Information-and-Verbal/C04_Data-Dates-and-Citations.md` | `v1.0.2` | `Approved` | Hary Irfantri | `2027-04-15` | International Organization for Standardization (`ISO`) 8601 dates/timestamps, units, tables, numbering, and external/bibliographic citations (complements `A02 §5.7`) |
 
