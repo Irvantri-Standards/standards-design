@@ -1,4 +1,4 @@
-# TPL-G01-06 — CODEOWNERS (R2 paths; save as .github/CODEOWNERS). Governed by G01 (v1.0). Copy, then replace every <placeholder>.
+# TPL-G01-06 — CODEOWNERS (R2 paths; save as .github/CODEOWNERS). Governed by G01 (v2.0). Copy, then replace every <placeholder>.
 # High-risk (R2) paths. Separate-identity model: review enforced. Single-identity model: not enforced
 # (approvals = 0); this file marks which PRs need the Repository Owner's closer look (ADR NNNN).
 /AGENTS.md                   @<owner>

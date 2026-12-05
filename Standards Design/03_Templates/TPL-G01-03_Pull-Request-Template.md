@@ -1,4 +1,4 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v1.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v2.0). Copy, then replace every <placeholder>. -->
 Closes #
 
 ## Scope
@@ -17,6 +17,7 @@ Evidence for each acceptance criterion in the issue.
 - Untrusted input (H02; required when a CI workflow or R2 path changes), per push: not read / read — <link to Repository Owner confirmation>
 - Third-party skill, plugin or MCP server added or re-pinned (H02): no / yes — bundled scripts read: <list, or none>
 - Platform added to the platform table (H02): no / yes — credentials approach still holds: yes / no (ADR NNNN)
+- Restricted action taken by an agent (H02 §5.8): none / <action> — Owner Authorization recorded: <link to the comment>
 
 ## Status
 - **Done:**

@@ -1,4 +1,4 @@
-# TPL-H01-01 — CI Workflow skeletons (ci.yml, then e2e.yml after the --- separator). Governed by H01 (v1.0). Copy, then replace every <placeholder>.
+# TPL-H01-01 — CI Workflow skeletons (ci.yml, then e2e.yml after the --- separator). Governed by H01 (v2.0). Copy, then replace every <placeholder>.
 # Save each document as its own file; do not commit this combined file as a workflow.
 # file: .github/workflows/ci.yml
 name: CI

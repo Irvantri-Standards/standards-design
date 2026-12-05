@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H01` |
-| **Version** | `v1.0.0` |
+| **Version** | `v2.0.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-05` |
 | **Next Review** | `2027-06-05` |
@@ -45,12 +45,12 @@ The following documents are referenced in this standard. For undated references,
 
 ## 4. Terms & Definitions
 
-For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For *Decision Record* and *Project Profile*, refer to `G01 §4`; for *Build Manifest*, *Live Smoke*, *Merge Freeze*, *Preview Deployment*, and *Regression Issue*, refer to `G02 §4`; for the *single-identity model* and *separate-identity model*, refer to `H02`. For the purposes of this standard, the following definitions apply:
+For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For *Decision Record* and *Project Profile*, refer to `G01 §4`; for *Build Manifest*, *Live Smoke*, *Merge Freeze*, *Preview Deployment*, and *Regression Issue*, refer to `G02 §4`; for the *single-identity model*, *separate-identity model*, and *Owner Authorization*, refer to `H02 §4`. For the purposes of this standard, the following definitions apply:
 * **Bundle Budget:** A maximum gzipped size, recorded in the Project Profile, for the scripts a browser loads at the initial entry or for each lazily loaded chunk of the build output (`5.5.2`).
 * **E2E Check:** The Required Check, referred to as `e2e`, that runs end-to-end and automated accessibility tests (`5.5.3`); its actual name is recorded in the Project Profile.
 * **Flaky Test:** A test that fails and then passes on retry against the same commit (`5.5.4`).
 * **Frozen Install:** A dependency install that resolves exactly the versions in the committed lockfile and fails, rather than changing the lockfile, when they do not match the dependency manifest (`5.4.2`).
-* **Incident Bypass:** A push or merge into `main` that the `main` Ruleset would otherwise block, made by the Repository Owner as a bypass actor (`5.1.4`).
+* **Incident Bypass:** A push or merge into `main` that the `main` Ruleset would otherwise block, made through the Repository Owner's account as a bypass actor, by the Repository Owner or by an agent on an Owner Authorization (`5.1.4`).
 * **Incident Issue:** A GitHub issue in which the Repository Owner declares an incident and records each Incident Bypass made during it (`5.1.4`).
 * **`main` Ruleset:** The active GitHub repository ruleset that targets the `main` branch (`5.1`).
 * **Static Policy Gate:** The deterministic check, run by the check command, that reads the repository's files without running the application and enforces the repository's statically checkable rules, one check per rule (`5.4.6`).
@@ -69,7 +69,9 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.1.3** The `main` Ruleset SHALL list no bypass actor other than the Repository Owner.
 
-**5.1.4** The Repository Owner SHALL make an Incident Bypass only during an incident declared in an Incident Issue opened no later than the bypass, and SHALL record each Incident Bypass on that issue with the rule bypassed and the commit or pull request concerned. An agent SHALL NOT make an Incident Bypass, including under the single-identity model. A Regression Issue (`G02 §5.5`) MAY serve as the Incident Issue for a bypass made during its incident.
+**5.1.4** An Incident Bypass SHALL be made only during an incident that the Repository Owner has declared in an Incident Issue opened no later than the bypass, and each Incident Bypass SHALL be recorded on that issue with the rule bypassed and the commit or pull request concerned. An agent SHALL NOT make an Incident Bypass except on an Owner Authorization that names the Incident Issue and the commit or pull request concerned (`H02 §5.8`). A Regression Issue (`G02 §5.5`) MAY serve as the Incident Issue for a bypass made during its incident.
+
+> **Informative Note:** Only the Repository Owner's account is a bypass actor (`5.1.3`), so only under the single-identity model can an agent make an authorized Incident Bypass; under the separate-identity model the Repository Owner makes it.
 
 > **Informative Note:** A Merge Freeze (`G02 §5.6.1`) is not itself an Incident Bypass and does not permit one: the revert pull request of `G02 §5.6.4` merges through the `main` Ruleset and its Required Checks like any other. The Production Rollback of `G02 §5.6.2` happens on the hosting platform and needs no bypass.
 
@@ -182,7 +184,7 @@ From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `H01-C1` | An active `main` Ruleset requires a pull request, blocks force pushes and deletion, requires the Required Checks from GitHub Actions, requires an up-to-date branch or a merge queue, and allows squash merge only (`5.1.1`); under the separate-identity model it requires an approving review and code-owner review (`5.1.2`). | Ruleset audit |
-| `H01-C2` | The Repository Owner is the only bypass actor (`5.1.3`); every bypass in the ruleset's bypass history was made by the Repository Owner, not by an agent, and has an entry by the Repository Owner on an Incident Issue opened no later than the bypass, naming the rule bypassed and the commit or pull request (`5.1.4`). | Ruleset audit, PR sample |
+| `H01-C2` | The Repository Owner is the only bypass actor (`5.1.3`); every bypass in the ruleset's bypass history was made by the Repository Owner, or by an agent with an Owner Authorization recorded on the Incident Issue before the bypass (`H02 §5.8.3`), and has an entry on an Incident Issue that the Repository Owner opened no later than the bypass, naming the rule bypassed and the commit or pull request (`5.1.4`). | Ruleset audit, PR sample |
 | `H01-C3` | Squash is the only merge method and head branches are deleted on merge (`5.2.1`); the default workflow token is read-only (`5.2.2`); Actions may create and approve pull requests only where a workflow opens them (`5.2.3`); and dependency-update automation covers workflow actions and every committed lockfile's ecosystem (`5.2.4`). | Repository audit |
 | `H01-C4` | The ruleset requires the Verify Check and, in the Deployed-App Profile, the E2E Check (`5.3.1`); their workflows run on every pull request into `main` without path filters, and on merge-group events where a merge queue is used (`5.3.2`); jobs that skip their work decide in the job and pass with a logged skip (`5.3.3`); and the profile records each Required Check name, the type-check and lint tools or `none` with reasons, and the vendored paths or `none` (`5.3.4`). | Ruleset audit, Repository audit, Profile review |
 | `H01-C5` | The Verify Check ran on every sampled pull request and push to `main`, running the profile check command after a Frozen Install and failing on any failed check (`5.4.1`); each installed ecosystem uses one package manager pinned exactly in a committed file, every `CI` install is a Frozen Install with that version, and the Verify Check fails on a same-ecosystem foreign lockfile outside the vendored paths (`5.4.2`); and the check command runs the recorded type checker and linter, the non-end-to-end tests, the build where one exists, and the doc checks (`5.4.3`–`5.4.5`, `5.4.7`). | CI log review, Repository audit |
@@ -198,12 +200,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v1.0)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
-| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v1.0)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
+| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v2.0)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
+| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v2.0)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may make an Incident Bypass on an Owner Authorization naming the Incident Issue and the commit or pull request concerned (`5.1.4`); the Incident Bypass term and `H01-C2` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `H01` (Verification Gates & CI), the first standard of Series `H`: the `main` Ruleset with the Incident Bypass, repository settings, Required Checks that always report, the toolchain-neutral Verify Check with Frozen Install, Static Policy Gate, and doc checks, deployed-app Build Manifest, Bundle Budget, and E2E checks, scheduled and bot-opened work, workflow hygiene, and manual UI checks, ported from Parts A7, A8, C6, C11, and C13 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
 | `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the enforcement and `CI` rules of the standalone development standard into `A01` anatomy, with checks `H01-C1`–`H01-C10` and templates `TPL-H01-01`–`TPL-H01-02`. | Hary Irfantri |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TPL-G02-01 — Wait-for-Deploy script (save as scripts/wait-for-sha.sh). Governed by G02 (v1.0). Copy, then replace every <placeholder>.
+# TPL-G02-01 — Wait-for-Deploy script (save as scripts/wait-for-sha.sh). Governed by G02 (v2.0). Copy, then replace every <placeholder>.
 # Used by the smoke job. The smoke workflow runs on `push` to `main` (on paths that can change
 # production), plus `workflow_dispatch` with a `skip_sha_wait` input for testing whatever is live.
 # It uses `concurrency: { group: live-smoke-main, cancel-in-progress: true }`, and it reports
