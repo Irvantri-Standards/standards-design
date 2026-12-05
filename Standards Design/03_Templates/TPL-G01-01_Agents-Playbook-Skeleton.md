@@ -59,6 +59,7 @@ enforced only by review says `review` in its enforcement column.
 - **Type check / lint** (H01): type check = `<tool, or none — reason>` · lint = `<tool, or none — reason>`
 - **Bundle budget** (H01; `N/A` outside the Deployed-App Profile or without browser scripts): initial entry ≤ <N> kB gzipped · each lazy chunk ≤ <M> kB gzipped
 - **Identity model:** <single-identity model|separate-identity model> (ADR NNNN) · **Credentials:** <per-platform tokens|existing sign-ins> (ADR NNNN) · **Agents may merge:** <never|R0 only>
+- **Agent identities** (H02; separate-identity model only, otherwise `none`): <machine account or GitHub App names>
 - **Deploy:** <host>, auto from main, config in <file> · **Previews:** <yes/no> · **Rollback:** manual, docs/rollback.md (ADR NNNN)
 - **Live smoke** (complete only in the Deployed-App Profile; otherwise write `N/A`, G02): production address = `<url>` · Build Manifest path = `<path, e.g. /build-info.json>` · Production Paths = `<paths>` · Live Smoke workflow = `<.github/workflows/file>` · smoke wait timeout = <N> s · Live Smoke job timeout = <M> min
 
@@ -73,7 +74,13 @@ enforced only by review says `review` in its enforcement column.
 | Rule | Why | Enforced by |
 | --- | --- | --- |
 
+### Agent credentials (H02; per-platform tokens only, otherwise write `N/A`)
+| Platform | Token permissions | Edits workflows or starts runs |
+| --- | --- | --- |
+
 ### Pinned third-party tools and skills
+<!-- Every third-party skill, plugin and MCP server agents use here, installed in the repo or for the user (H02).
+     Pin = full commit SHA or exact version; a network MCP server may show `remote` and its address. -->
 | Tool | Source | Version/commit | Purpose |
 | --- | --- | --- | --- |
 
