@@ -32,7 +32,9 @@ FOREIGN_LOCKFILES = {
     "pdm.lock",
 }
 
-EXACT_SEMVER = r"\d+\.\d+\.\d+"
+EXACT_SEMVER = r"\d+\.\d+\.\d+"  # npm and package.json: semver
+# PyPI: an exact release such as 26.3 or 7.2.0; no ranges, wildcards or extras.
+EXACT_RELEASE = r"\d+(?:\.\d+)+"
 
 
 def tracked_files():
@@ -78,15 +80,30 @@ class PipPinTest(unittest.TestCase):
     def test_pip_pinned_with_hashes(self):
         reqs = list(requirement_blocks(ROOT / "tools" / "requirements-pip.txt"))
         self.assertEqual(len(reqs), 1)
-        self.assertRegex(reqs[0], rf"^pip=={EXACT_SEMVER} ")
+        self.assertRegex(reqs[0], rf"^pip=={EXACT_RELEASE} ")
         self.assertIn("--hash=sha256:", reqs[0])
 
     def test_lockfile_pins_every_requirement_with_hashes(self):
         reqs = list(requirement_blocks(ROOT / "tools" / "requirements.txt"))
         self.assertTrue(reqs)
         for req in reqs:
-            self.assertRegex(req, rf"^[A-Za-z0-9_.\-]+=={EXACT_SEMVER} ", req)
+            self.assertRegex(req, rf"^[A-Za-z0-9_.\-]+=={EXACT_RELEASE} ", req)
             self.assertIn("--hash=sha256:", req, req)
+
+
+class ProfileVersionTest(unittest.TestCase):
+    """G01 §5.8.4: the Project Profile records each package manager's exact
+    version; it must match the pin, so a dependency bump updates both."""
+
+    def test_profile_versions_match_pins(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        line = next(l for l in agents.splitlines() if l.startswith("- **Package managers"))
+        pip_pin = re.match(
+            r"pip==(\S+)", next(requirement_blocks(ROOT / "tools" / "requirements-pip.txt"))
+        ).group(1)
+        npm_pin = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["packageManager"]
+        self.assertIn(f"`pip@{pip_pin}`", line, "Update the pip version in AGENTS.md §5")
+        self.assertIn(f"`{npm_pin}`", line, "Update the npm version in AGENTS.md §5")
 
 
 class StaticPolicyGateTest(unittest.TestCase):

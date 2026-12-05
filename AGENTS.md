@@ -36,7 +36,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ## 5. Project Profile (`G01 §5.8.4`)
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions, Google Drive mirror
-- **Package managers (`H01 §5.4.2`):** Python = `pip@26.2.2` (`tools/requirements-pip.txt`), hashed lockfile `tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected by `tools/tests/test_lockfiles.py`
+- **Package managers (`H01 §5.4.2`):** Python = `pip@26.3` (exact version and hashes in `tools/requirements-pip.txt`), hashed lockfile `tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected and these versions kept in step with the pins by `tools/tests/test_lockfiles.py`
 - **Vendored paths (`H01`):** `Standards Design/06_Dependencies/`
 - **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 tools/sync_skills.py` · drive = `python3 tools/publish_drive.py --dry-run`
 - **Required checks (`H01`):** verify = `library-checks` · e2e = `e2e` (early-exit when no browser asset changes)
