@@ -27,7 +27,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Gate controlled releases with `tools/bump.py`, `make check`, `tools/new_rec.py --register`, and `--cite-ci` | Measured gate evidence & CI traceability (`A04 §5.1.5`–`§5.1.7`) | `library-checks` (`revision-history`, `pin-sync`) |
 | Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `publish_drive.py --dry-run --fail-on-drift` |
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
-| Never place raw Archify HTML in `Standards Design/` (`ARCHIFY_UPDATE_CHECK_DISABLED=1`) | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
+| Never place raw Archify HTML in `Standards Design/` | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
 | Verify Chromium `@media print` / E2E (`tools/e2e/`) before adopting new CSS in `TPL-E01-*` | Prevents print/browser regressions (`E01`, `D04`) | `browser-e2e.yml`; review |
 
 ## 4. Release & Drive Publish
@@ -64,7 +64,9 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | :--- | :--- | :--- | :--- |
 | `modern-web-guidance` (`v1.0.3`) | `github.com/GoogleChrome/modern-web-guidance` | `9eb7c2884b645e85d6da1731fcaa96f5146f01a6` | web/a11y/print |
 | `superpowers` (`v7.0.2`) | `github.com/obra/superpowers` | `22f0b463e7a5e579904dd6211a520321035526f7` | `verification-before-completion` |
-| `mattpocock/skills` | `github.com/mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` | `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents` |
+| `mattpocock/skills` | `github.com/mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` | `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents`, `improve-codebase-architecture` |
+| `diagram-design` (`v2.6`) | `github.com/cathrynlavery/diagram-design` | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | `diagram-design` |
+| `vercel-labs/skills` | `github.com/vercel-labs/skills` | `71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862` | `find-skills` |
 | `security-audit-skill` | `github.com/cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `security-audit` |
 | `archify` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:7607f794df9cb33f8faef513d64c3542f26d67fcc014aec9241ae7d7bb919fa4` | `archify` |
 | `archify-pr` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:49fb45625f6feee8fefcb6956930a847d13e3e9483debd1bff935bc8ba80d607` | `archify-pr` |
