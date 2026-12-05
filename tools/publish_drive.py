@@ -2,7 +2,7 @@
 """Publish Standards Design one-way from GitHub to Google Drive (A01 §5.9.3).
 
 Roles:
-  * GitHub (haryirfantri/standards-design, Standards Design/ on main) is the
+  * GitHub (haryirfantri/standards-design, repository root on main) is the
     Authoring Repository of Record.
   * Google Drive (folder ID 17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin) is the read-only
     Distribution Mirror (01_Standards/ .. 06_Dependencies/ + Library-Index.md)
@@ -50,7 +50,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 DEFAULT_DRIVE_ROOT_ID = os.environ.get("STANDARDS_DESIGN_DRIVE_ID", "17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin")
 ACTIVE_TOP = ["Library-Index.md", "01_Standards", "02_Assets", "03_Templates", "04_Publications", "05_Records", "06_Dependencies"]
 SKIP_DIRS = {"99_Archive", "98_Drafts"}
@@ -365,7 +365,7 @@ def render_summary(plan: Plan, mode: str, root_id: str, commit: str | None) -> s
             arc = f"yes: {a.archive_reason}" if a.archive else (a.archive_reason or "—")
             lines.append(f"| `{a.kind}` | `{a.target}` | {a.detail} | {arc} |")
     else:
-        lines.append("Drive mirror matches `Standards Design/` on this commit.")
+        lines.append("Drive mirror matches the repository on this commit.")
     return "\n".join(lines) + "\n"
 
 

@@ -22,8 +22,8 @@ on:
       - ".github/workflows/browser-e2e.yml"
       - "package.json"
       - "package-lock.json"
-      - "Standards Design/02_Assets/AST-D01-*"
-      - "Standards Design/02_Assets/AST-D03-*"
+      - "02_Assets/AST-D01-*"
+      - "02_Assets/AST-D03-*"
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|Standards Design/02_Assets/AST-D01-|Standards Design/02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
+          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|02_Assets/AST-D01-|02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"

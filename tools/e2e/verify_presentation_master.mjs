@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
-const MASTER = path.join(REPO, "Standards Design/03_Templates/TPL-E04-02_Presentation-Master.html");
+const MASTER = path.join(REPO, "03_Templates/TPL-E04-02_Presentation-Master.html");
 
 let exportPdfPath = null;
 for (let i = 2; i < process.argv.length; i++) {

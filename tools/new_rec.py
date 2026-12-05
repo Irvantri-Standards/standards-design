@@ -13,7 +13,7 @@ Usage (from the repository root):
         --standards A01,A04,B02 --report check-report/check-report.json --register
     python3 tools/new_rec.py --title "Year-1 Scheduled Consistency Review" \\
         --type "Scheduled Consistency Review" --standards A01,A02,A04 --dry-run
-    python3 tools/new_rec.py --cite-ci "Standards Design/05_Records/REC-A04-018_..." \\
+    python3 tools/new_rec.py --cite-ci "05_Records/REC-A04-018_..." \\
         --ci-run "https://github.com/haryirfantri/standards-design/actions/runs/12345" \\
         --commit "abc1234"
 """
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 DEFAULT_README = ROOT / "README.md"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -387,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run,
     )
     mode = "DRY-RUN" if args.dry_run else "CREATED"
-    print(f"[{mode}] {res['code']} -> Standards Design/{res['file']} (status={res['status']})")
+    print(f"[{mode}] {res['code']} -> {res['file']} (status={res['status']})")
     if res["registered"]:
         print("  Registered in Library-Index.md Section 7 and synced README.md")
     return 0

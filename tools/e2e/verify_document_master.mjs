@@ -24,7 +24,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
-const MASTER = path.join(REPO, "Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html");
+const MASTER = path.join(REPO, "03_Templates/TPL-E01-06_Formal-Document-Master.html");
 
 const args = process.argv.slice(2);
 const pdfIdx = args.indexOf("--export-pdf");

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 SRC = ROOT / "tools/presentation-master"
 OUT = LIB / "03_Templates/TPL-E04-02_Presentation-Master.html"
 TOKENS_CSS = LIB / "02_Assets/AST-D01-02_Design-Tokens.css"

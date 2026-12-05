@@ -10,7 +10,7 @@ description: >-
 
 # Standards Design Controlled Release Gate (`A01` / `A04`)
 
-Use this playbook whenever modifying controlled files under `Standards Design/`.
+Use this playbook whenever modifying controlled library files (`Library-Index.md`, `01_Standards/`-`06_Dependencies/`).
 
 ## 1. Branch & Edit Discipline (`A01 §5.9`)
 

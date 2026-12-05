@@ -18,5 +18,5 @@
 /package-lock.json                       @haryirfantri
 
 # Controlled register and vendored dependencies
-/Standards\ Design/Library-Index.md      @haryirfantri
-/Standards\ Design/06_Dependencies/      @haryirfantri
+/Library-Index.md                        @haryirfantri
+/06_Dependencies/                        @haryirfantri

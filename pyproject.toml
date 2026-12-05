@@ -4,7 +4,7 @@
 [tool.ruff]
 target-version = "py312"
 src = ["tools"]
-extend-exclude = ["Standards Design/06_Dependencies"]
+extend-exclude = ["06_Dependencies"]
 
 [tool.ruff.lint]
 # Ruff's default rule set; line length (E501) is not enforced.

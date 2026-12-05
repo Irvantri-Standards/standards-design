@@ -1,6 +1,6 @@
 # Standards Design Tools & Library Checks
 
-`library_checks.py` measures the real files in `Standards Design/` and writes a report that governance records can cite as evidence for the Section 6 checks listed below. It reads its rules from the live library where they are written as data: the palette from `B02` Section 5, versions and statuses from `Library-Index.md`, and checksums from `06_Dependencies/Dependencies-Manifest.md`.
+`library_checks.py` measures the real controlled files and writes a report that governance records can cite as evidence for the Section 6 checks listed below. It reads its rules from the live library where they are written as data: the palette from `B02` Section 5, versions and statuses from `Library-Index.md`, and checksums from `06_Dependencies/Dependencies-Manifest.md`.
 
 ## Run checks
 
@@ -35,7 +35,7 @@ The GitHub Actions workflow `.github/workflows/library-checks.yml` runs the same
 
 ## Generated CSS Tokens (`AST-D01-02`)
 
-`Standards Design/02_Assets/AST-D01-02_Design-Tokens.css` is generated from `AST-D01-01_Design-Tokens.json`. Never edit it by hand:
+`02_Assets/AST-D01-02_Design-Tokens.css` is generated from `AST-D01-01_Design-Tokens.json`. Never edit it by hand:
 
 ```sh
 python3 tools/build_tokens_css.py          # regenerates AST-D01-02
@@ -53,14 +53,14 @@ Replaces each sRGB color with its fixed `B02 §5.1.1` or `§5.6.1` CMYK build fr
 
 ## Formal Document Master (`TPL-E01-06`)
 
-`Standards Design/03_Templates/TPL-E01-06_Formal-Document-Master.html` is generated from `tools/document-master/`:
+`03_Templates/TPL-E01-06_Formal-Document-Master.html` is generated from `tools/document-master/`:
 
 ```sh
 python3 tools/build_document_master.py          # writes the template
 python3 tools/build_document_master.py --check  # exit 1 if stale
 ```
 
-The template opens as a blank `Draft` with a **How to use this template** panel, **Start blank document** and **Load sample document** buttons, and a **Markdown cheat sheet**. The sample (`sampleState()` in `app.js`) is the document behind `fixtures/TPL-E01-06_press-layout.pdf`; load it before saving a fresh fixture. The one-page author guide is `Standards Design/04_Publications/PUB-04_Document-Master-Quick-Start.md`; update it when the workflow or the Export Block messages change.
+The template opens as a blank `Draft` with a **How to use this template** panel, **Start blank document** and **Load sample document** buttons, and a **Markdown cheat sheet**. The sample (`sampleState()` in `app.js`) is the document behind `fixtures/TPL-E01-06_press-layout.pdf`; load it before saving a fresh fixture. The one-page author guide is `04_Publications/PUB-04_Document-Master-Quick-Start.md`; update it when the workflow or the Export Block messages change.
 
 After **Export A4 PDF**, finish the digital PDF so document properties and bookmarks match `E05 §5.9.2`:
 
@@ -70,7 +70,7 @@ python3 tools/pdf_finish.py "REF-001 Title v1.0.0.pdf"
 
 ## Publishing one-way to Google Drive (`A01 §5.9.3`)
 
-Google Drive (`Standards Design/`, folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) mirrors `Standards Design/` one-way from GitHub `main` and hosts the append-only `99_Archive/` Cold Archive. Publishing is run from `main` after a merge using the signed-in `gdrive` CLI (agent or local Owner session), so no long-lived Drive credentials are stored in GitHub Secrets:
+Google Drive (`Standards Design/`, folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) mirrors this repository's `main` one-way and hosts the append-only `99_Archive/` Cold Archive. Publishing is run from `main` after a merge using the signed-in `gdrive` CLI (agent or local Owner session), so no long-lived Drive credentials are stored in GitHub Secrets:
 
 ```sh
 python3 tools/publish_drive.py --dry-run                 # preview planned changes
@@ -81,7 +81,7 @@ python3 -m unittest discover -s tools/tests -v           # publisher tests
 
 Files are updated in place, so Drive file IDs and shared links never change. With the default `--archive-policy versioned`, the outgoing Drive copy goes to `99_Archive/` only when its `vMAJOR.MINOR` changes (`A01 §5.5.3`, `§5.5.4`, `§5.7.2`) or the file is removed (`A01 §5.7.3`); `ERRATA` updates and unversioned assets are updated in place, with Git history and release tags as their record. Nothing in `99_Archive/` is ever modified or deleted.
 
-Annotated release tags (`register-vX.Y.Z`, `A01 §5.7.2`) are created automatically by `.github/workflows/tag-release.yml` whenever `Standards Design/Library-Index.md` changes version on `main`. See `AGENTS.md` for the full release and post-merge checklist.
+Annotated release tags (`register-vX.Y.Z`, `A01 §5.7.2`) are created automatically by `.github/workflows/tag-release.yml` whenever `Library-Index.md` changes version on `main`. See `AGENTS.md` for the full release and post-merge checklist.
 
 ## Release helpers, design-system exports, governance watch & E2E verification
 

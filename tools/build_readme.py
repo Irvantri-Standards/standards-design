@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INDEX = ROOT / "Standards Design" / "Library-Index.md"
+DEFAULT_INDEX = ROOT / "Library-Index.md"
 DEFAULT_README = ROOT / "README.md"
 
 STATUS_RE = re.compile(r"(<!-- BEGIN:README-STATUS -->\n).*?(\n<!-- END:README-STATUS -->)", re.DOTALL)

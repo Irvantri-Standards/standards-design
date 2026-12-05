@@ -16,7 +16,7 @@ from typing import ClassVar
 ROOT = Path(__file__).resolve().parents[2]
 
 # Project Profile, AGENTS.md §5: "Vendored paths (H01)".
-VENDORED_PATHS = ("Standards Design/06_Dependencies/",)
+VENDORED_PATHS = ("06_Dependencies/",)
 
 # Lockfiles of package managers this repository does not use.
 FOREIGN_LOCKFILES = {

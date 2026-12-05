@@ -84,7 +84,7 @@ jobs:
           print()
           print("Cite in `REC-A04-0xx` (`A04 §5.1.7`):")
           print("```sh")
-          print(f'python3 tools/new_rec.py --cite-ci "Standards Design/05_Records/REC-A04-0xx_....md" --ci-run "{run_url}" --commit "{short}"')
+          print(f'python3 tools/new_rec.py --cite-ci "05_Records/REC-A04-0xx_....md" --ci-run "{run_url}" --commit "{short}"')
           print("```")
           PY
           CID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUM}/comments" --jq '.[] | select(.body | contains("<!-- library-checks-citation -->")) | .id' | head -n1)

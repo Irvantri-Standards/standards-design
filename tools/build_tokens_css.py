@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 DEFAULT_SRC = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
 DEFAULT_OUT = LIB / "02_Assets/AST-D01-02_Design-Tokens.css"
 

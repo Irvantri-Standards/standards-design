@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
-const ASSETS_DIR = path.join(REPO, "Standards Design/02_Assets");
+const ASSETS_DIR = path.join(REPO, "02_Assets");
 const GALLERY_FILE = "AST-D03-02_Component-Gallery.html";
 
 const { chromium } = await import("playwright");

@@ -65,7 +65,7 @@ class LibraryChecksCoreTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self._tmp.name)
-        self.lib = self.repo / "Standards Design"
+        self.lib = self.repo
         for d in lc.ACTIVE_DIRS:
             (self.lib / d).mkdir(parents=True, exist_ok=True)
         (self.lib / "01_Standards/B_Visual-Foundations").mkdir(parents=True, exist_ok=True)
@@ -75,7 +75,7 @@ class LibraryChecksCoreTests(unittest.TestCase):
             '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="#074C96"/></svg>\n', encoding="utf-8"
         )
         (self.repo / "README.md").write_text(
-            "[Index](Standards%20Design/Library-Index.md)\n", encoding="utf-8"
+            "[Index](Library-Index.md)\n", encoding="utf-8"
         )
 
     def tearDown(self):

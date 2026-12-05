@@ -1,5 +1,5 @@
 * text=auto eol=lf
-Standards[[:space:]]Design/06_Dependencies/** -text
+06_Dependencies/** -text
 *.png binary
 *.ico binary
 *.pdf binary
