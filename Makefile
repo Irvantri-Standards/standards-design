@@ -1,5 +1,5 @@
 VENV := .venv
-PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,python3)
+PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,python3))
 
 .PHONY: help setup test check build build-check build-dist publish-dry publish
 

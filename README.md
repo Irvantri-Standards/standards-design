@@ -93,9 +93,9 @@ flowchart LR
 ```text
 Standards Design/               Controlled library root (mirrored one-way to Google Drive)
 ├── Library-Index.md            Authoritative master register
-├── 01_Standards/               Normative standards (Series A–E)
+├── 01_Standards/               Normative standards (Series A–E, G–H)
 ├── 02_Assets/                  Brand marks (SVG/PNG/ICO), tokens (JSON/CSS), component kit & gallery
-├── 03_Templates/               Active print and digital letterhead templates (TPL-E04-01/03)
+├── 03_Templates/               Official letterheads (TPL-E04-01/03) and Series G–H templates (TPL-G01/G02/H01)
 ├── 04_Publications/            Compiled handbooks, AI context (DESIGN.md), and quick-start guide
 ├── 05_Records/                 Immutable reviews, audits, and Pre-Release Gate records (REC-A04-*)
 └── 06_Dependencies/            Tracked third-party fonts, scripts, ICC profile & SHA-256 manifest

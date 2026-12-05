@@ -17,14 +17,28 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Change | Version Gated |
 | :--- | :--- | :--- |
-| *Item code* | *Summary of change* | *Version or pin* |
+| `A02` | Activated Series `G` and `H`; only `F` remains reserved (`MAJOR`) | `v3.0.0` |
+| `C02` | Added shared development terms and aligned *Deployed-App Profile* (`MINOR`) | `v1.4.0` |
+| `G01` | Change Workflow & Roles (new baseline) | `v1.0.0` |
+| `G02` | Release, Deploy & Rollback (new baseline) | `v1.0.0` |
+| `H01` | Verification Gates & CI (new baseline) | `v1.0.0` |
+| `H02` | Agent Access & Supply-Chain Security (new baseline) | `v1.0.0` |
+| `TPL-G01-01`–`07` | Agents Playbook, Issue, PR, ADR, Handoff Note, CODEOWNERS, Chat Instruction | `G01 (v1.0)` |
+| `TPL-G02-01`–`03` | Wait for Deploy, Regression Issue, Rollback Runbook | `G02 (v1.0)` |
+| `TPL-H01-01`–`02` | CI Workflow, Scheduled Sync Job | `H01 (v1.0)` |
+| `PUB-05` | AI-Assisted Development Adoption Guide (new baseline) | `v1.0.0` |
+| `PUB-01` | Manifest synced (`A02 v3.0.0`, `C02 v1.4.0`, `Library-Index.md v2.2.0`) | `v2.2.7` |
+| `PUB-02` | Table 4 updated (G & H active) and manifest synced | `v2.3.0` |
+| `PUB-03` | Manifest synced | `v1.5.2` |
+| `REC-A04-034` | Series G and H Activation record (`A01 §5.4.4`) | `Approved` |
+| `REC-A04-035` | `A02 v3.0.0` event-driven review (`A01 §5.6.3`) — all 19 citing standards no impact | `Closed` |
 
-**Trigger.** *State the trigger event or Approver decision.*
+**Trigger.** Approver decision in `REC-A04-034` (`A01 §5.4.4`) activating Series `G` and `H`.
 
 ## 2. Method
 
 * **Automated check:** `python3 tools/library_checks.py --report-dir check-report` and `python3 -m unittest discover -s tools/tests -v`.
-* **Additional measurements:** *List any browser, PDF, or manual checks performed.*
+* **Additional measurements:** `node tools/tests/test_pdf_finish.mjs` (6/6 pass), `tools/build_tokens_css.py --check`, `tools/build_readme.py --check`, `tools/sync_pub01.py --check`, and GitHub Actions `library-checks` run `47466920664` on commit `586f40f` (PR `#52`).
 
 ## 3. Automated Library Check Evidence (`A04 (v1.2.1) §5.1.6`–`§5.1.7`)
 
@@ -50,7 +64,10 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
-| *Item* | *Check ID* | Pass | *Measured evidence or reviewer judgment* |
+| `A02` | `A02-C8` | Pass | Series `G` and `H` marked `Active`; only `F` remains reserved (`v3.0.0`). |
+| `C02` | `C02-C1` | Pass | Shared terms (*Repository Owner*, *Change Reviewer*, *Risk Class*, *Required Check*, *Deployed-App Profile*) added and aligned (`v1.4.0`). |
+| `G01`–`H02` | `A01 §5.4.4` | Pass | All four standards carry Conformance Date `2027-03-05` in `§2.3`, normative `SHALL`/`SHOULD` clauses, and full Section 6–8 metadata. |
+| `PUB-05` | `A01-C10` | Pass | Precedence notice present and manifest cites `A02 (v3.0.0)`, `C02 (v1.4.0)`, `G01`–`H02 (v1.0.0)`, and `Library-Index.md (v2.2.0)`. |
 
 ## 5. Non-Conformity Register (`A04 (v1.2.1) §5.2.2`)
 
