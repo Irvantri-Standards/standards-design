@@ -8,6 +8,9 @@ extend-exclude = ["Standards Design/06_Dependencies"]
 
 [tool.ruff.lint]
 # Ruff's default rule set; line length (E501) is not enforced.
+# EXE001 is ignored: it reads file mode bits, which Windows checkouts lack, so
+# local and CI runs would disagree. The scripts run as `python3 tools/<name>.py`.
+ignore = ["EXE001"]
 
 [tool.mypy]
 python_version = "3.12"
