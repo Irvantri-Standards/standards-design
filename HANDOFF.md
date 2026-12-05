@@ -6,14 +6,15 @@
 > Durable governance decisions live in `Standards Design/05_Records/` (`REC-A03-*`, `REC-A04-*`)—do not create a separate `DECISIONS.md`.
 
 - **Last Updated:** 2026-12-05
-- **Active Branch / PR:** `main` (clean; `chore/core-tier-and-windows-parity` merged; `REC-A04-036` synced to Drive)
+- **Active Branch / PR:** `main` (clean; Pageworks workflow & G01 automation adoption merged; Drive in sync)
 - **Register Baseline:** `Library-Index.md` `v2.2.0` (`27` Normative standards, `35` Governance records, latest `REC-A04-036`)
 - **Google Drive Mirror (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`):** In sync (`0` pending actions)
-- **Current Status:** Idle — backfilled `REC-A04-036`, fixed Windows parity (`.gitattributes`, `publish_drive.py`, `test_publish_drive.py`, `Makefile`), mirrored repo skills by copy in `.claude/skills/`, pruned unused third-party skills, added `.github/ISSUE_TEMPLATE/task.md`, and SHA-pinned CI workflows.
+- **Current Status:** Idle — adopted Pageworks early-exit `browser-e2e.yml` (`H01 §5.3.2`–`§5.3.3`), `tools/sync_skills.py` (`--check` + `Makefile`), `G01` PR template sections, `.github/ISSUE_TEMPLATE/config.yml`, and `R2`/single-owner `CODEOWNERS` annotations.
 
 ## Recently Completed
-- **Core-Tier Alignment & Windows Parity PR:** Backfilled `REC-A04-036` Sections 1/2/4 and updated `README.md` tree; added `.gitattributes` (LF enforcement + binary/dependency exclusions); fixed `test_publish_drive.py` LF write, `publish_drive.py` Windows `shutil.which("gdrive")`, and `Makefile` `.venv/Scripts/python.exe`; mirrored repo skills to `.claude/skills/` (`G01 §5.8.7`) and pruned 16 unused third-party skills; added `.github/ISSUE_TEMPLATE/task.md`; SHA-pinned all `.github/workflows/*.yml` actions (`v7` SHAs) plus `playwright@1.65.2` / `axe-core@4.14.1`.
-- **PR #52 (`b682162`, tag `register-v2.2.0`):** Activated Series `G` & `H` (`G01`, `G02`, `H01`, `H02` `v1.0.0`, Conformance Date `2027-03-05`), 12 templates, `PUB-05 v1.0.0`, `A02 v3.0.0`, `C02 v1.4.0`, `REC-A04-034`–`036`, Drive-published, and marked standalone `multi_platform_development_standard_v2.md` superseded.
+- **Pageworks Workflow & Automation Adoption PR:** Converted `browser-e2e.yml` from `pull_request.paths:` to early-exit diff detection (`H01 §5.3.2`–`§5.3.3`); added `tools/sync_skills.py` (`--check`) wired into `Makefile` (`build`/`build-check`/`sync-skills`) and `test_agent_shims.py`; upgraded `.github/pull_request_template.md` with `G01` (`TPL-G01-03`) sections; added `.github/ISSUE_TEMPLATE/config.yml`; documented `R2` paths and single-owner model (`G01 §5.4`) in `.github/CODEOWNERS`.
+- **PR #54 (`d308f75`):** Backfilled `REC-A04-036` (and synced to Drive), updated `README.md`, added `.gitattributes`, fixed Windows parity (`publish_drive.py`, `test_publish_drive.py`, `Makefile`), mirrored skills in `.claude/skills/`, pruned unused third-party skills, added `.github/ISSUE_TEMPLATE/task.md`, and SHA-pinned CI workflows.
+- **PR #52 (`b682162`, tag `register-v2.2.0`):** Activated Series `G` & `H` (`G01`, `G02`, `H01`, `H02` `v1.0.0`, Conformance Date `2027-03-05`), 12 templates, `PUB-05 v1.0.0`, `A02 v3.0.0`, `C02 v1.4.0`, `REC-A04-034`–`036`, Drive-published, and marked `multi_platform_development_standard_v2.md` superseded.
 
 ## Next Planned / Watch Items
 - Complete remaining `haryirfantri/irvantri-standards` Series G/H core-tier items before `2027-03-05`: review `AGENTS.md §6` alignment and verify GitHub ruleset/secret-scanning settings (`H01`/`H02`).

@@ -7,15 +7,13 @@ name: Browser E2E verification
 # Interactive document, cover, and 16:9 presentation E2E verification lives in
 # Standards Pageworks (haryirfantri/standards-pageworks) following
 # legacy template retirement per REC-A04-027.
+#
+# Designed so `e2e` can be a Required Check on `main` (H01 §5.3.2–§5.3.3):
+# pull requests without browser-relevant changes exit early and pass instead of
+# skipping via path filters. Keep BROWSER_PATHS in step with `on.push.paths`.
 
 on:
   pull_request:
-    paths:
-      - "tools/build_tokens_css.py"
-      - "tools/e2e/verify_component_gallery.mjs"
-      - "Standards Design/02_Assets/AST-D01-*"
-      - "Standards Design/02_Assets/AST-D03-*"
-      - ".github/workflows/browser-e2e.yml"
   push:
     branches: [main]
     paths:
@@ -33,17 +31,43 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect browser-relevant changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BROWSER_PATHS: '^(tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|Standards Design/02_Assets/AST-D01-|Standards Design/02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "$BASE_SHA" HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE "$BROWSER_PATHS"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No browser-relevant files changed; E2E skipped and reported as passing."
+          fi
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        if: steps.changes.outputs.run == 'true'
         with:
           node-version: "22"
 
       - name: Install Playwright, axe-core & Chromium
+        if: steps.changes.outputs.run == 'true'
         run: |
           npm install --no-save playwright@1.65.2 axe-core@4.14.1
           npx playwright install --with-deps chromium
 
       - name: Verify AST-D03-02 Component Gallery (light + dark reflow + WCAG 2.2 AA)
+        if: steps.changes.outputs.run == 'true'
         run: |
           set -o pipefail
           node tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
