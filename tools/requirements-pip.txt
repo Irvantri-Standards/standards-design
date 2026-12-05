@@ -1,0 +1,5 @@
+# Pinned installer for the Python ecosystem (H01 §5.4.2). Install first:
+#   python -m pip install --require-hashes -r tools/requirements-pip.txt
+pip==26.2.2 \
+    --hash=sha256:fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70 \
+    --hash=sha256:3a8e5c800492787f33a4114ef54444546c340df428974ebba17e0fd47e11af2f

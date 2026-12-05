@@ -5,7 +5,7 @@
 ## Run checks
 
 ```sh
-pip install -r tools/requirements.txt
+python -m pip install --require-hashes -r tools/requirements-pip.txt && python -m pip install --require-hashes -r tools/requirements.txt
 python3 tools/library_checks.py --report-dir check-report
 ```
 
@@ -45,7 +45,7 @@ python3 tools/build_tokens_css.py --check  # exit 1 on drift
 ## Press export (`E01 §5.3.4`)
 
 ```sh
-pip install -r tools/requirements.txt
+python -m pip install --require-hashes -r tools/requirements-pip.txt && python -m pip install --require-hashes -r tools/requirements.txt
 python3 tools/press_export.py cover-press.pdf --title "Document title"
 ```
 

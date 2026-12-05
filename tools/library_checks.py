@@ -499,7 +499,7 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
         import pypdf
         from pypdf.generic import ContentStream
     except ImportError:
-        rep.fail(c, "pdf-preflight.pypdf-missing", "pypdf is not installed; run `pip install -r tools/requirements.txt`.")
+        rep.fail(c, "pdf-preflight.pypdf-missing", "pypdf is not installed; run `make setup` (pinned pip and hashed `tools/requirements.txt`).")
         return
     colors = pal["colors"]
     cmyk_ok = {tuple(int(x) for x in v["cmyk"].split(", ")): h for h, v in colors.items() if "cmyk" in v}

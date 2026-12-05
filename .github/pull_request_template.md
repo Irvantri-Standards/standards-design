@@ -11,7 +11,7 @@
 ## Risk
 - **Class:** R0 / R1 / R2 (`G01`)
 - **Every deleted line or block is intended:** yes / n/a
-- **Dependencies changed:** no / yes — `tools/requirements.txt` or `Standards Design/06_Dependencies/` updated
+- **Dependencies changed:** no / yes — `tools/requirements.txt` (hashed), `package-lock.json`, or `Standards Design/06_Dependencies/` updated
 - **Governance Record (`REC-`):** none / `REC-A04-0xx`
 
 ## Governance checklist (`A01` / `A04`)

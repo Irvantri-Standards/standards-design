@@ -19,7 +19,7 @@ What this does, in order:
   4. Runs the library-checks PDF preflight on the result and fails if it fails.
 
 Usage (from the repository root):
-    pip install -r tools/requirements.txt
+    make setup   # pinned pip + hashed tools/requirements.txt
     python3 tools/press_export.py cover-press.pdf --out cover-press_PDFX4.pdf --title "Annual Report 2027"
 
 This is a structural conversion. The Owner colour proof in E03 §5.4.3 still
