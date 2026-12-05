@@ -12,7 +12,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 
 [![Library checks](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml)
 
-[Start here](#start-here) · [Library inventory](#library-inventory) · [Standards architecture](#standards-architecture) · [Workflow & governance](#workflow--governance) · [Tooling & verification](#tooling--verification) · [Authority & precedence](#authority--precedence)
+[Start here](#start-here) · [Library inventory](#library-inventory) · [Standards architecture](#standards-architecture) · [Repository layout](#repository-layout) · [Workflow & governance](#workflow--governance) · [Tooling & verification](#tooling--verification) · [Authority & precedence](#authority--precedence)
 
 ---
 
@@ -68,41 +68,40 @@ Normative rules are organized into coded series (`A02`). Series **A–E**, **G**
 
 ---
 
-## Workflow & governance
+## Repository layout
 
-Per [A01 §5.9](01_Standards/A_Governance/A01_Document-Control.md), **Standards Design** separates controlled authoring from stakeholder distribution:
+Since `REC-A04-040` (2026-12-06), every controlled item lives at the repository root — there is no `Standards Design/` folder on GitHub. Only the seven paths on the left below are published to Google Drive; everything on the right is GitHub-only tooling and never leaves this repository.
 
-```mermaid
-flowchart LR
-  BR["Feature Branch"] --> PR["Pull Request"]
-  PR --> CI["CI: library-checks.yml (15 checks + tests)"]
-  CI -->|"Squash merge"| MAIN["GitHub main (Repository of Record)"]
-  MAIN -->|"Auto on register bump"| TAG["Annotated Tag (register-vX.Y.Z)"]
-  MAIN -->|"One-way publish_drive.py"| DRV["Google Drive Mirror (01_–06_ + Index)"]
-  DRV -->|"MAJOR / MINOR / removals"| ARC["99_Archive/ (Append-only Cold Archive)"]
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/repository-structure.svg" />
+    <img src=".github/assets/readme/repository-structure.svg" alt="Repository tree: Library-Index.md, 01_Standards through 06_Dependencies mirror one-way to Google Drive; tools/, .github/, AGENTS.md, CLAUDE.md, GEMINI.md and Makefile stay GitHub-only" width="520" />
+  </picture>
+</p>
 
-- **GitHub (`main`) — Authoring Repository of Record (`A01 §5.9.1`–`§5.9.2`):** All revisions are authored on feature branches, validated by `library-checks.yml`, and squash-merged to protected `main`. Annotated release tags (`register-vX.Y.Z`) are created automatically by [tag-release.yml](.github/workflows/tag-release.yml).
-- **Google Drive (`Standards Design/`) — Distribution Mirror & Cold Archive (`A01 §5.9.3`):** Published strictly one-way from `main` via `tools/publish_drive.py`. Active files update in place to preserve file IDs and shared links; outgoing `MAJOR`/`MINOR` snapshots and retired files are preserved immutably in `99_Archive/`.
-- **Measured Pre-Release Gates (`A04 §5.1.5`–`§5.1.7`):** Controlled releases record objective, reproducible measurements and cite the verifying CI run in `05_Records/REC-A04-0xx`.
+- **Mirrors to Google Drive** — `Library-Index.md`, `01_Standards/`, `02_Assets/`, `03_Templates/`, `04_Publications/`, `05_Records/`, `06_Dependencies/`. The Drive folder these publish to is itself named **`Standards Design`** (`A01 §5.9.3`) — that name identifies the Drive folder and the Tier 2 offering (`C02 §5.3.2`), not a path in this repository.
+- **GitHub-only** — `tools/`, `.github/`, `Makefile`, `AGENTS.md`, `CLAUDE.md` / `GEMINI.md`. These never publish to Drive.
+
+See [Dependencies-Manifest.md](06_Dependencies/Dependencies-Manifest.md) for the third-party checksums and licenses tracked in `06_Dependencies/`.
 
 ---
 
-## Repository structure
+## Workflow & governance
 
-```text
-Library-Index.md                Authoritative master register (mirrored one-way to Google Drive)
-01_Standards/                   Normative standards (Series A–E, G–H)
-02_Assets/                      Brand marks (SVG/PNG/ICO), tokens (JSON/CSS), component kit & gallery
-03_Templates/                   Official letterheads (TPL-E04-01/03) and Series G–H templates (TPL-G01/G02/H01)
-04_Publications/                Compiled handbooks, AI context (DESIGN.md), and quick-start guide
-05_Records/                     Immutable reviews, audits, and Pre-Release Gate records (REC-A04-*)
-06_Dependencies/                Tracked third-party fonts, scripts, ICC profile & SHA-256 manifest
-tools/                          Automated checks, release helpers, builders, E2E suite, PDF tools, and tests
-.github/                        CI workflows (library-checks, browser-e2e, governance-watch, tag-release)
-Makefile                        Single-command setup, verification, build, and Drive publish targets
-AGENTS.md                       Contributor and AI agent playbook & release checklist
-```
+Per [A01 §5.9](01_Standards/A_Governance/A01_Document-Control.md), **Standards Design** separates controlled authoring from stakeholder distribution: every change is authored on GitHub, verified by CI, and only then published one-way to Google Drive.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/github-drive-governance-flow.svg" />
+    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Governance flow: feature branch to pull request to library-checks.yml to GitHub main, then an annotated tag and a one-way publish to the Google Drive Distribution Mirror and its Cold Archive" width="900" />
+  </picture>
+</p>
+
+- **GitHub (`main`) — Authoring Repository of Record (`A01 §5.9.1`–`§5.9.2`):** All revisions are authored on feature branches, validated by `library-checks.yml`, and squash-merged to protected `main`. Annotated release tags (`register-vX.Y.Z`) are created automatically by [tag-release.yml](.github/workflows/tag-release.yml).
+- **Google Drive (folder `Standards Design`) — Distribution Mirror & Cold Archive (`A01 §5.9.3`):** Published strictly one-way from `main` via `tools/publish_drive.py`. Active files update in place to preserve file IDs and shared links; outgoing `MAJOR`/`MINOR` snapshots and retired files are preserved immutably in `99_Archive/`, which exists only on Drive, never in this working tree.
+- **Measured Pre-Release Gates (`A04 §5.1.5`–`§5.1.7`):** Controlled releases record objective, reproducible measurements and cite the verifying CI run in `05_Records/REC-A04-0xx`.
 
 ---
 
@@ -113,7 +112,7 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks 
 | Command | Purpose |
 | :--- | :--- |
 | `make setup` | Create `.venv` and install `pypdf` (`tools/requirements.txt`) for PDF preflight and press export |
-| `make check` | Run all unit tests, drift checks (`build_* --check`), and all 15 library checks |
+| `make check` | Run lint (`ruff` + `mypy`), all unit tests, drift checks (`build_* --check`), and all 15 library checks |
 | `python3 tools/bump.py <CODE\|INDEX> <major\|minor\|errata> --note "..."` | Bump versions across headers, Revision History, `Library-Index.md`, `Sync Required` pins, and `README.md` |
 | `python3 tools/new_rec.py --title "..." --report check-report/check-report.json --register` | Scaffold the next `REC-A04-NNN` with measured CI evidence and register it in `Library-Index.md` |
 | `python3 tools/governance_watch.py` | Check upcoming standard reviews, Scheduled Consistency Review cadence, and waiver/known-issue expiries |
@@ -123,7 +122,7 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks 
 | `node tools/e2e/verify_component_gallery.mjs` | Run Chromium E2E, `320`/`768`/`1280 px` reflow, and `axe-core` WCAG 2.2 AA verification on `AST-D03-02` |
 | `python3 tools/press_export.py <file.pdf>` / `tools/pdf_finish.py <file.pdf>` | Convert press layout exports to `PDF/X-4` (`FOGRA39`) or finalize digital A4 PDF bookmarks/metadata |
 
-See [tools/README.md](tools/README.md) for detailed check coverage and [Dependencies-Manifest.md](06_Dependencies/Dependencies-Manifest.md) for third-party checksums and licenses.
+See [tools/README.md](tools/README.md) for detailed check coverage.
 
 ---
 
