@@ -53,7 +53,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | Local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 
 ### R2 paths (mirrored in `.github/CODEOWNERS`)
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `tools/`, `Makefile`, `Standards Design/Library-Index.md`, `Standards Design/06_Dependencies/`
+- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `tools/`, `Makefile`, `package.json`, `package-lock.json`, `Standards Design/Library-Index.md`, `Standards Design/06_Dependencies/`
 
 ### Pinned third-party tools and skills
 - **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync).

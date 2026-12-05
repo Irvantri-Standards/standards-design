@@ -1,7 +1,7 @@
-# High-risk (R2) paths — G01 / TPL-G01-06.
-# Changes here need the Owner's closer look.
-# Not enforced: every agent works under the Owner's account, so required approvals
-# stay 0 (single-owner identity model, G01 §5.4).
+# High-risk (R2) paths — G01 §5.3.5 / TPL-G01-06. Mirrors "R2 paths" in AGENTS.md §5.
+# Single-identity model (H02 §5.1, REC-A04-037): review is not enforced (required
+# approvals = 0); this file marks which PRs need the Repository Owner's closer look.
+# Paths not listed here are not R2. Do not add a catch-all `*` rule.
 
 # Agent rules, shims, and mirrored skills
 /AGENTS.md                               @haryirfantri
@@ -10,12 +10,13 @@
 /.agents/                                @haryirfantri
 /.claude/                                @haryirfantri
 
-# CI, repo automation, and tooling
+# CI, repo automation, tooling, and dependencies (H01 §5.4.2)
 /.github/                                @haryirfantri
 /tools/                                  @haryirfantri
 /Makefile                                @haryirfantri
+/package.json                            @haryirfantri
+/package-lock.json                       @haryirfantri
 
-# Controlled register, dependencies, and all Standards Design items (A01 §5.1)
+# Controlled register and vendored dependencies
 /Standards\ Design/Library-Index.md      @haryirfantri
 /Standards\ Design/06_Dependencies/      @haryirfantri
-*                                        @haryirfantri

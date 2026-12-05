@@ -10,13 +10,16 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# H01 §5.7.1: read-only at the top level; write scopes are granted per job.
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   library-checks:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # CI citation comment (A04 §5.1.7)
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

@@ -89,5 +89,47 @@ class PipPinTest(unittest.TestCase):
             self.assertIn("--hash=sha256:", req, req)
 
 
+class StaticPolicyGateTest(unittest.TestCase):
+    """H01 §5.4.6 item 1: a CI step that installs a package manager reads the
+    pin; it never states a version of its own."""
+
+    # A hardcoded package-manager version, or an unpinned upgrade to latest.
+    HARDCODED = [
+        (re.compile(r"\bnpm@\d"), "npm version hardcoded; read package.json packageManager"),
+        (re.compile(r"\bcorepack\s+prepare\s+\S+@\d"), "package-manager version hardcoded in corepack"),
+        (re.compile(r"\bpip==\d"), "pip version hardcoded; use tools/requirements-pip.txt"),
+        (re.compile(r"install\s+(--upgrade|-U)\s+pip\b"), "pip upgraded to latest; use tools/requirements-pip.txt"),
+    ]
+
+    def test_ci_reads_package_manager_pins(self):
+        files = [f for f in tracked_files() if f.startswith(".github/workflows/") or f == "Makefile"]
+        self.assertTrue(files)
+        problems = []
+        for f in files:
+            for n, line in enumerate((ROOT / f).read_text(encoding="utf-8").splitlines(), 1):
+                for pattern, why in self.HARDCODED:
+                    if pattern.search(line):
+                        problems.append(f"{f}:{n}: {why}")
+        self.assertEqual(problems, [], "Static Policy Gate (H01 §5.4.6 item 1)")
+
+
+class CodeOwnersTest(unittest.TestCase):
+    """G01 §5.3.5: CODEOWNERS lists exactly the R2 paths of the Project Profile."""
+
+    def test_codeowners_matches_profile_r2_paths(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        section = agents.split("### R2 paths", 1)[1].split("\n###", 1)[0]
+        profile = {p.rstrip("/") for p in re.findall(r"`([^`]+)`", section) if p != ".github/CODEOWNERS"}
+        owners = set()
+        for line in (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            path = re.split(r"(?<!\\)\s+", line)[0]
+            self.assertNotEqual(path, "*", "Catch-all rule makes every path R2")
+            owners.add(path.replace("\\ ", " ").strip("/"))
+        self.assertEqual(owners, profile)
+
+
 if __name__ == "__main__":
     unittest.main()
