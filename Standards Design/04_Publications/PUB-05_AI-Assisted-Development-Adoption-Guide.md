@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.1.0` |
+| **Version** | `v1.1.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-06` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Governing Standards** | `G01 (v2.0.0)`, `G02 (v2.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative guide compiled on `2026-12-05` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `H01`, `H02` and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative guide compiled on `2026-12-06` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `H01`, `H02` and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -29,8 +29,8 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Source | Version |
 | :--- | :--- |
-| `A01` | `v2.0.0` |
-| `A02` | `v3.0.0` |
+| `A01` | `v3.0.0` |
+| `A02` | `v4.0.0` |
 | `A04` | `v1.2.1` |
 | `C02` | `v1.4.0` |
 | `E02` | `v1.1.1` |
@@ -44,6 +44,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.1` | `2026-12-06` | Errata | Synchronized the Source Manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v1.1.0` | `2026-12-05` | Minor | Refreshed for `G01`, `G02`, `H01` and `H02` `v2.0.0` (Owner Authorization, issue `#64`): crosswalk row A9 now points to `H02 §5.7.1`–`§5.7.3` and the new `§5.8`; the new-repository checklist adds the agent merge setting and the stop-and-report practice; manifest re-pinned. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved adoption guide for Series `G` and `H`: adoption tiers and Conformance Date, crosswalk from the standalone development standard (`v2.1`), new-repository and `v1` migration checklists, capability routing guidance, static-gate checklist, Windows global-skill install, the Standards Pageworks reference implementation, and pitfalls already hit. | Hary Irfantri |
 

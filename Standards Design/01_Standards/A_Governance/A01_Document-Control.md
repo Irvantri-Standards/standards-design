@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v2.0.0` |
+| **Version** | `v3.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-06` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -46,7 +46,7 @@ The following documents are referenced in this standard. For undated references,
 
 For terms shared across the library, refer to `C02`. For the purposes of this standard, the following definitions apply:
 * **Approver:** The designated individual holding final sign-off authority for releasing, amending, or deprecating controlled library documents.
-* **Authoring Repository:** The canonical GitHub repository (`haryirfantri/irvantri-standards`, `Standards Design/` on `main`) holding every active controlled item, its Git revision history, release tags, and continuous integration (`CI`) verification tooling (`5.9.1`).
+* **Authoring Repository:** The canonical GitHub repository (`haryirfantri/standards-design`, repository root on `main`) holding every active controlled item, its Git revision history, release tags, and continuous integration (`CI`) verification tooling (`5.9.1`).
 * **Breaking Change:** Any modification that alters or removes an existing `SHALL` or `SHALL NOT` requirement, renumbers normative clauses, or invalidates previously compliant work, assets, or templates.
 * **Cold Archive:** The append-only `99_Archive/` directory maintained in the Google Drive Distribution Mirror to preserve browsable historical snapshots, deprecated artifacts, and retired third-party dependencies (`5.7.2`, `5.9.3`).
 * **Controlled Item:** Any Normative Standard, Master Asset, Executable Template, Compiled Publication, Governance Record, or Register tracked in `Library-Index.md`.
@@ -200,7 +200,7 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 **5.8.2** Where metadata in a standard's header differs from `Library-Index.md`, the Owner SHALL resolve the discrepancy within 1 business day of discovery. Any discrepancy remaining unresolved past 1 business day SHALL be logged as a `Major` non-conformity under `A04 §5.2.1`.
 
 ### 5.9 Hybrid Repository Architecture
-**5.9.1** The Authoring Repository of Record SHALL be the GitHub repository `haryirfantri/irvantri-standards` (`Standards Design/` directory on the `main` branch). Only controlled items committed to `main` inside `Standards Design/` SHALL count as active binding editions of this library.
+**5.9.1** The Authoring Repository of Record SHALL be the GitHub repository `haryirfantri/standards-design` (repository root on the `main` branch). Only controlled items committed to `main` SHALL count as active binding editions of this library.
 
 **5.9.2** Unapproved `Draft` and `In Review` revisions SHALL be authored on Git feature branches and verified through Pull Requests running the automated `CI` checks (`A04 §5.1.7`) prior to Approver merge to `main`. A `98_Drafts/` folder SHALL NOT be maintained inside the controlled library tree.
 
@@ -224,7 +224,7 @@ A standard or controlled update conforms to `A01` if and only if all of the foll
 | `A01-C8` | Dependent `AST-`/`TPL-` files are marked `Sync Required` whenever their governing standard increments `MAJOR` (`5.5.3`). | Register cross-check |
 | `A01-C9` | Owner/Approver separation (`5.1.1`–`5.1.3`), precedence and overlap logging (`5.1.4`), controlled status validity across all artifact layers (`5.4.1`–`5.4.6`), and periodic/event-driven review triggers (`5.6.1`–`5.6.5`) are upheld. | Register & role audit |
 | `A01-C10` | `Deprecated` items are archived per `5.7.3`, `AST-`/`TPL-` files carry `MAJOR.MINOR` pins (`5.7.4`), `PUB-` files include build manifests (`5.7.5`), and metadata defects resolve within 1 business day (`5.8.2`). | Repository & artifact audit |
-| `A01-C11` | Active controlled files live in GitHub `main` (`Standards Design/`) with zero `98_Drafts/` folder inside the controlled tree (`5.9.1`, `5.9.2`), Google Drive mirrors active files strictly one-way from `main` without manual drift (`5.9.3`), and external working files are never cited as binding (`5.9.4`). | GitHub & Drive mirror audit |
+| `A01-C11` | Active controlled files live in GitHub `main` with zero `98_Drafts/` folder inside the controlled tree (`5.9.1`, `5.9.2`), Google Drive mirrors active files strictly one-way from `main` without manual drift (`5.9.3`), and external working files are never cited as binding (`5.9.4`). | GitHub & Drive mirror audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -236,6 +236,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.0.0` | `2026-12-06` | Major | Renamed the Authoring Repository's GitHub home to `haryirfantri/standards-design` and dropped the `Standards Design/` subfolder requirement from `5.9.1`, its Section 4 Definitions entry for Authoring Repository, and `A01-C11`, so controlled items need only be committed to `main`; the actual repository-tree flatten lands separately. The Google Drive Distribution Mirror (`5.9.3`) and the `Standards Design` offering name (`C02 §5.3.2`) are unchanged. See `REC-A04-040`. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Renamed the library to `Standards Design`; added Section `5.9` establishing GitHub (`haryirfantri/irvantri-standards`) as the Authoring Repository of Record (`5.9.1`–`5.9.2`) and Google Drive (`Standards Design`) as the one-way Distribution Mirror and append-only Cold Archive (`5.9.3`–`5.9.4`), retiring `98_Drafts/` inside the controlled tree; updated `5.7.2`–`5.7.3`, `A01-C6`, and added `A01-C11` so Git history/tags serve as canonical version history while Drive hosts `99_Archive/` per `REC-A04-016`. | Hary Irfantri |
 | `v1.2.0` | `2026-11-25` | Minor | Defined `Governs` header population rules (`5.2.8`), classified routine Section 7 status syncs and Section 3 reference-floor updates as `ERRATA` (`5.5.7`), mapped `5.1.4`, `5.2.6`, `5.2.8`, and `5.5.7` in Section 6, removed obsolete pre-approval note in Section 3, and split 30+ word sentences in `5.5.3`, `5.5.6`, and `5.7.3` per `REC-A04-005` (`F-07`, `F-10`). | Hary Irfantri |
 | `v1.1.0` | `2026-11-22` | Minor | Defined Reviewer role, `PUB-`/`REC-` controlled statuses (`5.4.5`–`5.4.6`), `Library-Index.md` sync increment rule (`5.5.6`), 1-business-day metadata defect threshold (`5.8.2`), `05_Records/` active naming and retention alignment (`5.7.1`, `5.7.3`), parenthetical `MAJOR.MINOR` pinning (`5.7.4`), written confirmation definition (`5.5.5`), expanded `PRD`/`ISO`, and added `A01-C9` and `A01-C10` per `REC-A04-001`. | Hary Irfantri |
