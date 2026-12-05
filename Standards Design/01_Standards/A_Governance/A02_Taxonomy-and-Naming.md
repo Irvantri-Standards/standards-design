@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v3.0.0` |
+| **Version** | `v4.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-06` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -22,7 +22,7 @@ This standard defines the classification taxonomy, identifier syntax, casing rul
 This standard applies to:
 * All normative standards (`A01`–`H99`) registered in `Library-Index.md`.
 * All Master Assets (`AST-`), Executable Templates (`TPL-`), Compiled Publications (`PUB-`), and Governance Records (`REC-`), including Cloud-Native Office Files stored in the repository.
-* All directory paths within `Standards Design/`, including `06_Dependencies/` (and its uncoded `Dependencies-Manifest.md`) and archived snapshots in the Google Drive Cold Archive (`99_Archive/`).
+* All directory paths in the Authoring Repository (`A01 §5.9.1`), including `06_Dependencies/` (and its uncoded `Dependencies-Manifest.md`) and archived snapshots in the Google Drive Cold Archive (`99_Archive/`).
 * All internal and external cross-references citing library items.
 
 ### 2.2 Out of Scope
@@ -31,7 +31,7 @@ This standard does not govern:
 * Client-mandated file naming conventions imposed by external contracts.
 * Unmodified vendor package subfolders and filenames of third-party binary dependencies—such as licensed font suites, script libraries, and International Color Consortium (`ICC`) profiles—stored inside `06_Dependencies/`.
 * Legacy or third-party historical files retained unmodified inside the Google Drive Cold Archive (`99_Archive/`) for provenance.
-* Repository-root automation directories (`tools/`, `.github/`) outside `Standards Design/` in the Authoring Repository.
+* Repository-root automation directories (`tools/`, `.github/`) that hold no controlled item.
 
 ## 3. Normative References
 
@@ -129,10 +129,9 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 **5.4.6** Active Cloud-Native Office Files in `03_Templates/` MAY omit file extensions and follow the exact pattern `CODE_Title-Words` (for example, `TPL-E01-05_Formal-Document`). Their native format (such as Google Docs, Google Sheets, or Google Slides) SHALL be declared explicitly in `Library-Index.md` and Section 7 of the governing standard.
 
 ### 5.5 Repository Directory Structure
-**5.5.1** Standards Design SHALL maintain the following active directory layout inside `Standards Design/` in the Authoring Repository (`A01 §5.9.1`) and mirrored one-way to the Google Drive Distribution Mirror (`A01 §5.9.3`):
+**5.5.1** Standards Design SHALL maintain the following active directory layout at the root of the Authoring Repository (`A01 §5.9.1`) and mirrored one-way to the Google Drive Distribution Mirror (`A01 §5.9.3`):
 
 ```text
-Standards Design/
 ├── Library-Index.md
 ├── 01_Standards/
 │   ├── A_Governance/
@@ -194,7 +193,7 @@ A controlled file, folder, or citation conforms to `A02` if and only if all of t
 | `A02-C2` | No newly assigned code duplicates any active or `Deprecated` code recorded in `Library-Index.md` (`5.3.2`). | Register history check |
 | `A02-C3` | Filename follows `CODE_Title-Words.ext` (active), `CODE_Title-Words` (active Cloud-Native Office Files with format declared per `5.4.6`), or `CODE_Title-Words_[suffix].ext` (archived) with zero spaces or prohibited characters (`5.4.1`–`5.4.3`, `5.4.6`). | Path lint / regex audit |
 | `A02-C4` | Every folder and file title slug conforms to English Title Case rules and preserves uppercase acronyms (`5.4.4`). | Path inspection |
-| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact `Standards Design/` folder defined in `5.5.1`–`5.5.2`, with zero `99_Archive/` directory in GitHub's working tree. | Repository tree check |
+| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact Authoring Repository directory layout defined in `5.5.1`–`5.5.2`, with zero `99_Archive/` directory in GitHub's working tree. | Repository tree check |
 | `A02-C6` | Archived snapshots in Google Drive `99_Archive/` follow `5.6.1`–`5.6.3` collision-free naming, contain zero duplicate filenames, and remain unmodified after archival. | Drive archive inspection |
 | `A02-C7` | Cross-references match `[CODE] §[Clause]`, `[CODE] (vX.Y.Z) §[Clause]`, or `[CODE] (vX.Y)` syntax (`5.7.1`–`5.7.2`), and external bibliographic citations follow `C04` (`5.7.4`). | Document review |
 | `A02-C8` | Series `A`–`H` boundaries are preserved, `I`–`Z` remain unallocated, no reserved `F` folder exists prior to activation, `Library-Index.md` and `Dependencies-Manifest.md` remain uncoded, and internal references use bare codes (`5.1`, `5.2.4`–`5.2.5`, `5.5.3`). | Repository & register audit |
@@ -211,6 +210,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v4.0.0` | `2026-12-06` | Major | Dropped the `Standards Design/` subfolder requirement from `2.1`-`2.2` Scope, `5.5.1`'s directory layout, and `A02-C5`, matching `A01 (v3.0.0)`'s `5.9.1` amendment, so the active directory layout sits at the Authoring Repository root; the actual repository-tree flatten lands separately. See `REC-A04-040`. | Hary Irfantri |
 | `v3.0.0` | `2026-12-05` | Major | Activated Series G (Processes & Delivery) and H (Quality, Security & Information Integrity) per `REC-A04-034`; F remains reserved | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Renamed the library root to `Standards Design/`; updated `5.5.1` and `5.5.5` so GitHub holds the active working tree (`01_`–`06_` including `06_Dependencies/Scripts/`) while Google Drive uniquely hosts the append-only `99_Archive/` Cold Archive; updated `5.6.1`–`5.6.3` with collision-free archive suffixes (`_vX.Y.Z` for versioned files, `_YYYY-MM-DD` for unversioned assets/templates) and zero-duplicate enforcement; aligned `A02-C3`, `A02-C5`, and `A02-C6` per `REC-A04-016`. | Hary Irfantri |
 | `v1.3.0` | `2026-11-26` | Minor | Defined Cloud-Native Office File in Section 4, updated Section 2.1 scope, added `5.4.6` and `5.6.3` permitting extensionless active and `_vX.Y.Z` archived Google Workspace templates with explicit format declarations in `Library-Index.md` and Section 7, aligned `5.4.1`, `A02-C3`, and `A02-C6`, and updated the `Library-Index.md` reference floor (`v1.2.8`). | Hary Irfantri |

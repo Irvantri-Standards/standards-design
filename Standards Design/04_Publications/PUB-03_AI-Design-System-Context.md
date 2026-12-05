@@ -315,14 +315,14 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.5.2` |
+| **Version** | `v1.5.3` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-06` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v2.0.0)`, `A02 (v3.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` |
+| **Source Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-05` from **Standards Design** (`Library-Index.md (v2.2.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-06` from **Standards Design** (`Library-Index.md (v2.2.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -585,7 +585,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
 | **Master Registers & Assets** | `Library-Index.md (v2.2.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | `Approved` |
-| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v3.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
+| **Series A — Governance** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
@@ -595,6 +595,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.5.3` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v1.5.2` | `2026-12-05` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A02 (v3.0.0)` (Series `G` and `H` activated, `REC-A04-034`), `C02 (v1.4.0)`, and `Library-Index.md (v2.2.0)`. | Hary Irfantri |
 | `v1.5.1` | `2026-12-03` | Errata | Updated **Standards Pageworks** repository reference to `haryirfantri/standards-pageworks` and synchronized source standards, Precedence Notice, and Table 5 manifest to `E01 (v2.7.1)`, `E04 (v2.4.1)`, and `Library-Index.md (v2.1.1)` (`REC-A04-033`). | Hary Irfantri |
 | `v1.5.0` | `2026-11-30` | Minor | Added the Normative Document Metadata section (Table 4 per-class status sets per `C02 §5.4.1`, and version, revision type, date, cover, revision history, banner, waiver, and export rules citing `A01 §5.5`, `E01 §5.1.3`, `E02`, and `C04 §5.1.1`); added Paired Ink Tokens (`D01 §5.2.5`) to Colors and YAML `on-*` colors with badge text bound to them; replaced the Motion note with the `D01 §5.2.4` Motion Tokens; added input states, custom listbox, Interactive Badges, dialogs and Command Palette (`D03 v2.1.0`), and app shell feedback (`D02 §5.4`) to Components and YAML; renumbered the manifest and revision tables to Tables 5 and 6; and synchronized source standards, Precedence Notice, and Table 5 manifest to `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, and `Library-Index.md (v2.1.0)` (`REC-A04-030`). | Hary Irfantri |
