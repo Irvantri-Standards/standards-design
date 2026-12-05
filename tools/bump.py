@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 DEFAULT_INDEX = LIB / "Library-Index.md"
 DEFAULT_README = ROOT / "README.md"
 

@@ -34,7 +34,7 @@ from typing import Any, cast
 from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parent.parent
-LIB = REPO / "Standards Design"
+LIB = REPO
 TOOLS = REPO / "tools"
 
 HEX_RE = re.compile(r"(?<![0-9A-Za-z&])#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![0-9A-Za-z_-])")

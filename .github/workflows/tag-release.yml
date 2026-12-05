@@ -1,14 +1,14 @@
 name: Tag register release
 
 # Creates an annotated release tag register-vX.Y.Z on main whenever
-# Standards Design/Library-Index.md changes version (A01 §5.7.2).
+# Library-Index.md changes version (A01 §5.7.2).
 # Requires no external secrets; uses the default GITHUB_TOKEN.
 
 on:
   push:
     branches: [main]
     paths:
-      - "Standards Design/Library-Index.md"
+      - "Library-Index.md"
   workflow_dispatch:
 
 # H01 §5.7.1: read-only at the top level; write scopes are granted per job.
@@ -28,7 +28,7 @@ jobs:
 
       - name: Create annotated register tag
         run: |
-          VERSION=$(grep -m1 -oP '^\|\s*\*\*Version\*\*\s*\|\s*`\Kv\d+\.\d+\.\d+' "Standards Design/Library-Index.md")
+          VERSION=$(grep -m1 -oP '^\|\s*\*\*Version\*\*\s*\|\s*`\Kv\d+\.\d+\.\d+' "Library-Index.md")
           TAG="register-${VERSION}"
           if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
             echo "Tag \`${TAG}\` already exists; nothing to do." >> "$GITHUB_STEP_SUMMARY"

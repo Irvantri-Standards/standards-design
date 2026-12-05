@@ -20,7 +20,7 @@ import library_checks as lc
 import sync_pub01
 
 REPO = Path(__file__).resolve().parents[2]
-LIB = REPO / "Standards Design"
+LIB = REPO
 
 
 class SyncPub01Tests(unittest.TestCase):
@@ -241,7 +241,7 @@ class UndefinedCssVarTests(unittest.TestCase):
     def test_catches_undefined_is_var_in_component_kit(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            lib = repo / "Standards Design"
+            lib = repo
             (lib / "02_Assets").mkdir(parents=True)
             (lib / "03_Templates").mkdir(parents=True)
             src_json = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
@@ -265,7 +265,7 @@ class UndefinedCssVarTests(unittest.TestCase):
     def test_catches_pub01_drift(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            lib = repo / "Standards Design"
+            lib = repo
             (lib / "02_Assets").mkdir(parents=True)
             (lib / "04_Publications").mkdir(parents=True)
             src_json = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"

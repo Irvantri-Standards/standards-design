@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
-const LIB_DIR = path.join(REPO, "Standards Design");
+const LIB_DIR = REPO;
 const COVER_REL = "03_Templates/TPL-E01-03_Formal-Cover-Digital.html";
 
 const { chromium } = await import("playwright");

@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "Standards Design"
+LIB = ROOT
 DEFAULT_JSON = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
 DEFAULT_CSS = LIB / "02_Assets/AST-D01-02_Design-Tokens.css"
 DEFAULT_PUB01 = LIB / "04_Publications/PUB-01_Brand-and-Design-System-Guide.html"

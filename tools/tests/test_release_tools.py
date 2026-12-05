@@ -109,7 +109,7 @@ class MiniLibraryMixin:
     def make_repo(self) -> tuple[Path, Path, Path]:
         self._tmp = tempfile.TemporaryDirectory()
         repo = Path(self._tmp.name)
-        lib = repo / "Standards Design"
+        lib = repo
         (lib / "01_Standards/B_Visual-Foundations").mkdir(parents=True)
         (lib / "02_Assets").mkdir(parents=True)
         (lib / "04_Publications").mkdir(parents=True)
@@ -194,7 +194,7 @@ class GovernanceCheckTests(MiniLibraryMixin, unittest.TestCase):
     def _run_with_repo(self, repo: Path, fn, *args):
         orig_repo, orig_lib = lc.REPO, lc.LIB
         try:
-            lc.REPO, lc.LIB = repo, repo / "Standards Design"
+            lc.REPO, lc.LIB = repo, repo
             rep = lc.Report([])
             fn(rep, *args)
             return rep.checks[0]

@@ -47,7 +47,7 @@ class NewRecTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.repo = Path(self._tmp.name)
-        self.lib = self.repo / "Standards Design"
+        self.lib = self.repo
         (self.lib / "01_Standards/B_Visual-Foundations").mkdir(parents=True)
         (self.lib / "04_Publications").mkdir(parents=True)
         (self.lib / "05_Records").mkdir(parents=True)

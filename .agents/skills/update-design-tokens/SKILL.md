@@ -10,12 +10,12 @@ description: >-
 
 # Update Standards Design Tokens (`D01` / `REC-A04-031`)
 
-`Standards Design/02_Assets/AST-D01-01_Design-Tokens.json` is the single authoritative source for all design tokens across `standards-design` and downstream `standards-pageworks`.
+`02_Assets/AST-D01-01_Design-Tokens.json` is the single authoritative source for all design tokens across `standards-design` and downstream `standards-pageworks`.
 
 ## 1. Edit Canonical Source & Standards
 
 1. Update the governing standard(s) (`B02`, `B03`, `B04`, `D01`, `D03`, `D04`) if any normative rule, palette value, or contrast pairing changes.
-2. Update `Standards Design/02_Assets/AST-D01-01_Design-Tokens.json` and `tools/contrast-pairs.json` (if new color pairings are introduced).
+2. Update `02_Assets/AST-D01-01_Design-Tokens.json` and `tools/contrast-pairs.json` (if new color pairings are introduced).
 3. **Never** hand-edit `AST-D01-02_Design-Tokens.css`.
 
 ## 2. Rebuild Derived Artifacts & Verify Drift

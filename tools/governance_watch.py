@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Governance calendar watcher for Standards Design (A01 §5.6, A04 §5.1.2, §5.4.9).
 
-Scans `Standards Design/Library-Index.md` and `tools/known-issues.json` to flag:
+Scans `Library-Index.md` and `tools/known-issues.json` to flag:
   * Normative standards whose `Next Review` is overdue or due within `--review-window` days (default 60).
   * Active waivers (`REC-` rows in `Open`/`Approved` status with a date `Expiry Date`) expired or expiring within `--waiver-window` days (default 30).
   * `tools/known-issues.json` entries expired or due within `--waiver-window` days.
@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INDEX = ROOT / "Standards Design" / "Library-Index.md"
+DEFAULT_INDEX = ROOT / "Library-Index.md"
 DEFAULT_KNOWN = ROOT / "tools" / "known-issues.json"
 
 
