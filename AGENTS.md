@@ -1,4 +1,4 @@
-# AGENTS.md — `irvantri-standards` Operating Rules
+# AGENTS.md — `standards-design` Operating Rules
 
 Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). These rules bind every AI platform and human contributor under `G01`, `H01`, and `H02`, plus `A01`–`E05`. Keep this file ≤ 150 lines (enforced by CI).
 
@@ -75,5 +75,5 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Field | Value |
 | :--- | :--- |
 | Standards and versions conformed to | `G01 (v2.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
-| Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `irvantri-standards` is a library repository not deployed to production (`REC-A04-034 §3`). |
+| Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Active waivers | `none` |

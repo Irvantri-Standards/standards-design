@@ -10,7 +10,7 @@
 
 The authoritative standards library and design system of **Irvantri Standards** (`Irvantri Standards Pte. Ltd.`). Turns organizational requirements into controlled normative standards, single-source design tokens, executable authoring templates, and verifiable governance records.
 
-[![Library checks](https://github.com/haryirfantri/irvantri-standards/actions/workflows/library-checks.yml/badge.svg)](https://github.com/haryirfantri/irvantri-standards/actions/workflows/library-checks.yml)
+[![Library checks](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml)
 
 [Start here](#start-here) · [Library inventory](#library-inventory) · [Standards architecture](#standards-architecture) · [Workflow & governance](#workflow--governance) · [Tooling & verification](#tooling--verification) · [Authority & precedence](#authority--precedence)
 
