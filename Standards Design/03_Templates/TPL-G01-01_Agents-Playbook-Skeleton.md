@@ -54,7 +54,9 @@ enforced only by review says `review` in its enforcement column.
 - **Stack:** <framework, language, styling, hosting>
 - **Package manager:** <bun|npm|pnpm>@<exact version> (package.json "packageManager")
 - **Commands:** check = `<cmd>` · e2e = `<cmd>` · dev = `<cmd>` · smoke = `<cmd>`
-- **Bundle budget:** initial entry ≤ <N> kB gzipped · each lazy chunk ≤ <M> kB gzipped
+- **Required checks** (H01): verify = `<check name>` · e2e = `<check name, or N/A outside the Deployed-App Profile>`
+- **Type check / lint** (H01): type check = `<tool, or none — reason>` · lint = `<tool, or none — reason>`
+- **Bundle budget** (H01; `N/A` outside the Deployed-App Profile or without browser scripts): initial entry ≤ <N> kB gzipped · each lazy chunk ≤ <M> kB gzipped
 - **Identity model:** <single-identity model|separate-identity model> (ADR NNNN) · **Credentials:** <per-platform tokens|existing sign-ins> (ADR NNNN) · **Agents may merge:** <never|R0 only>
 - **Deploy:** <host>, auto from main, config in <file> · **Previews:** <yes/no> · **Rollback:** manual, docs/rollback.md (ADR NNNN)
 - **Live smoke** (complete only in the Deployed-App Profile; otherwise write `N/A`, G02): production address = `<url>` · Build Manifest path = `<path, e.g. /build-info.json>` · Production Paths = `<paths>` · Live Smoke workflow = `<.github/workflows/file>` · smoke wait timeout = <N> s · Live Smoke job timeout = <M> min

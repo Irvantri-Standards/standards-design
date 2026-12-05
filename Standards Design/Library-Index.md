@@ -120,6 +120,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 ### Series H — Quality, Security & Information Integrity
 | Code | Standard | File | Version | Status | Owner | Next Review | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `H01` | Verification Gates & CI | `01_Standards/H_Quality-Security-and-Integrity/H01_Verification-Gates-and-CI.md` | `v1.0.0` | `Approved` | Hary Irfantri | `2027-06-05` | Core tier for every repository where AI agents open pull requests, written for any toolchain: squash-only `main` Ruleset with up-to-date Required Checks and an Incident Bypass for the Repository Owner only, repository settings, Required Checks that always report, `verify` with Frozen Install, foreign-lockfile rejection, type check, lint, tests, build, Static Policy Gate and doc checks, scheduled jobs never as gates, SHA-pinned least-privilege workflows; deployed-app Build Manifest check, gzipped Bundle Budgets and `e2e` with one retry and Flaky Test issues; Conformance Date `2027-03-05`; governs `TPL-H01-01`–`TPL-H01-02` |
 
 ---
 

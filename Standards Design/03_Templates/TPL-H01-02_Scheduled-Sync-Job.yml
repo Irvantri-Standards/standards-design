@@ -5,12 +5,13 @@ jobs:
   token-sync:
     if: github.event_name != 'pull_request'     # schedule / workflow_dispatch
     runs-on: ubuntu-latest
+    timeout-minutes: 10      # set per repository (H01 5.7.3)
     permissions:
       contents: write        # push the sync branch
       pull-requests: write   # open the sync PR
       actions: write         # start the required checks
     steps:
-      - uses: actions/checkout@<commit-sha>
+      - uses: actions/checkout@<commit-sha>    # vN — pin to SHA
         with: { ref: main }
       - id: sync
         run: |

@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:      # lets a bot-opened PR start this check (H01 5.6.3)
 permissions:
   contents: read
 jobs:
@@ -41,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@<commit-sha>
+      - uses: actions/checkout@<commit-sha>        # vN — pin to SHA
         with: { fetch-depth: 0 }
       - name: Detect browser-relevant changes
         id: changes
