@@ -1,13 +1,13 @@
 """Verify multi-platform agent shims and repo-local skills layout."""
 
-from pathlib import Path
 import re
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import sync_skills as ss  # noqa: E402
+import sync_skills as ss
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -83,6 +83,7 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             raw = skill_md.read_text(encoding="utf-8")
             fm = re.match(r"^---\r?\n([\s\S]*?)\r?\n---", raw)
             self.assertIsNotNone(fm, f"{skill_dir.name}/SKILL.md must start with YAML frontmatter")
+            assert fm is not None
             body = fm.group(1)
             self.assertRegex(body, r"(?m)^name:\s*\S+", f"{skill_dir.name}/SKILL.md missing name")
             self.assertRegex(

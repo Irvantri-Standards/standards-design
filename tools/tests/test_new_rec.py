@@ -13,10 +13,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import build_readme  # noqa: E402
-import new_rec  # noqa: E402
-from test_release_tools import SAMPLE_INDEX, SAMPLE_PUB, SAMPLE_README, SAMPLE_STD  # noqa: E402
+from test_release_tools import SAMPLE_INDEX, SAMPLE_PUB, SAMPLE_README, SAMPLE_STD
 
+import build_readme
+import new_rec
 
 SAMPLE_REPORT = {
     "meta": {

@@ -56,7 +56,7 @@ ACTIVE_TOP = ["Library-Index.md", "01_Standards", "02_Assets", "03_Templates", "
 SKIP_DIRS = {"99_Archive", "98_Drafts"}
 FOLDER_MIME = "application/vnd.google-apps.folder"
 TEXT_EXTS = {".md", ".json", ".css", ".svg", ".html", ".txt"}
-VERSION_RE = re.compile(r"^\|\s*\*\*Version\*\*\s*\|\s*`(v(\d+)\.(\d+)\.(\d+))`\s*\|", re.M)
+VERSION_RE = re.compile(r"^\|\s*\*\*Version\*\*\s*\|\s*`(v(\d+)\.(\d+)\.(\d+))`\s*\|", re.MULTILINE)
 
 
 # --------------------------------------------------------------------------- backend
@@ -92,7 +92,7 @@ class GdriveCliBackend(DriveBackend):
         cmd = [shutil.which("gdrive") or "gdrive", *args]
         if parse_json:
             cmd.append("--json")
-        proc = subprocess.run(cmd, capture_output=True, text=True)
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if proc.returncode != 0:
             raise RuntimeError(f"Command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr.strip()}")
         if parse_json:
@@ -329,6 +329,7 @@ def apply_plan(be: DriveBackend, plan: Plan, root_id: str, today: str, log=print
                     dl = tmp_dir / Path(a.target).name
                     be.download(remote["id"], dl)
                     name = archive_name_for(a.target, dl, plan.archive_names, today)
+                    assert archive_id is not None  # created above when needs_archive
                     be.upload(dl, archive_id, name)
                     log(f"Archived outgoing {a.target} -> 99_Archive/{name} ({a.archive_reason})")
                 if a.kind == "UPDATE":
@@ -345,6 +346,7 @@ def apply_plan(be: DriveBackend, plan: Plan, root_id: str, today: str, log=print
             elif a.kind == "ARCHIVE_SEED":
                 name = a.target.split("/", 1)[1]
                 src = dict(plan.seed_uploads)[name]
+                assert archive_id is not None  # created above when needs_archive
                 be.upload(src, archive_id, name)
                 log(f"Seeded archive {a.target}")
             elif a.kind == "RETIRE_DRAFTS":

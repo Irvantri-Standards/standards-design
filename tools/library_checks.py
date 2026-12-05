@@ -30,6 +30,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parent.parent
@@ -90,8 +91,8 @@ def ticks(cell: str) -> str:
 
 
 def luminance(hex6: str) -> float:
-    def ch(c: int) -> float:
-        c = c / 255
+    def ch(v: int) -> float:
+        c = v / 255
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     r, g, b = (int(hex6[i:i + 2], 16) for i in (1, 3, 5))
     return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
@@ -209,10 +210,10 @@ def check_register(rep: Report):
             got = {"Version": h.get("Version"), "Status": h.get("Status"), "Next Review": h.get("Next Review")}
             want = {"Version": reg_ver, "Status": reg_status, "Next Review": reg_review}
             rep.measure(c, code=code, register=want, header=got)
-            for k in want:
-                if got[k] != want[k]:
+            for k, wanted in want.items():
+                if got[k] != wanted:
                     rep.fail(c, f"register-sync.{k.lower().replace(' ', '-')}:{code}",
-                             f"{code} {k}: register says `{want[k]}`, file header says `{got[k]}`.")
+                             f"{code} {k}: register says `{wanted}`, file header says `{got[k]}`.")
     # Every active file in a coded folder is registered
     registered = set(re.findall(r"`(0[2-5]_[^`]+\.[a-z]+)`", idx))
     for d in ("02_Assets", "03_Templates", "04_Publications", "05_Records"):
@@ -229,7 +230,7 @@ def check_palette(rep: Report, pal: dict):
     rgb_set = {tuple(int(x) for x in v["rgb"].split(", ")): h for h, v in colors.items() if "rgb" in v}
     for h in colors:
         rgb_set.setdefault(tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)), h)
-    counts = {}
+    counts: dict[str, int] = {}
     n_files = 0
     for p in active_files(".md", ".svg", ".html", ".json", ".css"):
         if "06_Dependencies" in p.parts or "05_Records" in p.parts:
@@ -237,7 +238,7 @@ def check_palette(rep: Report, pal: dict):
         n_files += 1
         text = p.read_text(encoding="utf-8", errors="replace")
         if p.suffix == ".md":
-            text = re.split(r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)", text, flags=re.M)[0]
+            text = re.split(r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)", text, flags=re.MULTILINE)[0]
         for ln, line in enumerate(text.splitlines(), 1):
             for m in HEX_RE.finditer(line):
                 raw = "#" + m.group(1)
@@ -479,7 +480,7 @@ def check_links(rep: Report):
                     rep.fail(c, f"links.broken:{rel(p)}:{target}", f"`{rel(p)}` links to `{target}`, which does not exist.")
     # Backticked library paths in the register and manifests must exist (unless the row is Planned)
     for doc in [LIB / "Library-Index.md", LIB / "06_Dependencies/Dependencies-Manifest.md"]:
-        live = re.split(r"^## \d+\. Revision History", doc.read_text(encoding="utf-8"), flags=re.M)[0]
+        live = re.split(r"^## \d+\. Revision History", doc.read_text(encoding="utf-8"), flags=re.MULTILINE)[0]
         for line in live.splitlines():  # revision history describes past paths, so it is skipped
             if "`Planned`" in line or "`Deprecated`" in line or "Retired" in line or "retired" in line:
                 continue
@@ -497,7 +498,7 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
                   ["E03-C1", "E03-C3", "E03-C4", "E01-C4"])
     try:
         import pypdf
-        from pypdf.generic import ContentStream
+        from pypdf.generic import ArrayObject, ContentStream, DictionaryObject
     except ImportError:
         rep.fail(c, "pdf-preflight.pypdf-missing", "pypdf is not installed; run `make setup` (pinned pip and hashed `tools/requirements.txt`).")
         return
@@ -508,7 +509,6 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
     rgb_ok = {}
     for h in colors:
         rgb_ok[tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))] = h
-    icc = LIB / "06_Dependencies/Color-Profiles/ISOcoated_v2_eci.icc"
 
     if files is None:
         files = [(p, "-Print" in p.stem) for p in sorted((LIB / "03_Templates").glob("*.pdf"))]
@@ -517,12 +517,12 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
         name = lib_rel(p) if p.is_relative_to(LIB) else p.name
         code = p.name.split("_")[0]
         r = pypdf.PdfReader(str(p))
-        root = r.trailer["/Root"]
-        info = r.metadata or {}
-        m = {"file": name, "kind": "print" if is_print else "digital", "pdf_version": r.pdf_header,
+        root = cast(DictionaryObject, r.trailer["/Root"])
+        info: Any = r.metadata or {}
+        m: dict[str, Any] = {"file": name, "kind": "print" if is_print else "digital", "pdf_version": r.pdf_header,
              "pages": len(r.pages), "producer": info.get("/Producer")}
 
-        def F(key, msg):
+        def F(key, msg, code=code):
             rep.fail(c, f"pdf-preflight.{key}:{code}", f"{code}: {msg}")
 
         if r.is_encrypted:
@@ -531,7 +531,9 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
             F("no-title", "document information has no Title.")
 
         # Fonts, colour operators, ink coverage, undefined resources
-        fonts, unembedded, undefined, cmyk_used, rgb_used, other_cs = set(), set(), set(), {}, {}, set()
+        fonts, unembedded, undefined, other_cs = set(), set(), set(), set()
+        cmyk_used: dict[tuple[int, ...], int] = {}
+        rgb_used: dict[tuple[int, ...], int] = {}
         max_tac = 0.0
         for pi, page in enumerate(r.pages):
             res = page.get("/Resources", {})
@@ -550,7 +552,7 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
                 fd = fd.get_object() if fd is not None else {}
                 if not any(k in fd for k in ("/FontFile", "/FontFile2", "/FontFile3")):
                     unembedded.add(base)
-            for cs_name, cs in (res.get("/ColorSpace", {}) or {}).items():
+            for cs in (res.get("/ColorSpace", {}) or {}).values():
                 other_cs.add(str(cs.get_object()))
             xobj = res.get("/XObject", {})
             for xn, xo in (xobj.get_object() if xobj else {}).items():
@@ -562,8 +564,8 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
             content = page.get_contents()
             if content is None:
                 continue
-            for operands, op in ContentStream(content, r).operations:
-                op = op.decode("latin-1") if isinstance(op, bytes) else op
+            for operands, raw_op in ContentStream(content, r).operations:
+                op = raw_op.decode("latin-1") if isinstance(raw_op, bytes) else raw_op
                 if op == "Tf":
                     fn = str(operands[0])
                     if fn not in font_res:
@@ -609,7 +611,6 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
                 ident = str(o.get("/OutputConditionIdentifier"))
                 prof = o.get("/DestOutputProfile")
                 prof_bytes = prof.get_object().get_data() if prof is not None else b""
-                desc = prof_bytes[:4096]
                 m.update(output_condition=ident, icc_bytes=len(prof_bytes),
                          icc_colorspace=prof_bytes[16:20].decode("latin-1") if prof_bytes else None)
                 if "FOGRA39" not in ident:
@@ -649,7 +650,7 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
                 if abs(w - A4_PT[0]) > 0.5 or abs(h - A4_PT[1]) > 0.5:
                     F(f"a4-p{pi + 1}", f"page {pi + 1} is {w / MM:.2f} × {h / MM:.2f} mm, not exact A4 (E01 §5.4.1).")
                 for box in ("/TrimBox", "/BleedBox"):
-                    if box in page and [round(float(v), 2) for v in page[box]] != [round(v, 2) for v in media]:
+                    if box in page and [round(float(v), 2) for v in cast(ArrayObject, page[box])] != [round(v, 2) for v in media]:
                         F(f"bleed-p{pi + 1}", f"page {pi + 1} {box} differs from MediaBox; digital PDFs carry no bleed (E01 §5.4.1).")
             if cmyk_used:
                 F("cmyk-operators", "digital PDF uses CMYK operators; E01 §5.4.2 requires sRGB palette values.")
@@ -759,8 +760,8 @@ def check_dependencies(rep: Report):
 
 PROFILE_FROM = {"E01": (2, 5), "E04": (2, 3)}  # first versions carrying the HTML Authoring Master Profile
 REMOTE_RE = re.compile(r"""(?:<(?:link|script|img|iframe|source|video|audio)\b[^>]*\b(?:href|src)\s*=\s*["']\s*(?:https?:)?//)"""
-                       r"""|(?:url\(\s*["']?\s*(?:https?:)?//)|(?:@import\s+(?:url\()?\s*["']?\s*(?:https?:)?//)""", re.I)
-FIELD_RE = re.compile(r"<(textarea|input|[a-z]+[^>]*\bcontenteditable(?:\s*=\s*[\"']?(?:true|plaintext-only)[\"']?)?)\b[^>]*>", re.I)
+                       r"""|(?:url\(\s*["']?\s*(?:https?:)?//)|(?:@import\s+(?:url\()?\s*["']?\s*(?:https?:)?//)""", re.IGNORECASE)
+FIELD_RE = re.compile(r"<(textarea|input|[a-z]+[^>]*\bcontenteditable(?:\s*=\s*[\"']?(?:true|plaintext-only)[\"']?)?)\b[^>]*>", re.IGNORECASE)
 
 
 def html_master_pins() -> list[tuple[str, Path, str, bool]]:
@@ -782,9 +783,9 @@ def html_master_pins() -> list[tuple[str, Path, str, bool]]:
 def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
     """Static measurements for E01 §5.5.3, §5.5.4, §5.5.6–§5.5.9. Behaviour (overflow, keyboard) needs a browser."""
     import base64
-    styles = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", text, flags=re.S | re.I)
-                       + re.findall(r"<script\b[^>]*\bdata-stylesheet\b[^>]*>(.*?)</script>", text, flags=re.S | re.I))
-    styles = re.sub(r"/\*.*?\*/", "", styles, flags=re.S)
+    styles = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", text, flags=re.DOTALL | re.IGNORECASE)
+                       + re.findall(r"<script\b[^>]*\bdata-stylesheet\b[^>]*>(.*?)</script>", text, flags=re.DOTALL | re.IGNORECASE))
+    styles = re.sub(r"/\*.*?\*/", "", styles, flags=re.DOTALL)
     literal = []
     for m in re.finditer(r"(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)", styles):
         prop, val = m.group(1), m.group(2)
@@ -797,7 +798,7 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
             literal.append(f"style=\"{m.group(1)[:40]}\"")
     remote = sorted({m.group(0)[:80] for m in REMOTE_RE.finditer(text)})
     fonts, font_fail = [], []
-    for m in re.finditer(r"@font-face\s*{(.*?)}", styles, flags=re.S):
+    for m in re.finditer(r"@font-face\s*{(.*?)}", styles, flags=re.DOTALL):
         src = re.search(r"""url\(\s*["']?([^"')]+)""", m.group(1))
         ref = src.group(1) if src else ""
         if ref.startswith("data:"):
@@ -816,17 +817,17 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
         if sha not in manifest_sha:
             script_fail.append(f"embedded script {dep.group(1) if dep else sha[:12]} is not byte-identical to a 06_Dependencies file")
     fields = [f.group(0) for f in FIELD_RE.finditer(text)
-              if not re.search(r"""type\s*=\s*["']?(?:button|submit|reset|checkbox|radio|hidden|file|color|range|date)""", f.group(0), re.I)]
-    unlimited = [f[:60] for f in fields if not re.search(r"\b(?:maxlength|data-max(?:length|chars)?)\s*=", f, re.I)]
+              if not re.search(r"""type\s*=\s*["']?(?:button|submit|reset|checkbox|radio|hidden|file|color|range|date)""", f.group(0), re.IGNORECASE)]
+    unlimited = [f[:60] for f in fields if not re.search(r"\b(?:maxlength|data-max(?:length|chars)?)\s*=", f, re.IGNORECASE)]
     words = re.sub(r"<[^>]+>", " ", text)
     press = bool(re.search(r"Export press PDF", words))
     return {
         "literal_colors": literal,                                                  # 5.5.3
         "fields": len(fields), "fields_without_limit": unlimited,                  # 5.5.4
-        "save_filled_copy": bool(re.search(r"Save filled copy", words, re.I)),      # 5.5.6
+        "save_filled_copy": bool(re.search(r"Save filled copy", words, re.IGNORECASE)),      # 5.5.6
         "unsaved_warning": "beforeunload" in text,                                 # 5.5.6
         "press_export": press,
-        "press_preview": bool(re.search(r"Press preview", words, re.I)) if press else None,  # 5.5.7
+        "press_preview": bool(re.search(r"Press preview", words, re.IGNORECASE)) if press else None,  # 5.5.7
         "remote_requests": remote, "fonts": fonts, "font_failures": font_fail,     # 5.5.8
         "scripts": scripts, "script_failures": script_fail,                        # 5.5.8, A02 §5.5.4
         "aria_live": len(re.findall(r"aria-live\s*=", text)) + len(re.findall(r"""role\s*=\s*["'](?:status|alert)["']""", text)),  # 5.5.9
@@ -891,7 +892,7 @@ def check_html_masters(rep: Report):
 def git(*args: str) -> str:
     try:
         return subprocess.check_output(["git", *args], cwd=REPO, text=True, stderr=subprocess.DEVNULL).strip()
-    except Exception:
+    except (OSError, subprocess.CalledProcessError):
         return ""
 
 
@@ -908,7 +909,7 @@ def write_reports(rep: Report, out: Path, pal: dict) -> int:
         c["result"] = "fail" if "fail" in st else ("pass with known issues" if "known" in st else "pass")
     meta = {
         "tool": "tools/library_checks.py",
-        "generated_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "commit": os.environ.get("GITHUB_SHA") or git("rev-parse", "HEAD"),
         "ref": os.environ.get("GITHUB_REF") or git("rev-parse", "--abbrev-ref", "HEAD"),
         "run_url": run_url,
@@ -945,7 +946,7 @@ def write_reports(rep: Report, out: Path, pal: dict) -> int:
         L += ["## Measured contrast ratios", "", "| Foreground | Background | Ratio | Minimum | Use | Clause |", "| :--- | :--- | ---: | ---: | :--- | :--- |"]
         for m in contrast_c["measurements"]:
             if "bg_hex" in m:
-                L.append(f"| `{m['fg_hex']}` | `{m['bg_hex']}` | {m['ratio']:.2f}:1 | {str(m.get('min', '—'))} | {m['use']} | {m.get('clause', 'informative')} |")
+                L.append(f"| `{m['fg_hex']}` | `{m['bg_hex']}` | {m['ratio']:.2f}:1 | {m.get('min', '—')!s} | {m['use']} | {m.get('clause', 'informative')} |")
         L.append("")
     if stale:
         L += ["## Known-issue entries no longer triggered", "", *[f"- `{s}`: remove from `tools/known-issues.json`" for s in stale], ""]
@@ -1099,6 +1100,9 @@ def check_pin_sync(rep: Report):
         if not pm or pm.group(1) != gov:
             rep.fail(c, f"pin-sync.format:{code}", f"{code} pin `{pin}` does not match `{gov} (vMAJOR.MINOR)` (A01 §5.7.4).")
             continue
+        if not sm:
+            rep.fail(c, f"pin-sync.std-version:{code}", f"{code}: governing standard `{gov}` has malformed version `{std['version']}` (A01 §5.5).")
+            continue
         p_maj, p_min = int(pm.group(2)), int(pm.group(3))
         s_maj, s_min = int(sm.group(1)), int(sm.group(2))
         rep.measure(c, code=code, governing=gov, pin=pin, std_version=std["version"], status=status)
@@ -1143,7 +1147,7 @@ def check_pub_manifests(rep: Report):
         p = LIB / fpath
         if p.exists():
             text = p.read_text(encoding="utf-8", errors="replace")
-            has_notice = bool(re.search(r"prevail", text, re.I))
+            has_notice = bool(re.search(r"prevail", text, re.IGNORECASE))
             has_date = compiled_date in text
             rep.measure(c, code=pcode, refs=len(refs), compiled_date=compiled_date,
                         precedence_notice=has_notice, date_present=has_date)
@@ -1170,11 +1174,11 @@ def check_revision_history(rep: Report):
         checked += 1
         text = p.read_text(encoding="utf-8")
         hdr_ver = md_header(p).get("Version")
-        parts = re.split(r"^##\s+8\.\s+Revision History", text, maxsplit=1, flags=re.M)
+        parts = re.split(r"^##\s+8\.\s+Revision History", text, maxsplit=1, flags=re.MULTILINE)
         if len(parts) < 2:
             rep.fail(c, f"revision-history.missing:{code}", f"{code} is missing Section 8 Revision History.")
             continue
-        m = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.M)
+        m = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.MULTILINE)
         top_ver = m.group(1) if m else None
         rep.measure(c, code=code, header=hdr_ver, newest_row=top_ver)
         if top_ver != hdr_ver:
@@ -1184,8 +1188,9 @@ def check_revision_history(rep: Report):
     idx_path = LIB / "Library-Index.md"
     idx_text = idx_path.read_text(encoding="utf-8")
     idx_ver = md_header(idx_path).get("Version")
-    parts = re.split(r"^##\s+10\.\s+Revision History", idx_text, maxsplit=1, flags=re.M)
-    top_idx = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.M).group(1) if len(parts) > 1 else None
+    parts = re.split(r"^##\s+10\.\s+Revision History", idx_text, maxsplit=1, flags=re.MULTILINE)
+    top_m = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.MULTILINE) if len(parts) > 1 else None
+    top_idx = top_m.group(1) if top_m else None
     checked += 1
     rep.measure(c, code="Library-Index.md", header=idx_ver, newest_row=top_idx)
     if top_idx != idx_ver:

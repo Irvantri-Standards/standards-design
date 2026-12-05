@@ -11,6 +11,7 @@ import re
 import subprocess
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -98,9 +99,11 @@ class ProfileVersionTest(unittest.TestCase):
     def test_profile_versions_match_pins(self):
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         line = next(l for l in agents.splitlines() if l.startswith("- **Package managers"))
-        pip_pin = re.match(
+        pip_m = re.match(
             r"pip==(\S+)", next(requirement_blocks(ROOT / "tools" / "requirements-pip.txt"))
-        ).group(1)
+        )
+        assert pip_m is not None
+        pip_pin = pip_m.group(1)
         npm_pin = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["packageManager"]
         self.assertIn(f"`pip@{pip_pin}`", line, "Update the pip version in AGENTS.md §5")
         self.assertIn(f"`{npm_pin}`", line, "Update the npm version in AGENTS.md §5")
@@ -111,7 +114,7 @@ class StaticPolicyGateTest(unittest.TestCase):
     pin; it never states a version of its own."""
 
     # A hardcoded package-manager version, or an unpinned upgrade to latest.
-    HARDCODED = [
+    HARDCODED: ClassVar[list[tuple[re.Pattern[str], str]]] = [
         (re.compile(r"\bnpm@\d"), "npm version hardcoded; read package.json packageManager"),
         (re.compile(r"\bcorepack\s+prepare\s+\S+@\d"), "package-manager version hardcoded in corepack"),
         (re.compile(r"\bpip==\d"), "pip version hardcoded; use tools/requirements-pip.txt"),

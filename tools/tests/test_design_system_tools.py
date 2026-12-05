@@ -11,12 +11,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any, ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import build_tokens_css as btc  # noqa: E402
-import build_tokens_exports as bte  # noqa: E402
-import library_checks as lc  # noqa: E402
-import sync_pub01  # noqa: E402
+import build_tokens_css as btc
+import build_tokens_exports as bte
+import library_checks as lc
+import sync_pub01
 
 REPO = Path(__file__).resolve().parents[2]
 LIB = REPO / "Standards Design"
@@ -129,6 +130,7 @@ class TokenExportsTests(unittest.TestCase):
                 ["node", "-e", f"const p = require({json.dumps(str(out / 'tailwind.preset.cjs'))}); if (!p.theme.extend.colors['is-brand-primary']) process.exit(1);"],
                 capture_output=True,
                 text=True,
+                check=False,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
@@ -142,14 +144,14 @@ class TokenExportsTests(unittest.TestCase):
                 "if (!marks.parentLockup.includes('<svg') || markMeta.parentLockup.code !== 'AST-B01-03') process.exit(4);"
                 "if (markMeta.parentLockup.viewBox !== '0 0 664 160') process.exit(5);"
             )
-            proc_esm = subprocess.run(["node", "--input-type=module", "-e", esm_check], capture_output=True, text=True)
+            proc_esm = subprocess.run(["node", "--input-type=module", "-e", esm_check], capture_output=True, text=True, check=False)
             self.assertEqual(proc_esm.returncode, 0, proc_esm.stderr)
 
 
 class MotionAndPairedInkTokenTests(unittest.TestCase):
     """D01 §5.2.4 motion tokens and §5.2.5 paired on-* ink tokens."""
 
-    MINI = {
+    MINI: ClassVar[dict[str, Any]] = {
         "meta": {"file": "x.json", "pinnedVersion": "D01 (v1.2)"},
         "primitive": {
             "motion": {
@@ -226,11 +228,11 @@ class MotionAndPairedInkTokenTests(unittest.TestCase):
             self.assertIn("--ease-is-standard: var(--is-motion-easing-standard);", tw4)
             proc = subprocess.run(
                 ["node", "-e",
-                 f"const p = require({json.dumps(str(out / 'tailwind.preset.cjs'))});"
-                 "const e = p.theme.extend;"
-                 "if (e.transitionDuration['is-state-change'] !== 'var(--is-motion-duration-state-change)') process.exit(1);"
-                 "if (e.transitionTimingFunction['is-standard'] !== 'var(--is-motion-easing-standard)') process.exit(2);"],
-                capture_output=True, text=True,
+                 (f"const p = require({json.dumps(str(out / 'tailwind.preset.cjs'))});"
+                  "const e = p.theme.extend;"
+                  "if (e.transitionDuration['is-state-change'] !== 'var(--is-motion-duration-state-change)') process.exit(1);"
+                  "if (e.transitionTimingFunction['is-standard'] !== 'var(--is-motion-easing-standard)') process.exit(2);")],
+                capture_output=True, text=True, check=False,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
 

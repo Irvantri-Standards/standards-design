@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "Standards Design" / "Library-Index.md"
 DEFAULT_README = ROOT / "README.md"
 
-STATUS_RE = re.compile(r"(<!-- BEGIN:README-STATUS -->\n).*?(\n<!-- END:README-STATUS -->)", re.S)
-COUNTS_RE = re.compile(r"(<!-- BEGIN:README-COUNTS -->\n).*?(\n<!-- END:README-COUNTS -->)", re.S)
+STATUS_RE = re.compile(r"(<!-- BEGIN:README-STATUS -->\n).*?(\n<!-- END:README-STATUS -->)", re.DOTALL)
+COUNTS_RE = re.compile(r"(<!-- BEGIN:README-COUNTS -->\n).*?(\n<!-- END:README-COUNTS -->)", re.DOTALL)
 
 
 def _ticks(cell: str) -> str:
@@ -53,9 +53,8 @@ def parse_index_stats(index_text: str) -> dict:
 
     stds = []
     for r in _table_rows(sec4):
-        if len(r) >= 5 and re.fullmatch(r"[A-H]\d{2}", _ticks(r[0])):
-            if _ticks(r[4]) != "Deprecated":
-                stds.append(_ticks(r[0]))
+        if len(r) >= 5 and re.fullmatch(r"[A-H]\d{2}", _ticks(r[0])) and _ticks(r[4]) != "Deprecated":
+            stds.append(_ticks(r[0]))
 
     assets_active = []
     tpls_active, tpls_planned = [], []
@@ -73,9 +72,8 @@ def parse_index_stats(index_text: str) -> dict:
 
     pubs = []
     for r in _table_rows(sec6):
-        if len(r) >= 6 and re.fullmatch(r"PUB-\d{2}", _ticks(r[0])):
-            if _ticks(r[5]) != "Deprecated":
-                pubs.append(_ticks(r[0]))
+        if len(r) >= 6 and re.fullmatch(r"PUB-\d{2}", _ticks(r[0])) and _ticks(r[5]) != "Deprecated":
+            pubs.append(_ticks(r[0]))
 
     recs = []
     for r in _table_rows(sec7):

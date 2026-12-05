@@ -6,15 +6,13 @@ Run from the repository root:
 from __future__ import annotations
 
 import hashlib
-import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import library_checks as lc  # noqa: E402
-
+import library_checks as lc
 
 MINI_B02 = """# B02 — Color System
 

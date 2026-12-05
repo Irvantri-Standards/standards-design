@@ -33,11 +33,12 @@ import datetime as dt
 import sys
 import uuid
 from pathlib import Path
+from typing import Any, cast
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import library_checks as lc  # noqa: E402
-import pdf_finish  # noqa: E402
+import library_checks as lc
+import pdf_finish
 
 MM = lc.MM
 SHEET_MM = (230.0, 317.0)   # A4 trim plus 10 mm on every side
@@ -58,8 +59,10 @@ def build_table(pal: dict) -> dict[tuple[int, int, int], tuple[float, float, flo
     for hexv, entry in pal["colors"].items():
         if "cmyk" not in entry:
             continue
-        rgb = tuple(int(hexv[i:i + 2], 16) for i in (1, 3, 5))
-        cmyk = tuple(int(x) / 100 for x in entry["cmyk"].split(", "))
+        r_, g_, b_ = (int(hexv[i:i + 2], 16) for i in (1, 3, 5))
+        rgb = (r_, g_, b_)
+        c_, m_, y_, k_ = (int(x) / 100 for x in entry["cmyk"].split(", "))
+        cmyk = (c_, m_, y_, k_)
         if sum(cmyk) > 3.0:
             raise PressError(f"B02 build for {hexv} totals {sum(cmyk) * 100:.0f}% ink, above 300% (E03 §5.3.5).")
         table[rgb] = cmyk
@@ -71,7 +74,7 @@ def lookup(table: dict, operands, where: str):
     for key, cmyk in table.items():
         if max(abs(a - b) for a, b in zip(rgb, key)) <= 1:
             return cmyk
-    hexv = "#%02X%02X%02X" % rgb
+    hexv = "#{:02X}{:02X}{:02X}".format(*rgb)
     raise PressError(f"{where}: colour {hexv} has no fixed B02 CMYK build. "
                      "Use a B02 palette colour; the press export never converts colours (E01 §5.3.4, E03 §5.3.1).")
 
@@ -159,20 +162,27 @@ def xmp(title: str, now: str, doc_id: str, author: str = "Irvantri Standards Pte
     </rdf:Description>
   </rdf:RDF>
 </x:xmpmeta>
-<?xpacket end="w"?>""".encode("utf-8")
+<?xpacket end="w"?>""".encode()
 
 
 def press_export(src: Path, out: Path, title: str | None, author: str | None = None) -> dict:
     import pypdf
-    from pypdf.generic import (ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject,
-                               NameObject, NumberObject, TextStringObject)
+    from pypdf.generic import (
+        ArrayObject,
+        DecodedStreamObject,
+        DictionaryObject,
+        FloatObject,
+        NameObject,
+        NumberObject,
+        TextStringObject,
+    )
 
     pal = lc.load_palette()
     table = build_table(pal)
     reader = pypdf.PdfReader(str(src))
     if reader.is_encrypted:
         raise PressError("the input PDF is encrypted.")
-    if reader.trailer["/Root"].get("/AcroForm") is not None:
+    if cast(DictionaryObject, reader.trailer["/Root"]).get("/AcroForm") is not None:
         raise PressError("the input PDF has form fields; flatten them first.")
 
     writer = pypdf.PdfWriter(clone_from=reader)
@@ -224,13 +234,13 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
     })
     writer.root_object[NameObject("/OutputIntents")] = ArrayObject([writer._add_object(intent)])
 
-    old = reader.metadata or {}
+    old: Any = reader.metadata or {}
     cover = pdf_finish.cover_fields(reader)  # TPL-E01-06 covers carry title and Owner (E05 §5.9.2)
     title = title or cover.get("title") or str(old.get("/Title") or src.stem)
     author = author or cover.get("owner") or "Irvantri Standards Pte. Ltd."
     if "/Lang" not in writer.root_object:
         writer.root_object[NameObject("/Lang")] = TextStringObject("en-US")
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    now = dt.datetime.now(dt.UTC).replace(microsecond=0)
     pdf_date = now.strftime("D:%Y%m%d%H%M%S+00'00'")
     writer.metadata = {
         "/Title": title,
@@ -241,7 +251,9 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
         "/ModDate": pdf_date,
         "/GTS_PDFXVersion": "PDF/X-4",
     }
-    writer._info.get_object()[NameObject("/Trapped")] = NameObject("/False")
+    info_ref = writer._info
+    assert info_ref is not None  # set by add_metadata() above
+    cast(DictionaryObject, info_ref.get_object())[NameObject("/Trapped")] = NameObject("/False")
     meta = DecodedStreamObject()
     meta.set_data(xmp(title, now.isoformat().replace("+00:00", "Z"), str(uuid.uuid4()), author))
     meta[NameObject("/Type")] = NameObject("/Metadata")

@@ -25,8 +25,8 @@ DEFAULT_JSON = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
 DEFAULT_CSS = LIB / "02_Assets/AST-D01-02_Design-Tokens.css"
 DEFAULT_PUB01 = LIB / "04_Publications/PUB-01_Brand-and-Design-System-Guide.html"
 
-GEN_CSS_RE = re.compile(r'^(  const GENERATED_CSS = )"(?:[^"\\]|\\.)*";?$', re.M)
-GEN_JSON_RE = re.compile(r'^(  const GENERATED_JSON = )"(?:[^"\\]|\\.)*";?$', re.M)
+GEN_CSS_RE = re.compile(r'^(  const GENERATED_CSS = )"(?:[^"\\]|\\.)*";?$', re.MULTILINE)
+GEN_JSON_RE = re.compile(r'^(  const GENERATED_JSON = )"(?:[^"\\]|\\.)*";?$', re.MULTILINE)
 CSS_DL_RE = re.compile(r"downloadFile\('AST-D01-01_Design-Tokens\.css',\s*GENERATED_CSS")
 
 

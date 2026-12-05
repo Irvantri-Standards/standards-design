@@ -41,7 +41,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 - **Vendored paths (`H01`):** `Standards Design/06_Dependencies/`
 - **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 tools/sync_skills.py` · drive = `python3 tools/publish_drive.py --dry-run`
 - **Required checks (`H01`):** verify = `library-checks` · e2e = `e2e` (early-exit when no browser asset changes)
-- **Type check / lint (`H01`):** `none — Python stdlib + pypdf tooling verified by unit tests and library checks`
+- **Type check / lint (`H01 §5.4.3`):** `ruff` (lint) and `mypy` (type check) over `tools/`, configured in `pyproject.toml`, pinned in `tools/requirements.txt`; run by `make lint` (part of `make check`) and `library-checks`
 - **Bundle budget (`H01`):** `N/A — library repository outside the Deployed-App Profile`
 - **Identity model:** `single-identity model` (`REC-A04-037`) · **Credentials:** `existing sign-ins` (`REC-A04-037`) · **Agents may merge:** `on authorization` (`REC-A04-038`) · **Agent identities:** `none`
 - **Deploy / Live smoke (`G02`):** `N/A — library repository outside the Deployed-App Profile; distribution is one-way Google Drive publish from main`
