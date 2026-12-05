@@ -1,4 +1,4 @@
-# TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Governed by H01 (v1.0). Copy, then replace every <placeholder>.
+# TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Governed by H01 (v2.0). Copy, then replace every <placeholder>.
 # Add the `token-sync` job to a workflow that has schedule / workflow_dispatch triggers.
 # Requires the repository setting "Allow GitHub Actions to create and approve pull requests".
 jobs:

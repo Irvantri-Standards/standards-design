@@ -1,8 +1,9 @@
-<!-- TPL-G02-03 — Rollback Runbook Skeleton (save as docs/rollback.md). Governed by G02 (v1.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G02-03 — Rollback Runbook Skeleton (save as docs/rollback.md). Governed by G02 (v2.0). Copy, then replace every <placeholder>. -->
 # Rollback Runbook — <Project>
 
 Use this when the live smoke test fails on `main` and a `regression` issue is open. Rollback is
-manual and performed by the Repository Owner. Agents never roll back. Give exact commands and
+manual and performed by the Repository Owner, or by an agent on the Repository Owner's
+authorization recorded on the regression issue (G02 §5.6.2). Give exact commands and
 dashboard paths, not descriptions.
 
 ## Freeze

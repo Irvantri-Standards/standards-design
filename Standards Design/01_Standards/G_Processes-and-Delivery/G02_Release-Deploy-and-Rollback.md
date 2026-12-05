@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G02` |
-| **Version** | `v1.0.0` |
+| **Version** | `v2.0.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-05` |
 | **Next Review** | `2027-06-05` |
@@ -44,7 +44,7 @@ The following documents are referenced in this standard. For undated references,
 
 ## 4. Terms & Definitions
 
-For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For *Decision Record* and *Project Profile*, refer to `G01 §4`. For the purposes of this standard, the following definitions apply:
+For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For *Decision Record* and *Project Profile*, refer to `G01 §4`; for *Owner Authorization*, refer to `H02 §4`. For the purposes of this standard, the following definitions apply:
 * **Build Manifest:** A JSON file published with every build at a fixed path, recording at least the full commit SHA built (`sha`), the branch it was built from (`branch`), and the build time (`builtAt`) (`5.3`).
 * **Live Smoke:** The workflow job that, after a push to `main`, waits until production serves the pushed commit and then runs the repository's smoke tests against production (`5.4`).
 * **Merge Freeze:** The period, from the opening of a Regression Issue until its revert pull request merges, during which no other pull request merges into `main` (`5.6.1`).
@@ -114,7 +114,9 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Informative Note:** Every merge redeploys `main`, which still contains the failed change, so a merge during the freeze would undo the rollback. The ruleset bypass for a declared incident is set in `H01`.
 
-**5.6.2** The Repository Owner SHALL perform a Production Rollback to the previous production deployment, manually or through an automatic-rollback mechanism adopted under `5.8`, and SHALL record on the Regression Issue the deployment rolled back to. An agent SHALL NOT perform or trigger a Production Rollback.
+**5.6.2** A Production Rollback SHALL restore the previous production deployment and SHALL be performed by the Repository Owner, manually or through an automatic-rollback mechanism adopted under `5.8`, or by an agent on an Owner Authorization (`H02 §5.8`). The deployment rolled back to SHALL be recorded on the Regression Issue. An agent SHALL NOT perform or trigger a Production Rollback except on an Owner Authorization that names the Regression Issue and the deployment to roll back to.
+
+> **Informative Note:** An agent performs an authorized rollback only through hosting-platform access it already holds. Giving it new access for the purpose is a credential change that the Repository Owner makes (`H02 §5.7.1`).
 
 > **Informative Note:** Rolling back on the hosting platform is the fast fix: it restores a build that is already known to work, without waiting for a new build.
 
@@ -136,7 +138,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 > **Informative Note:** A pull request that changes a storage schema, a persisted data format, or caching or service-worker behavior is the usual source of a new kind of effect. Stating in its body whether a Production Rollback undoes the change, and updating this section where it does not, keeps the list current.
 
 ### 5.8 Automatic Rollback
-**5.8.1** Production Rollback SHALL be performed manually by the Repository Owner unless the Repository Owner adopts an automatic-rollback mechanism through an `Accepted` Decision Record that the Project Profile records. A rollback performed by such a mechanism is a Production Rollback by the Repository Owner under `5.6.2`; `5.6.2` continues to bar agents.
+**5.8.1** Production Rollback SHALL be performed manually, by the Repository Owner or by an agent on an Owner Authorization (`5.6.2`), unless the Repository Owner adopts an automatic-rollback mechanism through an `Accepted` Decision Record that the Project Profile records. A rollback performed by such a mechanism is a Production Rollback by the Repository Owner under `5.6.2`; `5.6.2` continues to bar agents from any rollback without an Owner Authorization.
 
 > **Informative Note:** `C02` defines *Automation* as never rolling back. An adopted mechanism does not change that: the rollback it performs carries out a decision the Repository Owner made in advance and recorded, and it is attributed to the Repository Owner.
 
@@ -155,7 +157,7 @@ From the Conformance Date (`2.3`), a repository in the Deployed-App Profile conf
 | `G02-C3` | The production Build Manifest is served at the profile path without a credential, holds `sha`, `branch`, and `builtAt` matching the deployed build, and holds no secret or credential (`5.3.1`, `5.3.2`). | Repository audit |
 | `G02-C4` | Live Smoke ran for every sampled push to `main` that changed a Production Path (`5.4.1`); it waited for the pushed SHA with cache bypass and the profile timeout before testing (`5.4.2`) and then tested production (`5.4.3`); and its job declares the concurrency group, the profile job timeout, contents-read and issues-write permissions only, and no deploy-platform credential (`5.4.4`, `5.4.5`). | CI log review, Repository audit |
 | `G02-C5` | Every failed Live Smoke run on `main` opened a Regression Issue that links the run and identifies the Rollback Runbook, or commented with the run link on the open one (`5.5.1`), and each closed Regression Issue was closed by the merge of its fix-forward pull request (`5.5.2`). | CI log review, PR sample |
-| `G02-C6` | For each sampled Regression Issue: the freeze start and end are recorded and only the revert merged during it (`5.6.1`); the Repository Owner rolled back to the previous production deployment, manually or through a mechanism adopted under `5.8`, with no agent rollback (`5.6.2`); the rollback was verified and re-smoked (`5.6.3`); a revert pull request referencing the issue merged (`5.6.4`); and the fix-forward pull request adds a test and closes the issue (`5.6.5`). | PR sample, CI log review |
+| `G02-C6` | For each sampled Regression Issue: the freeze start and end are recorded and only the revert merged during it (`5.6.1`); the rollback restored the previous production deployment and was made by the Repository Owner, manually or through a mechanism adopted under `5.8`, or by an agent with an Owner Authorization naming the Regression Issue and the deployment, recorded on that issue before the rollback (`5.6.2`, `H02 §5.8.3`); the rollback was verified and re-smoked (`5.6.3`); a revert pull request referencing the issue merged (`5.6.4`); and the fix-forward pull request adds a test and closes the issue (`5.6.5`). | PR sample, CI log review |
 | `G02-C7` | The Rollback Runbook exists at the profile location with a section for each incident step and a "What a rollback cannot undo" section (`5.7.1`), gives exact commands or dashboard paths (`5.7.2`), and lists each kind of effect identified as not reversible by a rollback, or `none` (`5.7.3`). | Repository audit, Profile review |
 | `G02-C8` | No automatic-rollback mechanism exists unless the Repository Owner adopted it through an `Accepted` Decision Record recorded in the profile (`5.8.1`); any such Decision Record states the trigger, credential, permissions, and remaining incident steps, and the credential is limited to the rollback job (`5.8.2`). | Repository audit, Profile review |
 
@@ -165,13 +167,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G02-01` | Wait-for-Deploy Script | `03_Templates/TPL-G02-01_Wait-for-Deploy.sh` | `G02 (v1.0)` | `Approved` | Saved as `scripts/wait-for-sha.sh`; polls the Build Manifest for the merged SHA with cache bypass and a timeout (`5.4.2`) |
-| `TPL-G02-02` | Regression Issue Script | `03_Templates/TPL-G02-02_Regression-Issue.sh` | `G02 (v1.0)` | `Approved` | Saved as `scripts/report-regression.sh`; opens or comments on the Regression Issue when Live Smoke fails (`5.5.1`) |
-| `TPL-G02-03` | Rollback Runbook Skeleton | `03_Templates/TPL-G02-03_Rollback-Runbook.md` | `G02 (v1.0)` | `Approved` | Saved as `docs/rollback.md` (`5.7`) |
+| `TPL-G02-01` | Wait-for-Deploy Script | `03_Templates/TPL-G02-01_Wait-for-Deploy.sh` | `G02 (v2.0)` | `Approved` | Saved as `scripts/wait-for-sha.sh`; polls the Build Manifest for the merged SHA with cache bypass and a timeout (`5.4.2`) |
+| `TPL-G02-02` | Regression Issue Script | `03_Templates/TPL-G02-02_Regression-Issue.sh` | `G02 (v2.0)` | `Approved` | Saved as `scripts/report-regression.sh`; opens or comments on the Regression Issue when Live Smoke fails (`5.5.1`) |
+| `TPL-G02-03` | Rollback Runbook Skeleton | `03_Templates/TPL-G02-03_Rollback-Runbook.md` | `G02 (v2.0)` | `Approved` | Saved as `docs/rollback.md` (`5.7`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may perform a Production Rollback on an Owner Authorization naming the Regression Issue and the deployment to roll back to (`5.6.2`, `5.8.1`); `G02-C6` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `G02` (Release, Deploy & Rollback), the deployed-app profile of Series `G`: deploy source, Preview Deployments, Build Manifest, Live Smoke, regression reporting, the incident sequence with manual Production Rollback by the Repository Owner, the Rollback Runbook, and automatic rollback only by Decision Record, ported from Part A5 Stage 4, A6, C7, and C10 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
 | `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the deploy, smoke, and rollback rules of the standalone development standard into `A01` anatomy, with checks `G02-C1`–`G02-C8` and templates `TPL-G02-01`–`TPL-G02-03`. | Hary Irfantri |

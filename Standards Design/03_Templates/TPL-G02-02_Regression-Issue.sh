@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TPL-G02-02 — Regression Issue script (save as scripts/report-regression.sh). Governed by G02 (v1.0). Copy, then replace every <placeholder>.
+# TPL-G02-02 — Regression Issue script (save as scripts/report-regression.sh). Governed by G02 (v2.0). Copy, then replace every <placeholder>.
 # Workflow step that calls this script (smoke job on failure). The smoke job needs:
 #   permissions: { contents: read, issues: write }
 #

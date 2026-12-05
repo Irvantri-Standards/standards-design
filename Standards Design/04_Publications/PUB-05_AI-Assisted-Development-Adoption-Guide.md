@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v1.0.0)`, `G02 (v1.0.0)`, `H01 (v1.0.0)`, `H02 (v1.0.0)` |
+| **Governing Standards** | `G01 (v2.0.0)`, `G02 (v2.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -34,16 +34,17 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `A04` | `v1.2.1` |
 | `C02` | `v1.4.0` |
 | `E02` | `v1.1.1` |
-| `G01` | `v1.0.0` |
-| `G02` | `v1.0.0` |
-| `H01` | `v1.0.0` |
-| `H02` | `v1.0.0` |
-| `Library-Index.md` | `v2.2.0` |
+| `G01` | `v2.0.0` |
+| `G02` | `v2.0.0` |
+| `H01` | `v2.0.0` |
+| `H02` | `v2.0.0` |
+| `Library-Index.md` | `v2.3.0` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.0` | `2026-12-05` | Minor | Refreshed for `G01`, `G02`, `H01` and `H02` `v2.0.0` (Owner Authorization, issue `#64`): crosswalk row A9 now points to `H02 §5.7.1`–`§5.7.3` and the new `§5.8`; the new-repository checklist adds the agent merge setting and the stop-and-report practice; manifest re-pinned. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved adoption guide for Series `G` and `H`: adoption tiers and Conformance Date, crosswalk from the standalone development standard (`v2.1`), new-repository and `v1` migration checklists, capability routing guidance, static-gate checklist, Windows global-skill install, the Standards Pageworks reference implementation, and pitfalls already hit. | Hary Irfantri |
 
 ## 2. How to Adopt
@@ -111,7 +112,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | A9 | Secrets | `H02 §5.3.1`–`§5.3.3` |
 | A9 | Untrusted input | `H02 §5.4.1`–`§5.4.4` |
 | A9 | Third-party skills, plugins, `MCP` servers | `H02 §5.5.1`, `§5.5.2`, `§5.6.1`–`§5.6.4` |
-| A9 | Agents never change settings | `H02 §5.7.1`, `§5.7.2` |
+| A9 | Settings, rulesets, and restricted actions | `H02 §5.7.1`–`§5.7.3`; stop-and-report, Owner Authorization, and owner-only guides in `H02 §5.8.1`–`§5.8.5` |
 | A10 | Parallel work | `G01 §5.9.1`–`§5.9.3` |
 | A11 | Measure and review | `G01 §5.11.1`, `§5.11.2` |
 | A12 | Sessions and context | `G01 §5.10.1`–`§5.10.5` |
@@ -181,6 +182,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Platform table with entry file, Capability Codes, reason and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
 - [ ] Pinned-tools table listing every third-party skill, plugin and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
 - [ ] Context compaction on, with a capped window where the tool allows it (`G01 §5.10.2`).
+- [ ] Agent merge setting chosen: `never`, `R0 only` (separate-identity model), or `on authorization` (`G01 §5.1.3`, `§5.8.4`, `H02 §5.1.2`). Agents stop and report before any Restricted Action and act only on an Owner Authorization for that one action, recorded on the issue or pull request first (`H02 §5.8.1`–`§5.8.3`).
 - [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
 
 ## 5. Migrating a `v1` Repository (`v2.1` D2)

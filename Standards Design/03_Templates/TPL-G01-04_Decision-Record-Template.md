@@ -1,4 +1,4 @@
-<!-- TPL-G01-04 — Decision Record (ADR) Template (save as docs/adr/NNNN-title.md). Governed by G01 (v1.0). Copy, then replace every <placeholder>.
+<!-- TPL-G01-04 — Decision Record (ADR) Template (save as docs/adr/NNNN-title.md). Governed by G01 (v2.0). Copy, then replace every <placeholder>.
      Index row: add a row to docs/adr/README.md in the same PR. To change a decision, write a new ADR and update only the old one's Status line. -->
 # NNNN. <Decision title>
 
