@@ -62,4 +62,4 @@ python3 tools/publish_drive.py --apply
 python3 tools/publish_drive.py --dry-run --fail-on-drift
 ```
 
-Confirm `Planned actions: 0`. If `gdrive` is unavailable in the session, notify the Owner clearly and record the pending Drive publish in `HANDOFF.md`. Refresh `HANDOFF.md` with the new `Library-Index.md` version and clean state.
+Confirm `Planned actions: 0`. If `gdrive` is unavailable in the session, notify the Owner clearly and record the pending Drive publish in a `TPL-G01-05` Handoff Note comment on the PR/issue.

@@ -19,7 +19,6 @@
 - [ ] Generated files rebuilt and drift-free (`make build-check`)
 - [ ] Pre-Release Gate record (`REC-A04-0xx`) added and registered in `Library-Index.md` (if releasing controlled items)
 - [ ] `library-checks` CI run passes and is cited in the `REC-` record (`A04 §5.1.7`)
-- [ ] `HANDOFF.md` refreshed with current state, pending Drive publish status, or next steps
 
 ## Status
 - **Done:**
