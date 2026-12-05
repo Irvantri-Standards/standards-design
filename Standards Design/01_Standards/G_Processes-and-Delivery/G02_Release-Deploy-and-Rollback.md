@@ -76,12 +76,10 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.2.2** A Preview Deployment SHALL publish its own Build Manifest (`5.3`), recording the pull request's head commit.
 
-**5.2.3** Where Preview Deployments are not enabled, the manual check required by `G01 §5.3.4` SHALL be made against a production build of the pull request's head commit served locally, and the pull request body SHALL say so.
-
 > **Informative Note:** A preview lets the Change Reviewer and the end-to-end checks of `H01` exercise the exact change on the deploy platform before it reaches production.
 
 ### 5.3 Build Manifest
-**5.3.1** Every build deployed to production SHALL publish a Build Manifest at the path recorded in the Project Profile, containing at least `sha` (the full commit SHA built), `branch`, and `builtAt` (an ISO 8601 date-time with its time-zone offset), with values taken from the build itself.
+**5.3.1** Every build deployed to production SHALL publish a Build Manifest at the path recorded in the Project Profile, containing at least `sha` (the full commit SHA built), `branch`, and `builtAt` (an ISO 8601 date-time in `UTC` or with a time-zone offset), with values taken from the build itself.
 
 **5.3.2** The Build Manifest SHALL be readable without any credential and SHALL NOT contain a secret or a credential.
 
@@ -92,11 +90,11 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Example:** A commit that changes only documentation can skip Live Smoke because it cannot change what production serves.
 
-**5.4.2** Before running any smoke test, Live Smoke SHALL poll the production Build Manifest, with every request bypassing caches, until its `sha` equals the pushed commit. Live Smoke SHALL fail if that commit is not served within the smoke wait timeout recorded in the Project Profile.
+**5.4.2** In a run started by a push to `main`, Live Smoke SHALL, before running any smoke test, poll the production Build Manifest, with every request bypassing caches, until its `sha` equals the pushed commit. Live Smoke SHALL fail if that commit is not served within the smoke wait timeout recorded in the Project Profile.
 
 > **Informative Note:** `TPL-G02-01` implements the wait. Without it, the smoke tests can pass against the previous deployment and report a change as working before it is live. A no-cache request header together with a unique query string defeats caches between the job and production.
 
-**5.4.3** Once production serves the pushed commit, Live Smoke SHALL run the repository's smoke tests against the production address.
+**5.4.3** In such a run, once production serves the pushed commit, Live Smoke SHALL run the repository's smoke tests against the production address.
 
 **5.4.4** The Live Smoke job SHALL belong to a concurrency group that cancels an older in-progress Live Smoke run when a newer one starts, and SHALL declare a job timeout equal to the value recorded in the Project Profile.
 
@@ -105,18 +103,18 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 **5.4.5** The Live Smoke job SHALL be granted no repository permission other than reading contents and writing issues, and SHALL use no deploy-platform credential.
 
 ### 5.5 Regression Reporting
-**5.5.1** When Live Smoke fails on `main`, it SHALL open a Regression Issue for the failed commit, or, where a Regression Issue for that commit is already open, SHALL comment on it. The issue or comment SHALL link the failed run and the Rollback Runbook.
+**5.5.1** When Live Smoke fails on `main`, it SHALL open a Regression Issue for the failed commit, or, where a Regression Issue for that commit is already open, SHALL comment on it. A new Regression Issue SHALL link the failed run and identify the Rollback Runbook; a comment on an open Regression Issue SHALL link the failed run.
 
 > **Informative Note:** `TPL-G02-02` implements this step. Reporting from the smoke job, rather than relying on a notification, puts the failure where the backlog and its evidence live (`G01`).
 
-**5.5.2** A Regression Issue SHALL be closed only by the merge of the fix-forward pull request (`5.6.5`) or under `5.6.6`.
+**5.5.2** A Regression Issue SHALL be closed only by the merge of the fix-forward pull request (`5.6.5`).
 
 ### 5.6 Incident Sequence
-**5.6.1** From the opening of a Regression Issue until the revert pull request of `5.6.4` merges, or until the freeze ends under `5.6.6`, no other pull request SHALL merge into `main`. The Repository Owner SHALL record the start and the end of the Merge Freeze in comments on the Regression Issue.
+**5.6.1** From the opening of a Regression Issue until the revert pull request of `5.6.4` merges, no other pull request SHALL merge into `main`. The Repository Owner SHALL record the start and the end of the Merge Freeze in comments on the Regression Issue.
 
 > **Informative Note:** Every merge redeploys `main`, which still contains the failed change, so a merge during the freeze would undo the rollback. The ruleset bypass for a declared incident is set in `H01`.
 
-**5.6.2** The Repository Owner, or Automation under `5.8`, SHALL perform a Production Rollback to the most recent earlier production deployment whose Live Smoke passed, and the Repository Owner SHALL record on the Regression Issue the deployment rolled back to. An agent SHALL NOT perform or trigger a Production Rollback, and Automation SHALL NOT perform one except under `5.8`.
+**5.6.2** The Repository Owner SHALL perform a Production Rollback to the previous production deployment, manually or through an automatic-rollback mechanism adopted under `5.8`, and SHALL record on the Regression Issue the deployment rolled back to. An agent SHALL NOT perform or trigger a Production Rollback.
 
 > **Informative Note:** Rolling back on the hosting platform is the fast fix: it restores a build that is already known to work, without waiting for a new build.
 
@@ -126,23 +124,21 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.6.5** The cause SHALL be fixed forward through the workflow of `G01`, in a pull request that adds or changes an automated test that the pull request body states would have failed on the reverted commit. That pull request SHALL close the Regression Issue with a closing keyword.
 
-**5.6.6** Where a re-run of Live Smoke against the same commit passes and the Repository Owner records on the Regression Issue that the failure was not caused by the deployed change, the Repository Owner MAY end the Merge Freeze and close the Regression Issue without `5.6.2`–`5.6.5`. The cause of the false failure SHALL then be recorded as a separate issue.
-
-> **Informative Note:** A smoke test that fails without a production defect is itself a defect: left alone, it trains people to ignore real failures.
-
 ### 5.7 Rollback Runbook
 **5.7.1** The repository SHALL contain a Rollback Runbook, based on `TPL-G02-03`, at the location recorded in the Project Profile (`G01 §5.8.4`). It SHALL contain a section for each step of `5.6.1`–`5.6.5` and a section titled "What a rollback cannot undo".
 
 **5.7.2** Each step section SHALL give the exact command or dashboard path to use, not only a description, including how to identify the deployment to roll back to (`5.6.2`).
 
-**5.7.3** The "What a rollback cannot undo" section SHALL list each effect of a deployed change that a Production Rollback does not reverse, with the Repository Owner's mitigation for each, or SHALL state `none`.
+**5.7.3** The "What a rollback cannot undo" section SHALL list each kind of effect that the Repository Owner has identified a Production Rollback cannot reverse, or SHALL state `none`.
 
 > **Example:** Client-side data already written in a new format, a cached service worker or a content-delivery cache still serving the failed version, and a storage migration already applied are effects that a rollback cannot undo.
 
-**5.7.4** A pull request that changes a storage schema, a persisted data format, or caching or service-worker behavior SHOULD state in its body whether a Production Rollback undoes the change, and, where it does not, SHOULD update the "What a rollback cannot undo" section.
+> **Informative Note:** A pull request that changes a storage schema, a persisted data format, or caching or service-worker behavior is the usual source of a new kind of effect. Stating in its body whether a Production Rollback undoes the change, and updating this section where it does not, keeps the list current.
 
 ### 5.8 Automatic Rollback
-**5.8.1** Production Rollback SHALL be manual unless an `Accepted` Decision Record adopts automatic rollback and the Project Profile records that decision. Under such a Decision Record, Automation MAY perform the Production Rollback in place of the Repository Owner; `5.6.2` continues to bar agents.
+**5.8.1** Production Rollback SHALL be performed manually by the Repository Owner unless the Repository Owner adopts an automatic-rollback mechanism through an `Accepted` Decision Record that the Project Profile records. A rollback performed by such a mechanism is a Production Rollback by the Repository Owner under `5.6.2`; `5.6.2` continues to bar agents.
+
+> **Informative Note:** `C02` defines *Automation* as never rolling back. An adopted mechanism does not change that: the rollback it performs carries out a decision the Repository Owner made in advance and recorded, and it is attributed to the Repository Owner.
 
 **5.8.2** A Decision Record that adopts automatic rollback SHALL state the condition that triggers the rollback, the deploy-platform credential used and the permissions it carries, and how `5.6.1`, `5.6.3`, `5.6.4`, and `5.6.5` still apply after it. The credential SHALL be available only to the job that performs the rollback.
 
@@ -155,13 +151,13 @@ From the Conformance Date (`2.3`), a repository in the Deployed-App Profile conf
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `G02-C1` | Production deploys only from `main` or by a Production Rollback (`5.1.1`); deploy settings the platform accepts from a file are committed, not dashboard-only, with a fixed runtime date or version (`5.1.2`); the deploy tool is pinned exactly and listed in the profile (`5.1.3`); and the profile records every value of `5.1.4`. | Repository audit, Profile review |
-| `G02-C2` | Preview Deployments publish a Build Manifest for the head commit (`5.2.2`), or, where previews are disabled, sampled `R2` pull requests record a check against a locally served production build (`5.2.3`). | PR sample, Repository audit |
+| `G02-C2` | Each sampled Preview Deployment publishes a Build Manifest recording its pull request's head commit (`5.2.2`). | PR sample, Repository audit |
 | `G02-C3` | The production Build Manifest is served at the profile path without a credential, holds `sha`, `branch`, and `builtAt` matching the deployed build, and holds no secret or credential (`5.3.1`, `5.3.2`). | Repository audit |
 | `G02-C4` | Live Smoke ran for every sampled push to `main` that changed a Production Path (`5.4.1`); it waited for the pushed SHA with cache bypass and the profile timeout before testing (`5.4.2`) and then tested production (`5.4.3`); and its job declares the concurrency group, the profile job timeout, contents-read and issues-write permissions only, and no deploy-platform credential (`5.4.4`, `5.4.5`). | CI log review, Repository audit |
-| `G02-C5` | Every failed Live Smoke run on `main` opened or commented on a Regression Issue linking the run and the Rollback Runbook (`5.5.1`), and each closed Regression Issue was closed by its fix-forward pull request or under `5.6.6` (`5.5.2`). | CI log review, PR sample |
-| `G02-C6` | For each sampled Regression Issue: the freeze start and end are recorded and only the revert merged during it (`5.6.1`); the Repository Owner, or Automation under `5.8`, rolled back to the last passing deployment, with no agent rollback (`5.6.2`); the rollback was verified and re-smoked (`5.6.3`); a revert pull request referencing the issue merged (`5.6.4`); and the fix-forward pull request adds a test and closes the issue (`5.6.5`), or a passing re-run and a separate issue are recorded (`5.6.6`). | PR sample, CI log review |
-| `G02-C7` | The Rollback Runbook exists at the profile location with a section for each incident step and a "What a rollback cannot undo" section (`5.7.1`), gives exact commands or dashboard paths (`5.7.2`), and lists each non-reversible effect with its mitigation, or `none` (`5.7.3`). | Repository audit, Profile review |
-| `G02-C8` | No automatic rollback exists without an `Accepted` Decision Record recorded in the profile (`5.8.1`); any such Decision Record states the trigger, credential, permissions, and remaining incident steps, and the credential is limited to the rollback job (`5.8.2`). | Repository audit, Profile review |
+| `G02-C5` | Every failed Live Smoke run on `main` opened a Regression Issue that links the run and identifies the Rollback Runbook, or commented with the run link on the open one (`5.5.1`), and each closed Regression Issue was closed by the merge of its fix-forward pull request (`5.5.2`). | CI log review, PR sample |
+| `G02-C6` | For each sampled Regression Issue: the freeze start and end are recorded and only the revert merged during it (`5.6.1`); the Repository Owner rolled back to the previous production deployment, manually or through a mechanism adopted under `5.8`, with no agent rollback (`5.6.2`); the rollback was verified and re-smoked (`5.6.3`); a revert pull request referencing the issue merged (`5.6.4`); and the fix-forward pull request adds a test and closes the issue (`5.6.5`). | PR sample, CI log review |
+| `G02-C7` | The Rollback Runbook exists at the profile location with a section for each incident step and a "What a rollback cannot undo" section (`5.7.1`), gives exact commands or dashboard paths (`5.7.2`), and lists each kind of effect identified as not reversible by a rollback, or `none` (`5.7.3`). | Repository audit, Profile review |
+| `G02-C8` | No automatic-rollback mechanism exists unless the Repository Owner adopted it through an `Accepted` Decision Record recorded in the profile (`5.8.1`); any such Decision Record states the trigger, credential, permissions, and remaining incident steps, and the credential is limited to the rollback job (`5.8.2`). | Repository audit, Profile review |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
