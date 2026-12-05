@@ -42,11 +42,11 @@ Counts and register metadata below are synchronized directly from [Library-Index
 <!-- BEGIN:README-COUNTS -->
 | Resource | Count | Purpose |
 | --- | ---: | --- |
-| Normative standards | 23 | Binding rules across active Series A–E (`A01`–`E05`) |
+| Normative standards | 27 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 27 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 2 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
-| Compiled publications | 4 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-04`) |
-| Governance records | 32 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`033`) |
+| Executable templates | 14 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
+| Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
+| Governance records | 34 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`035`) |
 <!-- END:README-COUNTS -->
 
 ---

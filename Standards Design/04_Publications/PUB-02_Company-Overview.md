@@ -6,16 +6,16 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.2.3` |
+| **Version** | `v2.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` |
+| **Governing Standards** | `A01 (v2.0.0)`, `A02 (v3.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)`, `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)`, `G01 (v1.0.0)`, `G02 (v1.0.0)`, `H01 (v1.0.0)`, `H02 (v1.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-03` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-05` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -87,7 +87,7 @@ All external-facing offerings and approved `Tier 3` Endorsed Sub-Brands are regi
 | **Standards Pageworks** | `Tier 3` | `Active` | `2026-11-29` | Internal authoring software product for Formal Documents (`E01`, `E05`), Formal Covers (`E01`), and `16:9` Presentations (`E04 §5.2`), authorized by `REC-A03-001` under `A03 §5.1.3`–`§5.1.5` with mandatory `Irvantri Standards` primary attribution. |
 
 ### 3.2 Standards Design Domain Structure (`A02 §5.1.1`)
-Irvantri Standards maintains `23` `Approved` normative standards across five active domains (`Library-Index.md` §3, §9). Three reserved series remain allocated for future expansion (`A01 §5.4.4`):
+Irvantri Standards maintains `27` `Approved` normative standards across seven active series (`Library-Index.md` §3, §9). Series `G` and `H` were activated on `2026-12-05` (`REC-A04-034`). One reserved series remains allocated for future expansion (`A01 §5.4.4`):
 
 **Table 4.** Standards Design Domain Structure (`A02 §5.1.1`)
 
@@ -98,7 +98,9 @@ Irvantri Standards maintains `23` `Approved` normative standards across five act
 | **Series C** | Information & Verbal Standards | `Active` | `C01`–`C04` (Voice, tone, and plain language; terminology and vocabulary; technical and User Experience (`UX`) writing; data, dates, and citations) |
 | **Series D** | Digital Systems & Interfaces | `Active` | `D01`–`D05` (Design tokens, responsive shells and navigation, interface components, accessibility and usability, generated outputs and exports) |
 | **Series E** | Formal Documents & Print | `Active` | `E01`–`E05` (Formal document layout, versioning and draft marking, print and production specifications, correspondence and presentations, document body elements) |
-| **Series F–H** | Systems & Engineering (`F`), Processes & Delivery (`G`), Quality, Security & Information Integrity (`H`) | `Reserved` | Activated when operational need justifies formal company-wide rules (`A01 §5.4.4`) |
+| **Series F** | Systems & Engineering | `Reserved` | Activated when operational need justifies formal company-wide rules (`A01 §5.4.4`) |
+| **Series G** | Processes & Delivery | `Active` | `G01`–`G02` (Change workflow and roles; release, deploy, and rollback), in force for repositories in scope from the Conformance Date `2027-03-05` |
+| **Series H** | Quality, Security & Information Integrity | `Active` | `H01`–`H02` (Verification gates and continuous integration (`CI`); agent access and supply-chain security), in force for repositories in scope from the Conformance Date `2027-03-05` |
 
 ---
 
@@ -140,17 +142,19 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ### 5.1 Source Manifest (`A01 §5.7.5`)
 
-**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-03`)
+**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-05`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.1.1)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
-| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v2.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.2.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
+| **Series A — Governance** | `A01 (v2.0.0)`, `A02 (v3.0.0)`, `A03 (v1.3.0)`, `A04 (v1.2.1)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.1.1)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
-| **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.3.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
+| **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` | `Approved` |
-| **Compiled Publications** | `PUB-01 (v2.2.6)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
+| **Series G — Processes & Delivery** | `G01 (v1.0.0)`, `G02 (v1.0.0)` | `Approved` |
+| **Series H — Quality, Security & Information Integrity** | `H01 (v1.0.0)`, `H02 (v1.0.0)` | `Approved` |
+| **Compiled Publications** | `PUB-01 (v2.2.7)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
@@ -158,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.3.0` | `2026-12-05` | Minor | Described the activation of Series `G` and `H` (`REC-A04-034`): Section 3.2 now counts `27` `Approved` standards across seven active series, and Table 4 shows `G01`–`G02` and `H01`–`H02` as `Active` with Conformance Date `2027-03-05` and `F` as the only reserved series. Synchronized governing standards and Table 6 build manifest to `A02 (v3.0.0)`, `C02 (v1.4.0)`, `G01 (v1.0.0)`, `G02 (v1.0.0)`, `H01 (v1.0.0)`, `H02 (v1.0.0)`, `PUB-01 (v2.2.7)`, and `Library-Index.md (v2.2.0)`. | Hary Irfantri |
 | `v2.2.3` | `2026-12-03` | Errata | Synchronized governing standards and Table 6 build manifest to `E01 (v2.7.1)`, `E04 (v2.4.1)`, `PUB-01 (v2.2.6)`, and `Library-Index.md (v2.1.1)` (`REC-A04-033`). | Hary Irfantri |
 | `v2.2.2` | `2026-11-30` | Errata | Synchronized governing standards and Table 6 build manifest to `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `AST-D01-01`–`02` (`D01 (v1.3)`), `AST-D03-01`–`02` (`D03 (v2.2)`), `PUB-01 (v2.2.5)`, and `Library-Index.md (v2.1.0)` (`REC-A04-030`). | Hary Irfantri |
 | `v2.2.1` | `2026-11-29` | Errata | Synchronized governing standards and Table 6 build manifest to `E01 (v2.7.0)`, `E04 (v2.4.0)`, `E05 (v2.2.1)`, `PUB-01 (v2.2.4)`, and `Library-Index.md (v2.0.11)`, removing deprecated `TPL-E01-03`/`06`/`E04-02` (`REC-A04-027`). | Hary Irfantri |
@@ -182,4 +187,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.2.3` · Compiled `2026-12-03` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.3.0` · Compiled `2026-12-05` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
