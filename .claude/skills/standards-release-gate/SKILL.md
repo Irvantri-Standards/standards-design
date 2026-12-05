@@ -2,7 +2,7 @@
 name: standards-release-gate
 description: >-
   Execute the full Standards Design controlled release workflow in
-  irvantri-standards: bump.py version increments, PUB-01..PUB-04 manifest
+  standards-design: bump.py version increments, PUB-01..PUB-04 manifest
   sync, build_readme.py / build_tokens_css.py rebuilds, make check,
   REC-A04 Pre-Release Gate scaffolding, PR CI citation (--cite-ci),
   squash-merge, and one-way Google Drive publish (publish_drive.py).
