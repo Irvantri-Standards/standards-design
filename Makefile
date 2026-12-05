@@ -8,8 +8,8 @@ help: ## Show available targets
 
 setup: ## Create .venv and install Python tooling dependencies
 	python3 -m venv $(VENV)
-	$(VENV)/bin/pip install --upgrade pip
-	$(VENV)/bin/pip install -r tools/requirements.txt
+	$(VENV)/bin/python -m pip install --require-hashes -r tools/requirements-pip.txt
+	$(VENV)/bin/python -m pip install --require-hashes -r tools/requirements.txt
 
 test: ## Run all Python and Node unit tests
 	$(PY) -m unittest discover -s tools/tests -v

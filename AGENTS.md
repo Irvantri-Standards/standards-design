@@ -9,7 +9,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ## 2. Workflow & Scope Discipline
 - **One issue → one branch → one PR:** Branch `<type>/<issue#>-<slug>` from current `main`; include a GitHub closing keyword only when merging actually resolves the issue (`G01 §5.5.6`). Never commit to `main` and never merge your own PR; the Repository Owner merges.
-- **Attribution (`G01 §5.4`):** Name your platform in the PR body and add a `Co-Authored-By:` trailer where supported.
+- **Attribution (`G01 §5.1.5`):** Name your platform in the PR body and add a `Co-Authored-By:` trailer where supported.
 - **Risk Class (`G01 §5.3`):** Label `risk:R0` (docs/copy/tests), `risk:R1` (ordinary tooling), or `risk:R2` (`.github/CODEOWNERS` paths, dependencies, CI, these rules).
 - **Stopping mid-task (`G01 §5.5.7`):** Commit WIP to the branch and post a `TPL-G01-05` Handoff Note comment on the PR or issue. End every session with **Done**, **Not done and why**, and **Next**.
 - **Decisions (`G01 §5.7.3`):** Record durable governance or architectural decisions in `Standards Design/05_Records/` (`REC-A03-*`, `REC-A04-*`), not in a separate decision log.
@@ -36,13 +36,13 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ## 5. Project Profile (`G01 §5.8.4`)
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions, Google Drive mirror
-- **Package manager:** `pip` with exact pin in `tools/requirements.txt` (`.python-version` `3.12`)
+- **Package managers (`H01 §5.4.2`):** Python = `pip@26.2.2` (`tools/requirements-pip.txt`), hashed lockfile `tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected by `tools/tests/test_lockfiles.py`
 - **Vendored paths (`H01`):** `Standards Design/06_Dependencies/`
 - **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 tools/sync_skills.py` · drive = `python3 tools/publish_drive.py --dry-run`
 - **Required checks (`H01`):** verify = `library-checks` · e2e = `e2e` (early-exit when no browser asset changes)
 - **Type check / lint (`H01`):** `none — Python stdlib + pypdf tooling verified by unit tests and library checks`
 - **Bundle budget (`H01`):** `N/A — library repository outside the Deployed-App Profile`
-- **Identity model:** `single-identity model` (`REC-A04-034`) · **Credentials:** `existing sign-ins` (`REC-A04-034`) · **Agents may merge:** `never` · **Agent identities:** `none`
+- **Identity model:** `single-identity model` (`REC-A04-037`) · **Credentials:** `existing sign-ins` (`REC-A04-037`) · **Agents may merge:** `never` · **Agent identities:** `none`
 - **Deploy / Live smoke (`G02`):** `N/A — library repository outside the Deployed-App Profile; distribution is one-way Google Drive publish from main`
 
 ### Platforms
@@ -57,7 +57,16 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ### Pinned third-party tools and skills
 - **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync).
-- **Global skills:** `modern-web-guidance` `1.0.3` (web/a11y/print); `superpowers` `7.0.2` (`verification-before-completion`); `mattpocock/skills` `@72188b2` (`domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents`); `cloudflare/security-audit-skill` `@c1c8a8c` (`security-audit`); `archify` `3.3.4` (`archify`, `archify-pr`).
+- **Global skills (`H02 §5.6.1`; source → Pin):**
+
+| Tool | Source | Pin | Used for |
+| :--- | :--- | :--- | :--- |
+| `modern-web-guidance` (`v1.0.3`) | `github.com/GoogleChrome/modern-web-guidance` | `9eb7c2884b645e85d6da1731fcaa96f5146f01a6` | web/a11y/print |
+| `superpowers` (`v7.0.2`) | `github.com/obra/superpowers` | `22f0b463e7a5e579904dd6211a520321035526f7` | `verification-before-completion` |
+| `mattpocock/skills` | `github.com/mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` | `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents` |
+| `security-audit-skill` | `github.com/cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `security-audit` |
+| `archify` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:7607f794df9cb33f8faef513d64c3542f26d67fcc014aec9241ae7d7bb919fa4` | `archify` |
+| `archify-pr` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:49fb45625f6feee8fefcb6956930a847d13e3e9483debd1bff935bc8ba80d607` | `archify-pr` |
 
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |

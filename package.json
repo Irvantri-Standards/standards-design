@@ -1,0 +1,10 @@
+{
+  "name": "irvantri-standards-tooling",
+  "private": true,
+  "description": "Node tooling for browser E2E verification of Standards Design assets (tools/e2e/). Not published.",
+  "packageManager": "npm@11.21.3",
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

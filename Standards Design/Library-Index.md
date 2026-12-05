@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.2.0` |
+| **Version** | `v2.2.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-05` |
@@ -236,6 +236,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-034` | Series G and H Activation | `05_Records/REC-A04-034_Series-G-and-H-Activation.md` | `2026-12-05` | `A01`, `A02`, `G01`, `G02`, `H01`, `H02` | `Approved` | `None` | Approver activation of Series `G` and `H` (`A01 §5.4.4`) releasing `G01`, `G02`, `H01`, and `H02` (`v1.0.0`) with Conformance Date `2027-03-05`, evidenced by the development-standard failures hit in Standards Pageworks (`ADR` `0011`–`0017`) and recurring in the Authoring Repository; Series `F` stays reserved |
 | `REC-A04-035` | A02 v3.0.0 Event-Driven Review | `05_Records/REC-A04-035_A02-v300-Event-Driven-Review.md` | `2026-12-05` | `A01`, `A02`, `A03`, `A04`, `B01`, `B03`, `C01`, `C02`, `C03`, `C04`, `D01`, `D02`, `D03`, `D04`, `D05`, `E01`, `E02`, `E03`, `E04`, `E05` | `Closed` | `None` | Event-driven review (`A01 §5.6.3`) of the 19 standards citing `A02` after the `A02 (v3.0.0)` `MAJOR` revision activating Series `G` and `H` (`REC-A04-034`); every row no impact, `Next Review` dates unchanged |
 | `REC-A04-036` | Series G and H Activation Pre-Release Gate | `05_Records/REC-A04-036_Series-G-and-H-Activation-Pre-Release-Gate.md` | `2026-12-05` | `A01`, `A02`, `A04`, `C02`, `G01`, `G02`, `H01`, `H02` | `Closed` | `None` | Pre-Release Gate for Series G and H Activation Pre-Release Gate |
+| `REC-A04-037` | Authoring Repository Identity Model and Credentials Decision | `05_Records/REC-A04-037_Authoring-Repository-Identity-Model-and-Credentials-Decision.md` | `2026-12-05` | `G01`, `H02` | `Approved` | `None` | Repository Owner decision (H02 §5.1.1, §5.2.1, §5.2.5) that the Authoring Repository uses the single-identity model and existing sign-ins, with the existing-sign-ins trade-off stated |
 
 ---
 
@@ -268,6 +269,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.1` | `2026-12-05` | Errata | Registered REC-A04-037 (Authoring Repository identity model and credentials decision, H02 §5.1.1, §5.2.1). | Hary Irfantri |
 | `v2.2.0` | `2026-12-05` | Minor | Activated Series G and H: G01, G02, H01, H02 (v1.0.0), TPL-G01-01–07, TPL-G02-01–03, TPL-H01-01–02, PUB-05; A02 v3.0.0; C02 minor | Hary Irfantri |
 | `v2.1.1` | `2026-12-03` | Errata | Synced E01 (v2.7.1), E04 (v2.4.1), REC-A03-001, and PUB-01–PUB-04 errata updating Standards Pageworks repository location to haryirfantri/standards-pageworks. | Hary Irfantri |
 | `v2.1.0` | `2026-12-03` | Minor | Synced `D04` (`v2.0.0`, `MAJOR`): Replaced 3 px/3 px focus ring recommendation in Clause 5.2.4 with mandatory 2 px solid outline and 1 px-2 px offset. | Hary Irfantri |

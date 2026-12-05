@@ -18,6 +18,8 @@ on:
     branches: [main]
     paths:
       - "tools/e2e/verify_component_gallery.mjs"
+      - "package.json"
+      - "package-lock.json"
       - "Standards Design/02_Assets/AST-D01-*"
       - "Standards Design/02_Assets/AST-D03-*"
   workflow_dispatch:
@@ -39,7 +41,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BROWSER_PATHS: '^(tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|Standards Design/02_Assets/AST-D01-|Standards Design/02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
+          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|Standards Design/02_Assets/AST-D01-|Standards Design/02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -60,10 +62,13 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Playwright, axe-core & Chromium
+      - name: Install pinned npm, Playwright, axe-core & Chromium (H01 §5.4.2)
         if: steps.changes.outputs.run == 'true'
         run: |
-          npm install --no-save playwright@1.65.2 axe-core@4.14.1
+          # npm is pinned in package.json "packageManager"; dependencies come
+          # only from the committed package-lock.json (Frozen Install).
+          npm install -g "$(node -p 'require("./package.json").packageManager')"
+          npm ci
           npx playwright install --with-deps chromium
 
       - name: Verify AST-D03-02 Component Gallery (light + dark reflow + WCAG 2.2 AA)
