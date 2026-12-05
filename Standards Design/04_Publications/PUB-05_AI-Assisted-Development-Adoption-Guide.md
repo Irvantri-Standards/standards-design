@@ -33,6 +33,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `A02` | `v3.0.0` |
 | `A04` | `v1.2.1` |
 | `C02` | `v1.4.0` |
+| `E02` | `v1.1.1` |
 | `G01` | `v1.0.0` |
 | `G02` | `v1.0.0` |
 | `H01` | `v1.0.0` |
@@ -148,7 +149,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Approving review and code-owner review set to match the identity model (`H01 §5.1.2`).
 - [ ] No bypass actor other than the Repository Owner (`H01 §5.1.3`).
 - [ ] Ruleset requires the Verify Check, and the E2E Check **(deployed app)** (`H01 §5.3.1`).
-- [ ] Default workflow token read-only (`H01 §5.2.2`); Actions allowed to create pull requests only if a scheduled job opens them (`H01 §5.2.3`).
+- [ ] Default workflow token read-only (`H01 §5.2.2`); Actions allowed to create pull requests only if a scheduled or event-driven workflow opens them (`H01 §5.2.3`).
 - [ ] Labels `risk:R0`, `risk:R1`, `risk:R2` (`G01 §5.3.1`), and `regression` **(deployed app)** (`G02 §5.5.1`).
 - [ ] Dependency-update automation for workflow actions and each committed lockfile's ecosystem (`H01 §5.2.4`).
 - [ ] Identity model chosen and recorded in an `Accepted` Decision Record (`H02 §5.1.1`); credentials approach chosen and recorded (`H02 §5.2.1`).
@@ -170,7 +171,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Verify Check from `TPL-H01-01`, on every pull request and push to `main`, running the check command after a Frozen Install (`H01 §5.4.1`, `§5.4.2`).
 - [ ] Check command runs the type checker and linter (`H01 §5.4.3`), tests (`H01 §5.4.4`), the build (`H01 §5.4.5`), the Static Policy Gate (`H01 §5.4.6`) and the doc checks (`H01 §5.4.7`, `G01 §5.8.9`).
 - [ ] Required Check workflows run on every pull request with no path filter (`H01 §5.3.2`), skip inside the job and pass with a logged skip (`H01 §5.3.3`), and accept manual dispatch (`H01 §5.6.3`).
-- [ ] Build Manifest emitted and checked **(deployed app)** (`G02 §5.3.1`, `H01 §5.5.1`); Bundle Budgets recorded and enforced (`H01 §5.5.2`).
+- [ ] Build Manifest emitted and checked **(deployed app)** (`G02 §5.3.1`, `H01 §5.5.1`); Bundle Budgets recorded and enforced **(deployed app)** (`H01 §5.5.2`).
 - [ ] E2E Check with accessibility scans and one retry **(deployed app)** (`H01 §5.5.3`, `§5.5.4`).
 - [ ] Live Smoke from `TPL-G02-01` **(deployed app)** (`G02 §5.4.1`–`§5.4.5`), with the regression step from `TPL-G02-02` (`G02 §5.5.1`).
 - [ ] Scheduled sync job from `TPL-H01-02`, if one is needed (`H01 §5.6.2`, `§5.6.3`).
@@ -178,7 +179,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 
 **Practice**
 - [ ] Platform table with entry file, Capability Codes, reason and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
-- [ ] Pinned-tools table listing every third-party skill, plugin and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
+- [ ] Pinned-tools table listing every third-party skill, plugin and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
 - [ ] Context compaction on, with a capped window where the tool allows it (`G01 §5.10.2`).
 - [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
 
@@ -210,7 +211,7 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 - Editing an existing file needs `PATCH`. A platform that rewrites whole files can still edit one, provided the pull request lists every removed line or block and the Change Reviewer confirms each removal (`G01 §5.2.4`).
 - User interface prototyping can start on a `PREVIEW` platform, but the pull request comes from a platform with `PATCH` + `GH` (`G01 §5.2.2`).
 - Diagnosis of `CI`, rulesets or deploys needs `GH`. Read access to deploy-platform logs, for example through an `MCP` server, is useful but is not a Capability Code (note after `G01 §5.2.2`).
-- Audits and triage produce issues, never code (`G01 §5.4.3`).
+- Audits and triage produce issues, never code (`G01 §5.4.3`; note after `§5.2.2`).
 
 **Platform notes.**
 - Each platform in use has a row with its entry file, codes, reason and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
@@ -236,8 +237,8 @@ The Static Policy Gate is one deterministic script, run by the check command loc
 - [ ] No lockfile of another package manager for the same ecosystem outside the vendored paths (`H01 §5.4.2`).
 - [ ] Deploy tool pinned to an exact version **(deployed app)** (item 2 of `H01 §5.4.6`, `G02 §5.1.3`).
 - [ ] Each project rule whose `Enforced by` cell names the gate is checked, and the failure message names the rule (item 3 of `H01 §5.4.6`, `G01 §5.8.3`).
-- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md` and Shims exist; relative links resolve; `§` references in `AGENTS.md` resolve; `AGENTS.md` within 150 lines; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
-- [ ] After a build: Build Manifest present with `sha`, `branch` and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met (`H01 §5.5.2`).
+- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md` and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
+- [ ] After a build: Build Manifest present with `sha`, `branch` and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met **(deployed app)** (`H01 §5.5.2`).
 
 **Project checks**
 - [ ] One check per project rule that can be verified by reading files, rather than leaving it to `review` (`H01 §5.4.8`).
