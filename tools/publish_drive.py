@@ -42,6 +42,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -88,7 +89,7 @@ class GdriveCliBackend(DriveBackend):
     """Wraps the `gdrive` CLI (readonly/mutate namespaces)."""
 
     def _run(self, *args: str, parse_json: bool = False):
-        cmd = ["gdrive", *args]
+        cmd = [shutil.which("gdrive") or "gdrive", *args]
         if parse_json:
             cmd.append("--json")
         proc = subprocess.run(cmd, capture_output=True, text=True)

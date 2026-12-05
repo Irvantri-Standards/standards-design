@@ -6,20 +6,18 @@
 > Durable governance decisions live in `Standards Design/05_Records/` (`REC-A03-*`, `REC-A04-*`)—do not create a separate `DECISIONS.md`.
 
 - **Last Updated:** 2026-12-05
-- **Active Branch / PR:** `main` (clean; PR `#52` Series G & H activation merged and Drive-published)
+- **Active Branch / PR:** `main` (clean; `chore/core-tier-and-windows-parity` merged; `REC-A04-036` synced to Drive)
 - **Register Baseline:** `Library-Index.md` `v2.2.0` (`27` Normative standards, `35` Governance records, latest `REC-A04-036`)
-- **Google Drive Mirror (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`):** In sync (`0` pending actions; outgoing `A02 v2.0.0`, `C02 v1.3.0`, `PUB-02 v2.2.3`, `Library-Index v2.1.1` archived in `99_Archive/`)
-- **Current Status:** Idle — Series `G` and `H` (`G01`, `G02`, `H01`, `H02` `v1.0.0`, 12 templates, `PUB-05 v1.0.0`, `A02 v3.0.0`, `C02 v1.4.0`, `REC-A04-034`–`036`) merged in PR `#52`, published to Google Drive, and `multi_platform_development_standard_v2.md` marked superseded.
+- **Google Drive Mirror (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`):** In sync (`0` pending actions)
+- **Current Status:** Idle — backfilled `REC-A04-036`, fixed Windows parity (`.gitattributes`, `publish_drive.py`, `test_publish_drive.py`, `Makefile`), mirrored repo skills by copy in `.claude/skills/`, pruned unused third-party skills, added `.github/ISSUE_TEMPLATE/task.md`, and SHA-pinned CI workflows.
 
 ## Recently Completed
-- **PR #52 (`b682162`, tag `register-v2.2.0`):** Activated Series `G` & `H` (`G01`, `G02`, `H01`, `H02` `v1.0.0`, Conformance Date `2027-03-05`), added 12 `TPL-G01`/`G02`/`H01` templates and `PUB-05 v1.0.0`, bumped `A02` (`v3.0.0`) and `C02` (`v1.4.0`), synced `PUB-01`–`03`, registered `REC-A04-034`–`036` (CI run `47466920664`), published to Google Drive, and marked standalone `multi_platform_development_standard_v2.md` superseded.
-- **PR #51 (`06b02ab`):** Isolated OS dark-mode media query from `[data-theme="irvantri"]` (`tools/build_tokens_css.py`, `AST-D01-02`, `PUB-01`), also synced to Google Drive.
-- **PR #50 (`9d21a94`, `M15`):** Backfilled `REC-A04-031` with verified PR `#44` (`1427d43`) evidence and CI run citations.
+- **Core-Tier Alignment & Windows Parity PR:** Backfilled `REC-A04-036` Sections 1/2/4 and updated `README.md` tree; added `.gitattributes` (LF enforcement + binary/dependency exclusions); fixed `test_publish_drive.py` LF write, `publish_drive.py` Windows `shutil.which("gdrive")`, and `Makefile` `.venv/Scripts/python.exe`; mirrored repo skills to `.claude/skills/` (`G01 §5.8.7`) and pruned 16 unused third-party skills; added `.github/ISSUE_TEMPLATE/task.md`; SHA-pinned all `.github/workflows/*.yml` actions (`v7` SHAs) plus `playwright@1.65.2` / `axe-core@4.14.1`.
+- **PR #52 (`b682162`, tag `register-v2.2.0`):** Activated Series `G` & `H` (`G01`, `G02`, `H01`, `H02` `v1.0.0`, Conformance Date `2027-03-05`), 12 templates, `PUB-05 v1.0.0`, `A02 v3.0.0`, `C02 v1.4.0`, `REC-A04-034`–`036`, Drive-published, and marked standalone `multi_platform_development_standard_v2.md` superseded.
 
 ## Next Planned / Watch Items
-- Migrate `haryirfantri/irvantri-standards` to the core tier of `G01`, `H01`, `H02` before Conformance Date `2027-03-05` (`REC-A04-034 §5`).
-- Open a `haryirfantri/standards-pageworks` ADR amending `ADR 0011` to cite `G01`–`H02` instead of the superseded standalone standard.
-- Downstream `haryirfantri/standards-pageworks` completed all 6 Defect Audit phases (PRs `#23`–`#28`) and is ready to define **Milestone 8**.
+- Complete remaining `haryirfantri/irvantri-standards` Series G/H core-tier items before `2027-03-05`: review `AGENTS.md §6` alignment and verify GitHub ruleset/secret-scanning settings (`H01`/`H02`).
+- Open a `haryirfantri/standards-pageworks` ADR amending `ADR 0011` to cite `G01`–`H02`; Pageworks is also ready to define **Milestone 8**.
 - Watch item: `E05 §5.6.4` specifies **Deep Navy** (`#092B55`) diagram connectors; if that should change to another token, author the upstream PR here first (`REC-A04-031`).
 - Next scheduled standard review dates: check `governance-watch.yml` (`0` due within 30 days).
 

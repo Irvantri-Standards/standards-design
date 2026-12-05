@@ -107,7 +107,7 @@ class PublishTests(unittest.TestCase):
     def write(self, rel, text):
         p = self.lib / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(text, encoding="utf-8")
+        p.write_text(text, encoding="utf-8", newline="\n")
         return p
 
     def mirror(self, drive: FakeDrive):

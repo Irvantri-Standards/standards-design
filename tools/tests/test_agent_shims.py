@@ -22,23 +22,38 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{shim_name} must reference @AGENTS.md as single source of truth",
             )
 
-    def test_agents_skills_and_claude_symlink(self) -> None:
+    def test_agents_skills_and_claude_mirror(self) -> None:
         agents_skills = REPO_ROOT / ".agents" / "skills"
         claude_skills = REPO_ROOT / ".claude" / "skills"
 
         self.assertTrue(agents_skills.is_dir(), ".agents/skills directory must exist")
-        self.assertTrue(
+        self.assertFalse(
             claude_skills.is_symlink(),
-            ".claude/skills must symlink to ../.agents/skills for single-source parity",
+            ".claude/skills must be a real directory mirror, not a symlink (G01 §5.8.7)",
         )
-        self.assertEqual(
-            claude_skills.resolve(),
-            agents_skills.resolve(),
-            ".claude/skills symlink must resolve to .agents/skills",
+        self.assertTrue(
+            claude_skills.is_dir(),
+            ".claude/skills directory must exist as a mirror of .agents/skills",
         )
 
         skill_dirs = sorted(p for p in agents_skills.iterdir() if p.is_dir())
         self.assertGreater(len(skill_dirs), 0, "Expected at least one skill under .agents/skills/")
+
+        agents_files = {
+            p.relative_to(agents_skills).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
+            for p in agents_skills.rglob("*")
+            if p.is_file()
+        }
+        claude_files = {
+            p.relative_to(claude_skills).as_posix(): p.read_bytes().replace(b"\r\n", b"\n")
+            for p in claude_skills.rglob("*")
+            if p.is_file()
+        }
+        self.assertEqual(
+            agents_files,
+            claude_files,
+            ".claude/skills must stay byte-identical (normalized LF) to .agents/skills",
+        )
 
         for skill_dir in skill_dirs:
             skill_md = skill_dir / "SKILL.md"
