@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A03` |
-| **Version** | `v1.3.0` |
+| **Version** | `v1.4.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-06` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -80,7 +80,7 @@ For terms shared across the library, refer to `C02`, `A01`, and `A02`. For the p
 * The offering requires commercial, licensing, or regulatory separation (such as a standalone software product or corporate spin-out).
 * The offering is bound by joint-venture or partnership governance obligations requiring a distinct name.
 
-**5.1.5** Every approved `Tier 3` Endorsed Sub-Brand SHALL display the Master Brand name (`Irvantri Standards`) in its primary header, cover, or lockup in accordance with `B01` and `C02`.
+**5.1.5** Every approved `Tier 3` Endorsed Sub-Brand SHALL display the Master Brand name (`Irvantri Standards`) in its primary header, cover, or lockup in accordance with `B01` and `C02`. Where a `Tier 3` Endorsed Sub-Brand lockup expresses this as an endorsement line rather than the Master Brand wordmark itself, the line SHALL appear verbatim as `a product of Irvantri Standards`.
 
 **5.1.6** **Digital Software & Application UI Exception:** Within interactive digital software and application chrome (such as application top bars, collapsed sticky navigation bars, and inner editor toolbars), the Master Brand wordmark (`Irvantri Standards`) MAY be omitted provided the official **Irvantri Standards** Primary Symbol (`B01 §5.1.1`) is displayed. In such interfaces, the recommended compact lockup is **Symbol + Product Name** (for example, `Symbol + Pageworks`) for UI simplicity, while landing heroes, about dialogs, and exported deliverables SHALL retain full Master Brand attribution.
 
@@ -169,6 +169,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.0` | `2026-12-06` | Minor | A03 §5.1.5: added the verbatim Tier 3 Endorsement Line (`a product of Irvantri Standards`) as an alternative to displaying the Master Brand wordmark or lockup itself, for a sub-brand lockup that expresses attribution as an endorsement line. Companion to B01 (v2.2.0). See `REC-A04-041`. | Hary Irfantri |
 | `v1.3.0` | `2026-12-03` | Minor | Added Clause 5.1.6 Digital Software & Application UI Exception permitting Symbol + Product Name in compact app chrome. | Hary Irfantri |
 | `v1.2.0` | `2026-11-29` | Minor | Authorized Standards Pageworks as a Tier 3 Endorsed Sub-Brand per REC-A03-001 (Clauses 5.1.3-5.1.5, 5.7.1) and linked REC-A03-001 in Section 7. | Hary Irfantri |
 | `v1.1.1` | `2026-11-25` | Errata | Restored Section 3 normative reference parity (added `C01`, removed unused `Library-Index.md` and obsolete pre-approval note), tightened or split 30+ word sentences in `5.1.3`, `5.2.1`–`5.2.2`, `5.3.4`, `5.5.1`, `5.6.1`, and `5.7.1`, and confirmed `D02 (v2.0.0)` alignment per `REC-A04-005` (`F-09`, `F-10`). | Hary Irfantri |

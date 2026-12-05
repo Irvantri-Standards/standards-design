@@ -3,14 +3,14 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B01` |
-| **Version** | `v2.1.1` |
+| **Version** | `v2.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-06` |
 | **Next Review** | `2027-03-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |
-| **Governs** | `AST-B01-01`, `AST-B01-02`, `AST-B01-03`, `AST-B01-04`, `AST-B01-05`, `AST-B01-06`, `AST-B01-07`, `AST-B01-08`, `AST-B01-09`, `AST-B01-10`, `AST-B01-11`, `AST-B01-12`, `AST-B01-13`, `AST-B01-14`, `AST-B01-15`, `AST-B01-16`, `AST-B01-17`, `AST-B01-18`, `AST-B01-19`, `AST-B01-20`, `AST-B01-21`, `AST-B01-22`, `AST-B01-23` |
+| **Governs** | `AST-B01-01`, `AST-B01-02`, `AST-B01-03`, `AST-B01-04`, `AST-B01-05`, `AST-B01-06`, `AST-B01-07`, `AST-B01-08`, `AST-B01-09`, `AST-B01-10`, `AST-B01-11`, `AST-B01-12`, `AST-B01-13`, `AST-B01-14`, `AST-B01-15`, `AST-B01-16`, `AST-B01-17`, `AST-B01-18`, `AST-B01-19`, `AST-B01-20`, `AST-B01-21`, `AST-B01-22`, `AST-B01-23`, `AST-B01-24` |
 
 ## 1. Purpose
 
@@ -93,7 +93,7 @@ For terms shared across the library, refer to `C02` and `A03`. For the purposes 
 
 **5.2.3** The Parent-Endorsed Lockup SHOULD NOT be placed in compact navigation bars (`D02`) or constrained containers where the Endorsement Line renders below minimum legible type size (`A03 §5.3.4`, `B03`).
 
-**5.2.4** Every approved `Tier 3` Endorsed Sub-Brand lockup (`A03 §5.1.5`, `C02 §5.3.1`) SHALL display the `Irvantri Standards` Master Brand wordmark or lockup in its primary header or cover.
+**5.2.4** Every approved `Tier 3` Endorsed Sub-Brand lockup (`A03 §5.1.5`, `C02 §5.3.1`) SHALL display the `Irvantri Standards` Master Brand wordmark or lockup, or the verbatim Endorsement Line `a product of Irvantri Standards` (`A03 §5.1.5`), in its primary header or cover.
 
 **5.2.5** Standalone placement of an `Irvantri Group` mark (`Tier 0`) on Irvantri Standards materials SHALL require prior written Approver authorization (`A03 §5.3.5`).
 
@@ -107,10 +107,11 @@ For terms shared across the library, refer to `C02` and `A03`. For the purposes 
 | **Primary Symbol** | `28 px × 28 px` | `12 mm × 12 mm` |
 | **Primary Master Lockup** | `140 px` width (`28 px` symbol height) | `38 mm` width (`12 mm` symbol height) |
 | **Parent-Endorsed Lockup** | `260 px` width (`62.7 px` symbol height) | `64 mm` width (`15.4 mm` symbol height) |
+| **`Tier 3` Endorsed Sub-Brand Lockup** | `260 px` width | `64 mm` width |
 
 > **Informative Note:** Favicons and compact `16 px` system icons (`B05`) use the Small-Format Symbol (`5.3.4`) rather than the full Primary Symbol when rendered below `28 px`. The `260 px` and `64 mm` Parent-Endorsed Lockup floors align to the locked `4.15:1` (`664 × 160`) master geometry (`AST-B01-03` and `AST-B01-04`) so the Endorsement Line stays above the `9 px` / `6 pt` cap-height floor in Clause `5.3.3`.
 
-**5.3.3** Within the Parent-Endorsed Lockup, the Endorsement Line cap height SHALL NOT render smaller than `6 pt` in print or `9 px` on screen (`B03`).
+**5.3.3** Within the Parent-Endorsed Lockup or a `Tier 3` Endorsed Sub-Brand Lockup, the Endorsement Line cap height SHALL NOT render smaller than `6 pt` in print or `9 px` on screen (`B03`).
 
 **5.3.4** The Small-Format Symbol SHALL be used only for screen renders from `16 px` to below `28 px`, such as browser tabs, bookmarks, and `16 px` system icons (`B05 §5.1.3`). It SHALL NOT be used in print or at `28 px` or larger, where the Primary Symbol applies.
 
@@ -158,7 +159,7 @@ A mark asset, digital interface, publication, or formal document conforms to `B0
 | `B01-C1` | Deliverable uses only official marks (`5.1.1`) sourced from registered `AST-B01` vector/lossless masters (`5.1.2`–`5.1.3`). | Asset & register audit |
 | `B01-C2` | Lockup variant matches the required touchpoint tier (`5.2.1`), reproduces `A member of Irvantri Group` verbatim (`5.2.2`), displays Master Brand attribution on `Tier 3` lockups (`5.2.4`), and holds Approver sign-off for any `Tier 0` mark (`5.2.5`). | Layout & record inspection |
 | `B01-C3` | Clear Space of at least `0.25×` Primary Symbol width (`w`) is unobstructed on all four sides (`5.3.1`). | Geometry measurement |
-| `B01-C4` | Reproduced marks meet minimum digital (`28 px` symbol, `140 px` Primary Master Lockup, `260 px` Parent-Endorsed Lockup) and print (`12 mm` symbol, `38 mm` Primary Master Lockup, `64 mm` Parent-Endorsed Lockup) dimensions (`5.3.2`), with Endorsement Line cap height at least `6 pt` / `9 px` (`5.3.3`). | Dimension & type check |
+| `B01-C4` | Reproduced marks meet minimum digital (`28 px` symbol, `140 px` Primary Master Lockup, `260 px` Parent-Endorsed Lockup, `260 px` `Tier 3` Endorsed Sub-Brand Lockup) and print (`12 mm` symbol, `38 mm` Primary Master Lockup, `64 mm` Parent-Endorsed Lockup, `64 mm` `Tier 3` Endorsed Sub-Brand Lockup) dimensions (`5.3.2`), with Endorsement Line cap height at least `6 pt` / `9 px` (`5.3.3`). | Dimension & type check |
 | `B01-C5` | Mark uses an authorized colorway (`5.4.1`), maintains at least `4.5:1` background contrast (`5.4.2`), and avoids unscreened complex imagery (`5.4.3`). | Color & contrast audit |
 | `B01-C6` | `Tier 4` Co-Branded lockups maintain Optical Parity (`5.5.1`), `1.0×` symbol-width divider spacing (`5.5.2`), and signed Approver/rights-holder authorization (`5.5.3`). | Co-branding & record audit |
 | `B01-C7` | Reproduced marks exhibit zero stretching, rotation, unapproved effects, typography alterations, cropping, or redrawing (`5.6.1`). | Visual inspection |
@@ -193,11 +194,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | `AST-B01-21` | Apple Touch Icon (`PNG`) | `02_Assets/AST-B01-21_Apple-Touch-Icon.png` | `B01 (v2.1)` | `Approved` | Lossless opaque `180 × 180` derivative exported directly from `AST-B01-20` |
 | `AST-B01-22` | App Icon 192 (`PNG`) | `02_Assets/AST-B01-22_App-Icon-192.png` | `B01 (v2.1)` | `Approved` | Lossless opaque `192 × 192` derivative exported directly from `AST-B01-20` for web app manifests |
 | `AST-B01-23` | App Icon 512 (`PNG`) | `02_Assets/AST-B01-23_App-Icon-512.png` | `B01 (v2.1)` | `Approved` | Lossless opaque `512 × 512` derivative exported directly from `AST-B01-20` for web app manifests; ink stays within the maskable safe zone |
+| `AST-B01-24` | Standards Pageworks Endorsed Lockup (`SVG`) | `02_Assets/AST-B01-24_Pageworks-Lockup.svg` | `B01 (v2.2)` | `Approved` | Full-color `713 × 160` (`4.46:1`) `Tier 3` Endorsed Sub-Brand lockup for `Standards Pageworks` (`REC-A03-001`): symbol, `PAGEWORKS` wordmark, and the verbatim Endorsement Line `a product of Irvantri Standards` (`A03 §5.1.5`) for light surfaces (`260 px` / `64 mm` minimum) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.0` | `2026-12-06` | Minor | Added the Tier 3 Endorsed Sub-Brand Lockup category: §5.2.4 now also accepts the verbatim Endorsement Line `a product of Irvantri Standards` (A03 §5.1.5) in place of the Master Brand wordmark or lockup; §5.3.2 and §5.3.3 extend the Parent-Endorsed Lockup's `260 px` / `64 mm` minimum and `6 pt` / `9 px` Endorsement Line cap height to this new category; B01-C4 updated to match. Registered AST-B01-24 (Standards Pageworks Endorsed Lockup), the first asset in the category, for the REC-A03-001 Tier 3 sub-brand. See REC-A04-041. | Hary Irfantri |
 | `v2.1.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v2.1.0` | `2026-11-27` | Minor | Added the Small-Format Symbol (`5.1.5`, `5.3.4`, `5.3.5`), the `ICO` lossless-frame rule (`5.1.4`), the favicon and app icon Clear Space rule (`5.3.6`), the dark-mode `SVG` favicon colorway (`5.4.4`), and the App Icon Tile (`5.6.2`), with `B01-C8`, scope, and definitions; registered and approved `AST-B01-17`–`AST-B01-23`, pinned to `B01 (v2.1)`, and updated the `Governs` header per `REC-A04-011`. | Hary Irfantri |
 | `v2.0.1` | `2026-11-27` | Errata | Registered and approved `AST-B01-05`–`AST-B01-07` (Primary Master Lockup in Full-Color Primary, Reversed White, and Monochrome Black colorways, `800 × 160`, `5:1`), `AST-B01-08` (Monochrome Black Symbol), and `AST-B01-09`–`AST-B01-16` (lossless `300 DPI` `PNG` derivatives of every `SVG` master per `5.1.2`) in Section 7, pinned to `B01 (v2.0)`, and updated the `Governs` header (`A01 §5.2.8`, `§5.5.7`) per `REC-A04-008`. Sections 2 through 6 are unchanged. | Hary Irfantri |
