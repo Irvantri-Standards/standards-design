@@ -168,7 +168,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 ### 5.6 Review & Merge
 **5.6.1** A pull request SHALL NOT be merged until its body records evidence for each acceptance criterion of its issue and confirms that every deletion is intended.
 
-**5.6.2** A merged pull request SHALL NOT add a file matched by the repository's ignore rules, or a lockfile of a package manager other than the one pinned in the repository.
+**5.6.2** A merged pull request SHALL NOT add a file matched by the repository's ignore rules, or a lockfile of a package manager other than the one pinned for that ecosystem, outside the vendored paths recorded in the Project Profile (`H01 §5.4.2`).
 
 **5.6.3** Pull requests SHALL be merged into `main` by squash merge.
 
