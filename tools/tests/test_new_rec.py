@@ -117,10 +117,10 @@ class NewRecTests(unittest.TestCase):
         rec_path = self.lib / res["file"]
         updated = new_rec.cite_ci_in_record(
             rec_path,
-            "https://github.com/haryirfantri/irvantri-standards/actions/runs/99999",
+            "https://github.com/haryirfantri/standards-design/actions/runs/99999",
             "1234567890abcdef",
         )
-        self.assertIn("[`99999`](https://github.com/haryirfantri/irvantri-standards/actions/runs/99999)", updated)
+        self.assertIn("[`99999`](https://github.com/haryirfantri/standards-design/actions/runs/99999)", updated)
         self.assertIn("commit `1234567`", updated)
 
 

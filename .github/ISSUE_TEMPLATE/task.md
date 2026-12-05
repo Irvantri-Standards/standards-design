@@ -3,7 +3,7 @@ name: Task
 about: One concern, ready for any agent or human to pick up
 labels: []
 ---
-<!-- Adapted from TPL-G01-02 (G01 v1.0). In irvantri-standards, REC-A03/REC-A04 records satisfy the ADR requirement. -->
+<!-- Adapted from TPL-G01-02 (G01 v1.0). In standards-design, REC-A03/REC-A04 records satisfy the ADR requirement. -->
 
 **Objective** (1–2 sentences):
 

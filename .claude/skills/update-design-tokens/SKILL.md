@@ -10,7 +10,7 @@ description: >-
 
 # Update Standards Design Tokens (`D01` / `REC-A04-031`)
 
-`Standards Design/02_Assets/AST-D01-01_Design-Tokens.json` is the single authoritative source for all design tokens across `irvantri-standards` and downstream `standards-pageworks`.
+`Standards Design/02_Assets/AST-D01-01_Design-Tokens.json` is the single authoritative source for all design tokens across `standards-design` and downstream `standards-pageworks`.
 
 ## 1. Edit Canonical Source & Standards
 
@@ -37,4 +37,4 @@ Confirm zero drift on `build_tokens_css.py --check`, `sync_pub01.py --check`, an
 
 ## 4. Downstream Sync Reminder (`standards-pageworks`)
 
-After merging to `irvantri-standards` `main`, sync the vendored token file in `haryirfantri/standards-pageworks` using its `sync-standards-tokens` skill (`npm run sync:tokens` + `npm run check` via PR) so `token-drift.yml` stays green.
+After merging to `standards-design` `main`, sync the vendored token file in `haryirfantri/standards-pageworks` using its `sync-standards-tokens` skill (`npm run sync:tokens` + `npm run check` via PR) so `token-drift.yml` stays green.

@@ -2,7 +2,7 @@
 """Publish Standards Design one-way from GitHub to Google Drive (A01 §5.9.3).
 
 Roles:
-  * GitHub (haryirfantri/irvantri-standards, Standards Design/ on main) is the
+  * GitHub (haryirfantri/standards-design, Standards Design/ on main) is the
     Authoring Repository of Record.
   * Google Drive (folder ID 17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin) is the read-only
     Distribution Mirror (01_Standards/ .. 06_Dependencies/ + Library-Index.md)

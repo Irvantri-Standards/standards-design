@@ -14,7 +14,7 @@ Usage (from the repository root):
     python3 tools/new_rec.py --title "Year-1 Scheduled Consistency Review" \\
         --type "Scheduled Consistency Review" --standards A01,A02,A04 --dry-run
     python3 tools/new_rec.py --cite-ci "Standards Design/05_Records/REC-A04-018_..." \\
-        --ci-run "https://github.com/haryirfantri/irvantri-standards/actions/runs/12345" \\
+        --ci-run "https://github.com/haryirfantri/standards-design/actions/runs/12345" \\
         --commit "abc1234"
 """
 from __future__ import annotations
