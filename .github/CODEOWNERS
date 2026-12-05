@@ -1,3 +1,21 @@
-# All controlled standards, assets, templates, publications, records, and tooling
-# are owned and approved by the Irvantri Standards Owner/Approver (A01 §5.1).
-* @haryirfantri
+# High-risk (R2) paths — G01 / TPL-G01-06.
+# Changes here need the Owner's closer look.
+# Not enforced: every agent works under the Owner's account, so required approvals
+# stay 0 (single-owner identity model, G01 §5.4).
+
+# Agent rules, shims, and mirrored skills
+/AGENTS.md                               @haryirfantri
+/CLAUDE.md                               @haryirfantri
+/GEMINI.md                               @haryirfantri
+/.agents/                                @haryirfantri
+/.claude/                                @haryirfantri
+
+# CI, repo automation, and tooling
+/.github/                                @haryirfantri
+/tools/                                  @haryirfantri
+/Makefile                                @haryirfantri
+
+# Controlled register, dependencies, and all Standards Design items (A01 §5.1)
+/Standards\ Design/Library-Index.md      @haryirfantri
+/Standards\ Design/06_Dependencies/      @haryirfantri
+*                                        @haryirfantri

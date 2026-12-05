@@ -2,7 +2,12 @@
 
 from pathlib import Path
 import re
+import sys
+import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sync_skills as ss  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,6 +71,25 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             self.assertRegex(
                 body, r"(?m)^description:\s*\S+", f"{skill_dir.name}/SKILL.md missing description"
             )
+
+    def test_sync_skills_roundtrip_and_drift_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / ".agents" / "skills"
+            dst = root / ".claude" / "skills"
+            (src / "demo").mkdir(parents=True)
+            (src / "demo" / "SKILL.md").write_text("---\nname: demo\ndescription: x\n---\n", encoding="utf-8", newline="\n")
+
+            self.assertEqual(ss.sync_skills(src, dst), 1)
+            self.assertEqual(ss.diff_skill_trees(src, dst), [])
+
+            (dst / "demo" / "SKILL.md").write_text("stale", encoding="utf-8", newline="\n")
+            (dst / "extra.txt").write_text("extra", encoding="utf-8", newline="\n")
+            problems = ss.diff_skill_trees(src, dst)
+            self.assertEqual(len(problems), 2)
+
+            ss.sync_skills(src, dst)
+            self.assertEqual(ss.diff_skill_trees(src, dst), [])
 
 
 if __name__ == "__main__":

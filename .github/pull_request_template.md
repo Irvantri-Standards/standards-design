@@ -1,12 +1,30 @@
 ## Summary
-<!-- What changed and which standards/artifacts/tools are affected? -->
+<!-- What changed and which standards, assets, templates, publications, records, or tools are affected? -->
+<!-- Related issue (add a GitHub closing keyword only when merging this PR actually resolves that issue, per G01 §5.5.6): -->
+
+## Scope
+<!-- Files changed and why (one line each). Explain anything outside the issue's scope. -->
+
+## Verification
+<!-- Commands run locally (`make check`, unit tests, E2E, manual checks) and measured results. -->
+
+## Risk
+- **Class:** R0 / R1 / R2 (`G01`)
+- **Every deleted line or block is intended:** yes / n/a
+- **Dependencies changed:** no / yes — `tools/requirements.txt` or `Standards Design/06_Dependencies/` updated
+- **Governance Record (`REC-`):** none / `REC-A04-0xx`
 
 ## Governance checklist (`A01` / `A04`)
 - [ ] Header metadata (`Version`, `Status`, `Last Updated`, `Next Review`) matches `Standards Design/Library-Index.md`
-- [ ] Generated files rebuilt if sources changed (`build_tokens_css.py --check`, `build_readme.py --check`, `sync_pub01.py --check`)
+- [ ] Generated files rebuilt and drift-free (`make build-check`)
 - [ ] Pre-Release Gate record (`REC-A04-0xx`) added and registered in `Library-Index.md` (if releasing controlled items)
 - [ ] `library-checks` CI run passes and is cited in the `REC-` record (`A04 §5.1.7`)
 - [ ] `HANDOFF.md` refreshed with current state, pending Drive publish status, or next steps
+
+## Status
+- **Done:**
+- **Not done and why:**
+- **Next:**
 
 ## Post-merge (required when `Standards Design/` changed)
 - [ ] On `main`, run `python3 tools/publish_drive.py --apply` and confirm `python3 tools/publish_drive.py --dry-run --fail-on-drift` exits `0`
