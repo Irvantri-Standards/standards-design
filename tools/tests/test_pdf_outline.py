@@ -9,6 +9,7 @@ sys.path.insert(0, str(TOOLS))
 
 try:
     import pypdf
+
     import pdf_finish
     import press_export
     HAS_PYPDF = True

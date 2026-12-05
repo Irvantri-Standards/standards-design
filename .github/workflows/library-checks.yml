@@ -33,6 +33,11 @@ jobs:
           python -m pip install --require-hashes -r tools/requirements-pip.txt
           python -m pip install --require-hashes -r tools/requirements.txt
 
+      - name: Lint and type check tools (H01 §5.4.3)
+        run: |
+          python3 -m ruff check --output-format=github
+          python3 -m mypy
+
       - name: Test tools
         run: |
           python3 -m unittest discover -s tools/tests -v

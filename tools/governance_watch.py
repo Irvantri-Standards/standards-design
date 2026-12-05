@@ -60,7 +60,7 @@ def analyze(
     idx = index_path.read_text(encoding="utf-8")
 
     # Effective date of library (for Year 1 vs subsequent years consistency cadence)
-    eff_m = re.search(r"^\|\s*\*\*Effective Date\*\*\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", idx, re.M)
+    eff_m = re.search(r"^\|\s*\*\*Effective Date\*\*\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", idx, re.MULTILINE)
     lib_start = dt.date.fromisoformat(eff_m.group(1)) if eff_m else today
 
     # 1. Standard Next Review dates
@@ -88,7 +88,7 @@ def analyze(
         code, title, raw_date, status, expiry = _ticks(r[0]), r[1], _ticks(r[3]), _ticks(r[5]), _ticks(r[6])
         if not re.fullmatch(r"REC-[A-H]\d{2}-\d{3}", code):
             continue
-        if re.search(r"Consistency Review|Full-Library Audit", title, re.I):
+        if re.search(r"Consistency Review|Full-Library Audit", title, re.IGNORECASE):
             try:
                 review_dates.append((dt.date.fromisoformat(raw_date), code))
             except ValueError:
@@ -196,7 +196,7 @@ def render_markdown(res: dict) -> str:
 
     if res["known_due"]:
         lines += [
-            f"### Known Issues Expiring / Expired (`tools/known-issues.json`)",
+            "### Known Issues Expiring / Expired (`tools/known-issues.json`)",
             "",
             "| Finding ID | Review By | Days | Reference | State |",
             "| :--- | :--- | ---: | :--- | :--- |",

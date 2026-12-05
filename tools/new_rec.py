@@ -31,7 +31,7 @@ LIB = ROOT / "Standards Design"
 DEFAULT_README = ROOT / "README.md"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_readme  # noqa: E402
+import build_readme
 
 RECORD_TYPES = (
     "Pre-Release Gate",
@@ -54,7 +54,7 @@ def _read_header(text: str) -> dict[str, str]:
 def _standard_versions(index_text: str) -> dict[str, str]:
     sec4 = index_text.split("## 4.", 1)[1].split("## 5.", 1)[0]
     vers: dict[str, str] = {}
-    for m in re.finditer(r"^\|\s*`([A-H]\d{2})`\s*\|[^|]+\|[^|]+\|\s*`(v\d+\.\d+\.\d+)`\s*\|", sec4, re.M):
+    for m in re.finditer(r"^\|\s*`([A-H]\d{2})`\s*\|[^|]+\|[^|]+\|\s*`(v\d+\.\d+\.\d+)`\s*\|", sec4, re.MULTILINE):
         vers[m.group(1)] = m.group(2)
     return vers
 
@@ -254,7 +254,7 @@ def cite_ci_in_record(rec_path: Path, ci_run_url: str, commit_sha: str, verdict:
         f"The continuous integration (`CI`) `library-checks` run [`{run_id}`]({ci_run_url}) "
         f"on commit `{short_sha}` completed with `{verdict}` (`A04 §5.1.7`)."
     )
-    updated, n = re.subn(r"^\*\s+\*\*Automated Check:\*\*.*$", new_line, text, count=1, flags=re.M)
+    updated, n = re.subn(r"^\*\s+\*\*Automated Check:\*\*.*$", new_line, text, count=1, flags=re.MULTILINE)
     if n != 1:
         raise ValueError(f"Could not find '* **Automated Check:**' bullet in {rec_path}")
     return updated

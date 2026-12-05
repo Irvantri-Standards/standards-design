@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import NameObject, TextStringObject
+from pypdf.generic import IndirectObject, NameObject, TextStringObject
 
 LABELS = ("IDENTIFIER", "VERSION", "STATUS", "ISSUE DATE", "OWNER", "APPROVER", "SUPERSEDED BY", "WAIVER ID", "WAIVER EXPIRY")
 
@@ -41,7 +41,8 @@ def cover_fields(reader: PdfReader) -> dict:
     for i, ln in enumerate(lines[:-1]):
         if ln in LABELS and lines[i + 1] not in LABELS:
             out[ln.lower()] = lines[i + 1]
-    browser_title = str((reader.metadata or {}).get("/Title") or "")
+    meta = reader.metadata
+    browser_title = str((meta.get("/Title") if meta is not None else None) or "")
     ident, ver = out.get("identifier", ""), out.get("version", "")
     m = re.match(rf"^{re.escape(ident)}\s+(.+?)\s+{re.escape(ver)}$", browser_title) if ident and ver else None
     if m:
@@ -64,7 +65,7 @@ def display_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
     for idx, page in enumerate(reader.pages[1:], start=1):
         runs: list[tuple[int, float, float, str]] = []
 
-        def visitor(text, cm, tm, font_dict, font_size):
+        def visitor(text, cm, tm, font_dict, font_size, runs=runs):
             if not text or not text.strip():
                 return
             basefont = str((font_dict or {}).get("/BaseFont", ""))
@@ -114,7 +115,7 @@ def display_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
 def contents_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
     """(level, text, page index) from the Contents page entries (number, title, printed page)."""
     import unicodedata
-    entries = []
+    entries: list[tuple[int, str, int]] = []
     for page in reader.pages[1:]:
         lines = [unicodedata.normalize("NFKC", ln).strip() for ln in (page.extract_text() or "").splitlines()]
         if "Contents" not in lines:
@@ -158,7 +159,7 @@ def count_outline(outline) -> int:
 def build_outline(reader: PdfReader, writer: PdfWriter, entries: list[tuple[int, str, int]] | None = None) -> int:
     """Populate hierarchical PDF bookmarks (H1-H3 + appendices) on writer and return the number written."""
     items = entries if entries is not None else extract_outline(reader)
-    parents: dict[int, object] = {}
+    parents: dict[int, IndirectObject] = {}
     built = 0
     for level, text, idx in items:
         if not (0 <= idx < len(writer.pages)):
@@ -166,19 +167,19 @@ def build_outline(reader: PdfReader, writer: PdfWriter, entries: list[tuple[int,
         lvl = max(1, min(3, int(level)))
         for k in [k for k in parents if k >= lvl]:
             del parents[k]
-        parent = None
+        parent: IndirectObject | None = None
         for p_lvl in range(lvl - 1, 0, -1):
             if p_lvl in parents:
                 parent = parents[p_lvl]
                 break
-        parents[lvl] = writer.add_outline_item(text, idx, parent=parent)
+        parents[lvl] = writer.add_outline_item(title=text, page_number=idx, parent=parent)
         built += 1
     return built
 
 
 def tidy_outline(reader: PdfReader, writer: PdfWriter) -> int:
     """Trim browser bookmark titles and restore heading numbers that a browser dropped, using extracted headings."""
-    numbered = {}
+    numbered: dict[str, str] = {}
     for _level, text, _idx in extract_outline(reader):
         m = re.match(r"^((?:\d+|[A-Z])(?:\.\d+)*) (.+)$", text)
         if m:
@@ -232,7 +233,7 @@ def finish(src: Path, out: Path, title: str | None, author: str | None, outline_
     writer._root_object[NameObject("/Lang")] = TextStringObject("en-US")
     writer.add_metadata({"/Title": title, "/Author": author})
     if hasattr(writer, "_root_object"):
-        from pypdf.generic import DictionaryObject, BooleanObject
+        from pypdf.generic import BooleanObject, DictionaryObject
         prefs = writer._root_object.get("/ViewerPreferences")
         if prefs is None:
             writer._root_object[NameObject("/ViewerPreferences")] = DictionaryObject({NameObject("/DisplayDocTitle"): BooleanObject(True)})

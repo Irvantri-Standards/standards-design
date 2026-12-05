@@ -1,0 +1,24 @@
+# Lint and type-check configuration for the Python tooling in tools/
+# (H01 §5.4.3). Run with `make lint` (part of `make check`) or in CI.
+
+[tool.ruff]
+target-version = "py312"
+src = ["tools"]
+extend-exclude = ["Standards Design/06_Dependencies"]
+
+[tool.ruff.lint]
+# Ruff's default rule set; line length (E501) is not enforced.
+# EXE001 is ignored: it reads file mode bits, which Windows checkouts lack, so
+# local and CI runs would disagree. The scripts run as `python3 tools/<name>.py`.
+ignore = ["EXE001"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["tools"]
+exclude = ["^tools/e2e/"]
+mypy_path = "tools:tools/tests"
+explicit_package_bases = true
+ignore_missing_imports = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true

@@ -37,7 +37,7 @@ def b64(p: Path) -> str:
 def inline_svg(p: Path, label: str) -> str:
     s = p.read_text(encoding="utf-8")
     s = re.sub(r"<\?xml[^>]*\?>\s*", "", s)
-    s = re.sub(r"<title\b.*?</title>\s*|<desc\b.*?</desc>\s*", "", s, flags=re.S)
+    s = re.sub(r"<title\b.*?</title>\s*|<desc\b.*?</desc>\s*", "", s, flags=re.DOTALL)
     s = re.sub(r'\s(?:aria-labelledby|role)="[^"]*"', "", s)
     s = re.sub(r'\sid="[^"]*"', "", s)
     s = re.sub(r"<svg\b", f'<svg role="img" aria-label="{label}"', s, count=1)

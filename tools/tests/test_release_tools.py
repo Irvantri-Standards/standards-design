@@ -12,10 +12,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import build_readme  # noqa: E402
-import bump  # noqa: E402
-import library_checks as lc  # noqa: E402
-
+import build_readme
+import bump
+import library_checks as lc
 
 SAMPLE_STD = """# B01 — Marks & Lockups
 

@@ -1,7 +1,7 @@
 VENV := .venv
 PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,python3))
 
-.PHONY: help setup test check build build-check build-dist sync-skills publish-dry publish
+.PHONY: help setup lint test check build build-check build-dist sync-skills publish-dry publish
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -11,11 +11,15 @@ setup: ## Create .venv and install Python tooling dependencies
 	$(VENV)/bin/python -m pip install --require-hashes -r tools/requirements-pip.txt
 	$(VENV)/bin/python -m pip install --require-hashes -r tools/requirements.txt
 
+lint: ## Lint (ruff) and type-check (mypy) tools/ (H01 §5.4.3)
+	$(PY) -m ruff check
+	$(PY) -m mypy
+
 test: ## Run all Python and Node unit tests
 	$(PY) -m unittest discover -s tools/tests -v
 	node tools/tests/test_pdf_finish.mjs
 
-check: test build-check ## Run unit tests, drift guards, and all 15 library checks
+check: lint test build-check ## Run lint, type check, unit tests, drift guards, and all 15 library checks
 	$(PY) tools/library_checks.py --report-dir check-report
 
 build: ## Regenerate all derived artifacts from source

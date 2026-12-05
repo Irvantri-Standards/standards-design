@@ -59,7 +59,7 @@ BRAND_ICONS: tuple[tuple[str, str], ...] = (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_tokens_css as btc  # noqa: E402
+import build_tokens_css as btc
 
 
 def collect_css_tokens(master: dict, theme_name: str | None = None) -> list[dict]:

@@ -13,8 +13,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import governance_watch as gw  # noqa: E402
-from test_release_tools import SAMPLE_INDEX  # noqa: E402
+from test_release_tools import SAMPLE_INDEX
+
+import governance_watch as gw
 
 
 class GovernanceWatchTests(unittest.TestCase):

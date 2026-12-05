@@ -35,7 +35,7 @@ DEFAULT_INDEX = LIB / "Library-Index.md"
 DEFAULT_README = ROOT / "README.md"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_readme  # noqa: E402
+import build_readme
 
 VER_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 TYPE_LABEL = {"major": "Major", "minor": "Minor", "errata": "Errata"}
@@ -80,7 +80,7 @@ def read_header(text: str) -> dict[str, str]:
 
 def set_header_field(text: str, field: str, value: str, backtick: bool = True) -> str:
     formatted = f"`{value}`" if backtick else value
-    pat = re.compile(rf"^(\|\s*\*\*{re.escape(field)}\*\*\s*\|\s*)(.*?)(\s*\|\s*)$", re.M)
+    pat = re.compile(rf"^(\|\s*\*\*{re.escape(field)}\*\*\s*\|\s*)(.*?)(\s*\|\s*)$", re.MULTILINE)
     new_text, n = pat.subn(rf"\g<1>{formatted}\g<3>", text, count=1)
     if n != 1:
         raise ValueError(f"Header field **{field}** not found")
@@ -92,7 +92,7 @@ def prepend_revision_row(text: str, section_heading: str, version: str, date_str
     """Insert a new row immediately after the table separator under section_heading."""
     pat = re.compile(
         rf"(^{re.escape(section_heading)}[^\n]*\n+\|[^\n]+\|\n\|(?:\s*:?-{{3,}}:?\s*\|)+\s*\n)",
-        re.M,
+        re.MULTILINE,
     )
     row = f"| `{version}` | `{date_str}` | {TYPE_LABEL[level]} | {note} | {approver} |\n"
     new_text, n = pat.subn(lambda m: m.group(1) + row, text, count=1)
@@ -102,7 +102,7 @@ def prepend_revision_row(text: str, section_heading: str, version: str, date_str
 
 
 def find_initial_v1_date(text: str) -> dt.date | None:
-    m = re.search(r"^\|\s*`v1\.0\.0`\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", text, re.M)
+    m = re.search(r"^\|\s*`v1\.0\.0`\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", text, re.MULTILINE)
     return dt.date.fromisoformat(m.group(1)) if m else None
 
 
@@ -110,7 +110,7 @@ def find_standard_row(index_text: str, code: str) -> tuple[str, str, str]:
     """Return (rel_path, version, next_review) for standard `code` in Library-Index.md."""
     pat = re.compile(
         rf"^\|\s*`{re.escape(code)}`\s*\|[^|]+\|\s*`([^`]+)`\s*\|\s*`(v\d+\.\d+\.\d+)`\s*\|\s*`([^`]+)`\s*\|[^|]+\|\s*`([^`]+)`",
-        re.M,
+        re.MULTILINE,
     )
     m = pat.search(index_text)
     if not m:
@@ -255,7 +255,9 @@ def bump(
     new_index = set_header_field(new_index, "Last Updated", date_str)
 
     if level == "major" and sync_required:
-        new_major = int(VER_RE.fullmatch(new_ver).group(1))
+        ver_m = VER_RE.fullmatch(new_ver)
+        assert ver_m is not None  # next_version() always returns vX.Y.Z
+        new_major = int(ver_m.group(1))
         new_index, affected = mark_sync_required_in_index(new_index, target_upper, new_major)
         if affected:
             new_std = mark_sync_required_in_standard(new_std, target_upper, new_major)
