@@ -27,6 +27,23 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{shim_name} must reference @AGENTS.md as single source of truth",
             )
 
+    def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
+        agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        lines = agents_text.splitlines()
+        self.assertLessEqual(
+            len(lines),
+            150,
+            f"AGENTS.md must stay <= 150 lines per G01 §5.8.1 (got {len(lines)})",
+        )
+        self.assertIn("| Rule | Why | Enforced by |", agents_text)
+        self.assertIn("### Conformance", agents_text)
+
+        for forbidden in ("HANDOFF.md", "DECISIONS.md"):
+            self.assertFalse(
+                (REPO_ROOT / forbidden).exists(),
+                f"{forbidden} must not exist per G01 §5.8.10",
+            )
+
     def test_agents_skills_and_claude_mirror(self) -> None:
         agents_skills = REPO_ROOT / ".agents" / "skills"
         claude_skills = REPO_ROOT / ".claude" / "skills"
