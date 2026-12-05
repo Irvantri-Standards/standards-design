@@ -91,20 +91,20 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.3.2** Every workflow that provides a Required Check SHALL be triggered by every pull request into `main`, with no `paths` or `paths-ignore` filter on its pull-request trigger. Where the repository merges through a merge queue, it SHALL also be triggered by merge-group events.
 
-**5.3.3** Where a Required Check's work is relevant only to some files, its job SHALL detect within itself whether the pull request changes a relevant file and, where it changes none, SHALL pass without running that work and state in its log that the work was skipped.
+**5.3.3** A Required Check job that skips its work for some pull requests SHALL decide this within the job, from whether the pull request changes a relevant file, and when it skips SHALL pass and state in its log that the work was skipped.
 
-> **Informative Note:** A required workflow skipped by a path filter never reports, and the pull request waits for it indefinitely. `TPL-H01-01` shows the in-job detection. A path filter on the push trigger is allowed, and is kept in step with the in-job list of relevant paths.
+> **Informative Note:** A required workflow skipped by a path filter never reports, and the pull request waits for it indefinitely. `TPL-H01-01` shows the in-job detection. For a Required Check other than the Verify Check, a path filter on the push trigger is allowed, and is kept in step with the in-job list of relevant paths; the Verify Check runs on every push to `main` (`5.4.1`).
 
-**5.3.4** In addition to the fields required by `G01 §5.8.4`, the Project Profile SHALL record the name of each Required Check and, for type checking and for linting, the tool the check command runs or `none` with its reason.
+**5.3.4** In addition to the fields required by `G01 §5.8.4`, the Project Profile SHALL record the name of each Required Check; for type checking and for linting, the tool the check command runs or `none` with its reason; and the paths that hold vendored third-party content, or `none`.
 
 ### 5.4 Verify Check
 **5.4.1** The Verify Check SHALL run on every pull request into `main` and on every push to `main`, and SHALL run the check command recorded in the Project Profile (`G01 §5.8.4`), after the Frozen Install of `5.4.2`. The check command SHALL fail when any check of `5.4.3`–`5.4.7` fails.
 
 > **Informative Note:** One command run both locally (`G01 §5.5.4`) and in `CI` means that a change which passes on the Author's machine passes the same checks in `CI`.
 
-**5.4.2** The Verify Check SHALL install dependencies by a Frozen Install from the lockfile committed in the repository, using the exact package-manager version pinned in the repository, and SHALL fail when a lockfile of any other package manager is present.
+**5.4.2** For each package ecosystem whose dependencies the repository installs, the repository SHALL use exactly one package manager, pinned to an exact version in a committed file. Every `CI` install of that ecosystem's dependencies, including the Verify Check's, SHALL be a Frozen Install from the lockfile committed in the repository, using the pinned version. The Verify Check SHALL fail when a lockfile of a different package manager for the same ecosystem is present outside the vendored paths recorded in the Project Profile (`5.3.4`).
 
-> **Informative Note:** This clause is written for any toolchain. It covers a JavaScript package manager pinned through the manifest's package-manager field as well as a Python project whose requirements file pins every direct and transitive dependency exactly, with hashes. The foreign-lockfile rejection enforces the lockfile part of `G01 §5.6.2`.
+> **Informative Note:** This clause is written for any toolchain and for repositories that use several ecosystems. A JavaScript repository pins its package manager in the manifest's package-manager field and commits that manager's lockfile. A Python repository pins its installer, for example the pip or uv version fixed in a committed requirements or tool-version file, and commits a lockfile: a requirements file that pins every direct and transitive dependency exactly with hashes, or the lockfile of the pinned tool. Lockfiles inside vendored third-party content, such as a copied skill, belong to that content, not to the repository. The foreign-lockfile rejection enforces the lockfile part of `G01 §5.6.2`.
 
 **5.4.3** The check command SHALL run a type checker and a linter, each where the repository's language provides one, as recorded under `5.3.4`.
 
@@ -113,18 +113,18 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 **5.4.5** Where the repository has a build step, the check command SHALL run the build.
 
 **5.4.6** The check command SHALL run a Static Policy Gate that fails when:
-1. The package-manager version is not pinned exactly in the repository, or a `CI` step that installs the package manager states a version of its own instead of reading the pin.
+1. For any package ecosystem of `5.4.2`, the package-manager version is not pinned exactly in a committed file, or a `CI` step that installs that package manager states a version of its own instead of reading the pin.
 2. Where the repository deploys to production, the deploy tool is not pinned to an exact version as `G02 §5.1.3` requires.
 3. A project rule (`G01 §5.8.3`) whose `Enforced by` cell names the Static Policy Gate, or a check within it, is broken. The failure message SHALL name the rule.
 
 > **Informative Note:** Item 1 makes `CI` use the same package-manager version as the Authors. Item 2 is the `CI` check behind the deploy-tool pin of `G02 §5.1.3`.
 
-**5.4.7** The Verify Check SHALL run the doc checks of `G01 §5.8.9`.
+**5.4.7** The check command SHALL run the doc checks of `G01 §5.8.9`.
 
 **5.4.8** A project rule that can be verified by reading the repository's files, without running the application, SHOULD be enforced by the Static Policy Gate rather than by `review`. Each check in the Static Policy Gate SHOULD have a test that breaks its rule and confirms that the check fails.
 
 ### 5.5 Deployed-App Checks
-**5.5.1** Where the repository deploys to production, the build run by the Verify Check SHALL emit a Build Manifest (`G02 §5.3.1`), and the Verify Check SHALL fail when the Build Manifest is missing or lacks `sha`, `branch`, or `builtAt`.
+**5.5.1** Where the repository deploys to production, the build run by the Verify Check SHALL emit a Build Manifest (`G02 §5.3.1`), and the Verify Check SHALL fail when the Build Manifest is missing or lacks a field required by `G02 §5.3.1`.
 
 **5.5.2** Where the repository deploys to production and its build output includes scripts that browsers load, the Project Profile SHALL record a Bundle Budget for the total of the scripts and preloads that the entry document loads and a Bundle Budget for each lazily loaded chunk, and the Verify Check SHALL fail when the gzipped build output exceeds either.
 
@@ -141,26 +141,30 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 > **Informative Note:** One retry absorbs a transient failure without hiding a real one. The issue keeps the flakiness visible until it is fixed, instead of letting retries mask it.
 
 ### 5.6 Scheduled and Bot-Opened Work
-**5.6.1** Dependency updates, upstream syncs, full security audits, full accessibility audits, and any other job that runs on a schedule or on an event other than a pull request into `main` SHALL NOT be Required Checks.
+**5.6.1** Any job that does not run on pull requests into `main`, such as a job triggered only by a schedule or another event, SHALL NOT be a Required Check.
+
+> **Example:** Dependency updates, upstream syncs, full security audits, and full accessibility audits run on a schedule or on demand, not as Required Checks.
 
 > **Informative Note:** A scheduled job reports through the pull request or issue it opens. As a Required Check it would block unrelated pull requests whenever an upstream source changed.
 
-**5.6.2** A scheduled or event-driven job that changes the repository SHALL do so only by opening or updating a pull request into `main`, labeled with its Risk Class (`G01 §5.3.1`).
+**5.6.2** A scheduled or event-driven job that commits changes to files of the repository SHALL do so only by opening or updating a pull request into `main`.
 
-**5.6.3** A workflow that pushes a branch or opens a pull request using the workflow's built-in token SHALL then start, by manual dispatch on that branch, every workflow that provides a Required Check. Every workflow that provides a Required Check SHALL therefore accept manual dispatch.
+> **Informative Note:** Such a pull request carries a Risk Class label (`G01 §5.3.1`). A job that only creates a tag, a release, or an issue commits no file change and is outside this clause; for example, the Authoring Repository's register tag (`A01 §5.9`).
+
+**5.6.3** A workflow that pushes a branch or opens a pull request using the workflow's built-in token SHALL then start, by manual dispatch on that branch, every workflow that provides a Required Check. Every workflow that provides a Required Check SHALL accept manual dispatch.
 
 > **Informative Note:** Pushes and pull requests made with the built-in token do not trigger pull-request workflows, so the Required Checks would never report and the pull request could not merge. Runs started by manual dispatch attach to the branch's head commit, where the pull request reads them. `TPL-H01-02` implements this step.
 
 ### 5.7 Workflow Hygiene
-**5.7.1** Every workflow SHALL declare top-level `permissions` granting no more than read access to contents. A job that needs more SHALL declare its own `permissions`, granting only the scopes it uses.
+**5.7.1** Every workflow SHALL declare top-level `permissions` that grant no scope other than read access to contents. A job that needs more SHALL declare its own `permissions`, granting only the scopes it uses.
 
 **5.7.2** Every action or reusable workflow that a workflow uses from another repository SHALL be referenced by a full-length commit SHA, with the version it corresponds to in a comment on the same line.
 
 > **Informative Note:** A tag can be moved to different code after review; a commit SHA cannot. This clause applies the pinning policy of `H02` to workflows; the version comment lets dependency-update automation (`5.2.4`) and reviewers read what is pinned.
 
-**5.7.3** Every workflow job SHALL declare a job timeout. The Live Smoke job's timeout and concurrency are set by `G02 §5.4.4`.
+**5.7.3** Every workflow job that runs steps SHALL declare a job timeout. The Live Smoke job's timeout and concurrency are set by `G02 §5.4.4`.
 
-**5.7.4** No workflow SHALL expose a secret or a write-scoped token to code from a pull request opened from a fork. A workflow triggered by the `pull_request_target` or `workflow_run` event SHALL NOT check out, build, or run a fork pull request's code, and the repository setting that sends secrets to workflows from fork pull requests SHALL be off.
+**5.7.4** No workflow SHALL expose a secret or a write-scoped token to code from a pull request opened from a fork. A workflow triggered by the `pull_request_target` or `workflow_run` event SHALL NOT check out, build, or run a fork pull request's code, and, where the repository offers that setting, the setting that sends secrets to workflows from fork pull requests SHALL be off.
 
 **5.7.5** A workflow whose newer run makes an older in-progress run of the same branch pointless SHOULD declare a concurrency group that cancels the older run.
 
@@ -178,14 +182,14 @@ From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `H01-C1` | An active `main` Ruleset requires a pull request, blocks force pushes and deletion, requires the Required Checks from GitHub Actions, requires an up-to-date branch or a merge queue, and allows squash merge only (`5.1.1`); under the separate-identity model it requires an approving review and code-owner review (`5.1.2`). | Ruleset audit |
-| `H01-C2` | The Repository Owner is the only bypass actor (`5.1.3`); every bypass in the ruleset's bypass history was made by the Repository Owner, not by an agent, and is recorded on an Incident Issue opened no later than the bypass (`5.1.4`). | Ruleset audit, PR sample |
+| `H01-C2` | The Repository Owner is the only bypass actor (`5.1.3`); every bypass in the ruleset's bypass history was made by the Repository Owner, not by an agent, and has an entry by the Repository Owner on an Incident Issue opened no later than the bypass, naming the rule bypassed and the commit or pull request (`5.1.4`). | Ruleset audit, PR sample |
 | `H01-C3` | Squash is the only merge method and head branches are deleted on merge (`5.2.1`); the default workflow token is read-only (`5.2.2`); Actions may create and approve pull requests only where a workflow opens them (`5.2.3`); and dependency-update automation covers workflow actions and every committed lockfile's ecosystem (`5.2.4`). | Repository audit |
-| `H01-C4` | The ruleset requires the Verify Check and, in the Deployed-App Profile, the E2E Check (`5.3.1`); their workflows run on every pull request into `main` without path filters, and on merge-group events where a merge queue is used (`5.3.2`); relevance-limited jobs pass with a logged skip (`5.3.3`); and the profile records each Required Check name and the type-check and lint tools or `none` with reasons (`5.3.4`). | Ruleset audit, Repository audit, Profile review |
-| `H01-C5` | The Verify Check ran on every sampled pull request and push to `main`, running the profile check command after a Frozen Install with the pinned package-manager version and failing on any failed check (`5.4.1`, `5.4.2`); it fails on a foreign lockfile (`5.4.2`); and the check command runs the recorded type checker and linter, the non-end-to-end tests, the build where one exists, and the doc checks (`5.4.3`–`5.4.5`, `5.4.7`). | CI log review, Repository audit |
-| `H01-C6` | The Static Policy Gate fails on an inexact package-manager pin or a `CI` step that states its own version, on an inexact deploy-tool pin in the Deployed-App Profile, and on a broken project rule that names it, with a message naming the rule (`5.4.6`). | Repository audit, CI log review |
+| `H01-C4` | The ruleset requires the Verify Check and, in the Deployed-App Profile, the E2E Check (`5.3.1`); their workflows run on every pull request into `main` without path filters, and on merge-group events where a merge queue is used (`5.3.2`); jobs that skip their work decide in the job and pass with a logged skip (`5.3.3`); and the profile records each Required Check name, the type-check and lint tools or `none` with reasons, and the vendored paths or `none` (`5.3.4`). | Ruleset audit, Repository audit, Profile review |
+| `H01-C5` | The Verify Check ran on every sampled pull request and push to `main`, running the profile check command after a Frozen Install and failing on any failed check (`5.4.1`); each installed ecosystem uses one package manager pinned exactly in a committed file, every `CI` install is a Frozen Install with that version, and the Verify Check fails on a same-ecosystem foreign lockfile outside the vendored paths (`5.4.2`); and the check command runs the recorded type checker and linter, the non-end-to-end tests, the build where one exists, and the doc checks (`5.4.3`–`5.4.5`, `5.4.7`). | CI log review, Repository audit |
+| `H01-C6` | The Static Policy Gate fails on an inexact package-manager pin for any ecosystem or a `CI` step that states its own version, on an inexact deploy-tool pin in the Deployed-App Profile, and on a broken project rule that names it, with a message naming the rule (`5.4.6`). | Repository audit, CI log review |
 | `H01-C7` | In the Deployed-App Profile: the Verify Check fails without a complete Build Manifest (`5.5.1`); the profile records both Bundle Budgets and the Verify Check enforces them gzipped (`5.5.2`); the E2E Check tests a Preview Deployment or locally served production build with automated accessibility checks (`5.5.3`); and it retries once, with an issue open for each Flaky Test by merge (`5.5.4`). | CI log review, Profile review, PR sample |
-| `H01-C8` | No scheduled or non-pull-request job is a Required Check (`5.6.1`); scheduled jobs change the repository only through pull requests carrying a Risk Class label (`5.6.2`); and every workflow that opens pull requests with the built-in token dispatches the Required Check workflows, which accept manual dispatch (`5.6.3`). | Repository audit, CI log review |
-| `H01-C9` | Every workflow sets top-level read-only `permissions` and widens them only per job (`5.7.1`); every external action and reusable workflow is pinned to a full commit SHA with a version comment (`5.7.2`); every job declares a timeout (`5.7.3`); and no workflow exposes secrets or write tokens to fork code, with the fork-secrets setting off (`5.7.4`). | Repository audit |
+| `H01-C8` | Every Required Check runs on pull requests into `main`, and no job that does not is required (`5.6.1`); scheduled or event-driven jobs commit file changes only through pull requests into `main` (`5.6.2`); and every workflow that opens pull requests with the built-in token dispatches the Required Check workflows, which accept manual dispatch (`5.6.3`). | Repository audit, CI log review |
+| `H01-C9` | Every workflow sets top-level `permissions` granting at most contents read and widens them only per job (`5.7.1`); every external action and reusable workflow is pinned to a full commit SHA with a version comment (`5.7.2`); every job that runs steps declares a timeout (`5.7.3`); and no workflow exposes secrets or write tokens to fork code, with the fork-secrets setting off where offered (`5.7.4`). | Repository audit |
 | `H01-C10` | In the Deployed-App Profile, every sampled `R1` or `R2` pull request that changes the user interface records a manual keyboard and screen-reader spot check (`5.8.1`). | PR sample |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.

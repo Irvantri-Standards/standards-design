@@ -52,7 +52,8 @@ The profile lives in this file. Every rule needs a **reason** and an **enforceme
 enforced only by review says `review` in its enforcement column.
 
 - **Stack:** <framework, language, styling, hosting>
-- **Package manager:** <bun|npm|pnpm>@<exact version> (package.json "packageManager")
+- **Package manager** (one per ecosystem, H01): <bun|npm|pnpm|pip|uv>@<exact version> (where it is pinned, e.g. package.json "packageManager")
+- **Vendored paths** (H01; lockfiles here are not the repository's own): <paths, or none>
 - **Commands:** check = `<cmd>` · e2e = `<cmd>` · dev = `<cmd>` · smoke = `<cmd>`
 - **Required checks** (H01): verify = `<check name>` · e2e = `<check name, or N/A outside the Deployed-App Profile>`
 - **Type check / lint** (H01): type check = `<tool, or none — reason>` · lint = `<tool, or none — reason>`
