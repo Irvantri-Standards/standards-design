@@ -62,7 +62,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 | Tool | Source | Pin | Used for |
 | :--- | :--- | :--- | :--- |
-| `modern-web-guidance` (`v1.0.3`) | `github.com/GoogleChrome/modern-web-guidance` | `9eb7c2884b645e85d6da1731fcaa96f5146f01a6` | web/a11y/print |
+| `modern-web-guidance` (`v0.0.194`, claude.ai plugin catalog) | `github.com/GoogleChrome/modern-web-guidance` | `b31dc0a43ff5d19bcf386a3476a216f3b39a6f55` | web/a11y/print |
 | `superpowers` (`v7.0.2`) | `github.com/obra/superpowers` | `22f0b463e7a5e579904dd6211a520321035526f7` | `verification-before-completion` |
 | `mattpocock/skills` | `github.com/mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` | `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents` |
 | `security-audit-skill` | `github.com/cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `security-audit` |
