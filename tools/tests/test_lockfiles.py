@@ -91,6 +91,21 @@ class PipPinTest(unittest.TestCase):
             self.assertIn("--hash=sha256:", req, req)
 
 
+class ProfileVersionTest(unittest.TestCase):
+    """G01 §5.8.4: the Project Profile records each package manager's exact
+    version; it must match the pin, so a dependency bump updates both."""
+
+    def test_profile_versions_match_pins(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        line = next(l for l in agents.splitlines() if l.startswith("- **Package managers"))
+        pip_pin = re.match(
+            r"pip==(\S+)", next(requirement_blocks(ROOT / "tools" / "requirements-pip.txt"))
+        ).group(1)
+        npm_pin = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["packageManager"]
+        self.assertIn(f"`pip@{pip_pin}`", line, "Update the pip version in AGENTS.md §5")
+        self.assertIn(f"`{npm_pin}`", line, "Update the npm version in AGENTS.md §5")
+
+
 class StaticPolicyGateTest(unittest.TestCase):
     """H01 §5.4.6 item 1: a CI step that installs a package manager reads the
     pin; it never states a version of its own."""
