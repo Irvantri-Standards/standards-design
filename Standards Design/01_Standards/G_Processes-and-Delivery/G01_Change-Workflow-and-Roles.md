@@ -37,7 +37,7 @@ This standard applies to every repository under the `haryirfantri` GitHub accoun
 This standard does not govern:
 * Tool versions, platform choices and repository-specific thresholds, which are recorded in each repository's profile.
 * Deployment, live smoke testing, regression handling, and rollback (governed by `G02`).
-* Rulesets, repository settings, and the content of Required Checks run in continuous integration (`CI`) (governed by `H01`).
+* Rulesets, repository settings, and the Required Checks run in continuous integration (`CI`) (governed by `H01`), other than the doc-check conditions in `5.8.9`, which this standard sets.
 * Agent identity models, credentials, secrets, untrusted input, pinning, and changes to repository settings (governed by `H02`).
 * The lifecycle of controlled items in Standards Design, including their release and publication (governed by `A01`).
 * Step-by-step adoption checklists, tool click-paths, and reference implementations (`A01 §2.2`).
@@ -66,15 +66,19 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 ## 5. Requirements
 
 ### 5.1 Roles & Authority
-**5.1.1** Each repository SHALL identify its Repository Owner as the code owner named for the R2 paths in `.github/CODEOWNERS` (`5.3.5`).
+**5.1.1** `.github/CODEOWNERS` (`5.3.5`) SHALL name exactly one GitHub user as code owner of the R2 paths. That user is the Repository Owner.
+
+> **Informative Note:** Under the single-identity model the Repository Owner's account also carries every agent's commits, so attribution of a change rests on the platform named in the pull request body (`5.1.5`).
 
 **5.1.2** Pull requests into `main` SHALL be merged only by the Repository Owner, except as permitted by `5.1.3`. An Author SHALL NOT approve or merge its own pull request, and Automation SHALL NOT merge any pull request.
 
 > **Informative Note:** A pull request that the Repository Owner adds to a merge queue counts as merged by the Repository Owner. Rollback authority is set in `G02`; ruleset bypass in `H01`; the ban on agents changing settings or rulesets in `H02`.
 
-**5.1.3** An agent SHALL NOT merge a pull request unless the Project Profile records `Agents may merge: R0 only`, the `main` ruleset required by `H01` is active, and the pull request carries the `risk:R0` label. Agents SHALL NOT merge `R1` or `R2` pull requests.
+**5.1.3** An agent SHALL NOT merge a pull request unless the Project Profile field `Agents may merge` has the value `R0 only`, the `main` ruleset required by `H01` is active, and the pull request carries the `risk:R0` label. Agents SHALL NOT merge `R1` or `R2` pull requests.
 
-**5.1.4** Every `R1` and `R2` pull request SHALL be reviewed by a Change Reviewer that authored no commit on it. Under the separate-identity model, an approving review from such an identity satisfies this clause; under the single-identity model, the Repository Owner's merge after reading the diff, Risk Class, and any Handoff Note satisfies it.
+**5.1.4** Every `R1` and `R2` pull request SHALL be reviewed by a Change Reviewer that authored no commit on it. Under the separate-identity model, an approving review from such an identity satisfies this clause; under the single-identity model, the Repository Owner's merge satisfies it.
+
+> **Informative Note:** Under the single-identity model the Repository Owner reads the diff, the Risk Class, and any Handoff Note before merging; that reading replaces an approving review, which GitHub does not allow from the same account.
 
 **5.1.5** Under the single-identity model, the body of every pull request that an agent opens SHALL name the agent's platform. Each commit an agent makes SHOULD end with a `Co-Authored-By:` trailer naming the platform, where the platform supports it.
 
@@ -100,11 +104,11 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 | Create new files or edit documentation | `GH` |
 | Change spanning several repositories | `EXEC` + `GH` in each repository (`5.9.3`) |
 | User interface prototyping | `PREVIEW`; the pull request is opened by a platform with `PATCH` + `GH` |
-| `CI`, ruleset, or deploy diagnosis | `GH`, plus read access to deploy logs where the diagnosis needs them |
+| `CI`, ruleset, or deploy diagnosis | `GH` |
 | Audit or triage | `GH`, plus `WEB` where the deployed site is examined |
 | Review | `GH` |
 
-> **Informative Note:** Only the pinned package manager can regenerate a lockfile, and the frozen install in `H01` rejects a mismatched one. For edits, the risk is retyping a file, not its size: a whole-file rewrite can silently drop code anywhere in it. Audits produce issues, never code.
+> **Informative Note:** Only the pinned package manager can regenerate a lockfile, and the frozen install in `H01` rejects a mismatched one. For edits, the risk is retyping a file, not its size: a whole-file rewrite can silently drop code anywhere in it. Audits produce issues, never code. A diagnosis task also needs read access to the deploy platform's logs where the evidence is there; that access is not a Capability Code.
 
 **5.2.3** An Author SHALL work on an issue only on a platform whose platform-table row (`5.2.5`) lists every Capability Code the issue states. Where no listed platform holds them all, the issue SHALL be split into issues that each can be met.
 
@@ -117,7 +121,9 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 ### 5.3 Risk Classes
 **5.3.1** Every issue SHALL carry exactly one Risk Class label (`risk:R0`, `risk:R1`, or `risk:R2`). Every pull request SHALL state its Risk Class in its body, and that class SHALL NOT be lower than the label of the issue it implements. A pull request opened by Automation SHALL carry a Risk Class label.
 
-**5.3.2** A change that touches any `R2` category in `C02` or any path listed under the Project Profile's R2 paths SHALL be classed `R2`.
+**5.3.2** A change that touches any of the following SHALL be classed `R2`: dependencies; `CI` workflows; authentication; storage schema or migrations; file import or parsing; security headers; deploy configuration; `AGENTS.md` rules; `CODEOWNERS`; or any path listed under the Project Profile's R2 paths. Any other change that is hard to undo SHOULD be classed `R2`.
+
+> **Informative Note:** A Change Reviewer can raise a change's Risk Class but not lower it (`C02`, *Risk Class*).
 
 **5.3.3** An `R2` pull request SHALL be reviewed by the Repository Owner before merging, and SHALL include a Decision Record where `5.7.1` applies.
 
@@ -151,7 +157,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.5.5** The repository SHALL contain `.github/pull_request_template.md` based on `TPL-G01-03`. Every pull request other than one opened by Automation SHALL use it, completing its Scope, Verification, Risk, and Status sections.
 
-**5.5.6** A pull request body SHALL use a closing keyword (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`) before an issue reference only for issues that the pull request completes, and SHALL reference every other related issue as `Refs #<n>`.
+**5.5.6** A pull request other than one opened by Automation SHALL reference the issue it implements, with a closing keyword where it completes that issue. A pull request body SHALL use a closing keyword (`close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`) before an issue reference only for issues that the pull request completes, and SHALL reference every other related issue as `Refs #<n>`.
 
 > **Informative Note:** GitHub acts on closing keywords anywhere in the body, so an issue mentioned in an ordinary sentence such as "this does not fix #50" closes on merge.
 
@@ -166,14 +172,14 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.6.3** Pull requests SHALL be merged into `main` by squash merge.
 
-> **Informative Note:** The `H01` ruleset requires Required Checks to pass on a branch that is up to date with `main`. With several pull requests ready, they are merged one at a time, and each later one updates its branch and re-runs its checks first.
+> **Informative Note:** `H01` is the enforcing standard: its foreign-lockfile rejection enforces the lockfile part of `5.6.2`, and its squash-only `main` ruleset enforces `5.6.3`. The `H01` ruleset also requires Required Checks to pass on a branch that is up to date with `main`. With several pull requests ready, they are merged one at a time, and each later one updates its branch and re-runs its checks first.
 
 ### 5.7 Record
 **5.7.1** A pull request that settles or changes a decision about the repository's architecture, workflow, tooling, identity model, credentials, or project rules SHALL include the Decision Record for that decision.
 
 **5.7.2** A pull request that adds a Decision Record SHALL state in its body the search made for text that still describes the replaced decision (comments, `CODEOWNERS` headers, documentation) and the files corrected, or `none found`.
 
-**5.7.3** The Authoring Repository (`A01 §5.9.1`) MAY record decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records. Where it does, those records satisfy `5.4.4`, `5.7.1`, and `5.7.2`, and `5.8.8` and item 5 of `5.8.9` do not apply to it.
+**5.7.3** The Authoring Repository (`A01 §5.9.1`) MAY record decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records. Where it does, a `REC-` record satisfies every requirement of this standard for a Decision Record, and `5.8.8` and item 5 of `5.8.9` do not apply.
 
 ### 5.8 Shared Files
 **5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines.
@@ -196,15 +202,17 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Informative Note:** On Windows without Developer Mode, Git checks a symbolic link out as a small text file, so the platform sees no skills. For example, `.claude/skills/` is a generated copy, never a link.
 
-**5.8.8** Each Decision Record SHALL be a separate file `docs/adr/NNNN-title.md` based on `TPL-G01-04` and SHALL be listed in `docs/adr/README.md`. Its status SHALL be one of `Proposed`, `Accepted`, `Accepted, amended by NNNN`, or `Superseded by NNNN`. Once a Decision Record is `Accepted`, only its status line SHALL change; a changed decision SHALL be recorded in a new Decision Record that amends or supersedes it.
+**5.8.8** Each Decision Record SHALL be a separate file `docs/adr/NNNN-title.md` based on `TPL-G01-04` and SHALL be listed in `docs/adr/README.md`. Its status SHALL be one of `Proposed`, `Accepted`, `Accepted, amended by NNNN`, or `Superseded by NNNN`. Once a Decision Record is `Accepted`, no line other than its status line SHALL change; a changed decision SHALL be recorded in a new Decision Record that amends or supersedes it.
 
 **5.8.9** The doc checks run by the `verify` Required Check (`H01`) SHALL fail when any of the following holds:
 1. A repository path quoted in `AGENTS.md`, `ARCHITECTURE.md`, or a Shim does not exist.
-2. A relative link does not resolve.
+2. A relative link in any tracked Markdown file of the repository does not resolve.
 3. A `§` reference in `AGENTS.md` to one of its own sections points to a section that does not exist.
 4. `AGENTS.md` exceeds 150 lines.
 5. `docs/adr/README.md` omits a Decision Record file.
 6. A Shim does not import `AGENTS.md`, or a skill copy differs from its source in `.agents/skills/`.
+
+> **Informative Note:** Items 1 and 3 cover only the files that describe the repository itself. Other documents, such as the standards and templates in the Authoring Repository, legitimately quote paths of other repositories (for example `docs/adr/`) and cite clauses of other documents with `§`.
 
 **5.8.10** The repository SHALL NOT keep a session-state file that records work in progress, or an append-only decision log, in place of issues, Handoff Notes, and Decision Records.
 
@@ -247,11 +255,11 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
-| `G01-C1` | `CODEOWNERS` identifies the Repository Owner (`5.1.1`); every sampled merge into `main` was made by the Repository Owner, or by an agent only for a `risk:R0` pull request where the profile records `R0 only` and the `H01` ruleset is active (`5.1.2`, `5.1.3`); `R1` and `R2` pull requests carry review by a non-committing Change Reviewer (`5.1.4`); and under the single-identity model every agent pull request names its platform (`5.1.5`). | PR sample, Ruleset audit |
+| `G01-C1` | `CODEOWNERS` names exactly one GitHub user as code owner of the R2 paths (`5.1.1`); every sampled merge into `main` was made by the Repository Owner, or by an agent only for a `risk:R0` pull request where the profile records `R0 only` and the `H01` ruleset is active (`5.1.2`, `5.1.3`); `R1` and `R2` pull requests carry review by a non-committing Change Reviewer (`5.1.4`); and under the single-identity model every agent pull request names its platform (`5.1.5`). | PR sample, Ruleset audit |
 | `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table has entry file, codes, reason, and date for every row and covers every platform named in a pull request (`5.2.5`). | PR sample, Profile review |
-| `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
+| `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching the listed `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
 | `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
-| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); closing keywords appear only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); and the Status section is current (`5.5.8`). | PR sample, Repository audit |
+| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); and the Status section is current (`5.5.8`). | PR sample, Repository audit |
 | `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
 | `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
 | `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
