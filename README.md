@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.1.1` · **Last updated:** 2026-12-03
+> **Status:** Approved · **Register:** `v2.2.0` · **Last updated:** 2026-12-05
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -42,18 +42,18 @@ Counts and register metadata below are synchronized directly from [Library-Index
 <!-- BEGIN:README-COUNTS -->
 | Resource | Count | Purpose |
 | --- | ---: | --- |
-| Normative standards | 23 | Binding rules across active Series A–E (`A01`–`E05`) |
+| Normative standards | 27 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 27 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 2 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
-| Compiled publications | 4 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-04`) |
-| Governance records | 32 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`033`) |
+| Executable templates | 14 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
+| Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
+| Governance records | 35 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`036`) |
 <!-- END:README-COUNTS -->
 
 ---
 
 ## Standards architecture
 
-Normative rules are organized into coded series (`A02`). Series **A–E** are active and binding; Series **F–H** are reserved for future activation.
+Normative rules are organized into coded series (`A02`). Series **A–E**, **G** and **H** are active and binding; Series **F** is reserved for future activation.
 
 | Series | Domain | Scope | Active codes |
 | :---: | :--- | :--- | :---: |
@@ -62,7 +62,9 @@ Normative rules are organized into coded series (`A02`). Series **A–E** are ac
 | [**C**](Standards%20Design/01_Standards/C_Information-and-Verbal/) | **Information & Verbal** | Voice & plain language, terminology, technical & UX writing, data, dates & citations | `C01`–`C04` |
 | [**D**](Standards%20Design/01_Standards/D_Digital-Systems/) | **Digital Systems** | Design tokens, responsive shells, interface components, accessibility, generated exports | `D01`–`D05` |
 | [**E**](Standards%20Design/01_Standards/E_Documents-and-Print/) | **Documents & Print** | Formal layout, versioning & draft marking, print specs, correspondence, body elements | `E01`–`E05` |
-| **F–H** | **Reserved** | Future activation: systems & engineering, delivery, quality & security | *Reserved* |
+| **F** | **Systems & Engineering** | Reserved for future activation | *Reserved* |
+| **G** | **Processes & Delivery** | Development workflow, agent-assisted delivery | `G01`–`G02` |
+| **H** | **Quality, Security & Information Integrity** | Quality gates, security, information integrity | `H01`–`H02` |
 
 ---
 

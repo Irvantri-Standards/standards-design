@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `C02` |
-| **Version** | `v1.3.0` |
+| **Version** | `v1.4.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-29` |
+| **Effective Date** | `2026-12-05` |
 | **Next Review** | `2027-04-15` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -46,11 +46,20 @@ The following documents are referenced in this standard. For undated references,
 
 This section consolidates shared terms used across Standards Design. Specialized terms unique to an individual standard are defined in Section 4 of that standard (`A01`, `A02`, `A03`, `A04`, and `C01`).
 * **Acronym:** An abbreviation formed from the initial letters of a multi-word phrase and pronounced either as a word or letter-by-letter (an initialism).
+* **Author:** In a development-workflow standard, the agent session or human that implements one issue on one branch and opens its pull request. This differs from the document-control sense of drafting a controlled item, which `A01` assigns to the Owner.
+* **Automation:** In a development-workflow standard, the continuous-integration system, deploy platform, or scheduled job that runs Required Checks, builds previews, deploys the main branch, and opens regression issues. Automation does not merge or roll back.
+* **Change Reviewer:** In a development-workflow standard, the party that checks a pull request against its issue's scope and acceptance criteria: a human or an agent session that did not write the pull request, or the Repository Owner where the standard so requires. A Change Reviewer that pushes to the branch it reviews becomes an Author for that change. See the Informative Note after this list.
 * **Controlled Vocabulary:** An approved, finite set of canonical terms, status labels, and identifiers mandated for consistent use across registers, interfaces, and documents.
+* **Deployed-App Profile:** The class of in-scope repositories whose `main` branch deploys automatically to a production environment. Clauses that apply only to these repositories open with "Where the repository deploys to production, …"; a repository outside the profile marks those clauses `N/A` in its conformance record.
 * **Deprecated Term:** A retired offering name, legacy code prefix, or superseded phrase that is prohibited from active use.
 * **Functional Descriptor:** An approved noun or noun phrase appended to the Master Brand (`Irvantri Standards [Descriptor]`) to identify a `Tier 2` Named Offering under `A03`.
 * **Glossary:** The authoritative alphabetized register of approved terms and definitions maintained in this standard.
+* **Repository Owner:** In a development-workflow standard, the human who orders the backlog, merges, changes repository settings and rulesets, and rolls back production.
+* **Required Check:** An automated check that the repository ruleset requires to pass before a pull request can merge.
+* **Risk Class:** The label an issue carries to set the review depth for its change: `R0` (trivial: documentation, copy, comments, test-only changes), `R1` (normal: ordinary code changes), or `R2` (high: dependencies, CI workflows, authentication, storage schema or migrations, file import or parsing, security headers, deploy configuration, `AGENTS.md` rules, CODEOWNERS, anything hard to undo, and any path the repository profile records as an R2 path). A Change Reviewer may raise the class but not lower it.
 * **Status Vocabulary:** The fixed set of lifecycle state strings permitted for a given class of controlled item or logged record.
+
+> **Informative Note:** *Repository Owner* and *Change Reviewer* are development-workflow roles and are not the `A01` *Owner* and *Reviewer*. The `A01` Owner is accountable for drafting and maintaining a controlled item; the `A01` Reviewer verifies conformance under `A04`. One person can hold both an `A01` role and a development-workflow role, but the terms are not interchangeable, so development-workflow standards avoid bare "Owner" and "Reviewer" for the development-workflow roles.
 
 ## 5. Requirements
 
@@ -174,6 +183,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.0` | `2026-12-05` | Minor | Added Series G/H shared development terms (Repository Owner, Change Reviewer, Author, Automation, Risk Class, Required Check, Deployed-App Profile) | Hary Irfantri |
 | `v1.3.0` | `2026-11-29` | Minor | Registered Standards Pageworks (Tier 3, Active, effective 2026-11-29) in the Offering Register (Clause 5.3.2) per REC-A03-001 and Clause 5.5.2. | Hary Irfantri |
 | `v1.2.0` | `2026-11-28` | Minor | Merged the library offering into the `Irvantri Standards Design System` row of the Offering Register (`5.3.2`), recording `Standards Design` as its short name, removed the retired functional descriptor for the former library name, updated Sections 2.1, 3, and 4, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |
 | `v1.1.0` | `2026-11-24` | Minor | Registered `Irvantri Standards Design System` (`Tier 2`, `Active`) in the Offering Register (`5.3.2`) per `5.5.2` and removed obsolete pre-approval reference note. | Hary Irfantri |
