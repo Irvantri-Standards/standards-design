@@ -19,6 +19,8 @@ This Governance Record (`REC-`) documents the event-driven review (`A01 (v2.0.0)
 
 **Population.** Every standard in `01_Standards/` that mentions `A02`, found with `git grep -l "A02" -- "Standards Design/01_Standards"`: 19 standards besides `A02` itself. `G01`, `G02`, `H01` and `H02` do not cite `A02`.
 
+**Limit.** This review covers only the impact of the `A02` change on each citing standard. It is not a full review of any standard under `A01 §5.6.2`. `A01 §5.6.4` therefore does not apply, and each `Next Review` date stays as it is (precedent: `REC-A04-006`).
+
 ## 2. Method
 
 * Listed the citing standards with the `git grep` command above.
