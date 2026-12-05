@@ -17,7 +17,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "tools/build_tokens_css.py"
       - "tools/e2e/verify_component_gallery.mjs"
+      - ".github/workflows/browser-e2e.yml"
       - "package.json"
       - "package-lock.json"
       - "Standards Design/02_Assets/AST-D01-*"
