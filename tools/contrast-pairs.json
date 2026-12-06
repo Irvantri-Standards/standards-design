@@ -600,6 +600,41 @@
       "clause": "B02 \u00a75.5.1, D01 \u00a75.2.5"
     },
     {
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "paired ink on digital Control Surface",
+      "clause": "B02 \u00a75.2.3, \u00a75.5.1, D01 \u00a75.2.5"
+    },
+    {
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control-hover",
+      "min": 4.5,
+      "use": "paired ink on digital Control Hover",
+      "clause": "B02 \u00a75.2.3, \u00a75.5.1, D01 \u00a75.2.5"
+    },
+    {
+      "fg": "semantic.color.on-bg-tint-strong",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "paired ink on digital Surface Tint Strong",
+      "clause": "B02 \u00a75.2.3, \u00a75.5.1, D01 \u00a75.2.5"
+    },
+    {
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-control",
+      "min": 3.0,
+      "use": "Focus indicator on light Control Surface",
+      "clause": "D04 \u00a75.2.4, B02 \u00a75.5.1"
+    },
+    {
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 3.0,
+      "use": "Focus indicator on light Surface Tint Strong",
+      "clause": "D04 \u00a75.2.4, B02 \u00a75.5.1"
+    },
+    {
       "theme": "dark",
       "fg": "semantic.color.on-brand-primary",
       "bg": "semantic.color.brand-primary",
@@ -664,6 +699,70 @@
       "clause": "B02 \u00a75.5.1, \u00a75.7.2, D01 \u00a75.2.5"
     },
     {
+      "theme": "dark",
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "Dark paired ink on Dark Surface Control",
+      "clause": "B02 \u00a75.5.1, \u00a75.7.1, D01 \u00a75.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control-hover",
+      "min": 4.5,
+      "use": "Dark paired ink on Dark Surface Control Hover",
+      "clause": "B02 \u00a75.5.1, \u00a75.7.1, D01 \u00a75.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.on-bg-tint-strong",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "Dark paired ink on Dark Surface Tint Strong",
+      "clause": "B02 \u00a75.5.1, \u00a75.7.1, D01 \u00a75.2.5"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-control",
+      "min": 3.0,
+      "use": "Dark focus indicator on Dark Surface Control",
+      "clause": "D04 \u00a75.2.4, B02 \u00a75.5.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.focus.ring-color",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 3.0,
+      "use": "Dark focus indicator on Dark Surface Tint Strong",
+      "clause": "D04 \u00a75.2.4, B02 \u00a75.5.1"
+    },
+    {
+      "theme": "irvantri",
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "Irvantri paired ink on Irvantri Control Surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1, D01 \u00a75.2.5"
+    },
+    {
+      "theme": "irvantri",
+      "fg": "semantic.color.on-bg-control",
+      "bg": "semantic.color.bg-control-hover",
+      "min": 4.5,
+      "use": "Irvantri paired ink on Irvantri Control Hover",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1, D01 \u00a75.2.5"
+    },
+    {
+      "theme": "irvantri",
+      "fg": "semantic.color.on-bg-tint-strong",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "Irvantri paired ink on Irvantri Tint Strong",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1, D01 \u00a75.2.5"
+    },
+    {
       "fg": "#FFFFFF",
       "bg": "#073A7A",
       "min": 4.5,
@@ -672,14 +771,14 @@
     },
     {
       "fg": "#092B55",
-      "bg": "#DCE6FA",
+      "bg": "#D3E1F8",
       "min": 4.5,
       "clause": "B02 \u00a75.8.1, \u00a75.5.1",
       "use": "Irvantri top-bar Deep Navy ink on tonal blue bar"
     },
     {
       "fg": "#0F172A",
-      "bg": "#E6EFFB",
+      "bg": "#E2EDFA",
       "min": 4.5,
       "clause": "B02 \u00a75.8.1, \u00a75.5.1",
       "use": "Irvantri workspace rail text on tinted rail"

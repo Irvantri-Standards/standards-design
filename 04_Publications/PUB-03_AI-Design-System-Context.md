@@ -13,6 +13,11 @@ colors:
   canvas: "#F8FAFC"
   surface-muted: "#F1F5F9"
   surface-tint: "#EFF6FF"
+  bg-control: "#E2E8F0"
+  bg-control-hover: "#CBD5E1"
+  bg-tint-strong: "#DBEAFE"
+  on-bg-control: "#0F172A"
+  on-bg-tint-strong: "#092B55"
   border-subtle: "#E2E8F0"
   border-default: "#CBD5E1"
   on-surface: "#0F172A"
@@ -315,14 +320,14 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.5.5` |
+| **Version** | `v1.6.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-06` |
+| **Effective Date** | `2026-12-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.4.0)`, `A04 (v1.2.1)`, `B01 (v2.2.0)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` |
+| **Source Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.4.0)`, `A04 (v1.2.1)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-06` from **Standards Design** (`Library-Index.md (v2.2.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-07` from **Standards Design** (`Library-Index.md (v2.4.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -356,6 +361,9 @@ All digital Hexadecimal (`HEX`) values are written in uppercase with a leading `
 | `{colors.canvas}` | **Canvas Subtle** | `#F8FAFC` | `248, 250, 252` | `--is-color-bg-canvas` | Page canvas, subtle washes, table headers |
 | `{colors.surface-muted}` | **Surface Muted** | `#F1F5F9` | `241, 245, 249` | `--is-color-bg-muted` | Disabled controls, neutral containers |
 | `{colors.surface-tint}` | **Surface Tint** | `#EFF6FF` | `239, 246, 255` | `--is-color-bg-tint` | Provenance callout wash, secondary button hover |
+| `{colors.bg-control}` | **Control Surface** | `#E2E8F0` | `226, 232, 240` | `--is-color-bg-control` | Filled neutral control surface on digital panels (`B02 §5.2.3`) |
+| `{colors.bg-control-hover}` | **Control Hover** | `#CBD5E1` | `203, 213, 225` | `--is-color-bg-control-hover` | Hover state for filled neutral digital controls (`B02 §5.2.3`) |
+| `{colors.bg-tint-strong}` | **Surface Tint Strong** | `#DBEAFE` | `219, 234, 254` | `--is-color-bg-tint-strong` | Emphasized active tab and selection fill on digital surfaces (`B02 §5.2.3`) |
 | `{colors.border-subtle}` | **Border Subtle** | `#E2E8F0` | `226, 232, 240` | `--is-color-border-subtle` | Hairline dividers and table row separators |
 | `{colors.border-default}` | **Border Default** | `#CBD5E1` | `203, 213, 225` | `--is-color-border-default` | Decorative card borders and table grids |
 | `{colors.on-surface-muted}` | **Text Muted** | `#5F6C7E` | `95, 108, 126` | `--is-color-text-muted` | Secondary copy, captions, metadata labels, input borders, and interactive control outlines (`5.34:1` on white) |
@@ -373,7 +381,7 @@ All digital Hexadecimal (`HEX`) values are written in uppercase with a leading `
 | **Neutral** | Archived / Inactive / Disabled | `{colors.neutral}` (`#475569`) | `{colors.neutral-bg}` (`#F1F5F9`) | `{colors.neutral-border}` (`#CBD5E1`) |
 
 * **Web Content Accessibility Guidelines (`WCAG`) 2.2 Level AA Contrast (`B02 §5.5.1`, `D04`):** Standard text meets `≥ 4.5:1`; large headings and User Interface (`UI`) borders meet `≥ 3:1`. Every semantic status pairs color with an exact `C02` text label and a `6 px`–`8 px` solid square visual cue.
-* **Paired Ink Tokens (`D01 §5.2.5`):** Take text and icon color on a filled or tinted surface from its `on-*` token: `{colors.on-primary}` / `--is-color-on-brand-primary` on Brand Blue, `{colors.on-error}` / `--is-color-on-status-danger` on a Danger fill, and `{colors.on-info-bg}`, `{colors.on-success-bg}`, `{colors.on-warning-bg}`, `{colors.on-error-bg}`, `{colors.on-neutral-bg}` / `--is-color-on-status-[role]-bg` on the five status surfaces. Each pair is verified at `≥ 4.5:1` in the light and dark themes.
+* **Paired Ink Tokens (`D01 §5.2.5`):** Take text and icon color on a filled or tinted surface from its `on-*` token: `{colors.on-primary}` / `--is-color-on-brand-primary` on Brand Blue, `{colors.on-error}` / `--is-color-on-status-danger` on a Danger fill, `{colors.on-bg-control}` / `--is-color-on-bg-control` on Control Surface / Hover, `{colors.on-bg-tint-strong}` / `--is-color-on-bg-tint-strong` on Surface Tint Strong, and `{colors.on-info-bg}`, `{colors.on-success-bg}`, `{colors.on-warning-bg}`, `{colors.on-error-bg}`, `{colors.on-neutral-bg}` / `--is-color-on-status-[role]-bg` on the five status surfaces. Each pair is verified at `≥ 4.5:1` in light, dark, and Irvantri themes.
 
 ---
 
@@ -539,7 +547,10 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
   --is-color-bg-surface: #FFFFFF;
   --is-color-bg-canvas: #F8FAFC;
   --is-color-bg-muted: #F1F5F9;
+  --is-color-bg-control: #E2E8F0;
+  --is-color-bg-control-hover: #CBD5E1;
   --is-color-bg-tint: #EFF6FF;
+  --is-color-bg-tint-strong: #DBEAFE;
   --is-color-border-subtle: #E2E8F0;
   --is-color-border-default: #CBD5E1;
   --is-color-text-primary: #0F172A;
@@ -580,21 +591,22 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 ## Appendix C — Publication Build Manifest & Revision History (`A01 §5.7.5`, `E02 §5.1.3`)
 
-**Table 5.** Publication Build Manifest — `PUB-03` (Compiled `2026-12-05`)
+**Table 5.** Publication Build Manifest — `PUB-03` (Compiled `2026-12-07`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.2.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.3)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | `Approved` |
+| **Master Registers & Assets** | `Library-Index.md (v2.4.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | `Approved` |
 | **Series A — Governance** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.4.0)`, `A04 (v1.2.1)` | `Approved` |
-| **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
+| **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)` | `Approved` |
-| **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
+| **Series D — Digital Systems** | `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` | `Approved` |
 
 **Table 6.** Revision History — `PUB-03`
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.6.0` | `2026-12-07` | Minor | Added digital control and strong-tint tokens (`bg-control`, `bg-control-hover`, `bg-tint-strong`, `on-bg-control`, `on-bg-tint-strong`) per `B02 (v2.3.0)` and `D01 (v1.4.0)`, updated YAML frontmatter, Table 1, Paired Ink note, and Appendix B `:root` tokens, and synchronized source standards, Precedence Notice, and Table 5 manifest to `AST-D01-01`–`02` (`D01 (v1.4)`) and `Library-Index.md (v2.4.0)`. | Hary Irfantri |
 | `v1.5.5` | `2026-12-06` | Errata | Synchronized source standards and Table 5 manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
 | `v1.5.4` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A03 (v1.4.0)` and `B01 (v2.2.0)` (Tier 3 Endorsed Sub-Brand Lockup, `REC-A04-041`). | Hary Irfantri |
 | `v1.5.3` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |

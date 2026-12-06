@@ -7,20 +7,20 @@
     "entity": "Irvantri Standards Pte. Ltd.",
     "offering": "Irvantri Standards Design System",
     "governingStandard": "D01",
-    "pinnedVersion": "D01 (v1.3)",
+    "pinnedVersion": "D01 (v1.4)",
     "status": "Approved",
-    "generatedDate": "2026-12-03",
+    "generatedDate": "2026-12-07",
     "owner": "Hary Irfantri",
     "approver": "Hary Irfantri",
     "sourceStandards": {
-      "B01": "v2.1.1",
-      "B02": "v2.2.0",
+      "B01": "v2.2.0",
+      "B02": "v2.3.0",
       "B03": "v3.0.0",
       "B04": "v1.3.0",
       "B05": "v1.2.0",
-      "C02": "v1.3.0",
+      "C02": "v1.4.0",
       "C04": "v1.0.2",
-      "D01": "v1.3.0",
+      "D01": "v1.4.0",
       "D02": "v2.1.0",
       "D03": "v2.2.0",
       "D04": "v2.0.0",
@@ -156,6 +156,16 @@
             "rgb": "0, 0, 0",
             "cmykIsoCoatedV2": "0, 0, 0, 100",
             "source": "B02 \u00a75.2.1, \u00a75.6.1"
+          }
+        }
+      },
+      "digital": {
+        "surface-tint-strong": {
+          "$value": "#DBEAFE",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "219, 234, 254",
+            "source": "B02 \u00a75.2.3"
           }
         }
       },
@@ -311,27 +321,51 @@
             "source": "B02 \u00a75.7.1"
           }
         },
-        "surface-tint": {
-          "$value": "#142A4C",
+        "surface-control": {
+          "$value": "#22324D",
           "$type": "color",
           "$extensions": {
-            "rgb": "20, 42, 76",
+            "rgb": "34, 50, 77",
+            "source": "B02 \u00a75.7.1"
+          }
+        },
+        "surface-control-hover": {
+          "$value": "#2B3E5E",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "43, 62, 94",
+            "source": "B02 \u00a75.7.1"
+          }
+        },
+        "surface-tint": {
+          "$value": "#163058",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "22, 48, 88",
+            "source": "B02 \u00a75.7.1"
+          }
+        },
+        "surface-tint-strong": {
+          "$value": "#1D3E72",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "29, 62, 114",
             "source": "B02 \u00a75.7.1"
           }
         },
         "border-subtle": {
-          "$value": "#1E2E47",
+          "$value": "#263957",
           "$type": "color",
           "$extensions": {
-            "rgb": "30, 46, 71",
+            "rgb": "38, 57, 87",
             "source": "B02 \u00a75.7.1"
           }
         },
         "border-default": {
-          "$value": "#334766",
+          "$value": "#3B5275",
           "$type": "color",
           "$extensions": {
-            "rgb": "51, 71, 102",
+            "rgb": "59, 82, 117",
             "source": "B02 \u00a75.7.1"
           }
         },
@@ -588,34 +622,58 @@
           }
         },
         "top-bar": {
-          "$value": "#DCE6FA",
+          "$value": "#D3E1F8",
           "$type": "color",
           "$extensions": {
-            "rgb": "220, 230, 250",
+            "rgb": "211, 225, 248",
             "source": "B02 \u00a75.8.1"
           }
         },
         "top-bar-border": {
-          "$value": "#C2D0EC",
+          "$value": "#A3BCE0",
           "$type": "color",
           "$extensions": {
-            "rgb": "194, 208, 236",
+            "rgb": "163, 188, 224",
             "source": "B02 \u00a75.8.1"
           }
         },
         "rail": {
-          "$value": "#E6EFFB",
+          "$value": "#E2EDFA",
           "$type": "color",
           "$extensions": {
-            "rgb": "230, 239, 251",
+            "rgb": "226, 237, 250",
             "source": "B02 \u00a75.8.1"
           }
         },
         "rail-border": {
-          "$value": "#C8D8F0",
+          "$value": "#B8CCE8",
           "$type": "color",
           "$extensions": {
-            "rgb": "200, 216, 240",
+            "rgb": "184, 204, 232",
+            "source": "B02 \u00a75.8.1"
+          }
+        },
+        "control": {
+          "$value": "#D5E3F7",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "213, 227, 247",
+            "source": "B02 \u00a75.8.1"
+          }
+        },
+        "control-hover": {
+          "$value": "#C0D4F2",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "192, 212, 242",
+            "source": "B02 \u00a75.8.1"
+          }
+        },
+        "tint-strong": {
+          "$value": "#C5D9F8",
+          "$type": "color",
+          "$extensions": {
+            "rgb": "197, 217, 248",
             "source": "B02 \u00a75.8.1"
           }
         },
@@ -1055,11 +1113,35 @@
           "cssVar": "--is-color-bg-muted"
         }
       },
+      "bg-control": {
+        "$value": "{primitive.color.neutral.border-subtle}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-bg-control",
+          "source": "B02 \u00a75.2.3, D01 \u00a75.2.1"
+        }
+      },
+      "bg-control-hover": {
+        "$value": "{primitive.color.neutral.border-default}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-bg-control-hover",
+          "source": "B02 \u00a75.2.3, D01 \u00a75.2.1"
+        }
+      },
       "bg-tint": {
         "$value": "{primitive.color.neutral.surface-tint}",
         "$type": "color",
         "$extensions": {
           "cssVar": "--is-color-bg-tint"
+        }
+      },
+      "bg-tint-strong": {
+        "$value": "{primitive.color.digital.surface-tint-strong}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-bg-tint-strong",
+          "source": "B02 \u00a75.2.3, D01 \u00a75.2.1"
         }
       },
       "border-default": {
@@ -1263,6 +1345,22 @@
         "$extensions": {
           "cssVar": "--is-color-on-status-neutral-bg",
           "source": "B02 \u00a75.3.1, \u00a75.5.1, D01 \u00a75.2.5"
+        }
+      },
+      "on-bg-control": {
+        "$value": "{primitive.color.neutral.text-primary}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-bg-control",
+          "source": "B02 \u00a75.2.3, \u00a75.5.1, D01 \u00a75.2.5"
+        }
+      },
+      "on-bg-tint-strong": {
+        "$value": "{primitive.color.brand.deep-navy}",
+        "$type": "color",
+        "$extensions": {
+          "cssVar": "--is-color-on-bg-tint-strong",
+          "source": "B02 \u00a75.2.3, \u00a75.5.1, D01 \u00a75.2.5"
         }
       }
     },
@@ -1889,8 +1987,20 @@
             "$value": "{primitive.color.dark.surface-muted}",
             "$type": "color"
           },
+          "bg-control": {
+            "$value": "{primitive.color.dark.surface-control}",
+            "$type": "color"
+          },
+          "bg-control-hover": {
+            "$value": "{primitive.color.dark.surface-control-hover}",
+            "$type": "color"
+          },
           "bg-tint": {
             "$value": "{primitive.color.dark.surface-tint}",
+            "$type": "color"
+          },
+          "bg-tint-strong": {
+            "$value": "{primitive.color.dark.surface-tint-strong}",
             "$type": "color"
           },
           "border-default": {
@@ -2004,6 +2114,14 @@
           "on-status-neutral-bg": {
             "$value": "{primitive.color.neutral.border-default}",
             "$type": "color"
+          },
+          "on-bg-control": {
+            "$value": "{primitive.color.neutral.canvas-subtle}",
+            "$type": "color"
+          },
+          "on-bg-tint-strong": {
+            "$value": "{primitive.color.neutral.border-subtle}",
+            "$type": "color"
           }
         },
         "shadow": {
@@ -2043,8 +2161,20 @@
             "$value": "{primitive.color.irvantri.rail}",
             "$type": "color"
           },
+          "bg-control": {
+            "$value": "{primitive.color.irvantri.control}",
+            "$type": "color"
+          },
+          "bg-control-hover": {
+            "$value": "{primitive.color.irvantri.control-hover}",
+            "$type": "color"
+          },
           "bg-tint": {
             "$value": "{primitive.color.irvantri.top-bar}",
+            "$type": "color"
+          },
+          "bg-tint-strong": {
+            "$value": "{primitive.color.irvantri.tint-strong}",
             "$type": "color"
           },
           "border-default": {
