@@ -46,6 +46,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -88,20 +90,51 @@ class DriveBackend:
 class GdriveCliBackend(DriveBackend):
     """Wraps the `gdrive` CLI (readonly/mutate namespaces)."""
 
+    RETRY_DELAYS: tuple[int, ...] = (5, 10, 20, 40, 60, 60)
+
+    def __init__(
+        self,
+        retry_delays: tuple[int, ...] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.retry_delays = self.RETRY_DELAYS if retry_delays is None else retry_delays
+        self._sleep = sleep
+
+    @staticmethod
+    def _is_rate_limited(stderr: str) -> bool:
+        lower = stderr.lower()
+        return (
+            "ratelimitexceeded" in lower
+            or "rate_limit_exceeded" in lower
+            or "error 429" in lower
+        )
+
     def _run(self, *args: str, parse_json: bool = False):
         cmd = [shutil.which("gdrive") or "gdrive", *args]
         if parse_json:
             cmd.append("--json")
-        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-        if proc.returncode != 0:
-            raise RuntimeError(f"Command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr.strip()}")
-        if parse_json:
-            text = proc.stdout.strip()
-            return json.loads(text) if text else []
-        return proc.stdout.strip()
+        for attempt in range(len(self.retry_delays) + 1):
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode == 0:
+                if parse_json:
+                    text = proc.stdout.strip()
+                    return json.loads(text) if text else []
+                return proc.stdout.strip()
+            stderr = proc.stderr.strip()
+            if self._is_rate_limited(stderr) and attempt < len(self.retry_delays):
+                delay = self.retry_delays[attempt]
+                print(
+                    f"Drive rate limit on {' '.join(args[:2])}; retrying in {delay}s "
+                    f"({attempt + 1}/{len(self.retry_delays)})...",
+                    file=sys.stderr,
+                )
+                self._sleep(delay)
+                continue
+            raise RuntimeError(f"Command failed ({proc.returncode}): {' '.join(cmd)}\n{stderr}")
+        raise AssertionError("unreachable")
 
     def list(self, folder_id: str) -> list[dict]:
-        data = self._run("readonly", "ls", folder_id, parse_json=True)
+        data = self._run("readonly", "ls", folder_id, "--max", "0", parse_json=True)
         return data.get("files", []) if isinstance(data, dict) else data
 
     def download(self, file_id: str, out: Path) -> None:

@@ -6,10 +6,12 @@ Run from the repository root:
 from __future__ import annotations
 
 import hashlib
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import publish_drive as pd
@@ -217,6 +219,69 @@ class PublishTests(unittest.TestCase):
         s = pd.render_summary(plan, "DRY-RUN", ROOT_ID, "abc123")
         self.assertIn("`UPLOAD`", s)
         self.assertIn("abc123", s)
+
+
+class GdriveCliBackendTests(unittest.TestCase):
+    def test_list_passes_unlimited_max_flag_and_json(self):
+        calls: list[list[str]] = []
+
+        def fake_run(cmd, capture_output=True, text=True, check=False):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, stdout='[{"id": "1", "name": "a.md"}]', stderr="")
+
+        be = pd.GdriveCliBackend(sleep=lambda _: None)
+        with patch.object(pd.subprocess, "run", side_effect=fake_run), patch.object(pd.shutil, "which", return_value="gdrive"):
+            items = be.list("folder-123")
+
+        self.assertEqual(items, [{"id": "1", "name": "a.md"}])
+        self.assertEqual(calls, [["gdrive", "readonly", "ls", "folder-123", "--max", "0", "--json"]])
+
+    def test_retries_rate_limit_and_recovers(self):
+        sleeps: list[float] = []
+        responses = [
+            subprocess.CompletedProcess([], 1, stdout="", stderr="googleapi: Error 403: ... rateLimitExceeded"),
+            subprocess.CompletedProcess([], 1, stdout="", stderr="reason: RATE_LIMIT_EXCEEDED"),
+            subprocess.CompletedProcess([], 0, stdout="ok", stderr=""),
+        ]
+
+        be = pd.GdriveCliBackend(retry_delays=(5, 10, 20), sleep=sleeps.append)
+        with patch.object(pd.subprocess, "run", side_effect=responses), patch.object(pd.shutil, "which", return_value="gdrive"):
+            out = be._run("readonly", "info", "file-1")
+
+        self.assertEqual(out, "ok")
+        self.assertEqual(sleeps, [5, 10])
+
+    def test_non_rate_limit_error_fails_immediately(self):
+        sleeps: list[float] = []
+        err = subprocess.CompletedProcess([], 1, stdout="", stderr="file not found")
+
+        be = pd.GdriveCliBackend(retry_delays=(5, 10), sleep=sleeps.append)
+        with (
+            patch.object(pd.subprocess, "run", return_value=err) as mock_run,
+            patch.object(pd.shutil, "which", return_value="gdrive"),
+            self.assertRaises(RuntimeError) as ctx,
+        ):
+            be._run("readonly", "info", "missing")
+
+        self.assertIn("file not found", str(ctx.exception))
+        self.assertEqual(mock_run.call_count, 1)
+        self.assertEqual(sleeps, [])
+
+    def test_exhausted_rate_limit_retries_raise(self):
+        sleeps: list[float] = []
+        err = subprocess.CompletedProcess([], 1, stdout="", stderr="googleapi: Error 429: Too Many Requests")
+
+        be = pd.GdriveCliBackend(retry_delays=(2, 4), sleep=sleeps.append)
+        with (
+            patch.object(pd.subprocess, "run", return_value=err) as mock_run,
+            patch.object(pd.shutil, "which", return_value="gdrive"),
+            self.assertRaises(RuntimeError) as ctx,
+        ):
+            be._run("mutate", "update", "file-1", "src.md")
+
+        self.assertIn("Error 429", str(ctx.exception))
+        self.assertEqual(mock_run.call_count, 3)
+        self.assertEqual(sleeps, [2, 4])
 
 
 if __name__ == "__main__":
