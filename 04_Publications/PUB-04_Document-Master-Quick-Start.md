@@ -6,16 +6,16 @@
 | **Title** | Formal Document Master Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.3.1` |
+| **Version** | `v1.3.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-06` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-03` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-06` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -70,13 +70,14 @@ Table: Common export blocks and their fixes
 | `E02` | `v1.1.1` |
 | `E03` | `v1.1.1` |
 | `E04` | `v2.4.1` |
-| `E05` | `v2.2.1` |
+| `E05` | `v2.2.2` |
 | `Library-Index.md` | `v2.1.1` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.2` | `2026-12-06` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
 | `v1.3.1` | `2026-12-03` | Errata | Updated **Standards Pageworks** repository location to `haryirfantri/standards-pageworks` in Sections 1 and 2 and synced Section 5.1 source manifest to `E01 (v2.7.1)`, `E04 (v2.4.1)`, and `Library-Index.md (v2.1.1)` (`REC-A04-033`). | Hary Irfantri |
 | `v1.3.0` | `2026-11-30` | Minor | Updated Sections 2 and 3 for the sectioned **Standards Pageworks** editor (outline of sections, per-section checks, slash menu, command palette, phone screens, two-step **Digital PDF** export) and synced Section 5.1 manifest to `Library-Index.md (v2.0.12)` (`REC-A04-029`). | Hary Irfantri |
 | `v1.2.0` | `2026-11-29` | Minor | Updated authoring workflow to **Standards Pageworks** (`v1.0`, `REC-A03-001`, `E01 §5.5.12`, `E04 §5.4.6`) following retirement of `TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02` (`REC-A04-027`); synced Section 5.1 manifest to `E01 (v2.7.0)`, `E04 (v2.4.0)`, `E05 (v2.2.1)`, and `Library-Index.md (v2.0.11)`. | Hary Irfantri |

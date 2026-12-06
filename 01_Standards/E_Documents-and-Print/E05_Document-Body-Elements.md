@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E05` |
-| **Version** | `v2.2.1` |
+| **Version** | `v2.2.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-29` |
+| **Effective Date** | `2026-12-06` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -99,7 +99,7 @@ For terms shared across the library, refer to `C02`, `A01`, `B03`, `C04`, `E01`,
 | References | References list | `# References` with a numbered list of citations |
 | Parts | Appendix | `# Appendix A — Title` |
 | Parts | Glossary | `# Glossary` with a definition list |
-| Parts | Distribution list | Cover field set (`5.8.5`) |
+| Parts | Distribution List | Cover field set (`5.8.5`) |
 
 **5.1.3** An `HTML` Authoring Master SHALL NOT offer syntax or controls for the following:
 * Text color, typeface, or size changes, highlighting, or underlining for emphasis.
@@ -212,8 +212,8 @@ Raw `HTML` in the body SHALL render as literal text.
 ### 5.8 Document Parts & Order
 **5.8.1** Formal documents SHALL present their parts in the order below. Parts marked optional MAY be omitted:
 1. Cover (`E01 §5.1`).
-2. Distribution list (optional).
-3. Contents.
+2. Distribution List (optional).
+3. Table of Contents.
 4. List of Tables and List of Figures (optional).
 5. Summary box (optional, `5.5.4`).
 6. Body.
@@ -221,9 +221,9 @@ Raw `HTML` in the body SHALL render as literal text.
 8. Glossary (optional).
 9. References (optional).
 10. Revision History (`E02 §5.1.3`).
-11. Back page (optional).
+11. Back Page (optional).
 
-**5.8.2** The Contents SHALL list Heading 1 and Heading 2 entries, appendices, and back-matter sections with their numbers and page numbers, generated from the layout. Lists of Tables and Figures SHALL list each label, caption, and page number.
+**5.8.2** The Table of Contents SHALL list Heading 1 and Heading 2 entries, appendices, and back-matter sections with their numbers and page numbers, generated from the layout. Lists of Tables and Figures SHALL list each label, caption, and page number.
 
 **5.8.3** Each appendix SHALL start a new page and be lettered in sequence (`Appendix A` through `Appendix Z`, maximum `26` appendices). Its headings SHALL be numbered `A.1`, `A.1.1`. Its tables and figures SHALL be numbered `Table A1` and `Figure A1`. Out-of-order appendix lettering or a twenty-seventh appendix SHALL cause an Export Block.
 
@@ -268,6 +268,7 @@ None. **Standards Pageworks** (`REC-A03-001`, `E01 §5.5.12`) renders formal doc
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.2` | `2026-12-06` | Errata | Aligned formal document part unit names in Clauses 5.8.1 and 5.8.2 (`Distribution List`, `Table of Contents`, `Back Page`) to Title Case for consistency with Standards Pageworks nomenclature. | Hary Irfantri |
 | `v2.2.1` | `2026-11-29` | Errata | Updated Section 7 Linked Artifacts note to cite Standards Pageworks (REC-A03-001, E01 §5.5.12) superseding retired TPL-E01-06 per REC-A04-027. | Hary Irfantri |
 | `v2.2.0` | `2026-11-29` | Minor | Codified GOV-01 HTML Authoring Master validation and Export Block rules across Clauses 5.2.4, 5.6.2–5.6.4, 5.7.1–5.7.2, 5.8.3, 5.9.1, and 5.9.3 (allowed link schemes, PNG/JPEG/SVG format and URI allowlist, active/external SVG rejection, 300 ppi raster width capping, reserved DOM anchor IDs, 26-appendix cap, running-header Heading 1 overflow block, and v0.0.0/REC-A04-000 placeholder rejection), aligned Section 6 criteria E05-C2 and E05-C6–E05-C9, and refreshed citing publications (REC-A04-024). | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Updated Clause 5.9.2 to allow authors to finish digital PDF exports offline in the browser via the HTML Authoring Master's built-in Finish digital PDF control (alongside tools/pdf_finish.py), closing REC-A04-017 observation U-01; aligned Next Review to Series E Wave 5 (2027-05-23) per A01 §5.6.2 and REC-A04-020. | Hary Irfantri |
