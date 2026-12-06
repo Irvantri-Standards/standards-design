@@ -162,7 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v2.3.4` | `2026-12-06` | Errata | Synchronized governing standards and Table 6 build manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of contents`). | Hary Irfantri |
+| `v2.3.4` | `2026-12-06` | Errata | Synchronized governing standards and Table 6 build manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
 | `v2.3.3` | `2026-12-06` | Errata | Synchronized governing standards and Table 6 build manifest to `A03 (v1.4.0)` and `B01 (v2.2.0)` (Tier 3 Endorsed Sub-Brand Lockup, `REC-A04-041`). | Hary Irfantri |
 | `v2.3.2` | `2026-12-06` | Errata | Synchronized governing standards and Table 6 build manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v2.3.1` | `2026-12-05` | Errata | Synchronized governing standards and Table 6 build manifest to `G01 (v2.0.0)`, `G02 (v2.0.0)`, `H01 (v2.0.0)`, and `H02 (v2.0.0)` (Owner Authorization, issue `#64`). | Hary Irfantri |

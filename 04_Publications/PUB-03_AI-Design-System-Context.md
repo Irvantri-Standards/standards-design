@@ -595,7 +595,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v1.5.5` | `2026-12-06` | Errata | Synchronized source standards and Table 5 manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of contents`). | Hary Irfantri |
+| `v1.5.5` | `2026-12-06` | Errata | Synchronized source standards and Table 5 manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
 | `v1.5.4` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A03 (v1.4.0)` and `B01 (v2.2.0)` (Tier 3 Endorsed Sub-Brand Lockup, `REC-A04-041`). | Hary Irfantri |
 | `v1.5.3` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v1.5.2` | `2026-12-05` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A02 (v3.0.0)` (Series `G` and `H` activated, `REC-A04-034`), `C02 (v1.4.0)`, and `Library-Index.md (v2.2.0)`. | Hary Irfantri |
