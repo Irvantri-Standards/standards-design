@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.3.4` · **Last updated:** 2026-12-06
+> **Status:** Approved · **Register:** `v2.3.5` · **Last updated:** 2026-12-06
 <!-- END:README-STATUS -->
 
 ## Start here

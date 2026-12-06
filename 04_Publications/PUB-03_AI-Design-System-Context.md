@@ -315,12 +315,12 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.5.4` |
+| **Version** | `v1.5.5` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-06` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.4.0)`, `A04 (v1.2.1)`, `B01 (v2.2.0)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` |
+| **Source Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A03 (v1.4.0)`, `A04 (v1.2.1)`, `B01 (v2.2.0)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` |
 
 > **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-06` from **Standards Design** (`Library-Index.md (v2.2.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
@@ -589,12 +589,13 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.2.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.3.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
-| **Series E — Documents & Print** | `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.1)` | `Approved` |
+| **Series E — Documents & Print** | `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` | `Approved` |
 
 **Table 6.** Revision History — `PUB-03`
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.5.5` | `2026-12-06` | Errata | Synchronized source standards and Table 5 manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of contents`). | Hary Irfantri |
 | `v1.5.4` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A03 (v1.4.0)` and `B01 (v2.2.0)` (Tier 3 Endorsed Sub-Brand Lockup, `REC-A04-041`). | Hary Irfantri |
 | `v1.5.3` | `2026-12-06` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v1.5.2` | `2026-12-05` | Errata | Synchronized source standards, Precedence Notice, and Table 5 manifest to `A02 (v3.0.0)` (Series `G` and `H` activated, `REC-A04-034`), `C02 (v1.4.0)`, and `Library-Index.md (v2.2.0)`. | Hary Irfantri |
