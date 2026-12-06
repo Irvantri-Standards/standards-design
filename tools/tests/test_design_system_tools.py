@@ -108,7 +108,7 @@ class TokenExportsTests(unittest.TestCase):
 
             pkg = json.loads((out / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["name"], "@irvantri/design-system")
-            self.assertEqual(pkg["version"], "1.3.0")
+            self.assertEqual(pkg["version"], "1.4.0")
             self.assertEqual(pkg["type"], "module")
             self.assertEqual(pkg["exports"]["./tokens"], {"types": "./tokens.d.ts", "import": "./tokens.mjs"})
             self.assertEqual(pkg["exports"]["./marks"], {"types": "./marks.d.ts", "import": "./marks.mjs"})

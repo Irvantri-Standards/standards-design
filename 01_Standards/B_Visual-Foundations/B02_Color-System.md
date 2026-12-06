@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B02` |
-| **Version** | `v2.2.0` |
+| **Version** | `v2.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-07` |
 | **Next Review** | `2027-03-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -90,6 +90,14 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 
 **5.2.2** Input and control boundaries SHALL use **Text Muted** (`#5F6C7E`, `5.34:1` on white) to meet the `3.0:1` non-text contrast minimum (`5.5.1`). **Border Default** (`#CBD5E1`) measures `1.48:1` on white and SHALL NOT serve that purpose.
 
+**5.2.3** Digital authoring workspaces and multi-pane applications (`D01`) MAY apply the digital-only control and selection surface tokens below for low-brightness UI hierarchy without altering `5.2.1` or `5.6.1` print builds:
+
+| Digital Control Role | HEX | RGB | Permitted Digital Application |
+| :--- | :--- | :--- | :--- |
+| **Control Surface** | `#E2E8F0` | `226, 232, 240` | Filled neutral control surface on light digital panels (`14.48:1` with Text Primary; reuses `5.2.1` Border Subtle) |
+| **Control Hover** | `#CBD5E1` | `203, 213, 225` | Hover state for filled neutral controls (`12.02:1` with Text Primary; reuses `5.2.1` Border Default) |
+| **Surface Tint Strong** | `#DBEAFE` | `219, 234, 254` | Active tab, selected item, and emphasized tint fill on light digital surfaces (`11.56:1` with Deep Navy) |
+
 ### 5.3 Semantic & Status Color Palette
 **5.3.1** System status badges, validation alerts, and feedback banners (`C03 §5.2`–`§5.3`, `D03`) SHALL use the semantic palette below:
 
@@ -110,7 +118,7 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 
 **5.4.2** **Signal Red** (`#DE0029`) SHALL be restricted to brand mark elements (`B01 §5.4.1`), signature accent rules (`E01`), and focused active markers. It SHALL NOT be used as a full-page background fill or primary body text color.
 
-**5.4.3** Unapproved gradients, neon hues, drop-shadow color tints, and ad-hoc hex values outside Clauses `5.1.1`, `5.2.1`, `5.3.1`, and `5.7.1`–`5.7.2` SHALL NOT be introduced into brand templates (`TPL-`) or user interfaces (`D01`).
+**5.4.3** Unapproved gradients, neon hues, drop-shadow color tints, and ad-hoc hex values outside Clauses `5.1.1`, `5.2.1`, `5.2.3`, `5.3.1`, `5.7.1`–`5.7.4`, and `5.8.1` SHALL NOT be introduced into brand templates (`TPL-`) or user interfaces (`D01`).
 
 **5.4.4** Subtle neutral elevation shadows defined in `B04 §5.2.3` MAY be applied to cards and primary action buttons when zero unapproved color tints are introduced.
 
@@ -157,9 +165,12 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 | **Dark Canvas** | `#0B1120` | `11, 17, 32` | Primary dark page canvas and inverse ink on luminous dark-theme primary or danger buttons |
 | **Dark Surface** | `#111C2E` | `17, 28, 46` | Elevated dark panels, cards, dialogs, tables, and form inputs |
 | **Dark Surface Muted** | `#1A2740` | `26, 39, 64` | Hover fills, disabled surfaces, and subtle dark containers |
-| **Dark Surface Tint** | `#142A4C` | `20, 42, 76` | Secondary button hover washes, active navigation fills, and dark provenance callouts |
-| **Dark Border Subtle** | `#1E2E47` | `30, 46, 71` | Hairline structural dividers and dark table row rules |
-| **Dark Border Default** | `#334766` | `51, 71, 102` | Decorative dark card and table borders (`1.82:1` on Dark Surface; non-control only) |
+| **Dark Surface Control** | `#22324D` | `34, 50, 77` | Filled neutral control surface on dark panels (`12.30:1` with Canvas Subtle) |
+| **Dark Surface Control Hover** | `#2B3E5E` | `43, 62, 94` | Hover state for filled neutral controls on dark panels (`10.28:1` with Canvas Subtle) |
+| **Dark Surface Tint** | `#163058` | `22, 48, 88` | Secondary button hover washes, active navigation fills, and dark provenance callouts (`12.56:1` with Canvas Subtle) |
+| **Dark Surface Tint Strong** | `#1D3E72` | `29, 62, 114` | Emphasized dark selection, active tab, and callout surface (`8.58:1` with Border Subtle `#E2E8F0`) |
+| **Dark Border Subtle** | `#263957` | `38, 57, 87` | Hairline structural dividers and dark table row rules (`1.47:1` on Dark Surface) |
+| **Dark Border Default** | `#3B5275` | `59, 82, 117` | Decorative dark card and table borders (`2.16:1` on Dark Surface; non-control only) |
 | **Dark Text Muted** | `#A3B3C9` | `163, 179, 201` | Secondary metadata, helper text, and input or control boundaries on dark surfaces (`8.01:1` on Dark Surface) |
 | **Brand Blue Dark** | `#66B2FF` | `102, 178, 255` | Interactive links, primary button fill, and `2 px` Focus Indicators on dark surfaces (`7.63:1` on Dark Surface, `6.30:1` on Deep Navy) |
 | **Brand Blue Dark Hover** | `#93C5FD` | `147, 197, 253` | Hover fill for dark-theme primary actions (`10.44:1` with Dark Canvas ink) |
@@ -180,7 +191,7 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 **5.7.3** On dark surfaces (`5.7.1`) and **Deep Navy** (`#092B55`):
 * Raw light-mode **Brand Blue** (`#074C96`, `1.67:1` on Deep Navy) SHALL NOT be used for text, links, or Focus Indicators; interfaces SHALL use **Brand Blue Dark** (`#66B2FF`, `6.30:1` on Deep Navy, `7.63:1` on Dark Surface).
 * Raw **Signal Red** (`#DE0029`, `2.78:1` on Deep Navy) SHALL NOT be used for non-text accent markers or rules; interfaces SHALL use **Signal Red Dark** (`#FF4D6D`, `4.39:1` on Deep Navy, `5.32:1` on Dark Surface) and SHALL keep it out of body and error text (`5.3.2`, `5.4.2`).
-* Input and selectable-control boundaries SHALL use **Dark Text Muted** (`#A3B3C9`, `8.01:1` on Dark Surface) rather than **Dark Border Default** (`#334766`).
+* Input and selectable-control boundaries SHALL use **Dark Text Muted** (`#A3B3C9`, `8.01:1` on Dark Surface) rather than **Dark Border Default** (`#3B5275`).
 
 **5.7.4** Digital authoring workspaces implementing high-duration dark reading surfaces MAY use the calibrated workspace palette tokens below (all exceeding `WCAG` 2.2 Level AA contrast):
 
@@ -209,10 +220,13 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 | Role | HEX | RGB | Approved Digital Role |
 | :--- | :--- | :--- | :--- |
 | **Irvantri Hero** | `#073A7A` | `7, 58, 122` | Primary hero banner fill (`11.08:1` with Pure White text) |
-| **Irvantri Top Bar** | `#DCE6FA` | `220, 230, 250` | Tonal application top bar and active rail tint (`11.25:1` with Deep Navy ink) |
-| **Irvantri Top Bar Border** | `#C2D0EC` | `194, 208, 236` | Subtle structural divider for Irvantri top bars |
-| **Irvantri Rail Surface** | `#E6EFFB` | `230, 239, 251` | Left and right workspace rails (`15.39:1` with Text Primary) |
-| **Irvantri Rail Border** | `#C8D8F0` | `200, 216, 240` | Subtle structural divider for Irvantri rails |
+| **Irvantri Top Bar** | `#D3E1F8` | `211, 225, 248` | Tonal application top bar and active rail tint (`10.68:1` with Deep Navy ink) |
+| **Irvantri Top Bar Border** | `#A3BCE0` | `163, 188, 224` | Structural divider for Irvantri top bars |
+| **Irvantri Rail Surface** | `#E2EDFA` | `226, 237, 250` | Left and right workspace rails (`15.07:1` with Text Primary) |
+| **Irvantri Rail Border** | `#B8CCE8` | `184, 204, 232` | Structural divider for Irvantri rails |
+| **Irvantri Control Surface** | `#D5E3F7` | `213, 227, 247` | Filled neutral control surface on Irvantri panels (`13.74:1` with Text Primary) |
+| **Irvantri Control Hover** | `#C0D4F2` | `192, 212, 242` | Hover state for filled neutral controls on Irvantri panels (`11.85:1` with Text Primary) |
+| **Irvantri Tint Strong** | `#C5D9F8` | `197, 217, 248` | Emphasized Irvantri selection and active tab surface (`9.85:1` with Deep Navy ink) |
 | **Irvantri Table Header** | `#EBF2FC` | `235, 242, 252` | Tonal table header surface |
 | **Irvantri Canvas** | `#EEF4FC` | `238, 244, 252` | Primary Irvantri workspace canvas (`16.14:1` with Text Primary) |
 
@@ -223,7 +237,7 @@ A digital interface, token file, publication, or print deliverable conforms to `
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `B02-C1` | Brand colors match exact `HEX`, `RGB`, and `ISO` Coated v2 `CMYK` builds (`5.1.1`, `5.1.3`), with uppercase `#RRGGBB` syntax (`5.1.2`), and print files use only the `5.1.1` and `5.6.1` `CMYK` builds. | Token & prepress audit |
-| `B02-C2` | Neutral surfaces and typography use only calibrated neutral scale tokens (`5.2.1`), input and control boundaries use **Text Muted** (`5.2.2`), with zero ad-hoc hex values in templates or interfaces (`5.4.3`). | Stylesheet & layout lint |
+| `B02-C2` | Neutral surfaces and typography use only calibrated neutral scale tokens (`5.2.1`, `5.2.3`), input and control boundaries use **Text Muted** (`5.2.2`), with zero ad-hoc hex values in templates or interfaces (`5.4.3`). | Stylesheet & layout lint |
 | `B02-C3` | Semantic alerts and status indicators use the approved semantic palette (`5.3.1`), and error text uses `#A42332` rather than `#DE0029` (`5.3.2`). | `UI` & contrast inspection |
 | `B02-C4` | **Signal Red** (`#DE0029`) is restricted to approved mark, rule, and accent roles (`5.4.2`). | Visual & layout review |
 | `B02-C5` | All text (`4.5:1`) and large text / `UI` controls (`3.0:1`) satisfy `WCAG` 2.2 Level AA contrast (`5.5.1`), and status badges include non-color text or icon cues (`5.5.2`). | Accessibility contrast audit |
@@ -239,6 +253,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.3.0` | `2026-12-07` | Minor | Add digital-only control and strong-tint surfaces (5.2.3) and widen Dark (5.7.1) and Irvantri (5.8.1) surface/border steps for low-brightness contrast. | Hary Irfantri |
 | `v2.2.0` | `2026-12-03` | Minor | Added Section 5.8 Irvantri Brand-Surface Theme Palette and Clause 5.7.4 calibrated workspace palette tokens; updated focus ring reference to 2 px. | Hary Irfantri |
 | `v2.1.0` | `2026-11-28` | Minor | Added Section 5.7 (5.7.1–5.7.4) defining the calibrated digital dark-surface neutral, interactive, and semantic palettes plus dark-surface pairing rules for Brand Blue Dark (#66B2FF), Signal Red Dark (#FF4D6D), and Dark Text Muted (#A3B3C9) on dark surfaces and Deep Navy; extended 5.4.3 and added Check B02-C6. | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Standardized interactive control boundaries and document strokes on **Text Muted** (`#5F6C7E`, `5.34:1` on white) in `5.2.1`, `5.2.2`, and `B02-C2`, retiring the separate **Border Strong** (`#64748B`) neutral entry from `5.2.1` and `5.6.1` while retaining all other `5.6.1` fixed `ISO` Coated v2 `CMYK` builds, and added `E05` to Sections 2.1, 3, and 5.2.1 per `REC-A04-016`. | Hary Irfantri |
