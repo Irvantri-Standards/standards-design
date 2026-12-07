@@ -4,7 +4,7 @@
 <One sentence: what the project is.>
 
 These rules bind every AI platform and human contributor. The workflow follows Standards Design
-`G01`, `G02`, `H01` and `H02`. This file stays under 150 lines (enforced by CI); put detail in
+`G01`, `G02`, `G03`, `H01`, and `H02`. This file stays under 150 lines (enforced by CI); put detail in
 ARCHITECTURE.md, DESIGN.md or docs/adr/.
 
 ## 1. Before You Edit
@@ -95,6 +95,7 @@ enforced only by review says `review` in its enforcement column.
 ### Conformance
 | Field | Value |
 | --- | --- |
-| Standards and versions conformed to | <e.g. G01 (v2.0), G02 (v2.0), H01 (v2.0), H02 (v2.0)> |
+| Standards and versions conformed to | <e.g. G01 (v2.0.0), G02 (v2.0.0), G03 (v1.0.0), H01 (v2.0.0), H02 (v2.0.0)> |
 | Deployed-app clauses marked `N/A` | <clause IDs, or "none"; give the reason for each> |
+| Inspection cadence | <declared period per G03 §5.2.2, e.g. annually, mirrored in standards-design/tools/product-inspections.json; or "N/A"> |
 | Active waivers | <`REC-A04-NNN` — clause waived — expiry YYYY-MM-DD; or "none"> |

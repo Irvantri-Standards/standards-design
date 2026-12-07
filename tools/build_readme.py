@@ -52,9 +52,14 @@ def parse_index_stats(index_text: str) -> dict:
     sec7 = index_text.split("## 7.", 1)[1].split("## 8.", 1)[0]
 
     stds = []
+    stds_nonbinding: list[tuple[str, str]] = []
     for r in _table_rows(sec4):
-        if len(r) >= 5 and re.fullmatch(r"[A-H]\d{2}", _ticks(r[0])) and _ticks(r[4]) != "Deprecated":
-            stds.append(_ticks(r[0]))
+        if len(r) >= 5 and re.fullmatch(r"[A-H]\d{2}", _ticks(r[0])):
+            code, st = _ticks(r[0]), _ticks(r[4])
+            if st == "Approved":
+                stds.append(code)
+            elif st != "Deprecated":
+                stds_nonbinding.append((code, st))
 
     assets_active = []
     tpls_active, tpls_planned = [], []
@@ -86,6 +91,7 @@ def parse_index_stats(index_text: str) -> dict:
         "status": header.get("Status", ""),
         "last_updated": header.get("Last Updated", ""),
         "stds": stds,
+        "stds_nonbinding": stds_nonbinding,
         "series_range": f"{series[0]}–{series[-1]}" if len(series) > 1 else (series[0] if series else ""),
         "std_range": f"`{stds[0]}`–`{stds[-1]}`" if len(stds) > 1 else (f"`{stds[0]}`" if stds else ""),
         "assets": assets_active,
@@ -96,6 +102,23 @@ def parse_index_stats(index_text: str) -> dict:
     }
 
 
+def _format_rec_ranges(recs: list[str]) -> str:
+    """Group REC- codes by prefix in insertion order and format per-prefix spans."""
+    if not recs:
+        return ""
+    grouped: dict[str, list[str]] = {}
+    for code in recs:
+        prefix, num = code.rsplit("-", 1)
+        grouped.setdefault(prefix, []).append(num)
+    parts: list[str] = []
+    for prefix, nums in grouped.items():
+        if len(nums) == 1:
+            parts.append(f"`{prefix}-{nums[0]}`")
+        else:
+            parts.append(f"`{prefix}-{nums[0]}`–`{nums[-1]}`")
+    return ", ".join(parts)
+
+
 def render_blocks(stats: dict) -> tuple[str, str]:
     status_line = (
         f"> **Status:** {stats['status']} · **Register:** `{stats['version']}` "
@@ -103,8 +126,11 @@ def render_blocks(stats: dict) -> tuple[str, str]:
     )
 
     pub_range = f"`{stats['pubs'][0]}`–`{stats['pubs'][-1]}`" if len(stats["pubs"]) > 1 else f"`{stats['pubs'][0]}`"
-    rec_last = stats["recs"][-1].rsplit("-", 1)[-1] if stats["recs"] else ""
-    rec_range = f"`{stats['recs'][0]}`–`{rec_last}`" if len(stats["recs"]) > 1 else f"`{stats['recs'][0]}`"
+    rec_range = _format_rec_ranges(stats["recs"])
+    std_nonbinding_note = (
+        f"; {', '.join(f'`{code}` `{st}`' for code, st in stats.get('stds_nonbinding', []))}"
+        if stats.get("stds_nonbinding") else ""
+    )
     planned_note = (
         f"; {', '.join(f'`{t}`' for t in stats['tpls_planned'])} `Planned`"
         if stats["tpls_planned"] else ""
@@ -113,11 +139,11 @@ def render_blocks(stats: dict) -> tuple[str, str]:
     table = "\n".join([
         "| Resource | Count | Purpose |",
         "| --- | ---: | --- |",
-        f"| Normative standards | {len(stats['stds'])} | Binding rules across active Series {stats['series_range']} ({stats['std_range']}) |",
+        f"| Normative standards | {len(stats['stds'])} | Binding rules across active Series {stats['series_range']} ({stats['std_range']}){std_nonbinding_note} |",
         f"| Master assets | {len(stats['assets'])} | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |",
         f"| Executable templates | {len(stats['tpls_active'])} active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks**{planned_note} |",
         f"| Compiled publications | {len(stats['pubs'])} | Human-facing and AI-facing reference documents ({pub_range}) |",
-        f"| Governance records | {len(stats['recs'])} | Reviews, audits, and measured Pre-Release Gates ({rec_range}) |",
+        f"| Governance records | {len(stats['recs'])} | Reviews, audits, inspections, and measured Pre-Release Gates ({rec_range}) |",
     ])
     return status_line, table
 

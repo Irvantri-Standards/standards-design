@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Governance calendar watcher for Standards Design (A01 §5.6, A04 §5.1.2, §5.4.9).
+"""Governance calendar watcher for Standards Design (A01 §5.6, A04 §5.1.2, §5.4.9, G03 §5.2.3).
 
-Scans `Library-Index.md` and `tools/known-issues.json` to flag:
+Scans `Library-Index.md`, `tools/known-issues.json`, and `tools/product-inspections.json` to flag:
   * Normative standards whose `Next Review` is overdue or due within `--review-window` days (default 60).
   * Active waivers (`REC-` rows in `Open`/`Approved` status with a date `Expiry Date`) expired or expiring within `--waiver-window` days (default 30).
   * `tools/known-issues.json` entries expired or due within `--waiver-window` days.
-  * Scheduled Consistency Review cadence (`A04 §5.1.2`: 6 months in Year 1, 12 months thereafter).
+  * Scheduled Consistency Review (`Audit` per `G03 §5.1`) cadence (`A04 §5.1.2`: 6 months in Year 1, 12 months thereafter).
+  * Product and library inspection cadences declared in `tools/product-inspections.json` (`G03 §5.2.3`).
 
 Usage (from the repository root):
     python3 tools/governance_watch.py
@@ -27,6 +28,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "Library-Index.md"
 DEFAULT_KNOWN = ROOT / "tools" / "known-issues.json"
+DEFAULT_INSPECTIONS = ROOT / "tools" / "product-inspections.json"
+CADENCE_MONTHS: dict[str, int] = {
+    "monthly": 1,
+    "quarterly": 3,
+    "semi-annually": 6,
+    "semiannually": 6,
+    "annually": 12,
+    "annual": 12,
+}
 
 
 def _ticks(cell: str) -> str:
@@ -52,6 +62,7 @@ def analyze(
     index_path: Path = DEFAULT_INDEX,
     known_path: Path = DEFAULT_KNOWN,
     *,
+    inspections_path: Path | None = DEFAULT_INSPECTIONS,
     today: dt.date | None = None,
     review_window: int = 60,
     waiver_window: int = 30,
@@ -139,7 +150,55 @@ def analyze(
                 "severity": "overdue" if days < 0 else "upcoming",
             }
 
-    action_needed = bool(reviews_due or waivers_due or known_due or consistency)
+    # 5. Product & library inspection cadences (G03 §5.2.3)
+    inspections_due: list[dict] = []
+    if inspections_path is not None and inspections_path.exists():
+        for item in json.loads(inspections_path.read_text(encoding="utf-8")).get("products", []):
+            item_status = str(item.get("status", "active")).lower()
+            if item_status in ("inactive", "retired", "deprecated"):
+                continue
+            repo_name = str(item.get("repository", "unknown"))
+            subject = str(item.get("subject", "default"))
+            cadence = str(item.get("cadence", "annually"))
+            last_raw = str(item.get("last_inspection", ""))
+            next_raw = str(item.get("next_review", ""))
+            ins_due: dt.date | None = None
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", next_raw):
+                ins_due = dt.date.fromisoformat(next_raw)
+            elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_raw):
+                months = (
+                    int(item["cadence_months"])
+                    if "cadence_months" in item and item["cadence_months"] is not None
+                    else CADENCE_MONTHS.get(cadence.lower(), 12)
+                )
+                ins_due = _add_months(dt.date.fromisoformat(last_raw), months)
+                next_raw = ins_due.isoformat()
+            if ins_due is None:
+                inspections_due.append({
+                    "repository": repo_name,
+                    "subject": subject,
+                    "cadence": cadence,
+                    "last_inspection": last_raw or "none",
+                    "next_review": "unscheduled",
+                    "baseline_record": str(item.get("baseline_record", "—")),
+                    "days": -1,
+                    "severity": "overdue",
+                })
+                continue
+            days = (ins_due - today).days
+            if days <= review_window:
+                inspections_due.append({
+                    "repository": repo_name,
+                    "subject": subject,
+                    "cadence": cadence,
+                    "last_inspection": last_raw or "none",
+                    "next_review": next_raw,
+                    "baseline_record": str(item.get("baseline_record", "—")),
+                    "days": days,
+                    "severity": "overdue" if days < 0 else "upcoming",
+                })
+
+    action_needed = bool(reviews_due or waivers_due or known_due or consistency or inspections_due)
     return {
         "today": today.isoformat(),
         "review_window": review_window,
@@ -148,6 +207,7 @@ def analyze(
         "waivers_due": sorted(waivers_due, key=lambda x: (x["days"], x["code"])),
         "known_due": sorted(known_due, key=lambda x: (x["days"], x["id"])),
         "consistency_review": consistency,
+        "inspections_due": sorted(inspections_due, key=lambda x: (x["days"], x["repository"], x["subject"])),
         "action_needed": action_needed,
     }
 
@@ -158,19 +218,33 @@ def render_markdown(res: dict) -> str:
         lines.append(
             f"All clear: no standard reviews due within {res['review_window']} days, "
             f"no waivers or known issues expiring within {res['waiver_window']} days, "
-            "and no Scheduled Consistency Review due yet."
+            "and no Scheduled Consistency Review or product inspection due yet."
         )
         return "\n".join(lines) + "\n"
 
     if res["consistency_review"]:
         cr = res["consistency_review"]
         lines += [
-            "### Scheduled Consistency Review (`A04 §5.1.2`)",
+            "### Scheduled Consistency Review — Audit (`A04 §5.1.2`, `G03 §5.1`)",
             "",
             f"- Last review: `{cr['last_record']}` ({cr['last_date']}) → Next due: **`{cr['next_due']}`** ({cr['days']} days, `{cr['severity']}`).",
             "- Scaffold with: `python3 tools/new_rec.py --title \"Scheduled Consistency Review\" --type \"Scheduled Consistency Review\" --report check-report/check-report.json --register`",
             "",
         ]
+
+    if res.get("inspections_due"):
+        lines += [
+            f"### Product Inspections Due / Overdue (within {res['review_window']} days, `G03 §5.2.3`)",
+            "",
+            "| Repository | Subject | Cadence | Last Inspection | Next Review | Days | State |",
+            "| :--- | :--- | :--- | :--- | :--- | ---: | :--- |",
+        ]
+        for ins in res["inspections_due"]:
+            lines.append(
+                f"| `{ins['repository']}` | {ins['subject']} | `{ins['cadence']}` | `{ins['last_inspection']}` | "
+                f"`{ins['next_review']}` | {ins['days']} | `{ins['severity']}` |"
+            )
+        lines.append("")
 
     if res["reviews_due"]:
         lines += [
@@ -212,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--index", type=Path, default=DEFAULT_INDEX)
     ap.add_argument("--known-issues", type=Path, default=DEFAULT_KNOWN)
+    ap.add_argument("--product-inspections", type=Path, default=DEFAULT_INSPECTIONS)
     ap.add_argument("--date", help="Override ISO 8601 date (default: today)")
     ap.add_argument("--review-window", type=int, default=60, help="Lookahead days for standard reviews (default: 60)")
     ap.add_argument("--waiver-window", type=int, default=30, help="Lookahead days for waivers & known issues (default: 30)")
@@ -220,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
-    res = analyze(args.index, args.known_issues, today=today,
+    res = analyze(args.index, args.known_issues, inspections_path=args.product_inspections, today=today,
                   review_window=args.review_window, waiver_window=args.waiver_window)
     md = render_markdown(res)
     print(md)

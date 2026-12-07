@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A04` |
-| **Version** | `v1.2.1` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-07` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -40,6 +40,7 @@ The following documents are referenced in this standard. For undated references,
 * `A03` — Entity & Brand Architecture.
 * `C02` — Terminology & Controlled Vocabulary.
 * `C04` — Data, Dates & Citation Formatting.
+* `G03` — Inspection, Audit & Review.
 
 ## 4. Terms & Definitions
 
@@ -84,7 +85,7 @@ Agreement between two library documents SHALL NOT count as evidence for a measur
 **5.1.7** Where an automated library check covers a Section 6 criterion, the record SHOULD cite the continuous integration (`CI`) run identifier and the commit it measured. A failing automated check SHALL be logged as a finding or covered by a waiver before the affected item is promoted.
 
 ### 5.2 Non-Conformity Classification & Remediation
-**5.2.1** Every identified non-conformity SHALL receive a unique `Finding ID` in its `REC-A04` record and be classified into one severity tier with a binding remediation window:
+**5.2.1** Every identified non-conformity SHALL receive a unique `Finding ID` in its governing record—a `REC-A04` record for library audits and qualifying rollups, or a product inspection report conforming to `G03` for routine product-local inspections—and SHALL be classified into one severity tier with a binding remediation window:
 
 | Severity | Objective Criteria | Remediation Service Level Agreement (`SLA`) |
 | :--- | :--- | :--- |
@@ -94,7 +95,7 @@ Agreement between two library documents SHALL NOT count as evidence for a measur
 
 **5.2.2** Each logged non-conformity SHALL record seven mandatory fields: `Finding ID`, `Affected Item`, `Violated Clause / Check ID`, `Severity`, `Assigned Owner`, `Due Date` (`YYYY-MM-DD`), and `Status` (`Open`, `Waived`, or `Closed`).
 
-**5.2.3** A non-conformity SHALL NOT transition to `Closed` until the Reviewer or Approver inspects and records objective closure evidence inside the governing `REC-A04` file. For waivable `Major` findings, a verified waiver record per Clause `5.4` satisfies closure evidence.
+**5.2.3** A non-conformity SHALL NOT transition to `Closed` until the Reviewer (or `G03` Inspection Reviewer) or Approver inspects and records objective closure evidence inside the governing `REC-A04` record or conforming `G03` inspection report. `Critical` findings, waivers, cross-standard conflicts, and qualifying baselines per `G03 §5.8.4` SHALL always be recorded in `05_Records/`. For waivable `Major` findings, a verified waiver record per Clause `5.4` satisfies closure evidence.
 
 **5.2.4** Any `Critical` non-conformity remaining `Open` past its Remediation `SLA` SHALL be escalated to the Approver within 1 business day and SHALL block release of the affected deliverable, asset, or publication. Any `Major` non-conformity remaining `Open` past its Remediation `SLA` without an approved waiver SHALL trigger the same escalation and release block.
 
@@ -106,7 +107,7 @@ Agreement between two library documents SHALL NOT count as evidence for a measur
 **5.3.3** Logging a cross-standard conflict SHALL automatically trigger an event-driven review of the affected standards within 15 business days (`A01 §5.6.3`) to resolve the contradiction permanently through an approved revision.
 
 ### 5.4 Formal Exceptions & Time-Boxed Waivers
-**5.4.1** A formal waiver SHALL be obtained before releasing or deploying any controlled item, product, portal, or deliverable that deviates from an `Approved` standard's `SHALL` or `SHALL NOT` clause.
+**5.4.1** A formal waiver SHALL be obtained before releasing or deploying any controlled item, product, portal, or deliverable that introduces a new deviation from an `Approved` standard's `SHALL` or `SHALL NOT` clause, or that carries an open `Critical` non-conformity or a `G03` `Blocking` non-conformity. Pre-existing `Major` or `Minor` non-conformities first surfaced during a periodic inspection of an already-released subject SHALL be tracked to closure or waiver within their Clause `5.2.1` Remediation `SLA` and SHALL block release once overdue per Clause `5.2.4`.
 
 **5.4.2** Deviations from `SHOULD` or `SHOULD NOT` clauses SHALL NOT require an `A04` waiver. Each deviation SHALL carry a written technical or operational justification recorded in the deliverable's documentation or review log (`A01 §5.3.1`).
 
@@ -156,14 +157,14 @@ An audit, conflict log, or exception waiver conforms to `A04` if and only if all
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `A04-C1` | Scheduled Consistency Reviews are logged as `REC-A04` records within the mandatory cadence (`5.1.2`) and cover all six required inspection areas (`5.1.3`). | Record & register audit |
-| `A04-C2` | Every logged non-conformity carries a valid severity tier, all seven mandatory fields (`5.2.2`), and verifiable closure evidence prior to `Closed` status (`5.2.3`). | `REC-A04` inspection |
+| `A04-C2` | Every logged non-conformity carries a valid severity tier, all seven mandatory fields (`5.2.2`), and verifiable closure evidence prior to `Closed` status (`5.2.3`). | `REC-A04` / `G03` report inspection |
 | `A04-C3` | Every cross-standard conflict is logged within 5 business days (`5.3.2`) and triggers an event-driven standard review within 15 business days (`5.3.3`). | Record & review date check |
 | `A04-C4` | Zero waivers have been issued for non-waivable clauses (`5.4.3`), and zero blanket or open-ended waivers exist (`5.4.4`). | Waiver register audit |
 | `A04-C5` | Every active or historical waiver record contains all nine mandatory fields (`5.4.5`), respects the 90/180-day duration and single-renewal caps (`5.4.6`), and carries Approver sign-off (`5.4.7`). | `REC-A04` inspection |
 | `A04-C6` | Deliverables relying on an active waiver explicitly disclose the `Waiver ID` and `Expiry Date` (`5.4.8`), and zero expired waivers remain operating as active (`5.4.9`). | Deliverable & date audit |
 | `A04-C7` | Every `REC-` file complies with `A02` naming and `5.5.1` header fields, syncs `Status` and `Expiry Date` in `Library-Index.md` Section 7 on the same date (`5.5.2`), and terminal records remain unmodified (`5.5.3`). | Repository & register check |
 | `A04-C8` | Non-Approved standards are excluded from binding audits (`5.1.1`); Pre-Release Gates and 15-business-day Event-Driven Audits execute on trigger (`5.1.2`); overdue `Critical`/`Major` findings escalate within 1 business day and block release (`5.2.4`). | Audit & release log review |
-| `A04-C9` | Waivers are approved prior to release (`5.4.1`), and deviations from `SHOULD`/`SHOULD NOT` clauses carry documented justifications (`5.4.2`). | Deliverable & review log audit |
+| `A04-C9` | Waivers are approved prior to release for newly introduced `SHALL`/`SHALL NOT` deviations and `Blocking` non-conformities, pre-existing periodic-inspection non-conformities are tracked within `SLA` (`5.4.1`), and deviations from `SHOULD`/`SHOULD NOT` clauses carry documented justifications (`5.4.2`). | Deliverable & review log audit |
 | `A04-C10` | Every Pre-Release Gate has a registered `REC-A04` record on or before the promotion date (`5.1.5`), every measurable `Pass` or `Fail` cites a result, method, and subject (`5.1.6`), and failing automated checks are logged or waived before promotion (`5.1.7`). | Record, register & `CI` audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with Clause `5.4`, subject to the non-waivable restrictions in Clause `5.4.3`.
@@ -176,6 +177,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-07` | Minor | Aligned `A04` with `G03 (v1.0.0)` (`REC-A04-044`): added `G03` to Section 3; updated `5.2.1` and `5.2.3` so routine product-local inspection findings live and close in their `G03` report while `Critical` findings, waivers, cross-standard conflicts, and qualifying baselines reside in `05_Records/`; updated `5.4.1` to distinguish newly introduced release-blocking deviations from pre-existing periodic-inspection non-conformities tracked under `5.2.1`/`5.2.4`; and updated `A04-C2` and `A04-C9`. | Hary Irfantri |
 | `v1.2.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v1.2.0` | `2026-11-27` | Minor | Added `5.1.5` (recorded Pre-Release Gates), `5.1.6` (measured evidence for every measurable `Pass` or `Fail`), `5.1.7` (automated check citation and failing-check handling), and `A04-C10`, per `REC-A04-009` and Approver decision of `2026-11-27`. | Hary Irfantri |
 | `v1.1.1` | `2026-11-25` | Errata | Removed obsolete pre-approval note in Section 3 and tightened or split 30+ word sentences in `5.1.4`, `5.2.1`, `5.2.3`, `5.3.1`–`5.3.2`, `5.4.1`–`5.4.2`, `5.4.6`–`5.4.7`, `5.5.1`, and `5.5.3` per `REC-A04-005` (`F-10`). | Hary Irfantri |

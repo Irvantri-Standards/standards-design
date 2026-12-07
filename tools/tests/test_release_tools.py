@@ -144,6 +144,40 @@ class BuildReadmeTests(MiniLibraryMixin, unittest.TestCase):
         self.assertFalse(same)
         self.assertIn("v2.0.1", diff)
 
+    def test_draft_standard_excluded_from_binding_count(self):
+        _, lib, _ = self.make_repo()
+        idx_path = lib / "Library-Index.md"
+        idx_text = idx_path.read_text(encoding="utf-8").replace(
+            "| `B01` | Marks & Lockups | `01_Standards/B_Visual-Foundations/B01_Marks-and-Lockups.md` | `v2.1.0` | `Approved` | Hary Irfantri | `2027-05-22` | Marks |\n",
+            "| `B01` | Marks & Lockups | `01_Standards/B_Visual-Foundations/B01_Marks-and-Lockups.md` | `v2.1.0` | `Approved` | Hary Irfantri | `2027-05-22` | Marks |\n"
+            "| `G03` | Inspection | `01_Standards/G_Processes-and-Delivery/G03_Inspection.md` | `v0.1.0` | `Draft` | Hary Irfantri | `None` | Draft |\n",
+        )
+        idx_path.write_text(idx_text, encoding="utf-8")
+        rendered = build_readme.render_readme(SAMPLE_README, idx_text)
+        stats = build_readme.parse_index_stats(idx_text)
+        self.assertEqual(stats["stds"], ["B01"])
+        self.assertEqual(stats["stds_nonbinding"], [("G03", "Draft")])
+        self.assertIn(
+            "| Normative standards | 1 | Binding rules across active Series B (`B01`); `G03` `Draft` |",
+            rendered,
+        )
+
+    def test_multi_prefix_rec_range_formatting(self):
+        _, lib, _ = self.make_repo()
+        idx_path = lib / "Library-Index.md"
+        extra_rows = (
+            "| `REC-A03-001` | Sub-Brand Approval | `05_Records/REC-A03-001_Sub-Brand.md` | `2026-11-29` | `A03` | `Approved` | `None` | Sub-brand |\n"
+            "| `REC-A04-001` | Gate | `05_Records/REC-A04-001_Gate.md` | `2026-11-28` | `B01` | `Closed` | `None` | Done |\n"
+            "| `REC-A04-045` | Promotion Gate | `05_Records/REC-A04-045_Gate.md` | `2026-12-07` | `G03` | `Closed` | `None` | Promoted |\n"
+            "| `REC-G03-001` | Baseline Inspection | `05_Records/REC-G03-001_Baseline.md` | `2026-12-07` | `PUB-05` | `Open` | `None` | Pilot |\n"
+        )
+        idx_text = idx_path.read_text(encoding="utf-8").replace(
+            "| `REC-A04-001` | Gate | `05_Records/REC-A04-001_Gate.md` | `2026-11-28` | `B01` | `Closed` | `None` | Done |\n",
+            extra_rows,
+        )
+        rendered = build_readme.render_readme(SAMPLE_README, idx_text)
+        self.assertIn("`REC-A03-001`, `REC-A04-001`–`045`, `REC-G03-001`", rendered)
+
 
 class BumpTests(MiniLibraryMixin, unittest.TestCase):
     def test_version_and_review_math(self):
@@ -231,6 +265,40 @@ class GovernanceCheckTests(MiniLibraryMixin, unittest.TestCase):
         self.assertIn("pub-manifest.stale-ref:PUB-01:B01", ids)
         self.assertIn("pub-manifest.no-precedence:PUB-01", ids)
         self.assertIn("pub-manifest.no-date:PUB-01", ids)
+
+    def test_pub_manifest_catches_internal_table_and_index_mismatch(self):
+        repo, lib, _ = self.make_repo()
+        idx = lib / "Library-Index.md"
+        idx.write_text(
+            idx.read_text(encoding="utf-8").replace(
+                "`B01 (v2.1.0)`",
+                "`B01 (v2.1.0)`, `Library-Index.md (v2.0.1)`",
+            ),
+            encoding="utf-8",
+        )
+        pub_path = lib / "04_Publications/PUB-01_Guide.md"
+        clean_pub = (
+            "# PUB-01 — Guide\n\n"
+            "Compiled on `2026-11-28`. Active normative standards prevail in the event of a conflict.\n\n"
+            "### 1.1 Source Manifest (`A01 §5.7.5`)\n\n"
+            "| Source | Version |\n| :--- | :--- |\n"
+            "| `B01` | `v2.1.0` |\n"
+            "| `Library-Index.md` | `v2.0.1` |\n\n"
+            "### 1.2 Revision History\n"
+        )
+        pub_path.write_text(clean_pub, encoding="utf-8")
+        c_clean = self._run_with_repo(repo, lc.check_pub_manifests)
+        self.assertEqual(c_clean["findings"], [])
+
+        pub_path.write_text(
+            clean_pub.replace("| `Library-Index.md` | `v2.0.1` |", "| `Library-Index.md` | `v2.0.0` |")
+                     .replace("| `B01` | `v2.1.0` |", "| `B01` | `v2.0.0` |"),
+            encoding="utf-8",
+        )
+        c_bad = self._run_with_repo(repo, lc.check_pub_manifests)
+        ids = {f["id"] for f in c_bad["findings"]}
+        self.assertIn("pub-manifest.index-mismatch:PUB-01", ids)
+        self.assertIn("pub-manifest.internal-std-mismatch:PUB-01:B01", ids)
 
     def test_revision_history_catches_mismatch(self):
         repo, lib, _ = self.make_repo()

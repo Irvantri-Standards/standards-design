@@ -1120,10 +1120,50 @@ def check_pin_sync(rep: Report):
     c["summary"] = f"{checked} active AST-/TPL- pins verified against governing standards and Section 7"
 
 
+def _ver_tuple(ver: str) -> tuple[int, int, int]:
+    """Parse a vMAJOR.MINOR.ERRATA string into a sortable 3-int tuple."""
+    m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", ver.strip())
+    if not m:
+        raise ValueError(f"Malformed version string: {ver!r}")
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+
+
+def _extract_pub_internal_manifest(text: str, suffix: str) -> tuple[dict[str, str], str | None] | None:
+    """Extract ({std_code: version}, index_version) from a PUB- file's internal manifest table."""
+    if suffix == ".html":
+        m = re.search(r"<caption>[^<]*Publication Build Manifest.*?</table>", text, re.DOTALL | re.IGNORECASE)
+    else:
+        m = re.search(
+            r"(?:^###\s+\d+\.\d+\s+Source Manifest[^\n]*|\*\*Table \d+\.\*\*\s+Publication Build Manifest[^\n]*)"
+            r"(.*?)(?=\n(?:##|\*\*Table \d+\.\*\*\s+Revision History)|\Z)",
+            text,
+            re.DOTALL | re.MULTILINE,
+        )
+    if not m:
+        return None
+    block = m.group(0)
+    stds: dict[str, str] = {}
+    for sc, sv in re.findall(r"\b([A-H]\d{2})\s*\((v\d+\.\d+\.\d+)\)", block):
+        stds[sc] = sv
+    for sc, sv in re.findall(r"^\|\s*`([A-H]\d{2})`\s*\|\s*`(v\d+\.\d+\.\d+)`\s*\|", block, re.MULTILINE):
+        stds[sc] = sv
+
+    idx_ver: str | None = None
+    im = re.search(r"Library-Index\.md\s*\((v\d+\.\d+\.\d+)\)", block)
+    if im:
+        idx_ver = im.group(1)
+    else:
+        im_tbl = re.search(r"^\|\s*`Library-Index\.md`\s*\|\s*`(v\d+\.\d+\.\d+)`\s*\|", block, re.MULTILINE)
+        if im_tbl:
+            idx_ver = im_tbl.group(1)
+    return stds, idx_ver
+
+
 def check_pub_manifests(rep: Report):
     c = rep.check("pub-manifest", "Compiled publication manifests cite current source standards and precedence notice",
                   ["A01-C10", "A01 §5.7.5"])
     idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    live_index_ver = md_header(LIB / "Library-Index.md").get("Version")
     stds = _load_standards_from_index()
     sec6 = idx.split("## 6.", 1)[1].split("## 7.", 1)[0]
     checked_pubs = checked_refs = 0
@@ -1144,12 +1184,19 @@ def check_pub_manifests(rep: Report):
             if live and live != sv and status == "Approved":
                 rep.fail(c, f"pub-manifest.stale-ref:{pcode}:{sc}",
                          f"{pcode} Source Manifest cites `{sc} ({sv})`, but live {sc} is `{live}` (A01 §5.7.5).")
+        reg_idx_m = re.search(r"`Library-Index\.md\s*\((v\d+\.\d+\.\d+)\)`", manifest)
+        reg_idx = reg_idx_m.group(1) if reg_idx_m else None
+        if reg_idx and live_index_ver and _ver_tuple(reg_idx) > _ver_tuple(live_index_ver):
+            rep.fail(c, f"pub-manifest.index-ahead:{pcode}",
+                     f"{pcode} Source Manifest cites `Library-Index.md ({reg_idx})`, ahead of live `{live_index_ver}`.")
         p = LIB / fpath
         if p.exists():
             text = p.read_text(encoding="utf-8", errors="replace")
             has_notice = bool(re.search(r"prevail", text, re.IGNORECASE))
             has_date = compiled_date in text
+            parsed = _extract_pub_internal_manifest(text, p.suffix)
             rep.measure(c, code=pcode, refs=len(refs), compiled_date=compiled_date,
+                        index_ref=reg_idx, internal_manifest_checked=(parsed is not None),
                         precedence_notice=has_notice, date_present=has_date)
             if not has_notice:
                 rep.fail(c, f"pub-manifest.no-precedence:{pcode}",
@@ -1157,6 +1204,29 @@ def check_pub_manifests(rep: Report):
             if not has_date:
                 rep.fail(c, f"pub-manifest.no-date:{pcode}",
                          f"{pcode} (`{fpath}`) does not contain its registered compile date `{compiled_date}` (A01 §5.7.5).")
+            if parsed is not None:
+                internal_stds, internal_idx = parsed
+                reg_stds = dict(refs)
+                for sc, sv in reg_stds.items():
+                    if internal_stds.get(sc) != sv:
+                        rep.fail(
+                            c,
+                            f"pub-manifest.internal-std-mismatch:{pcode}:{sc}",
+                            f"{pcode} internal manifest cites `{sc} ({internal_stds.get(sc)})`, whereas Library-Index.md lists `{sc} ({sv})` (A01 §5.7.5).",
+                        )
+                for sc, sv in internal_stds.items():
+                    if sc not in reg_stds:
+                        rep.fail(
+                            c,
+                            f"pub-manifest.internal-std-extra:{pcode}:{sc}",
+                            f"{pcode} internal manifest cites `{sc} ({sv})`, which is absent from Library-Index.md (A01 §5.7.5).",
+                        )
+                if reg_idx != internal_idx:
+                    rep.fail(
+                        c,
+                        f"pub-manifest.index-mismatch:{pcode}",
+                        f"{pcode} internal manifest cites `Library-Index.md ({internal_idx})`, whereas Library-Index.md lists `{reg_idx}` (A01 §5.7.5).",
+                    )
     c["summary"] = f"{checked_pubs} publications checked ({checked_refs} source standard references verified)"
 
 

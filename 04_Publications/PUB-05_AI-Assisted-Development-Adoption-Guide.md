@@ -6,22 +6,22 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.1.1` |
+| **Version** | `v1.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-06` |
+| **Effective Date** | `2026-12-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.0.0)`, `G02 (v2.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v2.0.0)`, `G02 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative guide compiled on `2026-12-06` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `H01`, `H02` and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-07` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
 ## 1. Precedence, Build Manifest & Revision History (`A01 §5.7.5`, `E02 §5.1.3`)
 
-This guide helps a repository adopt Series `G` and `H`: `G01` Change Workflow & Roles, `G02` Release, Deploy & Rollback, `H01` Verification Gates & CI, and `H02` Agent Access & Supply-Chain Security. These four standards replace the standalone *Multi-Platform AI-Assisted Development Standard* (`v2.1`, `2026-12-05`). Section 3 maps that document onto the clauses that now carry its rules.
+This guide helps a repository adopt Series `G` and `H`: `G01` Change Workflow & Roles, `G02` Release, Deploy & Rollback, `G03` Inspection, Audit & Review (detailed in Section 11), `H01` Verification Gates & Continuous Integration (`CI`), and `H02` Agent Access & Supply-Chain Security. `G01`, `G02`, `H01`, and `H02` replace the standalone *Multi-Platform AI-Assisted Development Standard* (`v2.1`, `2026-12-05`). Section 3 maps that document onto the clauses that now carry its rules.
 
 Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `wrangler`, bun, npm, Playwright, axe) appear in this guide as examples only. The standards are written without them.
 
@@ -31,21 +31,25 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | :--- | :--- |
 | `A01` | `v3.0.0` |
 | `A02` | `v4.0.0` |
-| `A04` | `v1.2.1` |
+| `A04` | `v1.3.0` |
+| `C01` | `v1.1.2` |
 | `C02` | `v1.4.0` |
+| `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
 | `G01` | `v2.0.0` |
 | `G02` | `v2.0.0` |
+| `G03` | `v1.0.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.3.0` |
+| `Library-Index.md` | `v2.5.0` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.0` | `2026-12-07` | Minor | Added Section 11 (three-step `G03` adoption guidance per `A01 §2.2`), synced `§1.1` Source Manifest (`A04 v1.3.0`, `C01 v1.1.2`, `C04 v1.0.2`, `G03 v1.0.0`, `Library-Index.md v2.5.0`), updated `§2.2`–`§2.3` for `G03`, and remediated `REC-G03-001` baseline findings (`F01`–`F05`, `O01`–`O02`). | Hary Irfantri |
 | `v1.1.1` | `2026-12-06` | Errata | Synchronized the Source Manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
-| `v1.1.0` | `2026-12-05` | Minor | Refreshed for `G01`, `G02`, `H01` and `H02` `v2.0.0` (Owner Authorization, issue `#64`): crosswalk row A9 now points to `H02 §5.7.1`–`§5.7.3` and the new `§5.8`; the new-repository checklist adds the agent merge setting and the stop-and-report practice; manifest re-pinned. | Hary Irfantri |
+| `v1.1.0` | `2026-12-05` | Minor | Refreshed for `G01`, `G02`, `H01`, and `H02` `v2.0.0` (Owner Authorization, issue `#64`): crosswalk row A9 now points to `H02 §5.7.1`–`§5.7.3` and the new `§5.8`; the new-repository checklist adds the agent merge setting and the stop-and-report practice; manifest re-pinned. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved adoption guide for Series `G` and `H`: adoption tiers and Conformance Date, crosswalk from the standalone development standard (`v2.1`), new-repository and `v1` migration checklists, capability routing guidance, static-gate checklist, Windows global-skill install, the Standards Pageworks reference implementation, and pitfalls already hit. | Hary Irfantri |
 
 ## 2. How to Adopt
@@ -54,16 +58,16 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Tier | Applies to | Standards and clauses |
 | :--- | :--- | :--- |
-| **Core tier** | Every repository under the `haryirfantri` GitHub account or any Irvantri organization in which an AI agent creates branches, commits, or pull requests, including the Authoring Repository (`G01 §2.1`, `H01 §2.1`, `H02 §2.1`) | All of `G01`, `H01` and `H02`, except their deployed-app clauses |
-| **Deployed-app profile** | Repositories in the Deployed-App Profile: `main` deploys automatically to production (`C02`) | All of `G02` (`G02 §2.1`), plus the clauses that open with "Where the repository deploys to production, …": `G01 §5.3.4` and the second sentence of `G01 §5.8.4`; the E2E Check of `H01 §5.3.1`, item 2 of `H01 §5.4.6`, `H01 §5.5` and `H01 §5.8.1`; and `H02 §5.4.4` |
+| **Core tier** | Every repository under the `haryirfantri` GitHub account or any Irvantri organization in which an AI agent creates branches, commits, or pull requests, including the Authoring Repository (`G01 §2.1`, `H01 §2.1`, `H02 §2.1`) | All of `G01`, `H01`, and `H02`, except their deployed-app clauses (`G03` applies org-wide per `G03 §2.1`) |
+| **Deployed-app profile** | Repositories in the Deployed-App Profile: `main` deploys automatically to production (`C02`) | All of `G02` (`G02 §2.1`), plus the clauses that open with "Where the repository deploys to production, …": `G01 §5.3.4` and the second sentence of `G01 §5.8.4`; the End-to-End (`E2E`) Check of `H01 §5.3.1`, item 2 of `H01 §5.4.6`, `H01 §5.5`, and `H01 §5.8.1`; and `H02 §5.4.4` |
 
-A repository outside the Deployed-App Profile marks `G02` and each deployed-app clause `N/A` in its Conformance block, with its reason, and needs no waiver (`G01 §5.8.5`, `G02 §2.1`; the lists of `N/A` clauses are in `G01 §6`, `H01 §6` and `G02 §6`).
+A repository outside the Deployed-App Profile marks `G02` and each deployed-app clause `N/A` in its Conformance block, with its reason, and needs no waiver (`G01 §5.8.5`, `G02 §2.1`; the lists of `N/A` clauses are in `G01 §6`, `H01 §6`, and `G02 §6`).
 
 The ruleset and secret-scanning clauses apply as written, so a repository in scope is public, or private on a GitHub plan that provides rulesets and secret scanning (`H01 §2.1`, `H02 §2.1`). Check the plan before relying on them.
 
 ### 2.2 The Conformance Date
 
-Each of the four standards carries the same Conformance Date in its `§2.3`: `2027-03-05`. Before that date, nonconformity with these standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `H01 §6` and `H02 §6`.
+`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.0.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
 
 A suggested order of work before the Conformance Date:
 
@@ -71,21 +75,21 @@ A suggested order of work before the Conformance Date:
 2. Turn on the repository settings and the `main` Ruleset (`H01 §5.1`, `§5.2`, `H02 §5.3.1`).
 3. Add the shared files and templates (`G01 §5.8`, Section 4 of this guide).
 4. Add the Required Checks (`H01 §5.3`, `§5.4`) and, for a deployed app, Live Smoke and the Rollback Runbook (`G02 §5.4`, `§5.7`).
-5. Fill in the Project Profile and its Conformance block (`G01 §5.8.4`, `§5.8.5`).
+5. Fill in the Project Profile, its Conformance block, and its declared `Inspection cadence` (`G01 §5.8.4`, `§5.8.5`, `G03 §5.2.2`, Section 11).
 
 ### 2.3 The Conformance block and waivers
 
-The Project Profile in `AGENTS.md` holds the Conformance block: each Series `G` and `H` standard with its version, each deployed-app clause marked `N/A` with its reason, and each active waiver with its `REC-A04` identifier, waived clause and Expiry Date, or `none` (`G01 §5.8.5`). It doubles as the repository's conformance statement under `A04 §5.4.8`. `TPL-G01-01` contains the block.
+The Project Profile in `AGENTS.md` holds the Conformance block: each Series `G` and `H` standard with its version, each deployed-app clause marked `N/A` with its reason, the declared `Inspection cadence` (`G03 §5.2.2`), and each active waiver with its `REC-A04` identifier, waived clause, and Expiry Date, or `none` (`G01 §5.8.5`). It doubles as the repository's conformance statement under `A04 §5.4.8`. `TPL-G01-01` contains the block.
 
 A deviation from a mandatory clause needs a time-boxed waiver under `A04 §5.4.1`. A deviation from a recommendation clause needs no waiver, only a written justification (`A04 §5.4.2`).
 
 ### 2.4 The Authoring Repository
 
-The Authoring Repository (`A01 §5.9.1`) is in the core tier. It records decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records, and a `REC-` record then satisfies every Decision Record requirement of `G01` and `H02` (`G01 §5.7.3`, `H02 §5.1.4`). It does not deploy, so `G02` is `N/A` for it; its release and publication stay under `A01 §5.9` (`G02 §2.1`).
+The Authoring Repository (`A01 §5.9.1`) is in the core tier. It records decisions and library-level inspections as Governance Records (`REC-`) under `A04 §5.5` and `G03 §5.8.2` instead of product Decision Records, and a `REC-` record then satisfies every Decision Record requirement of `G01` and `H02` (`G01 §5.7.3`, `H02 §5.1.4`). It does not deploy, so `G02` is `N/A` for it; its release and publication stay under `A01 §5.9` (`G02 §2.1`).
 
 ## 3. Crosswalk from the Standalone Standard (`v2.1`)
 
-The left column names a section of the *Multi-Platform AI-Assisted Development Standard* (`v2.1`). The right column names the clauses or templates that now carry it. Terms changed on the way: **Owner** became **Repository Owner**, **Reviewer** became **Change Reviewer** (`C02`), **Tier 1** and **Tier 2** became the **single-identity model** and the **separate-identity model** (`H02 §4`), and **ADR** became **Decision Record** (`G01 §4`).
+The left column names a section of the *Multi-Platform AI-Assisted Development Standard* (`v2.1`). The right column names the clauses or templates that now carry it. Terms changed on the way: **Owner** became **Repository Owner**, **Reviewer** became **Change Reviewer** (`C02`), **Tier 1** and **Tier 2** became the **single-identity model** and the **separate-identity model** (`H02 §4`), and **ADR** (`Architecture Decision Record`) became **Decision Record** (`G01 §4`).
 
 | `v2.1` section | Topic | Now carried by |
 | :--- | :--- | :--- |
@@ -112,7 +116,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | A9 | Credentials | `H02 §5.2.1`–`§5.2.6` |
 | A9 | Secrets | `H02 §5.3.1`–`§5.3.3` |
 | A9 | Untrusted input | `H02 §5.4.1`–`§5.4.4` |
-| A9 | Third-party skills, plugins, `MCP` servers | `H02 §5.5.1`, `§5.5.2`, `§5.6.1`–`§5.6.4` |
+| A9 | Third-party skills, plugins, and Model Context Protocol (`MCP`) servers | `H02 §5.5.1`, `§5.5.2`, `§5.6.1`–`§5.6.4` |
 | A9 | Settings, rulesets, and restricted actions | `H02 §5.7.1`–`§5.7.3`; stop-and-report, Owner Authorization, and owner-only guides in `H02 §5.8.1`–`§5.8.5` |
 | A10 | Parallel work | `G01 §5.9.1`–`§5.9.3` |
 | A11 | Measure and review | `G01 §5.11.1`, `§5.11.2` |
@@ -121,7 +125,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | B2 | Profile example | Section 9 of this guide |
 | C1 | `AGENTS.md` skeleton | `TPL-G01-01` |
 | C2 | Issue template | `TPL-G01-02` |
-| C3 | PR template | `TPL-G01-03` |
+| C3 | Pull Request (`PR`) template | `TPL-G01-03` |
 | C4 | ADR | `TPL-G01-04` |
 | C5 | Handoff note | `TPL-G01-05` |
 | C6 | CI skeleton | `TPL-H01-01` |
@@ -162,7 +166,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Shims such as `CLAUDE.md` and `GEMINI.md` that only import `AGENTS.md` (`G01 §5.8.6`).
 - [ ] Issue template from `TPL-G01-02` (`G01 §5.4.1`); pull request template from `TPL-G01-03` (`G01 §5.5.5`).
 - [ ] `.github/CODEOWNERS` from `TPL-G01-06`, naming the Repository Owner on every R2 path (`G01 §5.1.1`, `§5.3.5`).
-- [ ] `docs/adr/README.md` and Decision Records from `TPL-G01-04` (`G01 §5.8.8`), including adoption of Series `G`/`H` (`G01 §5.7.1`), the identity model (`H02 §5.1.1`) and the credentials approach (`H02 §5.2.1`).
+- [ ] `docs/adr/README.md` and Decision Records from `TPL-G01-04` (`G01 §5.8.8`), including adoption of Series `G`/`H` (`G01 §5.7.1`), the identity model (`H02 §5.1.1`), and the credentials approach (`H02 §5.2.1`).
 - [ ] `docs/rollback.md` from `TPL-G02-03` **(deployed app)** (`G02 §5.7.1`–`§5.7.3`).
 - [ ] Package manager pinned to an exact version in a committed file, and its lockfile committed (`H01 §5.4.2`).
 - [ ] Deploy tool pinned exactly in the dependency manifest **(deployed app)** (`G02 §5.1.3`); deploy configuration committed with a fixed runtime date or version (`G02 §5.1.2`); previews configured (`G02 §5.2.1`).
@@ -171,53 +175,53 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 
 **CI**
 - [ ] Verify Check from `TPL-H01-01`, on every pull request and push to `main`, running the check command after a Frozen Install (`H01 §5.4.1`, `§5.4.2`).
-- [ ] Check command runs the type checker and linter (`H01 §5.4.3`), tests (`H01 §5.4.4`), the build (`H01 §5.4.5`), the Static Policy Gate (`H01 §5.4.6`) and the doc checks (`H01 §5.4.7`, `G01 §5.8.9`).
+- [ ] Check command runs the type checker and linter (`H01 §5.4.3`), tests (`H01 §5.4.4`), the build (`H01 §5.4.5`), the Static Policy Gate (`H01 §5.4.6`), and the doc checks (`H01 §5.4.7`, `G01 §5.8.9`).
 - [ ] Required Check workflows run on every pull request with no path filter (`H01 §5.3.2`), skip inside the job and pass with a logged skip (`H01 §5.3.3`), and accept manual dispatch (`H01 §5.6.3`).
 - [ ] Build Manifest emitted and checked **(deployed app)** (`G02 §5.3.1`, `H01 §5.5.1`); Bundle Budgets recorded and enforced **(deployed app)** (`H01 §5.5.2`).
 - [ ] E2E Check with accessibility scans and one retry **(deployed app)** (`H01 §5.5.3`, `§5.5.4`).
 - [ ] Live Smoke from `TPL-G02-01` **(deployed app)** (`G02 §5.4.1`–`§5.4.5`), with the regression step from `TPL-G02-02` (`G02 §5.5.1`).
 - [ ] Scheduled sync job from `TPL-H01-02`, if one is needed (`H01 §5.6.2`, `§5.6.3`).
-- [ ] Every external action pinned by commit SHA with a version comment (`H01 §5.7.2`); top-level `permissions` read-only, widened per job (`H01 §5.7.1`); a timeout on every job (`H01 §5.7.3`); no secrets for fork code (`H01 §5.7.4`).
+- [ ] Every external action pinned by commit Secure Hash Algorithm (`SHA`) with a version comment (`H01 §5.7.2`); top-level `permissions` read-only, widened per job (`H01 §5.7.1`); a timeout on every job (`H01 §5.7.3`); no secrets for fork code (`H01 §5.7.4`).
 
 **Practice**
-- [ ] Platform table with entry file, Capability Codes, reason and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
-- [ ] Pinned-tools table listing every third-party skill, plugin and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
+- [ ] Platform table with entry file, Capability Codes, reason, and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
+- [ ] Pinned-tools table listing every third-party skill, plugin, and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
 - [ ] Context compaction on, with a capped window where the tool allows it (`G01 §5.10.2`).
 - [ ] Agent merge setting chosen: `never`, `R0 only` (separate-identity model), or `on authorization` (`G01 §5.1.3`, `§5.8.4`, `H02 §5.1.2`). Agents stop and report before any Restricted Action and act only on an Owner Authorization for that one action, recorded on the issue or pull request first (`H02 §5.8.1`–`§5.8.3`).
-- [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
+- [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge, and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
 
 ## 5. Migrating a `v1` Repository (`v2.1` D2)
 
 A repository that follows the earlier *Multi-Platform AI Development & Handoff Playbook* (`v1`) moves through these steps. The Authoring Repository follows them too, with `REC-` records in place of Decision Records (`G01 §5.7.3`).
 
 1. [ ] Turn on the `main` Ruleset (`H01 §5.1.1`); choose the identity model and record it (`H02 §5.1.1`).
-2. [ ] Add `CODEOWNERS` (`G01 §5.3.5`), the issue template (`G01 §5.4.1`) and the pull request template (`G01 §5.5.5`).
+2. [ ] Add `CODEOWNERS` (`G01 §5.3.5`), the issue template (`G01 §5.4.1`), and the pull request template (`G01 §5.5.5`).
 3. [ ] Move open items from `HANDOFF.md` (next tasks, open traps) into issues, then delete it (`G01 §5.8.10`). Unfinished work now gets a Handoff Note on its pull request (`G01 §5.5.7`).
 4. [ ] Split `DECISIONS.md` into Decision Records with an index, marking reversed decisions `Superseded by NNNN`, then delete it (`G01 §5.8.8`, `§5.8.10`).
 5. [ ] Rewrite `AGENTS.md` from `TPL-G01-01` (`G01 §5.8.1`). Give every rule a reason and an enforcement or delete it (`G01 §5.8.3`); remove file inventories (`G01 §5.8.2`); add the Project Profile and Conformance block (`G01 §5.8.4`, `§5.8.5`).
 6. [ ] Replace any doc-parity gate with the doc checks (`G01 §5.8.9`, run by `H01 §5.4.7`).
 7. [ ] Replace brittle text checks with checks that cover the rule, and delete checks the compiler already makes (`H01 §5.8.2`).
 8. [ ] Turn pull-request-gating drift checks into scheduled sync jobs that open pull requests (`H01 §5.6.1`, `§5.6.2`, `TPL-H01-02`).
-9. [ ] Make every Required Check report on every pull request (`H01 §5.3.2`, `§5.3.3`). For a deployed app, add the cache-bypassing wait with a timeout to Live Smoke (`G02 §5.4.2`), the regression step (`G02 §5.5.1`) and `docs/rollback.md` (`G02 §5.7.1`).
+9. [ ] Make every Required Check report on every pull request (`H01 §5.3.2`, `§5.3.3`). For a deployed app, add the cache-bypassing wait with a timeout to Live Smoke (`G02 §5.4.2`), the regression step (`G02 §5.5.1`), and `docs/rollback.md` (`G02 §5.7.1`).
 10. [ ] Pin one package manager exactly and reject foreign lockfiles (`H01 §5.4.2`); pin the deploy tool (`G02 §5.1.3`).
-11. [ ] Pin actions by SHA (`H01 §5.7.2`) and third-party skills, plugins and `MCP` servers (`H02 §5.5.1`, `§5.6.1`); set `permissions` in every workflow (`H01 §5.7.1`); record the credentials approach (`H02 §5.2.1`).
+11. [ ] Pin actions by `SHA` (`H01 §5.7.2`) and third-party skills, plugins, and `MCP` servers (`H02 §5.5.1`, `§5.6.1`); set `permissions` in every workflow (`H01 §5.7.1`); record the credentials approach (`H02 §5.2.1`).
 12. [ ] Replace skill symlinks with synced copies and a doc check (`G01 §5.8.7`, item 6 of `§5.8.9`).
 13. [ ] Fill in the platform table and drop any platform with no recorded reason (`G01 §5.2.5`).
 14. [ ] Rename roles and tiers in prose to the `C02` and `H02` terms (Section 3), and search for text that still describes the old plan (`G01 §5.7.2`).
 
 ## 6. Capability Routing Guidance (`v2.1` A3)
 
-**Capability Codes.** `PATCH`, `EXEC`, `GH`, `PREVIEW` and `WEB` are the only codes (`G01 §5.2.1`). Each issue states the codes its task needs, at least the minimum for its task type (`G01 §5.2.2`). An Author picks a platform whose platform-table row lists every stated code; where none does, the issue is split (`G01 §5.2.3`).
+**Capability Codes.** `PATCH`, `EXEC`, `GH`, `PREVIEW`, and `WEB` are the only codes (`G01 §5.2.1`). Each issue states the codes its task needs, at least the minimum for its task type (`G01 §5.2.2`). An Author picks a platform whose platform-table row lists every stated code; where none does, the issue is split (`G01 §5.2.3`).
 
 **Reading the minimums.**
 - Dependency changes need `EXEC`, because only the pinned package manager can regenerate the lockfile and the Frozen Install rejects a mismatched one (`G01 §5.2.2`, `H01 §5.4.2`).
 - Editing an existing file needs `PATCH`. A platform that rewrites whole files can still edit one, provided the pull request lists every removed line or block and the Change Reviewer confirms each removal (`G01 §5.2.4`).
 - User interface prototyping can start on a `PREVIEW` platform, but the pull request comes from a platform with `PATCH` + `GH` (`G01 §5.2.2`).
-- Diagnosis of `CI`, rulesets or deploys needs `GH`. Read access to deploy-platform logs, for example through an `MCP` server, is useful but is not a Capability Code (note after `G01 §5.2.2`).
+- Diagnosis of `CI`, rulesets, or deploys needs `GH`. Read access to deploy-platform logs, for example through an `MCP` server, is useful but is not a Capability Code (note after `G01 §5.2.2`).
 - Audits and triage produce issues, never code (`G01 §5.4.3`; note after `§5.2.2`).
 
 **Platform notes.**
-- Each platform in use has a row with its entry file, codes, reason and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
+- Each platform in use has a row with its entry file, codes, reason, and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
 - A chat platform that cannot read `AGENTS.md` from the repository uses `TPL-G01-07` as its system instruction, recorded as its entry file (`G01 §5.8.6`).
 - Capabilities change between platform releases, so each row is re-verified at least every three months (`G01 §5.11.2`).
 - Under the single-identity model, every pull request names the platform that wrote it (`G01 §5.1.5`), and that platform appears in the table (`G01 §5.2.5`).
@@ -240,8 +244,8 @@ The Static Policy Gate is one deterministic script, run by the check command loc
 - [ ] No lockfile of another package manager for the same ecosystem outside the vendored paths (`H01 §5.4.2`).
 - [ ] Deploy tool pinned to an exact version **(deployed app)** (item 2 of `H01 §5.4.6`, `G02 §5.1.3`).
 - [ ] Each project rule whose `Enforced by` cell names the gate is checked, and the failure message names the rule (item 3 of `H01 §5.4.6`, `G01 §5.8.3`).
-- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md` and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
-- [ ] After a build: Build Manifest present with `sha`, `branch` and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met **(deployed app)** (`H01 §5.5.2`).
+- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md`, and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
+- [ ] After a build: Build Manifest present with `sha`, `branch`, and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met **(deployed app)** (`H01 §5.5.2`).
 
 **Project checks**
 - [ ] One check per project rule that can be verified by reading files, rather than leaving it to `review` (`H01 §5.4.8`).
@@ -279,7 +283,7 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 | Item | Value | Related clause |
 | :--- | :--- | :--- |
 | Visibility | Public, for rulesets and secret scanning on a free plan | `H01 §2.1`, `H02 §2.1` |
-| `main` ruleset | No deletion; no force push; pull request with 0 approvals, squash only; required checks `verify` and `e2e` from GitHub Actions, strict; no bypass actors | `H01 §5.1.1`–`§5.1.3` |
+| `main` ruleset | No deletion; no force push; pull request with 0 approvals, squash only; required checks `verify` and `e2e` from GitHub Actions, strict; no bypass actors *(note: `H01 §5.1.3` permits Repository Owner Incident Bypass)* | `H01 §5.1.1`–`§5.1.3` |
 | Merge settings | Squash only; delete branch on merge | `H01 §5.2.1` |
 | Security | Secret scanning and push protection on | `H02 §5.3.1` |
 | Actions | Default token read-only; Actions may create pull requests (for the token sync) | `H01 §5.2.2`, `§5.2.3` |
@@ -292,15 +296,15 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 
 - **Stack:** React, TypeScript, Vite, Tailwind; offline-first progressive web application on Cloudflare Workers static assets.
 - **Package manager:** `bun@1.4.5` in `packageManager`; lockfile changes regenerated with that exact version.
-- **Commands:** `npm run check` runs `tsc --noEmit`, unit tests, the build and `check:static --check-dist`; `npm run smoke:live` runs the browser suite against production.
+- **Commands:** `npm run check` runs `tsc --noEmit`, unit tests, the build, and `check:static -- --check-dist`; `npm run smoke:live` runs the browser suite against production.
 - **Bundle Budgets:** initial entry ≤ 150 kB gzipped, each lazy chunk ≤ 200 kB gzipped (at adoption: entry 125 kB, largest lazy chunk 176 kB).
 - **Deploy:** Cloudflare Workers Builds from `main` with the committed `wrangler.jsonc` (fixed `compatibility_date`, `previews: {}`); `wrangler` 4.171.0 as an exact dev dependency; a public preview for every pull request branch.
 - **Rollback:** manual, by the Repository Owner, `docs/rollback.md` (ADR 0015).
 - **Sessions:** Claude Code auto-compact window 400K tokens; one session per issue.
 
-**Platforms:** Claude Code, Antigravity, Gemini CLI / Code Assist and Google AI Studio (Build), each listed with the reason "usage-limit fallback"; AI Studio also for browser-only user interface prototyping (Section 6).
+**Platforms:** Claude Code, Antigravity, Gemini CLI / Code Assist, and Google AI Studio (Build), each listed with the reason "usage-limit fallback"; AI Studio also for browser-only user interface prototyping (Section 6).
 
-**Project rules (summary):** Heroicons only, through one icon module; no `window.alert` or `confirm`; a visible focus ring on every focusable element, enforced by a global `:focus-visible` style and an end-to-end keyboard walk; editors, `pdf-lib` and import stay lazily loaded; Bundle Budgets; the print DOM invariant; preflight-gated PDF export; vendored design tokens never hand-edited; required Vite plugins stay; `metadata.json` permissions stay `[]`; bun and `wrangler` stay pinned; no secrets in source. Each rule names its enforcement: `check:static`, unit or end-to-end tests, `CODEOWNERS`, or secret scanning.
+**Project rules (summary):** Heroicons only, through one icon module; no `window.alert` or `confirm`; a visible focus ring on every focusable element, enforced by a global `:focus-visible` style and an end-to-end keyboard walk; editors, `pdf-lib`, and import stay lazily loaded; Bundle Budgets; the print Document Object Model (`DOM`) invariant; preflight-gated `PDF` export; vendored design tokens never hand-edited; required Vite plugins stay; `metadata.json` permissions stay `[]`; bun and `wrangler` stay pinned; no secrets in source. Each rule names its enforcement: `check:static`, unit or end-to-end tests, `CODEOWNERS`, or secret scanning.
 
 **Pinned third-party tools and skills**
 
@@ -308,20 +312,20 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 | :--- | :--- | :--- |
 | `modern-web-guidance` | Google Chrome plugin | `1.0.3` |
 | `verification-before-completion` | `superpowers` | `7.0.2` |
-| `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `tdd`, `diagnosing-bugs`, `writing-for-agents` | `mattpocock/skills` | `72188b2` |
-| `security-audit` (Guidance mode on pull requests touching import parsing, SVG or `localStorage`) | `cloudflare/security-audit-skill` | `c1c8a8c` |
+| `domain-modeling`, `codebase-design`, `improve-codebase-architecture`, `tdd`, `diagnosing-bugs`, `writing-for-agents` | `mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` |
+| `security-audit` (Guidance mode on pull requests touching import parsing, `SVG`, or `localStorage`) | `cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` |
 | `archify`, `archify-pr` (internal diagrams only) | archify.si | `3.3.4`, by install digest |
 
-All are installed as in Section 8.
+All are installed as in Section 8 and satisfy `H02 §4` full-length 40-character commit `SHA` `Pin` requirements.
 
 ### 9.3 CI (`v2.1` E3)
 
 | Workflow | Trigger | Job | Notes |
 | :--- | :--- | :--- | :--- |
-| `ci.yml` | Every pull request; push to `main` | `verify` (required) | Frozen bun install, `tsc`, `node:test`, `vite build` with `build-info.json` and service worker, then `check:static --check-dist` |
-| `e2e.yml` | Every pull request; push to `main` on browser paths; manual | `e2e` (required) | In-job change detection; Playwright with axe-core, `@media print` and a keyboard-focus walk against `vite preview` |
-| `live-smoke.yml` | Push to `main` on app and deploy paths; manual (`skip_sha_wait`) | `smoke` | Waits up to 5 minutes for the SHA, runs the suite on production, opens a `regression` issue on failure |
-| `token-drift.yml` | Pull requests touching tokens; Mondays 01:00 UTC; manual | `token-drift` / `token-sync` | The pull request check fails on drift; the schedule opens or updates `chore/sync-design-tokens` and dispatches `ci.yml` and `e2e.yml` |
+| `ci.yml` | Every pull request; push to `main` | `verify` (required) | Frozen bun install, `tsc`, `node:test`, `vite build` with `build-info.json` and service worker, then `check:static -- --check-dist` |
+| `e2e.yml` | Every pull request; push to `main` on browser paths; manual | `e2e` (required) | In-job change detection; Playwright with axe-core, `@media print`, and a keyboard-focus walk against `vite preview` |
+| `live-smoke.yml` | Push to `main` on app and deploy paths; manual (`skip_sha_wait`) | `smoke` | Waits up to 5 minutes for the `SHA`, runs the suite on production, opens a `regression` issue on failure |
+| `token-drift.yml` | Pull requests touching tokens; Mondays 01:00 Coordinated Universal Time (`UTC`); manual | `token-drift` / `token-sync` | The pull request check fails on drift; the schedule opens or updates `chore/sync-design-tokens` and dispatches `ci.yml` and `e2e.yml` |
 
 ### 9.4 Decisions recorded (`v2.1` E4)
 
@@ -336,7 +340,7 @@ All are installed as in Section 8.
 | 0016 | Tier 1 (single-identity model): one owner identity, 0 approvals, attribution rule |
 | 0017 | Keep existing platform credentials (amends 0016) |
 
-ADR 0011 names the standalone standard. Moving Pageworks onto Series `G`/`H` is a new Decision Record that amends it (`G01 §5.8.8`), together with a Conformance block (`G01 §5.8.5`).
+ADR 0011 names the standalone standard. Moving Pageworks onto Series `G`/`H` is a new Decision Record that amends it (`G01 §5.8.8`), together with a Conformance block (`G01 §5.8.5`) *(subsequently completed via ADRs `0018`–`0020`, with inspection standardization recorded in ADR `0023`)*.
 
 ## 10. Pitfalls Already Hit (`v2.1` E5)
 
@@ -354,5 +358,29 @@ These happened in Standards Pageworks while running the standalone standard. The
 | Symlinked skills | On Windows without Developer Mode, Git checked the symlink out as a text file, so Claude Code saw no repository skills | Copy with a sync script and a doc check | `G01 §5.8.7`, item 6 of `§5.8.9` |
 | Stale text after a decision | The `CODEOWNERS` header still promised enforcement after Tier 1 was chosen | After each Decision Record, search for the old plan | `G01 §5.7.2` |
 | Stale settings read | A setting was reported off after the Repository Owner had turned it on | Re-read settings before reporting | `G01 §5.10.4` |
-| Brittle text checks | A per-`<button>` class search missed links, inputs and helpers | Global style plus an end-to-end walk; delete checks the compiler duplicates | `H01 §5.8.2` |
-| CRLF line endings | Exact-match text replacements failed on Windows files | Normalise endings in edit scripts and write back the original ending | None; an editing practice, not a clause |
+| Brittle text checks | A per-`<button>` class search missed links, inputs, and helpers | Global style plus an end-to-end walk; delete checks the compiler duplicates | `H01 §5.8.2` |
+| Carriage Return and Line Feed (`CRLF`) line endings | Exact-match text replacements failed on Windows files | Normalize endings in edit scripts and write back the original ending | None; an editing practice, not a clause |
+
+## 11. Adopting `G03` — Inspections Across Products and Deliverables
+
+Repositories and teams adopt `G03 (v1.0.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
+
+### Step 1: Classify the activity and select a Subject Profile
+1. Route every quality-assessment activity under `G03 §5.1.1`–`§5.1.3`: `Inspection` (`G03`, criteria catalog), `Audit` (`A04`, Section 6 checks of `Approved` standards), `Review` (`G01`, single change or artifact), `Verification` (`H01`, automated `CI`), or `Gate` (`A04 §5.1.5`, `H01 §5.1`, `G02 §5.4`).
+2. Assign the subject's `Subject Profile` (`G03 §2.1`, `§5.8.2`):
+   - **Repository-Backed Profile:** Store reports in `docs/audits/YYYY-MM-DD-<scope>-inspection-report.md` (`G03 §5.8.2`) and target automation checks at `PR`-blocking workflows (`G03 §5.10.3`).
+   - **Authoring Repository Profile (`standards-design`):** Record controlled library inspections as Governance Records (`05_Records/REC-G03-[001–999]_Title-Words.md`) combining `A04 §5.5.1` header fields with `TPL-G03-01 §1` (`G03 §5.8.2`). Non-controlled `Draft` pilots remain outside the controlled library tree (`A01 §5.9.4`) until promoted.
+   - **Non-Repository Deliverable Profile:** Store reports alongside the deliverable or in its governing repository and mark inapplicable workflow/UI clauses `N/A` in Section 2 (`G03 §5.3.2`).
+3. Do not encode the Activity type in directory names (`G03 §5.8.3`), and define or reference the subject-owned `Defect Class` taxonomy (or `General`, `G03 §5.5.4`).
+
+### Step 2: Declare cadence in `AGENTS.md` and register centrally
+1. Add `G03 (v1.0.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
+2. Register the product or subject's `cadence`, `last_inspection`, `next_review`, and `baseline_record` in `standards-design/tools/product-inspections.json` so the central `tools/governance_watch.py` run alerts when inspections approach or pass due (`G03 §5.2.3`, `H01 §5.2.2`).
+3. Initiate out-of-cycle inspections within 15 business days on event triggers (`MAJOR` standard revision implemented by the subject, `Blocking` finding, cross-standard conflict, or security incident), before qualifying releases, or on Owner request (`G03 §5.2.1`).
+
+### Step 3: Report with `TPL-G03-01`, converge automation, and close cleanly
+1. Structure every report with YAML Ain't Markup Language (`YAML`) frontmatter and the fixed ten sections of `TPL-G03-01` (`G03 §5.8.1`), recording named `Inspector`, `Inspection Reviewer`, and `Approver` (`G03 §5.7.1`), `Scope in` / `Scope out` (`G03 §5.3.1`), and version-pinned citations per `A02 §5.7.2` (`G03 §5.4.2`).
+2. Record all 18 schema fields (`G03 §5.5.5`) for every `Blocking` finding, `Required` finding, and `Non-Conformity` (and either 18 fields or the Section `5.2` compact table for `Advisory` observations per `G03 §5.5.8`), preserving `A04 §5.2.1` severity tiers without inventing a parallel severity scale. Every `Measured` finding states Result, Method, and Subject (`G03 §5.6.1`), and `Judgment` alone cannot anchor a `Blocking` finding (`G03 §5.6.2`).
+3. Keep release gating aligned with `G03 §5.11.4` and `A04 (v1.3.0) §5.4.1`: open `Critical` non-conformities, unwaived `Blocking` findings, newly introduced unwaived `SHALL`/`SHALL NOT` breaches, and overdue `Major` non-conformities block release, while pre-existing `Major`/`Minor` non-conformities surfaced during periodic inspection track within their `A04 §5.2.1` Service Level Agreement (`SLA`) windows (`15` business days / `30` calendar days).
+4. Record written **Protected-Area Authorization** from the Repository Owner before remediating findings inside protected working areas or finalized UI areas (`G03 §5.7.4` — distinct from `H02 §5.8` *Owner Authorization* for *Restricted Actions*).
+5. Plan remediations as one-concern `PR`s (`G01 §5.5`, `G03 §5.9.1`), record `H01 §5.8.1` manual spot checks where required, ship `PR`-blocking checks (with shrinking baselines where pre-existing violations exist per `G03 §5.10.5`), close findings only with independent confirmation of objective measurement (`G03 §5.6.4`, `§5.7.5`, `§5.11.1`), and roll up qualifying baselines, waivers, `Critical` findings, and standard-changing discoveries to `standards-design/05_Records/` and `Library-Index.md` Section 7 (`G03 §5.8.4`).

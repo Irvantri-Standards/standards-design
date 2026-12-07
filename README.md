@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.4.0` · **Last updated:** 2026-12-07
+> **Status:** Approved · **Register:** `v2.5.0` · **Last updated:** 2026-12-07
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -42,11 +42,11 @@ Counts and register metadata below are synchronized directly from [Library-Index
 <!-- BEGIN:README-COUNTS -->
 | Resource | Count | Purpose |
 | --- | ---: | --- |
-| Normative standards | 27 | Binding rules across active Series A–H (`A01`–`H02`) |
+| Normative standards | 28 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 14 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
+| Executable templates | 15 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 42 | Reviews, audits, and measured Pre-Release Gates (`REC-A03-001`–`043`) |
+| Governance records | 45 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`045`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 ---
@@ -63,7 +63,7 @@ Normative rules are organized into coded series (`A02`). Series **A–E**, **G**
 | [**D**](01_Standards/D_Digital-Systems/) | **Digital Systems** | Design tokens, responsive shells, interface components, accessibility, generated exports | `D01`–`D05` |
 | [**E**](01_Standards/E_Documents-and-Print/) | **Documents & Print** | Formal layout, versioning & draft marking, print specs, correspondence, body elements | `E01`–`E05` |
 | **F** | **Systems & Engineering** | Reserved for future activation | *Reserved* |
-| **G** | **Processes & Delivery** | Development workflow, agent-assisted delivery | `G01`–`G02` |
+| **G** | **Processes & Delivery** | Development workflow, agent-assisted delivery, quality inspections | `G01`–`G03` |
 | **H** | **Quality, Security & Information Integrity** | Quality gates, security, information integrity | `H01`–`H02` |
 
 ---
@@ -115,7 +115,7 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks 
 | `make check` | Run lint (`ruff` + `mypy`), all unit tests, drift checks (`build_* --check`), and all 15 library checks |
 | `python3 tools/bump.py <CODE\|INDEX> <major\|minor\|errata> --note "..."` | Bump versions across headers, Revision History, `Library-Index.md`, `Sync Required` pins, and `README.md` |
 | `python3 tools/new_rec.py --title "..." --report check-report/check-report.json --register` | Scaffold the next `REC-A04-NNN` with measured CI evidence and register it in `Library-Index.md` |
-| `python3 tools/governance_watch.py` | Check upcoming standard reviews, Scheduled Consistency Review cadence, and waiver/known-issue expiries |
+| `python3 tools/governance_watch.py` | Check upcoming standard reviews, Scheduled Consistency Review (`Audit`) cadence, `tools/product-inspections.json` inspection cadences, and waiver/known-issue expiries |
 | `make build` / `make build-check` | Regenerate or drift-check `AST-D01-02`, `PUB-01` embedded tokens, and `README.md` stats |
 | `make build-dist` | Build downstream `@irvantri/design-system` bundle (`tokens.css`, `components.css`, `tokens.ts`, Tailwind v3/v4) in `dist/` |
 | `make publish-dry` / `make publish` | Preview or execute one-way publish from `main` to the Google Drive Distribution Mirror |
