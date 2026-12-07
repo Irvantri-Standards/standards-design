@@ -11,6 +11,17 @@
       "next_review": "2027-06-07",
       "baseline_record": "05_Records/REC-G03-001_PUB-05-Baseline-Inspection.md",
       "status": "active"
+    },
+    {
+      "repository": "haryirfantri/standards-pageworks",
+      "subject": "Standards Pageworks UI & UX (website-wide)",
+      "subject_profile": "repository",
+      "cadence": "annually",
+      "cadence_months": 12,
+      "last_inspection": "2026-12-07",
+      "next_review": "2027-12-07",
+      "baseline_record": "docs/audits/2026-12-07-ui-ux-inspection-report.md",
+      "status": "active"
     }
   ]
 }
