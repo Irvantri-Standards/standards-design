@@ -1,0 +1,16 @@
+{
+  "$comment": "Central inspection cadence manifest for G03 (v1.0.0) §5.2.3. Read by tools/governance_watch.py to flag due or overdue product and library inspections without cross-repo polling (H01 §5.2.2). Supported cadences: monthly (1m), quarterly (3m), semi-annually (6m), annually (12m), or explicit cadence_months.",
+  "products": [
+    {
+      "repository": "haryirfantri/standards-design",
+      "subject": "PUB-05 (AI-Assisted Development Adoption Guide)",
+      "subject_profile": "library",
+      "cadence": "semi-annually",
+      "cadence_months": 6,
+      "last_inspection": "2026-12-07",
+      "next_review": "2027-06-07",
+      "baseline_record": "05_Records/REC-G03-001_PUB-05-Baseline-Inspection.md",
+      "status": "active"
+    }
+  ]
+}
