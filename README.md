@@ -44,7 +44,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | --- | ---: | --- |
 | Normative standards | 28 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 15 active | Official print and digital letterheads (`TPL-E04-01`/`03`); interactive documents, covers, and decks authored in **Standards Pageworks** |
+| Executable templates | 15 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
 | Governance records | 46 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`046`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
@@ -132,7 +132,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 1. Statutory, regulatory, and contractual obligations
 2. Series A governance and traceability (`A01`–`A04`)
-3. Active normative standards (`B01`–`E05`)
+3. Active normative standards (`B01`–`H02`)
 4. Master assets (`AST-`) and executable templates (`TPL-`)
 5. Compiled publications (`PUB-`)
 6. Project and product specifications
