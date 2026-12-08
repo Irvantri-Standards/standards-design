@@ -53,6 +53,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | Local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | Local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
+| Codex (Multica) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — Multica local runtime; repository checks and PR workflow subject to assigned role and Owner authorization | Workspace coordination and specialist execution | `2026-12-08` |
 | Gemini (Task: Linux sandbox + GitHub MCP) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
 
 ### Chat-Platform Instructions (`TPL-G01-07`)
