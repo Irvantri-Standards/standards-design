@@ -51,6 +51,8 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | :--- | :--- | :--- | :--- | :--- |
 | Antigravity | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, Drive publish | Primary local & Drive publishing workflow | `2026-12-05` |
 | GitHub Copilot | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, GitHub operations | Coding-agent implementation and review fallback | `2026-12-08` |
+| Grok | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud `make check`, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
+| DeepSeek Harness | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud `make check`, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
 | Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-08` |
 | Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH` — local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
