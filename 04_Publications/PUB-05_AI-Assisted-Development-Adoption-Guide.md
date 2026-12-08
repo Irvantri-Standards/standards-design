@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-07` |
+| **Effective Date** | `2026-12-08` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.0.0)`, `G02 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v2.1.0)`, `G02 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-07` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-08` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v2.0.0` |
+| `G01` | `v2.1.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.0.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.5.0` |
+| `Library-Index.md` | `v2.5.1` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-08` | Minor | Added canonical platform naming and exact-prefix pull request attribution guidance for `G01 (v2.1.0)` (issue `#97`). | Hary Irfantri |
 | `v1.2.0` | `2026-12-07` | Minor | Added Section 11 (three-step `G03` adoption guidance per `A01 §2.2`), synced `§1.1` Source Manifest (`A04 v1.3.0`, `C01 v1.1.2`, `C04 v1.0.2`, `G03 v1.0.0`, `Library-Index.md v2.5.0`), updated `§2.2`–`§2.3` for `G03`, and remediated `REC-G03-001` baseline findings (`F01`–`F05`, `O01`–`O02`). | Hary Irfantri |
 | `v1.1.1` | `2026-12-06` | Errata | Synchronized the Source Manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
 | `v1.1.0` | `2026-12-05` | Minor | Refreshed for `G01`, `G02`, `H01`, and `H02` `v2.0.0` (Owner Authorization, issue `#64`): crosswalk row A9 now points to `H02 §5.7.1`–`§5.7.3` and the new `§5.8`; the new-repository checklist adds the agent merge setting and the stop-and-report practice; manifest re-pinned. | Hary Irfantri |
@@ -222,6 +223,7 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 
 **Platform notes.**
 - Each platform in use has a row with its entry file, codes, reason, and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
+- The canonical table name is `Product` or `Product (Surface)` only; model names, runtime or infrastructure notes, and colons do not belong in the Platform cell. Put runtime and harness details in the role column, and put model names only in pull request attribution or commit trailers. A pull request `Platform` field starts with the exact canonical table name, with optional model or harness context in parentheses after it (`G01 §5.1.5`, `G01 §5.2.5`).
 - A chat platform that cannot read `AGENTS.md` from the repository uses `TPL-G01-07` as its system instruction, recorded as its entry file (`G01 §5.8.6`).
 - Capabilities change between platform releases, so each row is re-verified at least every three months (`G01 §5.11.2`).
 - Under the single-identity model, every pull request names the platform that wrote it (`G01 §5.1.5`), and that platform appears in the table (`G01 §5.2.5`).
@@ -230,9 +232,9 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 
 | Platform | Entry file | Typical codes | Typical role |
 | :--- | :--- | :--- | :--- |
-| Claude Code | `CLAUDE.md` (Shim) | `PATCH`, `EXEC`, `GH` | Local check, pull requests, `CI` and GitHub operations |
+| Claude (Code / Web) | `CLAUDE.md` (Shim) | `PATCH`, `EXEC`, `GH` | Local check, pull requests, `CI` and GitHub operations |
 | Antigravity | `AGENTS.md` | `PATCH`, `EXEC`, `GH` | Local check, pull requests, deploy diagnostics through an `MCP` server |
-| Gemini CLI / Code Assist | `GEMINI.md` (Shim) | `PATCH`, `EXEC`, `GH` | Local check, pull requests |
+| Gemini (CLI) | `GEMINI.md` (Shim) | `PATCH`, `EXEC`, `GH` | Local check, pull requests |
 | Google AI Studio (Build) | `TPL-G01-07` system instruction | `PREVIEW`, `GH` | User interface prototyping, synced to a feature branch; treat as a whole-file writer unless verified otherwise (`G01 §5.2.4`) |
 
 ## 7. Static-Gate Checklist (`v2.1` C13)
@@ -302,7 +304,7 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 - **Rollback:** manual, by the Repository Owner, `docs/rollback.md` (ADR 0015).
 - **Sessions:** Claude Code auto-compact window 400K tokens; one session per issue.
 
-**Platforms:** Claude Code, Antigravity, Gemini CLI / Code Assist, and Google AI Studio (Build), each listed with the reason "usage-limit fallback"; AI Studio also for browser-only user interface prototyping (Section 6).
+**Platforms:** Claude (Code / Web), Antigravity, Gemini (CLI), and Google AI Studio (Build), each listed with the reason "usage-limit fallback"; Google AI Studio (Build) also supports browser-only user interface prototyping (Section 6).
 
 **Project rules (summary):** Heroicons only, through one icon module; no `window.alert` or `confirm`; a visible focus ring on every focusable element, enforced by a global `:focus-visible` style and an end-to-end keyboard walk; editors, `pdf-lib`, and import stay lazily loaded; Bundle Budgets; the print Document Object Model (`DOM`) invariant; preflight-gated `PDF` export; vendored design tokens never hand-edited; required Vite plugins stay; `metadata.json` permissions stay `[]`; bun and `wrangler` stay pinned; no secrets in source. Each rule names its enforcement: `check:static`, unit or end-to-end tests, `CODEOWNERS`, or secret scanning.
 
