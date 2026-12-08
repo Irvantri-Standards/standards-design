@@ -6,14 +6,14 @@ activity: Inspection
 subject_type: Publication
 subject_profile: library
 date: "2026-12-07"
-status: Open
+status: Closed
 inspected_ref: "633440d"
 inspector: Antigravity
 inspection_reviewer: Hary Irfantri
 approver: Hary Irfantri
 cadence: semi-annually
 next_review: "2027-06-07"
-release_recommendation: Proceed with conditions
+release_recommendation: Proceed
 draft_pilot: false
 ---
 
@@ -26,7 +26,7 @@ draft_pilot: false
 | **Code** | `REC-G03-001` |
 | **Record Type** | Inspection Baseline |
 | **Date** | `2026-12-07` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v3.0.0)`, `A02 (v4.0.0)`, `A04 (v1.3.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C04 (v1.0.2)`, `E02 (v1.1.1)`, `G01 (v2.0.0)`, `G02 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)`, `Library-Index.md (v2.5.0)` |
@@ -94,9 +94,9 @@ draft_pilot: false
 
 **Classification:** Non-conformities `4` (`0` `Critical`, `1` `Major`, `3` `Minor`) · Observations `3`
 
-**Release / promotion recommendation:** `Proceed with conditions`
+**Release / promotion recommendation:** `Proceed`
 
-> Derived from `G03 §5.11.4`: zero `Blocking` findings, zero `Critical` non-conformities, and zero overdue `Major` non-conformities; 7 baseline findings remain `Open` in this record until the Repository Owner confirms closure evidence (`PUB-05 v1.2.0`, `tools/library_checks.py`) per `G03 §5.7.5`.
+> Derived from `G03 §5.11.4`: zero open `Blocking` or `Required` findings; all seven baseline findings were remediated in `PUB-05 v1.2.0` and confirmed closed by the Inspection Reviewer / Approver on `2026-12-08` (see Section 9 and [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88)). Baseline measurements and historical source pins are retained.
 
 ## 5. Findings
 
@@ -116,11 +116,11 @@ draft_pilot: false
 | **Evidence Grade** | `Measured` |
 | **Assigned Owner** | Hary Irfantri |
 | **Due Date** | `2026-12-28` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Inspection ID & Scope Reference** | `SD-INSP-20261207-01` — Build manifest & register synchronization |
 | **Protected / Finalized Area** | `Yes — Protected-Area Authorization: N/A (Authoring Repository uses G01 §5.3.2 R2 Owner review for Library-Index.md)` |
 | **Remediation PR** | Pending promotion PR (`PUB-05 v1.2.0` + `tools/library_checks.py`) |
-| **Closure Evidence** | `—` *(staged for Owner confirmation per `G03 §5.7.5`)* |
+| **Closure Evidence** | See Section 9 for merged remediation evidence and Approver confirmation. |
 | **Automation Gap** | `Yes — check pub-manifest-internal-sync, workflow library-checks.yml` |
 
 **Observed behavior.** At baseline `633440d`, `PUB-05 §1.1` (`L41`) states source manifest `Library-Index.md` `v2.3.0`, whereas `Library-Index.md` Section 6 (`L197`) lists `Library-Index.md (v2.2.0)` for `PUB-05`, and live `Library-Index.md` was `v2.4.0` on `main`. Previously, `tools/library_checks.py` (`check_pub_manifests`) matched only `[A-H]\d{2}` standard codes and therefore skipped both `Library-Index.md` discrepancies and internal table cross-verification.
@@ -151,11 +151,11 @@ draft_pilot: false
 | **Evidence Grade** | `Measured` |
 | **Assigned Owner** | Hary Irfantri |
 | **Due Date** | `2027-01-06` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Inspection ID & Scope Reference** | `SD-INSP-20261207-01` — `en-US` spelling scan across lines 1–358 |
 | **Protected / Finalized Area** | `No` |
 | **Remediation PR** | Pending promotion PR (`PUB-05 v1.2.0`) |
-| **Closure Evidence** | `—` *(staged for Owner confirmation per `G03 §5.7.5`)* |
+| **Closure Evidence** | See Section 9 for merged remediation evidence and Approver confirmation. |
 | **Automation Gap** | `Yes — check en-us-spelling-lint, workflow library-checks.yml` |
 
 **Observed behavior.** Line 358 (`§10` Pitfalls table, row `CRLF line endings`) in `PUB-05 (v1.1.1)` uses British spelling `"Normalise endings in edit scripts..."` instead of United States English `"Normalize"`.
@@ -186,11 +186,11 @@ draft_pilot: false
 | **Evidence Grade** | `Measured` |
 | **Assigned Owner** | Hary Irfantri |
 | **Due Date** | `2027-01-06` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Inspection ID & Scope Reference** | `SD-INSP-20261207-01` — `C01 §5.6.3` punctuation compliance scan |
 | **Protected / Finalized Area** | `No` |
 | **Remediation PR** | Pending promotion PR (`PUB-05 v1.2.0`) |
-| **Closure Evidence** | `—` *(staged for Owner confirmation per `G03 §5.7.5`)* |
+| **Closure Evidence** | See Section 9 for merged remediation evidence and Approver confirmation. |
 | **Automation Gap** | `No — prose serial-comma punctuation verified during editorial review` |
 
 **Observed behavior.** Twenty-three three-or-more-item lists in `PUB-05 (v1.1.1)` omit the serial (Oxford) comma mandated by `C01 §5.6.3` (for example, `` `G01`, `H01` and `H02` `` on lines `57`, `60`, and `66`; `issue, branch, checks, merge and` on line `187`; `links, inputs and helpers` on line `357`).
@@ -221,11 +221,11 @@ draft_pilot: false
 | **Evidence Grade** | `Measured` |
 | **Assigned Owner** | Hary Irfantri |
 | **Due Date** | `2027-01-06` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Inspection ID & Scope Reference** | `SD-INSP-20261207-01` — `C02 §5.2.1`–`§5.2.3` acronym expansion scan |
 | **Protected / Finalized Area** | `No` |
 | **Remediation PR** | Pending promotion PR (`PUB-05 v1.2.0`) |
-| **Closure Evidence** | `—` *(staged for Owner confirmation per `G03 §5.7.5`)* |
+| **Closure Evidence** | See Section 9 for merged remediation evidence and Approver confirmation. |
 | **Automation Gap** | `Yes — check acronym-expansion-lint, workflow library-checks.yml` |
 
 **Observed behavior.** Ten non-exempt technical and governance acronyms in `PUB-05 (v1.1.1)` appear without `Full Term (ACRONYM)` expansion on first occurrence (`C02 §5.2.2` exempts only `ASCII`, `CSS`, `CSV`, `HTML`, `JSON`, `PDF`, `PNG`, `SVG`, `URL`): `AI` (`L1`, `9` hits), `CI` (`L24`, `7` hits), `E2E` (`L58`, `3` hits), `ADR` (`L88`, `9` hits), `MCP` (`L115`, `5` hits), `PR` (`L124`, `2` hits), `SHA` (`L180`, `4` hits), `DOM` (`L303`, `1` hit), `UTC` (`L324`, `1` hit), and `CRLF` (`L358`, `1` hit).
@@ -256,11 +256,11 @@ draft_pilot: false
 | **Evidence Grade** | `Measured` |
 | **Assigned Owner** | Hary Irfantri |
 | **Due Date** | `2026-12-28` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Inspection ID & Scope Reference** | `SD-INSP-20261207-01` — `H02 §4` & `§5.6.1` example table safety check |
 | **Protected / Finalized Area** | `No` |
 | **Remediation PR** | Pending promotion PR (`PUB-05 v1.2.0`) |
-| **Closure Evidence** | `—` *(staged for Owner confirmation per `G03 §5.7.5`)* |
+| **Closure Evidence** | See Section 9 for merged remediation evidence and Approver confirmation. |
 | **Automation Gap** | `No — prose example safety check reviewed during PR editorial review` |
 
 **Observed behavior.** Lines 311–312 of `PUB-05 (v1.1.1)` display `72188b2` and `c1c8a8c` (7-character abbreviated `SHA`s) in the `Pin` column right above line 315 (`"All are installed as in Section 8"`), whereas `H02 (v2.0.0) §4` defines a valid `Pin` strictly as a **full-length commit `SHA`** (40 hexadecimal characters) or exact immutable version (`H02 §5.5.1`). An adopter copying lines 311–312 directly would fail `H02-C6`.
@@ -281,14 +281,14 @@ draft_pilot: false
 
 | Finding ID | Affected Item | Defect Class | Evidence Grade | Assigned Owner | Due Date | Status | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `SD-INSP-20261207-O01` | `04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md:282,295,321,339` (`v1.1.1`) | `Normative Accuracy & Adopter Safety` | `Measured` | Hary Irfantri | `2027-01-06` | `Open` | `§9` Pageworks example (`as of 5aa7537`) shows `"no bypass actors"` without noting `H01 §5.1.3` Owner bypass, `check:static --check-dist` instead of `-- --check-dist`, and pre-Series-G/H ADR 0011 prose without noting later ADRs `0018`–`0020` and `0023` |
-| `SD-INSP-20261207-O02` | `04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md:28-42` (`v1.1.1`) | `Completeness & Alignment` | `Measured` | Hary Irfantri | `2027-01-06` | `Open` | `§1.1` Source Manifest omits `C01`/`C04` despite relying on them in `§3`–`§10`; awaiting `G03 (v1.0.0)` adoption guidance section (`A01 §2.2`) |
+| `SD-INSP-20261207-O01` | `04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md:282,295,321,339` (`v1.1.1`) | `Normative Accuracy & Adopter Safety` | `Measured` | Hary Irfantri | `2027-01-06` | `Closed` | `§9` Pageworks example (`as of 5aa7537`) shows `"no bypass actors"` without noting `H01 §5.1.3` Owner bypass, `check:static --check-dist` instead of `-- --check-dist`, and pre-Series-G/H ADR 0011 prose without noting later ADRs `0018`–`0020` and `0023` |
+| `SD-INSP-20261207-O02` | `04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md:28-42` (`v1.1.1`) | `Completeness & Alignment` | `Measured` | Hary Irfantri | `2027-01-06` | `Closed` | `§1.1` Source Manifest omits `C01`/`C04` despite relying on them in `§3`–`§10`; awaiting `G03 (v1.0.0)` adoption guidance section (`A01 §2.2`) |
 
 ## 6. Protected & Finalized Areas
 
 | Finding ID | Item | Authorization required | Protected-Area Authorization reference | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `SD-INSP-20261207-F01` | `Library-Index.md`, `tools/` (`R2` `CODEOWNERS` paths) | `No` *(Authoring Repository uses `G01 §5.3.2` `R2` Repository Owner PR review rather than product `Protected-Area Authorization`)* | `N/A` | `Open` |
+| `SD-INSP-20261207-F01` | `Library-Index.md`, `tools/` (`R2` `CODEOWNERS` paths) | `No` *(Authoring Repository uses `G01 §5.3.2` `R2` Repository Owner PR review rather than product `Protected-Area Authorization`)* | `N/A` | `Closed` |
 
 ## 7. Remediation Plan
 
@@ -310,15 +310,15 @@ draft_pilot: false
 
 | Finding ID | Status | Closed on | Closure evidence | Confirmed by |
 | :--- | :--- | :--- | :--- | :--- |
-| `SD-INSP-20261207-F01` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (`Library-Index.md v2.5.0` sync) + `tools/library_checks.py`; awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-F02` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (`Normalise` → `Normalize`); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-F03` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (23 serial commas restored); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-F04` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (10 acronyms expanded); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-F05` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (full 40-char `SHA`s in `§9.2`); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-O01` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (`§9` notes and `-- --check-dist` updated); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
-| `SD-INSP-20261207-O02` | `Open` | `—` | Remediation staged in `PUB-05 v1.2.0` (`C01`/`C04` in `§1.1` + new `§11` `G03` adoption guidance); awaiting Owner confirmation (`G03 §5.7.5`) | `—` |
+| `SD-INSP-20261207-F01` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (`Library-Index.md v2.5.0` sync) + `tools/library_checks.py`; Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-F02` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (`Normalise` → `Normalize`); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-F03` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (23 serial commas restored); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-F04` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (10 acronyms expanded); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-F05` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (full 40-char `SHA`s in `§9.2`); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-O01` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (`§9` notes and `-- --check-dist` updated); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
+| `SD-INSP-20261207-O02` | `Closed` | `2026-12-08` | [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88) merged remediation in `PUB-05 v1.2.0` (`C01`/`C04` in `§1.1` + new `§11` `G03` adoption guidance); Owner confirmed closure (`G03 §5.7.5`) | [Hary Irfantri](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) |
 
-> Closure evidence states the satisfied criterion and its measurement. A visual capture alone evidences a state, not a criterion (`G03 §5.6.4`). Per `G03 §5.7.5`, all seven findings remain `Open` here until the Repository Owner (Inspection Reviewer / Approver) reviews and confirms the `PUB-05 v1.2.0` remediation PR.
+> Closure evidence states the satisfied criterion and its measurement. A visual capture alone evidences a state, not a criterion (`G03 §5.6.4`). The Repository Owner (Inspection Reviewer / Approver) confirmed closure of all seven findings on `2026-12-08` under `G03 §5.7.5`; see the [Owner confirmation](https://github.com/Irvantri-Standards/standards-design/issues/94#issuecomment-7510752308) on #94. Remediation evidence is from [PR #88](https://github.com/Irvantri-Standards/standards-design/pull/88), merged `2026-12-07` (commit `ac5330f2a3b4df44c3185bf4e98164fd89407c84`), and its reported passing CI. The original inspection subject and historical version pins remain unchanged.
 
 ## 10. Review Date
 
