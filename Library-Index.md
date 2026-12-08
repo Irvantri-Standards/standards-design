@@ -16,7 +16,7 @@
 
 ## 1. Purpose & Scope
 
-This register is the authoritative directory of **Standards Design** (authored in GitHub `haryirfantri/irvantri-standards` and published one-way to the Google Drive Distribution Mirror and Cold Archive per `A01 §5.9`). It tracks every normative standard, master asset, executable template, compiled publication, and governance record across the organization, and references the internal third-party dependency manifest (`06_Dependencies/Dependencies-Manifest.md`).
+This register is the authoritative directory of **Standards Design** (authored in GitHub `Irvantri-Standards/standards-design` and published one-way to the Google Drive Distribution Mirror and Cold Archive per `A01 §5.9`). It tracks every normative standard, master asset, executable template, compiled publication, and governance record across the organization, and references the internal third-party dependency manifest (`06_Dependencies/Dependencies-Manifest.md`).
 
 ### In Scope
 * **Normative Standards (`A01`–`H99`):** Reusable, testable company-wide rules. Strictly one code per standalone Markdown file.
@@ -204,7 +204,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Code | Record | File | Date | Related Standard | Status | Expiry Date | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `REC-A03-001` | Standards Pageworks Tier 3 Sub-Brand Approval | `05_Records/REC-A03-001_Standards-Pageworks-Tier-3-Sub-Brand-Approval.md` | `2026-11-29` | `A03`, `B01`, `C02`, `D01`, `D02`, `E01`, `E04`, `E05` | `Approved` | `None` | Formal Approver authorization (`A03 §5.1.3`–`§5.1.5`) establishing `Standards Pageworks` as an `Active` `Tier 3` Endorsed Sub-Brand for the internal authoring software product (`haryirfantri/standards-pageworks`) with mandatory `Irvantri Standards` primary attribution |
+| `REC-A03-001` | Standards Pageworks Tier 3 Sub-Brand Approval | `05_Records/REC-A03-001_Standards-Pageworks-Tier-3-Sub-Brand-Approval.md` | `2026-11-29` | `A03`, `B01`, `C02`, `D01`, `D02`, `E01`, `E04`, `E05` | `Approved` | `None` | Formal Approver authorization (`A03 §5.1.3`–`§5.1.5`) establishing `Standards Pageworks` as an `Active` `Tier 3` Endorsed Sub-Brand for the internal authoring software product (`Irvantri-Standards/standards-pageworks`) with mandatory `Irvantri Standards` primary attribution |
 | `REC-A04-001` | Initial Consistency Review | `05_Records/REC-A04-001_Initial-Consistency-Review.md` | `2026-11-22` | `A01`, `A02`, `A03`, `A04`, `C01` | `Closed` | `None` | Initial Year-1 review and cross-standard conflict log (`F-01`–`F-09`); all findings verified closed via `v1.1.0` releases |
 | `REC-A04-002` | Series C Milestone Consistency Review | `05_Records/REC-A04-002_Series-C-Milestone-Review.md` | `2026-11-22` | `A01`, `A02`, `A03`, `A04`, `C01`, `C02`, `C03`, `C04` | `Closed` | `None` | Series C completion audit across all 8 Approved standards (`A01`–`A04`, `C01`–`C04`) and 64 active checks; zero non-conformities or cross-standard conflicts found |
 | `REC-A04-003` | Series B Milestone Consistency Review | `05_Records/REC-A04-003_Series-B-Milestone-Review.md` | `2026-11-22` | `A01`, `A02`, `A03`, `A04`, `B01`, `B02`, `B03`, `B04`, `B05`, `C01`, `C02`, `C03`, `C04` | `Closed` | `None` | Series B completion audit across all 13 Approved standards (`A01`–`A04`, `B01`–`B05`, `C01`–`C04`) and 90 active checks; zero non-conformities or cross-standard conflicts found |

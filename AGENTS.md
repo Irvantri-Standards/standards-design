@@ -63,7 +63,7 @@ Paste the block for the platform into its task instructions; re-paste after this
 **Gemini (Task)**
 ```text
 AGENTS.md is the source of truth; if this instruction and AGENTS.md disagree, AGENTS.md wins.
-Before editing, clone the repository (git clone --depth 1 https://github.com/haryirfantri/standards-design.git) and read AGENTS.md §1–§3, the GitHub issue, and the Governance Records in 05_Records/ that it links. If you cannot read AGENTS.md, stop.
+Before editing, clone the repository (git clone --depth 1 https://github.com/Irvantri-Standards/standards-design.git) and read AGENTS.md §1–§3, the GitHub issue, and the Governance Records in 05_Records/ that it links. If you cannot read AGENTS.md, stop.
 - Work on one issue and change only files in its scope; if more is needed, stop and say so.
 - Never change a path listed in .github/CODEOWNERS (R2 paths); if the issue needs one, stop and say so.
 - Follow every rule in the AGENTS.md §3 Project Rules table.
