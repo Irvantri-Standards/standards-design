@@ -23,7 +23,7 @@ This Governance Record (`REC-`) grants formal Approver authorization under `A03 
 | **Operating Entity** | `Irvantri Standards Pte. Ltd.` (`A member of Irvantri Group`) |
 | **Audience & Distribution** | Internal authoring software product only (not an external commercial offering) |
 | **Product Repository Path** | `haryirfantri/standards-pageworks` *(migrated from `haryirfantri/irvantri`, `apps/Standards-Pageworks/`)* |
-| **Normative Source of Truth** | `haryirfantri/irvantri-standards` (`Standards Design`) |
+| **Normative Source of Truth** | `Irvantri-Standards/standards-design` (`Standards Design`) |
 
 ## 2. Qualification Criterion (`A03 §5.1.4`)
 
