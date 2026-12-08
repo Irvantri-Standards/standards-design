@@ -10,7 +10,7 @@
 
 The authoritative standards library and design system of **Irvantri Standards** (`Irvantri Standards Pte. Ltd.`). Turns organizational requirements into controlled normative standards, single-source design tokens, executable authoring templates, and verifiable governance records.
 
-[![Library checks](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/haryirfantri/standards-design/actions/workflows/library-checks.yml)
+[![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 [Start here](#start-here) · [Library inventory](#library-inventory) · [Standards architecture](#standards-architecture) · [Repository layout](#repository-layout) · [Workflow & governance](#workflow--governance) · [Tooling & verification](#tooling--verification) · [Authority & precedence](#authority--precedence)
 
@@ -27,7 +27,7 @@ Select the entry point that matches the task:
 | Task | Primary entry points |
 | :--- | :--- |
 | **Browse the full controlled catalog** | [Library Index (`Library-Index.md`)](Library-Index.md) — active versions, statuses, owners, review dates, and artifact pins |
-| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/haryirfantri/standards-pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](03_Templates/) |
+| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/Irvantri-Standards/standards-pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](03_Templates/) |
 | **Build a web interface or product** | [Brand & Design System Guide (`PUB-01`)](04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · [Tokens `JSON`](02_Assets/AST-D01-01_Design-Tokens.json) & [`CSS`](02_Assets/AST-D01-02_Design-Tokens.css) · [Component Kit](02_Assets/AST-D03-01_Component-Kit.css) & [Gallery](02_Assets/AST-D03-02_Component-Gallery.html) |
 | **Configure an AI coding assistant** | [AI Design System Context (`PUB-03` / `DESIGN.md`)](04_Publications/PUB-03_AI-Design-System-Context.md) |
 | **Read the institutional overview** | [Company Overview (`PUB-02`)](04_Publications/PUB-02_Company-Overview.md) |

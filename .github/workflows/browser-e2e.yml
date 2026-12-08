@@ -5,7 +5,7 @@ name: Browser E2E verification
 #     (320/768/1280px reflow, 3px Brand Blue focus ring, dialog, axe-core WCAG 2.2 AA).
 #
 # Interactive document, cover, and 16:9 presentation E2E verification lives in
-# Standards Pageworks (haryirfantri/standards-pageworks) following
+# Standards Pageworks (Irvantri-Standards/standards-pageworks) following
 # legacy template retirement per REC-A04-027.
 #
 # Designed so `e2e` can be a Required Check on `main` (H01 §5.3.2–§5.3.3):

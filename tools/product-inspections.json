@@ -2,7 +2,7 @@
   "$comment": "Central inspection cadence manifest for G03 (v1.0.0) §5.2.3. Read by tools/governance_watch.py to flag due or overdue product and library inspections without cross-repo polling (H01 §5.2.2). Supported cadences: monthly (1m), quarterly (3m), semi-annually (6m), annually (12m), or explicit cadence_months.",
   "products": [
     {
-      "repository": "haryirfantri/standards-design",
+      "repository": "Irvantri-Standards/standards-design",
       "subject": "PUB-05 (AI-Assisted Development Adoption Guide)",
       "subject_profile": "library",
       "cadence": "semi-annually",
@@ -13,7 +13,7 @@
       "status": "active"
     },
     {
-      "repository": "haryirfantri/standards-pageworks",
+      "repository": "Irvantri-Standards/standards-pageworks",
       "subject": "Standards Pageworks UI & UX (website-wide)",
       "subject_profile": "repository",
       "cadence": "annually",

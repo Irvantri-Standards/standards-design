@@ -386,7 +386,7 @@ def build_package_json(
         "license": "UNLICENSED",
         "repository": {
             "type": "git",
-            "url": "https://github.com/haryirfantri/standards-design.git",
+            "url": "https://github.com/Irvantri-Standards/standards-design.git",
         },
         "exports": {
             "./tokens.css": "./tokens.css",
