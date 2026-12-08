@@ -50,6 +50,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | :--- | :--- | :--- | :--- | :--- |
 | Antigravity | `AGENTS.md` | Local checks, PRs, Drive publish | Primary local & Drive publishing workflow | `2026-12-05` |
+| GitHub Copilot | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, GitHub operations | Coding-agent implementation and review fallback | `2026-12-08` |
 | Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | Local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | Gemini (CLI) | `GEMINI.md` → `@AGENTS.md` | Local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | OpenCode | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — T3 Code harness, local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
