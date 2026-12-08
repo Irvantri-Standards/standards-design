@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v2.0.0` |
+| **Version** | `v2.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-08` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -82,9 +82,9 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Informative Note:** Under the single-identity model the Repository Owner reads the diff, the Risk Class, and any Handoff Note before merging; that reading replaces an approving review, which GitHub does not allow from the same account. The same reading comes before an Owner Authorization to merge.
 
-**5.1.5** Under the single-identity model, the body of every pull request that an agent opens SHALL name the agent's platform. Each commit an agent makes SHOULD end with a `Co-Authored-By:` trailer naming the platform, where the platform supports it.
+**5.1.5** Under the single-identity model, the body of every pull request that an agent opens SHALL name the agent's platform, and the `Platform` field SHALL begin with the exact canonical platform name from the Project Profile platform table. Optional model or harness context SHALL follow the canonical name in parentheses. Each commit an agent makes SHOULD end with a `Co-Authored-By:` trailer naming the platform, where the platform supports it.
 
-> **Informative Note:** Under the single-identity model all agents act through one account, so attribution in the pull request is the only record of which platform wrote a change.
+> **Informative Note:** Under the single-identity model all agents act through one account, so attribution in the pull request is the only record of which platform wrote a change. For example, `OpenCode (DeepSeek V4.1 Flash, T3 Code)` begins with the canonical `OpenCode` table name while keeping model and harness context optional and separate.
 
 ### 5.2 Capability Routing
 **5.2.1** Issues and Project Profiles SHALL express capabilities only with the following Capability Codes:
@@ -116,9 +116,9 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.2.4** A platform without `PATCH` SHALL NOT change an existing file unless the pull request lists every removed line or block and the Change Reviewer confirms in the pull request that each removal is intended.
 
-**5.2.5** The Project Profile SHALL contain a platform table giving, for each platform used, its entry file, its Capability Codes, the reason it is used, and the date it was last verified (`YYYY-MM-DD`). Every row SHALL state a reason, and every platform named in a pull request body SHALL appear in the table.
+**5.2.5** The Project Profile SHALL contain a platform table giving, for each platform used, its canonical platform name, entry file, Capability Codes, the reason it is used, and the date it was last verified (`YYYY-MM-DD`). A canonical platform name SHALL be `Product` or `Product (Surface)` only; it SHALL NOT include model names, runtime or infrastructure notes, or colons. Runtime and harness details belong in the Capability Codes or role column, and model names belong only in pull request attribution or commit trailers. Every row SHALL state a reason, and every platform named in a pull request body SHALL appear in the table.
 
-> **Informative Note:** Usage-limit fallback is a valid reason, so several platforms with the same capabilities can be justified. A platform nobody can give a reason for is removed.
+> **Informative Note:** `Antigravity` and `OpenCode` are examples of bare `Product` names. `Claude (Code / Web)`, `Gemini (CLI)`, and `Gemini (Task)` are examples of `Product (Surface)` names when those surfaces differ in entry file or Capability Codes. Usage-limit fallback is a valid reason, so several platforms with the same capabilities can be justified. A platform nobody can give a reason for is removed.
 
 ### 5.3 Risk Classes
 **5.3.1** Every issue SHALL carry exactly one Risk Class label (`risk:R0`, `risk:R1`, or `risk:R2`). Every pull request SHALL state its Risk Class in its body, and that class SHALL NOT be lower than the label of the issue it implements. A pull request opened by Automation SHALL carry a Risk Class label.
@@ -258,7 +258,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `G01-C1` | `CODEOWNERS` names exactly one GitHub user as code owner of the R2 paths (`5.1.1`); every sampled merge into `main` was made by the Repository Owner, or by an agent only where the `H01` ruleset is active and either the pull request is `risk:R0` and the profile records `R0 only`, or the profile records `on authorization` and an Owner Authorization to merge that pull request is recorded on it before the merge (`5.1.2`, `5.1.3`); `R1` and `R2` pull requests carry review by a non-committing Change Reviewer (`5.1.4`); and under the single-identity model every agent pull request names its platform (`5.1.5`). | PR sample, Ruleset audit |
-| `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table has entry file, codes, reason, and date for every row and covers every platform named in a pull request (`5.2.5`). | PR sample, Profile review |
+| `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table uses canonical `Product` or `Product (Surface)` names, has entry file, codes, reason, and date for every row, covers every platform named in a pull request, and verifies that each pull request `Platform` field starts with the exact canonical table name (`5.1.5`, `5.2.5`). | PR sample, Profile review |
 | `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching the listed `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests in repositories that build Preview Deployments record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
 | `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
 | `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); and the Status section is current (`5.5.8`). | PR sample, Repository audit |
@@ -275,18 +275,19 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v2.0)` | `Approved` | `AGENTS.md` skeleton with the Project Profile and Conformance block (`5.8.1`–`5.8.5`) |
-| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v2.0)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
-| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v2.0)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.5.5`) |
-| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v2.0)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
-| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v2.0)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
-| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v2.0)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
-| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v2.0)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v2.1)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v2.1)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v2.1)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v2.1)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.0` | `2026-12-08` | Minor | Issue 97: codify canonical platform naming and exact-prefix pull request attribution | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): `Agents may merge` gains `on authorization`, under which an agent merges a pull request of any Risk Class that the Repository Owner names in an Owner Authorization recorded on it (`5.1.3`); an Author may merge its own pull request only on such an authorization (`5.1.2`); the authorization satisfies review under the single-identity model (`5.1.4`); principle 5, `5.8.4`, and `G01-C1` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `G01` (Change Workflow & Roles), the first standard of Series `G`: roles and merge authority, capability routing, risk classes, intake, execution, review and merge, decision records, shared files and the Project Profile with its Conformance block, parallel work, sessions, and measurement, ported from Parts A1–A6, A10–A12, and B1 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
 | `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the stable workflow rules of the standalone development standard into `A01` anatomy, with checks `G01-C1`–`G01-C11` and templates `TPL-G01-01`–`TPL-G01-07`. | Hary Irfantri |

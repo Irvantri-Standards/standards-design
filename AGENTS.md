@@ -50,6 +50,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | :--- | :--- | :--- | :--- | :--- |
 | Antigravity | `AGENTS.md` | Local checks, PRs, Drive publish | Primary local & Drive publishing workflow | `2026-12-05` |
+| GitHub Copilot | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, GitHub operations | Coding-agent implementation and review fallback | `2026-12-08` |
 | Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | Local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | Local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
@@ -96,7 +97,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/har
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| Standards and versions conformed to | `G01 (v2.1.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | `none` |

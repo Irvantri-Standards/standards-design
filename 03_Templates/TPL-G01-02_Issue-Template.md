@@ -3,7 +3,7 @@ name: Task
 about: One concern, ready for any agent or human to pick up
 labels: []
 ---
-<!-- TPL-G01-02 — Issue Template (save as .github/ISSUE_TEMPLATE/task.md). Governed by G01 (v2.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-02 — Issue Template (save as .github/ISSUE_TEMPLATE/task.md). Governed by G01 (v2.1). Copy, then replace every <placeholder>. -->
 
 **Objective** (1–2 sentences):
 

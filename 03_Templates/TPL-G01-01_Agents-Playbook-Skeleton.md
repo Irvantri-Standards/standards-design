@@ -1,4 +1,4 @@
-<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v2.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v2.1). Copy, then replace every <placeholder>. -->
 # AGENTS.md — <Project> Operating Rules
 
 <One sentence: what the project is.>
@@ -74,6 +74,7 @@ enforced only by review says `review` in its enforcement column.
 ### Platforms
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | --- | --- | --- | --- | --- |
+<!-- Use one canonical `Product` or `Product (Surface)` name per row. Do not put models, runtime, infrastructure, or colons in the Platform cell. Put runtime and harness details in the role/entry context; put model names only in PR attribution or commit trailers. -->
 
 ### R2 paths (mirrored in .github/CODEOWNERS)
 - <paths>
@@ -95,7 +96,7 @@ enforced only by review says `review` in its enforcement column.
 ### Conformance
 | Field | Value |
 | --- | --- |
-| Standards and versions conformed to | <e.g. G01 (v2.0.0), G02 (v2.0.0), G03 (v1.0.0), H01 (v2.0.0), H02 (v2.0.0)> |
+| Standards and versions conformed to | <e.g. G01 (v2.1.0), G02 (v2.0.0), G03 (v1.0.0), H01 (v2.0.0), H02 (v2.0.0)> |
 | Deployed-app clauses marked `N/A` | <clause IDs, or "none"; give the reason for each> |
 | Inspection cadence | <declared period per G03 §5.2.2, e.g. annually, mirrored in standards-design/tools/product-inspections.json; or "N/A"> |
 | Active waivers | <`REC-A04-NNN` — clause waived — expiry YYYY-MM-DD; or "none"> |
