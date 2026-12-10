@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.5` |
+| **Version** | `v2.5.6` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-10` |
@@ -251,6 +251,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-G03-001` | PUB-05 Baseline Inspection | `05_Records/REC-G03-001_PUB-05-Baseline-Inspection.md` | `2026-12-07` | `A01`, `A02`, `A04`, `C01`, `C02`, `C04`, `E02`, `G01`, `G02`, `G03`, `H01`, `H02` | `Closed` | `None` | Conforming baseline inspection (`SD-INSP-20261207-01`) of `PUB-05 (v1.1.1)` (`633440d`): `132/132` clause citations verified; `7` findings (`0` `Blocking`, `2` `Required`, `5` `Advisory`) promoted from non-binding Draft Pilot 2; remediations merged in `PUB-05 v1.2.0` and `tools/library_checks.py` (PR #88); all seven findings confirmed `Closed` by the Owner on `2026-12-08` (`G03 §5.7.5`, issue #94). |
 | `REC-A04-046` | G01 v2.1.0 Canonical Platform Naming Pre-Release Gate | `05_Records/REC-A04-046_G01-v210-Canonical-Platform-Naming-Pre-Release-Gate.md` | `2026-12-08` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for `G01 (v2.1.0)`, canonical platform naming and exact-prefix PR attribution (issue `#97`), `TPL-G01-01` / `TPL-G01-03` re-pins, `PUB-02 (v2.5.0)`, `PUB-05 (v1.3.0)`, and `Library-Index.md (v2.5.1)` |
 | `REC-A04-047` | Self-Re-Review Default and Independent-Review Escalation Decision | `05_Records/REC-A04-047_Self-Re-Review-Default-and-Independent-Review-Escalation-Decision.md` | `2026-12-10` | `G01`, `G03` | `Approved` | `None` | Owner decision (issue `#110`) codifying self-re-review as the default depth of review in `G01 (v2.2.0) §5.5.9` and `G03 (v1.1.0) §5.7.6`, with independent review triggered only on an explicit Owner order or an unresolved two-pass blocker; `G03 §5.7.5`'s restriction on self-closing remediation is unaffected; `standards-pageworks` alignment tracked separately in `standards-pageworks#181`. |
+| `REC-A04-048` | G01 v2.2.0 and G03 v1.1.0 Pre-Release Gate | `05_Records/REC-A04-048_G01-v220-and-G03-v110-Pre-Release-Gate.md` | `2026-12-10` | `A04`, `G01`, `G03` | `Open` | `None` | Pre-Release Gate for `G01 (v2.2.0) §5.5.9` and `G03 (v1.1.0) §5.7.6` (issue `#110`, `REC-A04-047`); `library_checks.py` measured commit `d9fc2bd` with verdict `PASS` (0 failing, 0 known); `Library-Index.md (v2.5.6)`. |
 
 ---
 
@@ -283,6 +284,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.6` | `2026-12-10` | Errata | Registered REC-A04-048 (G01 v2.2.0 and G03 v1.1.0 Pre-Release Gate, issue #110) in Section 7 | Hary Irfantri |
 | `v2.5.5` | `2026-12-10` | Errata | Registered REC-A04-047 (Self-Re-Review Default and Independent-Review Escalation Decision, issue #110) in Section 7 | Hary Irfantri |
 | `v2.5.4` | `2026-12-10` | Errata | Synced `G03` (`v1.1.0`, `MINOR`): Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |
 | `v2.5.3` | `2026-12-10` | Errata | Synced `G01` (`v2.2.0`, `MINOR`): Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Authors (5.5.9) | Hary Irfantri |
