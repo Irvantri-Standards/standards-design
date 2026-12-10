@@ -69,6 +69,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`.
-* **Automated Check:** `python3 tools/library_checks.py` measured commit `d9fc2bd5a3bb9ecb48e3c348c91bddc821fffbb6` with verdict `PASS` (0 failing, 0 known). The continuous integration (`CI`) `Library checks` run [`48665777661`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48665777661) on that commit completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` measured commit `d9fc2bd5a3bb9ecb48e3c348c91bddc821fffbb6` (Section 3) with verdict `PASS` (0 failing, 0 known). The continuous integration (`CI`) `Library checks` run [`48666839933`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48666839933) on commit `c92f71ef84f50c184a7f0cae1880e15a4bc2f031` — the pushed commit that adds this record itself — completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
