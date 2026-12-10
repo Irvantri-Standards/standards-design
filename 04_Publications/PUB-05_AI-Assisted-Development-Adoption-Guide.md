@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.3.0` |
+| **Version** | `v1.4.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-08` |
+| **Effective Date** | `2026-12-10` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.1.0)`, `G02 (v2.0.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v2.2.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v2.1.0` |
+| `G01` | `v2.2.0` |
 | `G02` | `v2.0.0` |
-| `G03` | `v1.0.0` |
+| `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.5.1` |
+| `Library-Index.md` | `v2.5.5` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.0` | `2026-12-10` | Minor | Synced the Source Manifest and inline citations to `G01 (v2.2.0)` and `G03 (v1.1.0)` for the self-re-review default and bounded two-pass independent-review escalation trigger (issue `#110`, `REC-A04-047`). | Hary Irfantri |
 | `v1.3.0` | `2026-12-08` | Minor | Added canonical platform naming and exact-prefix pull request attribution guidance for `G01 (v2.1.0)` (issue `#97`). | Hary Irfantri |
 | `v1.2.0` | `2026-12-07` | Minor | Added Section 11 (three-step `G03` adoption guidance per `A01 §2.2`), synced `§1.1` Source Manifest (`A04 v1.3.0`, `C01 v1.1.2`, `C04 v1.0.2`, `G03 v1.0.0`, `Library-Index.md v2.5.0`), updated `§2.2`–`§2.3` for `G03`, and remediated `REC-G03-001` baseline findings (`F01`–`F05`, `O01`–`O02`). | Hary Irfantri |
 | `v1.1.1` | `2026-12-06` | Errata | Synchronized the Source Manifest to `A01 (v3.0.0)` and `A02 (v4.0.0)` after the Authoring Repository flatten and rename (`REC-A04-040`). | Hary Irfantri |
@@ -68,7 +69,7 @@ The ruleset and secret-scanning clauses apply as written, so a repository in sco
 
 ### 2.2 The Conformance Date
 
-`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.0.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
+`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.1.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
 
 A suggested order of work before the Conformance Date:
 
@@ -365,7 +366,7 @@ These happened in Standards Pageworks while running the standalone standard. The
 
 ## 11. Adopting `G03` — Inspections Across Products and Deliverables
 
-Repositories and teams adopt `G03 (v1.0.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
+Repositories and teams adopt `G03 (v1.1.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
 
 ### Step 1: Classify the activity and select a Subject Profile
 1. Route every quality-assessment activity under `G03 §5.1.1`–`§5.1.3`: `Inspection` (`G03`, criteria catalog), `Audit` (`A04`, Section 6 checks of `Approved` standards), `Review` (`G01`, single change or artifact), `Verification` (`H01`, automated `CI`), or `Gate` (`A04 §5.1.5`, `H01 §5.1`, `G02 §5.4`).
@@ -376,7 +377,7 @@ Repositories and teams adopt `G03 (v1.0.0)` alongside `G01`, `G02`, `H01`, and `
 3. Do not encode the Activity type in directory names (`G03 §5.8.3`), and define or reference the subject-owned `Defect Class` taxonomy (or `General`, `G03 §5.5.4`).
 
 ### Step 2: Declare cadence in `AGENTS.md` and register centrally
-1. Add `G03 (v1.0.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
+1. Add `G03 (v1.1.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
 2. Register the product or subject's `cadence`, `last_inspection`, `next_review`, and `baseline_record` in `standards-design/tools/product-inspections.json` so the central `tools/governance_watch.py` run alerts when inspections approach or pass due (`G03 §5.2.3`, `H01 §5.2.2`).
 3. Initiate out-of-cycle inspections within 15 business days on event triggers (`MAJOR` standard revision implemented by the subject, `Blocking` finding, cross-standard conflict, or security incident), before qualifying releases, or on Owner request (`G03 §5.2.1`).
 

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v2.1.0` |
+| **Version** | `v2.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-08` |
+| **Effective Date** | `2026-12-10` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -167,6 +167,10 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.5.8** The Status section of every open pull request SHALL state **Done**, **Not done and why**, and **Next** as of the last session that pushed to it. Every agent session SHOULD also end with that status report.
 
+**5.5.9** Before requesting review or merge, an Author SHALL re-review its own change at least once beyond the check required by `5.5.4`, and SHALL record that pass and its result in the pull request body. By default, self-re-review discharges further author-side review of the change: the Author SHALL request independent review — from a different agent, a different session, or the Repository Owner — only where the Repository Owner explicitly orders it for that change, or where two recorded self-re-review passes leave the same blocker unresolved, in which case that blocker SHALL escalate to independent review before a third self-re-review pass. This clause SHALL NOT substitute for the Change Reviewer requirement (`5.1.4`) or the Repository Owner's merge authority (`5.1.2`–`5.1.3`).
+
+> **Informative Note:** Self-re-review is the Author re-examining its own diff a second time, recorded as such; it is not a Change Reviewer and does not satisfy `5.1.4`, which single-identity repositories satisfy only through the Repository Owner's merge or Owner Authorization. Two genuine passes, not two mentions of "reviewed," satisfy the escalation trigger.
+
 ### 5.6 Review & Merge
 **5.6.1** A pull request SHALL NOT be merged until its body records evidence for each acceptance criterion of its issue and confirms that every deletion is intended.
 
@@ -261,7 +265,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table uses canonical `Product` or `Product (Surface)` names, has entry file, codes, reason, and date for every row, covers every platform named in a pull request, and verifies that each pull request `Platform` field starts with the exact canonical table name (`5.1.5`, `5.2.5`). | PR sample, Profile review |
 | `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching the listed `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests in repositories that build Preview Deployments record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
 | `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
-| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); and the Status section is current (`5.5.8`). | PR sample, Repository audit |
+| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`). | PR sample, Repository audit |
 | `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
 | `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
 | `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
@@ -287,6 +291,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Authors (5.5.9) | Hary Irfantri |
 | `v2.1.0` | `2026-12-08` | Minor | Issue 97: codify canonical platform naming and exact-prefix pull request attribution | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): `Agents may merge` gains `on authorization`, under which an agent merges a pull request of any Risk Class that the Repository Owner names in an Owner Authorization recorded on it (`5.1.3`); an Author may merge its own pull request only on such an authorization (`5.1.2`); the authorization satisfies review under the single-identity model (`5.1.4`); principle 5, `5.8.4`, and `G01-C1` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `G01` (Change Workflow & Roles), the first standard of Series `G`: roles and merge authority, capability routing, risk classes, intake, execution, review and merge, decision records, shared files and the Project Profile with its Conformance block, parallel work, sessions, and measurement, ported from Parts A1–A6, A10–A12, and B1 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
