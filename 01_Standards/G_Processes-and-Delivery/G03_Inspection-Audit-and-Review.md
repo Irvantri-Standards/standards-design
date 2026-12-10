@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G03` |
-| **Version** | `v1.0.0` |
+| **Version** | `v1.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-07` |
+| **Effective Date** | `2026-12-10` |
 | **Next Review** | `2027-06-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -220,6 +220,10 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 **5.7.5** No finding SHALL transition to `Closed` by the party that produced the remediation without confirmation of objective closure evidence by the Inspection Reviewer or Approver.
 
+**5.7.6** By default, an agent discharges the Inspection Reviewer's validation of its own findings, or an Author's own re-review of a remediation change, through a recorded self-re-review: a second, distinct, evidenced pass over the same work by the same agent, stated as a self-re-review and never represented as action by another principal or role. Independent review — by a different agent, a different session, or the Repository Owner — is required only where the Repository Owner explicitly orders it for that inspection, finding, or change, or where two recorded self-re-review passes leave the same blocker unresolved, in which case that blocker SHALL escalate to independent review before a third self-re-review pass. This clause does not relieve `5.7.5`: self-re-review by the Inspector or Author SHALL NOT substitute for Inspection Reviewer or Approver confirmation of objective closure evidence where that same agent produced the remediation it would close.
+
+> **Informative Note:** This clause sets the default depth of review, not an exemption from `5.7.5`'s closure restriction. A `Blocking` or `Non-Conformity` finding tied to an agent's own remediation still needs the Inspection Reviewer's or Approver's confirmation to close (`5.7.5`); self-re-review can validate that the evidence is complete and well-formed, but cannot itself be the required confirmation when the reviewer and the remediator are the same party on that specific finding.
+
 ### 5.8 Report Structure & Artifact Locations
 **5.8.1** An inspection report SHALL carry the YAML Ain't Markup Language (`YAML`) metadata frontmatter and ten numbered sections of `TPL-G03-01` and SHALL NOT omit a mandatory section.
 
@@ -288,7 +292,7 @@ From the Conformance Date (`2.3`), all quality-assessment activities conform to 
 | `G03-C3` | Every non-conformity's `Severity` matches `A04 §5.2.1`, its `Priority` matches `5.5.6`, no parallel severity scale appears, and `Release Recommendation` matches `5.11.4` (`5.5.3`, `5.5.6`, `5.5.7`, `5.11.4`). | Inspection report / `REC-` audit |
 | `G03-C4` | Every `Measured` result states Result, Method, and Subject; every `Judgment` finding is marked informative; no `Blocking` finding rests on `Judgment` alone (`5.6.1`–`5.6.2`, `5.5.7`). | Evidence inspection |
 | `G03-C5` | Every report states `Subject Profile`, `Scope in`, `Scope out`, `Method` with tool versions, sampling limitations, evaluator expertise, `N/A` profile rationales, subject commit or version, and a criteria catalog with version-pinned citations (`5.3.1`–`5.3.3`, `5.4.1`–`5.4.2`). | Report inspection |
-| `G03-C6` | Every report names an Inspector, Inspection Reviewer, and Approver, and no finding is closed by its producer without Inspection Reviewer or Approver confirmation (`5.7.1`, `5.7.5`). | Report inspection |
+| `G03-C6` | Every report names an Inspector, Inspection Reviewer, and Approver, and no finding is closed by its producer without Inspection Reviewer or Approver confirmation (`5.7.1`, `5.7.5`); self-re-review passes discharging Inspection Reviewer validation are recorded as such and never represented as another principal's action, and independent review appears only on an Owner order or an unresolved two-pass blocker, with `5.7.5` closure confirmation unaffected (`5.7.6`). | Report inspection |
 | `G03-C7` | Every finding in a protected or finalized area carries a recorded `Protected-Area Authorization` or conforming `A04 §5.4.5` waiver (`5.7.4`, `5.8.4`). | Authorization audit |
 | `G03-C8` | Every machine-detectable finding states a proposed check ID, target workflow (or `N/A` per profile), and pass/fail criterion, and under the Repository-Backed Profile lands in a `PR`-blocking workflow (`H01 §5.6.1`) in the same release cycle or carries an Approver-signed `Accepted Risk` (`5.10.1`–`5.10.4`). | Check and `PR` audit |
 | `G03-C9` | Where the existing subject already violates a newly automated criterion, the check ships with a shrinking baseline or ratchet and does not fail the build on day one solely for pre-existing violations (`5.10.5`). | Workflow history audit |
@@ -308,5 +312,6 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.1.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |
 | `v1.0.0` | `2026-12-07` | Major | Initial approved baseline of `G03` (Inspection, Audit & Review) following validation across Draft Pilot 1 (`standards-pageworks` UI inspection) and Draft Pilot 2 (`PUB-05` non-UI inspection, promoted to `REC-G03-001`), setting Conformance Date `2027-03-07`, promoting `TPL-G03-01` to `Approved` (`G03 (v1.0)`), and aligning with `A04 (v1.3.0)` (`REC-A04-044`, `REC-A04-045`). | Hary Irfantri |
 | `v0.1.0` | `2026-12-07` | Pre-Release | Initial cross-product draft of `G03` (Inspection, Audit & Review), the third standard of Series `G`: shared five-activity vocabulary and routing (`5.1`); Subject Profiles for repository-backed products, the Authoring Repository, and non-repository deliverables (`2.1`); triggers and cadence tracked via `AGENTS.md` and `tools/product-inspections.json` (`5.2`); scope, method, sampling, and expertise disclosure (`5.3`); criteria catalog and version-pinned citations (`5.4`); eighteen-field finding schema with `Priority`, `Classification`, subject-owned `Defect Class`, universal `Status`, and tiered `Advisory` recording (`5.5`); evidence and measurability (`5.6`); roles and Protected-Area Authorization (`5.7`); ten-section report structure and artifact locations (`5.8`); one-concern remediation planning (`5.9`); automation convergence (`5.10`); closure, waivers, and deterministic release recommendation (`5.11`); checks `G03-C1`–`G03-C12`; and template `TPL-G03-01`. Severity tiers remain owned by `A04 §5.2.1` and are not restated. | Hary Irfantri |
