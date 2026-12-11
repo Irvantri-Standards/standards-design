@@ -3,14 +3,14 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v2.2.0` |
+| **Version** | `v2.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-10` |
+| **Effective Date** | `2026-12-11` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |
-| **Governs** | `TPL-G01-01`, `TPL-G01-02`, `TPL-G01-03`, `TPL-G01-04`, `TPL-G01-05`, `TPL-G01-06`, `TPL-G01-07` |
+| **Governs** | `TPL-G01-01`, `TPL-G01-02`, `TPL-G01-03`, `TPL-G01-04`, `TPL-G01-05`, `TPL-G01-06`, `TPL-G01-07`, `TPL-G01-08` |
 
 ## 1. Purpose
 
@@ -60,6 +60,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 * **Capability Code:** One of the five fixed identifiers in `5.2.1` naming a capability that a task requires and a platform provides.
 * **Decision Record:** An Architecture Decision Record (`ADR`): one file recording one decision about the repository, with its status, date, decision, rationale, and consequence, in the form of `TPL-G01-04`.
 * **Handoff Note:** A comment in the form of `TPL-G01-05`, left on a pull request or issue when work stops unfinished, stating what exists, what was verified, what remains and why, the single next step, and known traps.
+* **Agent Response:** A message from an agent to the Repository Owner, whether a chat answer, an order acknowledgement, a task report, or a review, written in the form of `TPL-G01-08`.
 * **Project Profile:** The section of a repository's `AGENTS.md` that records that repository's project-specific choices and its Conformance block (`5.8.4`, `5.8.5`).
 * **Shim:** A platform-specific instruction file whose only content is an import of `AGENTS.md`, plus at most one line telling the agent to read it.
 
@@ -171,6 +172,10 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Informative Note:** Self-re-review is the Author re-examining its own diff a second time, recorded as such; it is not a Change Reviewer and does not satisfy `5.1.4`, which single-identity repositories satisfy only through the Repository Owner's merge or Owner Authorization. Two genuine passes, not two mentions of "reviewed," satisfy the escalation trigger.
 
+**5.5.10** An agent SHALL write every Agent Response in the form of `TPL-G01-08`: the canonical platform name (`5.1.5`), a Verdict, the Evidence with what was and was not verified, the Decision needed from the Repository Owner where there is one, and, for a task report, **Done**, **Not done and why**, and **Next** (`5.5.8`). A Handoff Note (`5.5.7`) remains the form for stopping mid-task. An Agent Response MAY add a table, chart, diagram, or interactive view where it helps the reader, provided that the Verdict, Evidence, and Decision needed are also written in plain text, that every figure in a chart also appears in text, and that the response stays complete without the interactive view. An interactive control SHALL NOT count as an Owner Authorization; a Restricted Action still requires the authorization that `H02 §5.8` describes.
+
+> **Informative Note:** A GitHub comment is the record, so it carries the full text even when it links a published page. GitHub strips scripts, so a GitHub comment can hold tables, task lists, collapsed sections, and Mermaid diagrams but nothing interactive.
+
 ### 5.6 Review & Merge
 **5.6.1** A pull request SHALL NOT be merged until its body records evidence for each acceptance criterion of its issue and confirms that every deletion is intended.
 
@@ -265,7 +270,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table uses canonical `Product` or `Product (Surface)` names, has entry file, codes, reason, and date for every row, covers every platform named in a pull request, and verifies that each pull request `Platform` field starts with the exact canonical table name (`5.1.5`, `5.2.5`). | PR sample, Profile review |
 | `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching the listed `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests in repositories that build Preview Deployments record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
 | `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
-| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`). | PR sample, Repository audit |
+| `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`); and sampled agent responses to the Repository Owner follow `TPL-G01-08`, with a plain-text Verdict, Evidence, and Decision needed alongside any chart or interactive view (`5.5.10`). | PR sample, Repository audit |
 | `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
 | `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
 | `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
@@ -286,11 +291,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v2.1)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
 | `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v2.1)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
 | `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v2.1)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
+| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v2.3)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.3.0` | `2026-12-11` | Minor | Issue 112: codify the Agent Response form (TPL-G01-08) for answers, acknowledgements, reports, and reviews, with optional rich and interactive elements (5.5.10) | Hary Irfantri |
 | `v2.2.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Authors (5.5.9) | Hary Irfantri |
 | `v2.1.0` | `2026-12-08` | Minor | Issue 97: codify canonical platform naming and exact-prefix pull request attribution | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): `Agents may merge` gains `on authorization`, under which an agent merges a pull request of any Risk Class that the Repository Owner names in an Owner Authorization recorded on it (`5.1.3`); an Author may merge its own pull request only on such an authorization (`5.1.2`); the authorization satisfies review under the single-identity model (`5.1.4`); principle 5, `5.8.4`, and `G01-C1` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
