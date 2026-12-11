@@ -19,7 +19,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | :--- | :--- | :--- |
 | `G01` | Added `§5.5.10`, the defined term `Agent Response`, `TPL-G01-08` in `Governs` and Section 7, and extended check `G01-C5` | `v2.3.0` |
 | `TPL-G01-08` | New template: the Agent Response form, its four variants, and the optional rich and interactive element rules | `G01 (v2.3)` |
-| `TPL-G01-07`, `AGENTS.md` | One line and one `§2` bullet citing the form (`AGENTS.md` is 109 of 150 lines) | `G01 (v2.3)` |
+| `TPL-G01-07`, `AGENTS.md` | One line, one `§2` bullet, and the same line in the Gemini chat block citing the form (`AGENTS.md` is 110 of 150 lines) | `G01 (v2.3)` |
 | `PUB-02`, `PUB-05` | Governing Standards, Series G table, and Source Manifest re-pinned to `G01 (v2.3.0)` | `PUB-02 v2.7.0`, `PUB-05 v1.5.0` |
 | `REC-A04-049` | Registered the Decision Record explaining the form and the limits on interactive elements | `REC-A04-049` |
 | `Library-Index.md`, `README.md` | Registered `G01 (v2.3.0)`, `TPL-G01-08`, `REC-A04-049`–`050` (`48` Governance Records registered before this gate; `50` after) | `v2.5.10` |
@@ -56,7 +56,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
 | `TPL-G01-08` registered | `pin-sync` | Pass | Listed in `G01` Section 7 and `Library-Index.md`, pin `G01 (v2.3)` not ahead of `G01 (v2.3.0)` |
-| `AGENTS.md` within limit | `G01-C8` | Pass | 109 lines of 150 |
+| `AGENTS.md` within limit | `G01-C8` | Pass | 110 lines of 150 |
 | No restated normative text in `AGENTS.md` | `G01 §5.8.2` | Pass | The `§2` bullet summarizes `§5.5.10` and cites it by reference |
 | Authorization rules unchanged | `H02 §5.8` | Pass | `§5.5.10` states an interactive control is never an Owner Authorization and changes no restricted-action rule |
 
