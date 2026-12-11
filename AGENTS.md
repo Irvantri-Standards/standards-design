@@ -12,6 +12,8 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 - **Attribution (`G01 §5.1.5`):** Name your platform in the PR body and add a `Co-Authored-By:` trailer where supported.
 - **Risk Class (`G01 §5.3`):** Label `risk:R0` (docs/copy/tests), `risk:R1` (ordinary tooling), or `risk:R2` (`.github/CODEOWNERS` paths, dependencies, CI, these rules).
 - **Stopping mid-task (`G01 §5.5.7`):** Commit WIP to the branch and post a `TPL-G01-05` Handoff Note comment on the PR or issue. End every session with **Done**, **Not done and why**, and **Next**.
+- **Sessions (G01 §5.10)** — Prefer one issue per session. Keep automatic compaction on and cap the window well below the model maximum where supported. Compact at a natural break, never mid-edit. Retain scope, decisions, changed paths, checks and open work.
+- **After compaction** — Re-read applicable instructions and changed files. Verify Git state, GitHub PRs, settings and figures from their sources before reporting them. Flag anything unavailable. Delegate heavy reading only when permitted.
 - **Responses (`G01 §5.5.10`):** Answer, acknowledge, report, and review in the `TPL-G01-08` form: platform, Verdict, Evidence, Decision needed, Done / Not done and why / Next. Tables, charts, or interactive views are optional extras; the text stays complete, and a control is never an Owner Authorization.
 - **Self-review (`G01 §5.5.9`, `G03 §5.7.6`):** Self-re-review is the default; record it. Request independent review only on an explicit Owner order or an unresolved two-pass blocker. Self-re-review never substitutes for `G03 §5.7.5` closure confirmation on an agent's own remediation.
 - **Decisions (`G01 §5.7.3`):** Record durable governance or architectural decisions in `05_Records/` (`REC-A03-*`, `REC-A04-*`), not in a separate decision log.
@@ -51,6 +53,9 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 - **Deploy / Live smoke (`G02`):** `N/A — library repository outside the Deployed-App Profile; distribution is one-way Google Drive publish from main`
 
 ### Platforms
+
+Use **ChatGPT (Codex / Work / Web)** for all Codex work. The two legacy rows support PRs opened before 2026-12-11.
+
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | :--- | :--- | :--- | :--- | :--- |
 | Antigravity | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, Drive publish | Primary local & Drive publishing workflow | `2026-12-05` |
@@ -60,13 +65,13 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-08` |
 | Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH` — local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
 | OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
-| Codex | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — T3 Code harness; local Python/Node checks and GitHub PRs; pinned Python 3.12 unavailable | Standalone implementation and review fallback | `2026-12-09` |
-| Codex (Multica) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — Multica local runtime; repository checks and PR workflow subject to assigned role and Owner authorization | Workspace coordination and specialist execution | `2026-12-08` |
+| Codex | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — T3 Code harness; local Python/Node checks and GitHub PRs; pinned Python 3.12 unavailable | Historical only | `2026-12-09` |
+| Codex (Multica) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — Multica local runtime; repository checks and PR workflow subject to assigned role and Owner authorization | Historical only | `2026-12-08` |
 | ChatGPT (Codex / Work / Web) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud checks, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
 | Gemini (Task: Linux sandbox + GitHub MCP) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
 
 ### Chat-Platform Instructions (`TPL-G01-07`)
-Paste the block for the platform into its task instructions; re-paste after this section changes.
+Include the session and post-compaction guidance from §2 with each block. Paste the block for the platform into its task instructions; re-paste after this section changes.
 
 **Gemini (Task)**
 ```text
@@ -106,7 +111,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v2.1.0)`, `G03 (v1.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| Standards and versions conformed to | `G01 (v2.3.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | `none` |

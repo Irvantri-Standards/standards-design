@@ -124,6 +124,8 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks 
 
 See [tools/README.md](tools/README.md) for detailed check coverage.
 
+Before opening a PR, follow the [contributor playbook](AGENTS.md) and use the [Agent Response form](03_Templates/TPL-G01-08_Agent-Response.md). The separate [PR body check](.github/workflows/pr-body-check.yml) checks attribution, status and recorded self-review. When governance changes, compare the playbook’s Conformance table with the [Library Index](Library-Index.md) and identify affected downstream repositories.
+
 ---
 
 ## Authority & precedence
