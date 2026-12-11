@@ -24,6 +24,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORM_LINE = re.compile(r"^[ \t>*_-]*\*{0,2}Platform:?\*{0,2}:?[ \t]*(.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+RETIRED = re.compile(r"^Codex\b", re.IGNORECASE)  # `Codex` and `Codex (...)`, incl. `Codex (Multica)`
+RETIRED_FROM = "2026-12-11"  # pull requests opened on or after this date may not use a retired label
+REQUIRED_FOR_CODEX = "ChatGPT (Codex / Work / Web)"
 ROW = re.compile(r"^\|\s*([^|]+?)\s*\|", re.MULTILINE)
 
 
@@ -40,13 +43,22 @@ def canonical_platforms(agents_md: str) -> list[str]:
     return sorted(set(names), key=len, reverse=True)
 
 
-def check_body(body: str, platforms: list[str]) -> list[str]:
-    """Return a list of problems; empty means the body conforms."""
+def check_body(body: str, platforms: list[str], enforce_retired: bool = True) -> list[str]:
+    """Return a list of problems; empty means the body conforms.
+
+    With ``enforce_retired`` a `Codex` / `Codex (...)` Platform is rejected: Codex work is attributed
+    as `ChatGPT (Codex / Work / Web)` from ``RETIRED_FROM`` on (Owner decision, issue 116).
+    """
     problems: list[str] = []
     values = [v.strip("*_` ") for v in PLATFORM_LINE.findall(body)]
-    if not any(
-        any(v == p or v.startswith(p + " (") for p in platforms) for v in values
-    ):
+    named = [v for v in values if any(v == p or v.startswith(p + " (") for p in platforms)]
+    retired = [v for v in named if RETIRED.match(v)] if enforce_retired else []
+    if retired and len(retired) == len(named):
+        problems.append(
+            f"Platform `{retired[0]}` is retired for new pull requests; use `{REQUIRED_FOR_CODEX}` "
+            f"(retired from {RETIRED_FROM})"
+        )
+    elif not named:
         problems.append(
             "Platform: missing or not a canonical name from the AGENTS.md Platforms table "
             "(optional context may follow in parentheses, G01 5.1.5)"
@@ -74,6 +86,7 @@ def main() -> int:
     if not platforms:
         print("pr-body-check: no Platforms table found in AGENTS.md", file=sys.stderr)
         return 2
+    enforce_retired = True
     if args.body_file:
         body = Path(args.body_file).read_text(encoding="utf-8")
     else:
@@ -89,7 +102,9 @@ def main() -> int:
             print("pr-body-check: opened by Automation; exempt (G01 5.5.5)")
             return 0
         body = pr.get("body") or ""
-    problems = check_body(body, platforms)
+        # Pull requests opened before the cutoff keep their original label.
+        enforce_retired = str(pr.get("created_at") or "9999")[:10] >= RETIRED_FROM
+    problems = check_body(body, platforms, enforce_retired)
     for p in problems:
         print(f"::error::pr-body-check: {p}")
     if problems:
