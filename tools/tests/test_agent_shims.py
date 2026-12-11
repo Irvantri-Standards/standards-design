@@ -21,11 +21,22 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             shim = REPO_ROOT / shim_name
             self.assertTrue(shim.is_file(), f"{shim_name} must exist at repository root")
             text = shim.read_text(encoding="utf-8")
-            self.assertIn(
-                "@AGENTS.md",
-                text,
-                f"{shim_name} must reference @AGENTS.md as single source of truth",
-            )
+            self.assertEqual(text.strip().splitlines()[0], "@AGENTS.md")
+            self.assertLessEqual(len(text.strip().splitlines()), 3)
+
+    def test_governance_profile(self) -> None:
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        profile = agents.split("### Conformance", 1)[1]
+        index = (REPO_ROOT / "Library-Index.md").read_text(encoding="utf-8")
+        for standard in ("G01", "G03", "H01", "H02"):
+            row = next(line for line in index.splitlines() if line.startswith(f"| `{standard}` |"))
+            version = row.split("|")[4].strip().strip("`")
+            self.assertIn(f"{standard} ({version})", profile)
+        for field in ("Project Profile", "Active waivers", "G01 §5.10", "TPL-G01-08", "make check"):
+            self.assertIn(field, agents)
+        for row in agents.splitlines():
+            if row.startswith("| Codex"):
+                self.assertIn("Historical only", row)
 
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
