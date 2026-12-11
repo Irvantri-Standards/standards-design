@@ -51,7 +51,7 @@ class CheckBodyTests(unittest.TestCase):
             self.assertTrue(any("Platform" in p for p in pbc.check_body(body, PLATFORMS)), bad)
 
     def test_missing_status_fields_and_self_review_are_each_reported(self):
-        body = "Platform: Codex\n\n## Status\n- **Done:** x\n"
+        body = "Platform: Claude (Code / Web)\n\n## Status\n- **Done:** x\n"
         problems = pbc.check_body(body, PLATFORMS)
         self.assertEqual(len(problems), 3)
         self.assertTrue(any("Not done and why" in p for p in problems))
@@ -60,6 +60,23 @@ class CheckBodyTests(unittest.TestCase):
 
     def test_empty_body_fails(self):
         self.assertGreaterEqual(len(pbc.check_body("", PLATFORMS)), 4)
+
+
+class RetiredLabelTests(unittest.TestCase):
+    def test_codex_labels_rejected_with_required_form(self):
+        for bad in ("Codex", "Codex (Multica)", "Codex (T3 Code)"):
+            body = GOOD.replace("Claude (Code / Web)", bad)
+            problems = pbc.check_body(body, PLATFORMS)
+            self.assertEqual(len(problems), 1, bad)
+            self.assertIn("ChatGPT (Codex / Work / Web)", problems[0])
+
+    def test_required_form_and_other_platforms_pass(self):
+        for ok in ("ChatGPT (Codex / Work / Web)", "Claude (Code / Web)"):
+            self.assertEqual(pbc.check_body(GOOD.replace("Claude (Code / Web)", ok), PLATFORMS), [])
+
+    def test_not_enforced_before_the_cutoff(self):
+        body = GOOD.replace("Claude (Code / Web)", "Codex")
+        self.assertEqual(pbc.check_body(body, PLATFORMS, enforce_retired=False), [])
 
 
 class EventTests(unittest.TestCase):
@@ -82,6 +99,12 @@ class EventTests(unittest.TestCase):
 
     def test_bot_pr_is_exempt(self):
         self.assertEqual(self.run_event({"user": {"login": "dependabot[bot]", "type": "Bot"}, "body": ""}), 0)
+
+    def test_old_codex_pr_passes_and_new_one_fails(self):
+        body = GOOD.replace("Claude (Code / Web)", "Codex")
+        user = {"login": "x", "type": "User"}
+        self.assertEqual(self.run_event({"user": user, "body": body, "created_at": "2026-12-10T23:00:00Z"}), 0)
+        self.assertEqual(self.run_event({"user": user, "body": body, "created_at": "2026-12-11T01:00:00Z"}), 1)
 
     def test_human_pr_with_bad_body_fails_and_good_body_passes(self):
         self.assertEqual(self.run_event({"user": {"login": "x", "type": "User"}, "body": "nothing"}), 1)

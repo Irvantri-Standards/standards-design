@@ -29,6 +29,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Gate controlled releases with `tools/bump.py`, `make check`, `tools/new_rec.py --register`, and `--cite-ci` | Measured gate evidence & CI traceability (`A04 §5.1.5`–`§5.1.7`) | `library-checks` (`revision-history`, `pin-sync`) |
 | Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `publish_drive.py --dry-run --fail-on-drift` |
 | Write every PR body with a canonical `Platform:`, a Status (Done / Not done and why / Next), and a recorded self-re-review | Lets the Owner read every PR the same way (`G01 §5.5.8`–`§5.5.10`) | `tools/pr_body_check.py` (`pr-body-check` workflow) |
+| Attribute Codex work as `ChatGPT (Codex / Work / Web)`; the labels `Codex` and `Codex (Multica)` are retired for pull requests opened from 2026-12-11 (history is unchanged) | Owner decision (issue `#116`): one registered form, no tolerance going forward | `tools/pr_body_check.py` (`pr-body-check` workflow) |
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
 | Never place raw Archify HTML among controlled library files | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
 | Verify Chromium `@media print` / E2E (`tools/e2e/`) before adopting new CSS in `TPL-E01-*` | Prevents print/browser regressions (`E01`, `D04`) | `browser-e2e.yml`; review |
