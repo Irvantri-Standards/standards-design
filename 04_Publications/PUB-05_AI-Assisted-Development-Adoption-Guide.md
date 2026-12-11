@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.0` |
+| **Version** | `v1.5.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-10` |
+| **Effective Date** | `2026-12-11` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.2.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v2.3.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,7 +36,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v2.2.0` |
+| `G01` | `v2.3.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.5.0` | `2026-12-11` | Minor | Synchronized `G01 (v2.3.0)` for the Agent Response form `TPL-G01-08` and `G01 §5.5.10` (issue `#112`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-10` | Minor | Synced the Source Manifest and inline citations to `G01 (v2.2.0)` and `G03 (v1.1.0)` for the self-re-review default and bounded two-pass independent-review escalation trigger (issue `#110`, `REC-A04-047`). | Hary Irfantri |
 | `v1.3.0` | `2026-12-08` | Minor | Added canonical platform naming and exact-prefix pull request attribution guidance for `G01 (v2.1.0)` (issue `#97`). | Hary Irfantri |
 | `v1.2.0` | `2026-12-07` | Minor | Added Section 11 (three-step `G03` adoption guidance per `A01 §2.2`), synced `§1.1` Source Manifest (`A04 v1.3.0`, `C01 v1.1.2`, `C04 v1.0.2`, `G03 v1.0.0`, `Library-Index.md v2.5.0`), updated `§2.2`–`§2.3` for `G03`, and remediated `REC-G03-001` baseline findings (`F01`–`F05`, `O01`–`O02`). | Hary Irfantri |
