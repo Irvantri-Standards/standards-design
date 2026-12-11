@@ -28,6 +28,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Keep `CLAUDE.md` and `GEMINI.md` as thin `@AGENTS.md` shims | Single source of truth across platforms (`G01 §5.8.6`) | `test_agent_shims.py` |
 | Gate controlled releases with `tools/bump.py`, `make check`, `tools/new_rec.py --register`, and `--cite-ci` | Measured gate evidence & CI traceability (`A04 §5.1.5`–`§5.1.7`) | `library-checks` (`revision-history`, `pin-sync`) |
 | Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `publish_drive.py --dry-run --fail-on-drift` |
+| Write every PR body with a canonical `Platform:`, a Status (Done / Not done and why / Next), and a recorded self-re-review | Lets the Owner read every PR the same way (`G01 §5.5.8`–`§5.5.10`) | `tools/pr_body_check.py` (`pr-body-check` workflow) |
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
 | Never place raw Archify HTML among controlled library files | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
 | Verify Chromium `@media print` / E2E (`tools/e2e/`) before adopting new CSS in `TPL-E01-*` | Prevents print/browser regressions (`E01`, `D04`) | `browser-e2e.yml`; review |
@@ -87,7 +88,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `tools/`, `Makefile`, `package.json`, `package-lock.json`, `Library-Index.md`, `06_Dependencies/`
 
 ### Pinned third-party tools and skills
-- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync).
+- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response).
 - **Global skills (`H02 §5.6.1`; source → Pin):**
 
 | Tool | Source | Pin | Used for |
