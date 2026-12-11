@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.9` |
+| **Version** | `v2.5.10` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-11` |
@@ -254,6 +254,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-047` | Self-Re-Review Default and Independent-Review Escalation Decision | `05_Records/REC-A04-047_Self-Re-Review-Default-and-Independent-Review-Escalation-Decision.md` | `2026-12-10` | `G01`, `G03` | `Approved` | `None` | Owner decision (issue `#110`) codifying self-re-review as the default depth of review in `G01 (v2.2.0) §5.5.9` and `G03 (v1.1.0) §5.7.6`, with independent review triggered only on an explicit Owner order or an unresolved two-pass blocker; `G03 §5.7.5`'s restriction on self-closing remediation is unaffected; `standards-pageworks` alignment tracked separately in `standards-pageworks#181`. |
 | `REC-A04-048` | G01 v2.2.0 and G03 v1.1.0 Pre-Release Gate | `05_Records/REC-A04-048_G01-v220-and-G03-v110-Pre-Release-Gate.md` | `2026-12-10` | `A04`, `G01`, `G03` | `Open` | `None` | Pre-Release Gate for `G01 (v2.2.0) §5.5.9` and `G03 (v1.1.0) §5.7.6` (issue `#110`, `REC-A04-047`); `library_checks.py` measured commit `d9fc2bd` with verdict `PASS` (0 failing, 0 known); `Library-Index.md (v2.5.6)`. |
 | `REC-A04-049` | Agent Response Form and Optional Interactive Elements Decision | `05_Records/REC-A04-049_Agent-Response-Form-and-Optional-Interactive-Elements-Decision.md` | `2026-12-11` | `G01` | `Approved` | `None` | Owner decision (issue `#112`) codifying the Agent Response form `TPL-G01-08` in `G01 (v2.3.0) §5.5.10`, with tables, charts, and interactive views allowed only as an optional layer over a complete plain-text Verdict, Evidence, and Decision needed; an interactive control is never an Owner Authorization (`H02 §5.8`). |
+| `REC-A04-050` | G01 v2.3.0 Agent Response Form Pre-Release Gate | `05_Records/REC-A04-050_G01-v230-Agent-Response-Form-Pre-Release-Gate.md` | `2026-12-11` | `A04`, `G01` | `Open` | `None` | Pre-Release Gate for `G01 (v2.3.0) §5.5.10` and `TPL-G01-08` (issue `#112`, `REC-A04-049`); `library_checks.py` measured with verdict `PASS` (0 failing, 0 known); `Library-Index.md (v2.5.10)`. |
 
 ---
 
@@ -286,6 +287,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.10` | `2026-12-11` | Errata | Registered REC-A04-050 (G01 v2.3.0 Agent Response Form Pre-Release Gate, issue #112) in Section 7 | Hary Irfantri |
 | `v2.5.9` | `2026-12-11` | Errata | Registered REC-A04-049 (Agent Response Form and Optional Interactive Elements Decision, issue #112) in Section 7 | Hary Irfantri |
 | `v2.5.8` | `2026-12-11` | Errata | Routine register synchronization (G01 v2.3.0, TPL-G01-08, PUB-02, PUB-05) | Hary Irfantri |
 | `v2.5.7` | `2026-12-11` | Errata | Synced `G01` (`v2.3.0`, `MINOR`): Issue 112: codify the Agent Response form (TPL-G01-08) for answers, acknowledgements, reports, and reviews, with optional rich and interactive elements (5.5.10) | Hary Irfantri |
