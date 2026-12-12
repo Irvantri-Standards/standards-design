@@ -34,16 +34,19 @@ jobs:
           python -m pip install --require-hashes -r tools/requirements.txt
 
       - name: Lint and type check tools (H01 §5.4.3)
+        id: lint
         run: |
           python3 -m ruff check --output-format=github
           python3 -m mypy
 
       - name: Test tools
+        id: tools-tests
         run: |
           python3 -m unittest discover -s tools/tests -v
           node tools/tests/test_pdf_finish.mjs
 
       - name: Run library checks
+        id: library-checks
         run: python3 tools/library_checks.py --report-dir check-report
 
       - name: Publish summary
@@ -52,6 +55,23 @@ jobs:
           if [ -f check-report/check-report.md ]; then
             cat check-report/check-report.md >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Build and verify the evidence manifest (issue #122)
+        if: always()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LINT_OUTCOME: ${{ steps.lint.outcome }}
+          TEST_OUTCOME: ${{ steps.tools-tests.outcome }}
+          CHECKS_OUTCOME: ${{ steps.library-checks.outcome }}
+        run: |
+          code() { [ "$1" = "success" ] && echo 0 || echo 1; }
+          python3 tools/ci_evidence.py build --report-dir check-report --mode full \
+            --command "python3 -m ruff check && python3 -m mypy=$(code "$LINT_OUTCOME")" \
+            --command "python3 -m unittest discover -s tools/tests=$(code "$TEST_OUTCOME")" \
+            --command "python3 tools/library_checks.py --report-dir check-report=$(code "$CHECKS_OUTCOME")" \
+            --out check-report/evidence-manifest.json
+          python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json --report-dir check-report \
+            --expect-sha "$GITHUB_SHA" --expect-run-id "$GITHUB_RUN_ID"
 
       - name: Comment A04 §5.1.7 citation on PR
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -103,7 +123,10 @@ jobs:
         with:
           name: library-check-report-${{ github.sha }}
           path: check-report/
-          retention-days: 400
+          # GitHub expired these after 90 days although 400 was requested (issue #122,
+          # tools/ci-evidence/README.md); no longer-lived retention is claimed. The
+          # governance record in git is the durable evidence (A04 §5.1.7).
+          retention-days: 90
 
       - name: Upload design-system dist bundle
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
