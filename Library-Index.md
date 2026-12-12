@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.13` |
+| **Version** | `v2.5.14` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-12` |
@@ -261,6 +261,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-051` | ChatGPT Surface Registration and Attribution Transition Decision | `05_Records/REC-A04-051_ChatGPT-Surface-Registration-and-Attribution-Transition-Decision.md` | `2026-12-12` | `G01` | `Open` | `None` | Decision (issue `#120`) registering `ChatGPT (Web)`, `ChatGPT (Codex)` and `ChatGPT (Work)` as separate canonical names with only observed Capability Codes, retiring `ChatGPT (Codex / Work / Web)` for pull requests opened from `2026-12-19` UTC (prospective; history unchanged), and requiring exactly one `Platform:` field; the `2026-12-11` Codex cutoff stays; cutoff date confirmed by the Owner on `2026-12-12`. |
 | `REC-A04-052` | G01 v2.4.0 Platform Capability Assessment Templates Pre-Release Gate | `05_Records/REC-A04-052_G01-v240-Platform-Capability-Assessment-Templates-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for G01 v2.4.0 Platform Capability Assessment Templates Pre-Release Gate |
 | `REC-A04-053` | G01 v3.0.0 Capability-Based Routing Pre-Release Gate | `05_Records/REC-A04-053_G01-v300-Capability-Based-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for G01 v3.0.0 Capability-Based Routing Pre-Release Gate |
+| `REC-A04-054` | Platform Assessment Harness Pre-Release Gate | `05_Records/REC-A04-054_Platform-Assessment-Harness-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for Platform Assessment Harness Pre-Release Gate |
 
 ---
 
@@ -293,6 +294,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.14` | `2026-12-12` | Errata | Registered REC-A04-054 for the platform assessment harness (issue #128). | Hary Irfantri |
 | `v2.5.13` | `2026-12-12` | Errata | Synchronized PUB-02 (v2.9.0) and PUB-05 (v1.7.0) to G01 (v3.0.0) for capability-based routing (issue #121). | Hary Irfantri |
 | `v2.5.12` | `2026-12-12` | Errata | Synced G01 (v2.4.0, MINOR): templates TPL-G01-09, TPL-G01-10, TPL-G01-11 registered; PUB-02 (v2.8.0) and PUB-05 (v1.6.0) re-pinned (issue 127) | Hary Irfantri |
 | `v2.5.11` | `2026-12-12` | Errata | Registered REC-A04-051 (ChatGPT Surface Registration and Attribution Transition Decision, issue #120) in Section 7 | Hary Irfantri |
