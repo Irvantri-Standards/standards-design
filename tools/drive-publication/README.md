@@ -1,0 +1,97 @@
+# Platform-independent Drive publication: research and decision proposal
+
+Issue [#124](https://github.com/Irvantri-Standards/standards-design/issues/124). **Research, a decision proposal and a non-mutating prototype only.** No Google Cloud, GitHub or Drive setting, credential, permission, archive or published file was created or changed, and no publication was run. Implementing any option needs a separate Owner-approved scope.
+
+## 0. Evidence status (read first)
+
+The official documentation hosts needed for this research (`docs.github.com`, `developers.google.com`, `docs.cloud.google.com`) were refused by this session's network policy, so **no claim below was checked against current official documentation**. Everything marked *Unverified* is from general knowledge and must be confirmed from the named official page, or by the sandbox test in section 6, before any decision relies on it. Facts about this repository (the publish contract, the backend interface, the current workflows) were read from the code and are not marked.
+
+## 1. The contract to preserve (from `tools/publish_drive.py`, `A01 §5.9.3`)
+
+| Property | Where it lives today |
+| :--- | :--- |
+| One-way `main` to Drive; Drive is a read-only mirror plus append-only `99_Archive/` | module docstring; `build_plan` never plans work for `99_Archive/` except snapshots |
+| Stable Drive file IDs: existing files are **updated in place**, not replaced | `DriveBackend.update` |
+| Archive never deleted; snapshots by `--archive-policy` | `should_archive`, `apply_plan` |
+| Dry-run by default; `--apply` explicit; `--dry-run --fail-on-drift` exits 2 | `main` |
+| No long-lived Drive credential in GitHub; the Owner's or an agent's existing `gdrive` sign-in is used | docstring, `AGENTS.md §4`, `REC-A04-037` |
+| Owner authority over publication | `AGENTS.md §2`, `§4` |
+
+The backend interface is already a seam: `DriveBackend` has six methods (`list`, `download`, `update`, `upload`, `mkdir`, `trash`), so a different credential path needs a new backend, not a new publisher.
+
+## 2. Options
+
+| | Option | Credential lifetime | Verdict |
+| :--- | :--- | :--- | :--- |
+| A | **Status quo**: signed-in `gdrive` CLI on the Owner's or an agent's machine | The Owner's existing session | Works; ties apply and drift checks to a person or agent with a sign-in |
+| B | **GitHub OIDC to Google Workload Identity Federation (WIF) to a service account** | Minutes (OIDC token), then about an hour (Google access token); *Unverified* | Best candidate for a short-lived, no-stored-secret path; blockers in section 4 |
+| C | A service-account key or OAuth refresh token stored as a GitHub secret | Long-lived | **Rejected**: contradicts the documented design; a leak is full Drive write |
+| D | Self-hosted runner holding a signed-in session | Long-lived session on a host | **Not recommended** for a public repository: a self-hosted runner may execute code from untrusted workflow runs; needs a dedicated, isolated host and a private-only trigger |
+| E | **Hybrid**: B with a *read-only* grant for dry-run and drift detection in CI; `--apply` stays with the Owner or an authorized agent using A | Minutes | **Recommended first stage**: removes the platform dependency for detection with no write capability to protect |
+
+## 3. Option B in outline (*Unverified until checked against the official pages*)
+
+1. GitHub issues each job an OIDC token (needs `id-token: write` in that job only) with claims such as `repository`, `ref`, `environment` and `workflow`.
+2. A Google WIF pool and provider trust GitHub's issuer; an **attribute condition** admits only `repository == Irvantri-Standards/standards-design`, `ref == refs/heads/main` and, for write, `environment == drive-publish`.
+3. The federated principal impersonates one service account (`roles/iam.workloadIdentityUser` on that account only); the access token is requested with the narrowest Drive scope that works.
+4. The service account is shared **only** on the mirror folder `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`: Viewer for stage 1, Editor only if stage 2 is approved. Domain-wide delegation is not used (it would grant account-wide reach).
+5. A GitHub Environment `drive-publish` with the Owner as required reviewer gates any write job, so each apply is an explicit Owner action and shows in the audit trail.
+
+Identity: the service account is a distinct, non-human identity; this changes the `single-identity model` and `Credentials: existing sign-ins` entries of `REC-A04-037`, so adopting it needs a new Owner decision record.
+
+## 4. Feasibility findings and blockers
+
+| # | Finding | Status |
+| :--- | :--- | :--- |
+| 1 | **Read path is feasible and low-risk.** A Viewer service account with the `drive.readonly` scope can list and download the mirror; the prototype (section 7) implements the dry-run half against exactly that interface | Unverified against a live Drive; unit-tested against a fake |
+| 2 | **Scope breadth.** The narrow per-app Drive scope generally covers only files the app created or opened, so updating existing files (needed to keep file IDs) would require the full Drive scope. Exposure is bounded by sharing only one folder, not by the scope | Unverified |
+| 3 | **Consumer account quota.** For a personal Google account (no Workspace), files *created* by a service account may count against the service account's own storage, which is typically unusable for consumer Drive. Updating files the Owner already owns would still work, but `99_Archive/` snapshots are new files, so the archive step may fail or leave files owned by the service account | Unverified; the largest feasibility risk; decides whether stage 2 is possible without a Workspace or Shared Drive |
+| 4 | **Append-only archive is not enforceable by permission.** An Editor can trash anything in the folder, including `99_Archive/`. Append-only stays a code guarantee (`should_archive`, no trash path for archive) plus Drive version history and Git, not a permission | Follows from the roles model; *Unverified* for the exact roles |
+| 5 | **File IDs.** In-place `update` keeps IDs; `trash` plus `upload` would not. The write backend must map `update` to a media update of the same ID and must refuse any delete-then-create path | Contract; testable in the sandbox |
+| 6 | **The runner sees the Drive token.** Any code in the job (the checked-out repository, installed packages) can use it during the run; the existing `regenerate.yml` model (trusted driver from `main`, subject checkout) applies, and a write job must run only from `main` after review | Design rule |
+
+## 5. Threat model (stage 2 write path; stage 1 is the same minus write)
+
+| Threat | Control | Residual |
+| :--- | :--- | :--- |
+| A pull request or branch workflow reaches the credential | WIF attribute condition on `ref == refs/heads/main` and environment; `pull_request` never triggers the job; workflow file is an R2 path under `CODEOWNERS` | A merged malicious workflow change; Owner review is the control |
+| Stolen OIDC or Google token | Lifetimes of minutes to an hour; scope limited to one shared folder | A token is usable inside its lifetime |
+| Over-broad service account | One account, one folder, no domain-wide delegation, no keys created | Full Drive scope inside that folder |
+| Wrong or surprise publication | Dry-run plan produced first and uploaded as an artifact; apply bound to the plan digest; Environment approval by the Owner | Owner approving without reading the plan |
+| Archive tampering or deletion | Code never trashes in `99_Archive/`; Drive version history; Git history; periodic `--fail-on-drift` | A compromised Editor could still delete (finding 4) |
+| Credential persistence | No stored secret; no keys; WIF provider and service account can be disabled in one step | None stored |
+| Supply chain in the job | Pinned actions by SHA, hashed Python lockfiles (`H01 §5.4.2`) | As today |
+
+## 6. Cost and effort
+
+| Item | Estimate |
+| :--- | :--- |
+| Google Cloud project, WIF, IAM, Drive API | No charge at this volume (*Unverified*; confirm current pricing). Needs a billing-enabled project only if an API used requires it |
+| GitHub Actions minutes | A dry run is a few minutes per run on a hosted runner; negligible for this repository |
+| Owner time | One-time setup (project, pool, provider, service account, folder share, Environment) and a review per apply |
+| Engineering | Stage 1: about the size of the prototype plus a workflow and a record. Stage 2: a write backend, a sandbox test and a decision record |
+| Ongoing | Key-free, so no rotation; provider and condition reviews with the registry cadence |
+
+## 7. Rollback and failure handling
+
+* **Disable access:** remove the service account's share on the folder (Drive), disable the WIF provider or delete the service account (Google), or delete the `drive-publish` Environment (GitHub). Each is independent and takes effect immediately for new tokens.
+* **Bad publication:** Drive version history for in-place updates (*Unverified* retention), `99_Archive/` snapshots for versioned changes, and Git plus the `register-vX.Y.Z` tags to re-publish a known-good commit.
+* **Partial apply:** the plan is recomputed from Drive and Git on every run and in-place updates are idempotent, so a re-run converges; a run that stops mid-way is reported by `--fail-on-drift` on the next dry run.
+* **Auth failure:** the job fails before any mutation; nothing falls back to a stored credential.
+
+## 8. Recommendation and decisions needed
+
+**Recommendation: adopt option E in two stages, each its own approved scope.**
+
+1. **Stage 1, read-only drift detection in CI.** Create the Google-side WIF pool, a Viewer service account and a read-only scheduled or dispatched workflow that runs `tools/drive_readonly.py --fail-on-drift`. No write capability exists, so Drive cannot be changed by this path. `--apply` stays as today.
+2. **Stage 2, decide after a sandbox test.** In a *separate sandbox folder* (never the mirror), test findings 2, 3 and 5 for a write path: in-place update by ID, creation of an archive snapshot, and the consumer-account quota behavior. Only if they pass, propose a write backend behind the `drive-publish` Environment with Owner approval per apply.
+
+Decisions needed from the Repository Owner (none is made here):
+
+1. Approve stage 1 as a new scope (Google Cloud project, WIF pool and provider, one Viewer service account, one folder share, one workflow)? This changes `REC-A04-037`'s credential statement and needs a new record.
+2. Allow the three official-documentation hosts for this session, or confirm the *Unverified* items yourself, so the decision rests on current documentation.
+3. Approve a sandbox Drive folder for the stage 2 test, or decide that publication stays with the signed-in session (option A).
+
+## 9. Non-mutating prototype
+
+`tools/drive_readonly.py` (tests: `tools/tests/test_drive_readonly.py`) is a `DriveBackend` that reads Drive through the REST API with a short-lived token from an environment variable, and a dry-run entry point that reuses `publish_drive.build_plan` unchanged. Only `GET` requests are built; `update`, `upload`, `mkdir` and `trash` raise; the token is never printed or put in a URL. No workflow calls it, it holds no credential, and `publish_drive.py` is unchanged. It has not been run against a live Drive because no token exists and none was requested.
