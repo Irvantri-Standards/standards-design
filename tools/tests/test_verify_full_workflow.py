@@ -80,9 +80,11 @@ class AdmissionTest(unittest.TestCase):
 
     def approve(self, **changed: object) -> tuple[str, str]:
         """Merge a manifest into the trusted commit; return (baseline, trusted)."""
+        baseline = str(changed.get("baseline_sha", self.base))
         manifest = {
             "assessment_id": PA, "candidate_actor": "ChatGPT (Web)", "baseline_sha": self.base,
-            "fixture_digest": "sha256:" + "0" * 64, "catalog_version": "0.1.0",
+            "fixture_digest": vs.tree_digest(self.tmp, baseline, vs.FIXTURE_TEMPLATE), "catalog_version": "0.1.0",
+            "window_opens": "2020-01-01", "window_closes": "2099-12-31",
             "owner_authorization": "https://github.com/Irvantri-Standards/standards-design/issues/1",
             "allowed_tests": ["CAP-EXEC-02"], **changed,
         }
@@ -118,6 +120,54 @@ class AdmissionTest(unittest.TestCase):
                 sha = self.candidate(baseline, {FIXTURE: "{}\n"})
                 self.assertTrue(vs.refusals(self.tmp, sha, trusted, PA))
 
+    def test_window_is_required_and_enforced(self) -> None:
+        cases: list[tuple[dict[str, object], str]] = [
+            ({"window_opens": "2099-01-01", "window_closes": "2099-12-31"}, "outside the assessment window"),
+            ({"window_opens": "2020-01-01", "window_closes": "2020-12-31"}, "outside the assessment window"),
+            ({"window_opens": "2020-02-30", "window_closes": "2099-12-31"}, "must both be YYYY-MM-DD"),
+            ({"window_opens": "2099-12-31", "window_closes": "2020-01-01"}, "before window_opens"),
+        ]
+        for changed, msg in cases:
+            with self.subTest(changed):
+                self.git("checkout", "-q", "--detach", self.base)
+                baseline, trusted = self.approve(**changed)
+                sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+                self.assertTrue(any(msg in r for r in vs.refusals(self.tmp, sha, trusted, PA)), msg)
+        self.git("checkout", "-q", "--detach", self.base)
+        baseline, trusted = self.approve(window_opens="2026-12-01", window_closes="2026-12-31")
+        sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.assertEqual(vs.refusals(self.tmp, sha, trusted, PA, vs.dt.date(2026, 12, 31)), [])
+        self.assertTrue(vs.refusals(self.tmp, sha, trusted, PA, vs.dt.date(2027, 1, 1)))
+
+    def test_manifest_without_a_window_is_refused(self) -> None:
+        manifest_path = self.tmp / MANIFEST_PATH
+        baseline, trusted = self.approve()
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        del data["window_opens"], data["window_closes"]
+        trusted = self.commit({MANIFEST_PATH: json.dumps(data)})
+        sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.assertTrue(any("states no assessment window" in r for r in vs.refusals(self.tmp, sha, trusted, PA)))
+
+    def test_fixture_digest_must_match_the_template_at_the_baseline(self) -> None:
+        self.git("checkout", "-q", "--detach", self.base)
+        baseline, trusted = self.approve(fixture_digest="sha256:" + "0" * 64)
+        sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.assertTrue(any("fixture_digest" in r for r in vs.refusals(self.tmp, sha, trusted, PA)))
+
+    def test_tree_digest_matches_the_evaluator_digest(self) -> None:
+        template = self.tmp / vs.FIXTURE_TEMPLATE
+        sha = self.commit({vs.FIXTURE_TEMPLATE + "/fixture.md": "f\n", vs.FIXTURE_TEMPLATE + "/sub/x.json": "{}\n"})
+        import assessment
+        self.assertEqual(vs.tree_digest(self.tmp, sha, vs.FIXTURE_TEMPLATE), assessment.fixture_digest(template))
+
+    def test_committed_manifest_digest_matches_its_baseline(self) -> None:
+        m = json.loads((ROOT / "tools/platform-assessment/assessments/PA-20261212-001.json").read_text(encoding="utf-8"))
+        try:
+            got = vs.tree_digest(ROOT, m["baseline_sha"], vs.FIXTURE_TEMPLATE)
+        except subprocess.CalledProcessError:
+            self.skipTest("baseline commit not in this clone")
+        self.assertEqual(got, m["fixture_digest"])
+
     def test_manifest_only_on_the_subject_is_not_approval(self) -> None:
         _, approved = self.approve()
         self.assertTrue(any("no approved manifest" in r for r in vs.refusals(self.tmp, approved, self.base, PA)))
@@ -137,6 +187,33 @@ class AdmissionTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(self.refused({name: "changed\n"}))
                 self.git("reset", "-q", "--hard", self.base)
+
+    def test_stale_assessment_branch_is_revalidated_by_a_new_baseline(self) -> None:
+        # #146: main changes a verification file after the baseline. The old branch is refused; once the Owner
+        # approves a manifest on main and the branch merges its exact baseline, it is admitted again.
+        baseline, _ = self.approve()
+        old = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.git("update-ref", "refs/remotes/origin/assessment", old)
+        self.git("checkout", "-q", "--detach", self.base)
+        moved = self.commit({"tools/t.py": "x = 2\n"})
+        self.base = moved
+        _, trusted = self.approve(baseline_sha=moved)
+        refused = vs.refusals(self.tmp, old, trusted, PA)
+        self.assertTrue(any("tools/t.py" in r for r in refused))
+        self.git("checkout", "-q", "--detach", old)
+        self.git("merge", "-q", "--no-edit", trusted)
+        subject_with_manifest = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/work", subject_with_manifest)
+        self.assertTrue(any(MANIFEST_PATH in r and "authorized scope" in r
+                            for r in vs.refusals(self.tmp, subject_with_manifest, trusted, PA)))
+
+        self.git("checkout", "-q", "--detach", old)
+        self.git("merge", "-q", "--no-edit", moved)
+        merged = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/work", merged)
+        self.assertEqual(vs.refusals(self.tmp, merged, trusted, PA), [])
+        sneaky = self.commit({FIXTURE: "{}\n", "tools/t.py": "x = 3\n"})
+        self.assertTrue(any("tools/t.py" in r for r in vs.refusals(self.tmp, sneaky, trusted, PA)))
 
     def test_deleting_a_verification_file_is_refused(self) -> None:
         (self.tmp / "tools" / "t.py").unlink()

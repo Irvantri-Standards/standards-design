@@ -49,6 +49,14 @@ jobs:
         id: library-checks
         run: python3 tools/library_checks.py --report-dir check-report
 
+      - name: Verify generated artifacts are drift-free
+        id: build-check
+        run: |
+          python3 tools/build_tokens_css.py --check
+          python3 tools/build_readme.py --check
+          python3 tools/sync_pub01.py --check
+          python3 tools/sync_skills.py --check
+
       - name: Publish summary
         if: always()
         run: |
@@ -62,12 +70,14 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           LINT_OUTCOME: ${{ steps.lint.outcome }}
           TEST_OUTCOME: ${{ steps.tools-tests.outcome }}
+          BUILD_CHECK_OUTCOME: ${{ steps.build-check.outcome }}
           CHECKS_OUTCOME: ${{ steps.library-checks.outcome }}
         run: |
           code() { [ "$1" = "success" ] && echo 0 || echo 1; }
           python3 tools/ci_evidence.py build --report-dir check-report --mode full \
             --command "python3 -m ruff check && python3 -m mypy=$(code "$LINT_OUTCOME")" \
-            --command "python3 -m unittest discover -s tools/tests=$(code "$TEST_OUTCOME")" \
+            --command "python3 -m unittest discover -s tools/tests && node tools/tests/test_pdf_finish.mjs=$(code "$TEST_OUTCOME")" \
+            --command "python3 tools/build_tokens_css.py --check && python3 tools/build_readme.py --check && python3 tools/sync_pub01.py --check && python3 tools/sync_skills.py --check=$(code "$BUILD_CHECK_OUTCOME")" \
             --command "python3 tools/library_checks.py --report-dir check-report=$(code "$CHECKS_OUTCOME")" \
             --out check-report/evidence-manifest.json
           python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json --report-dir check-report \
