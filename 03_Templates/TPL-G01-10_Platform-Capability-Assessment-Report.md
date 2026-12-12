@@ -1,4 +1,4 @@
-<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v2.4). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
+<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v3.0). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
 # Platform Capability Assessment Report
 
 **Assessment ID:** [ID]  
@@ -52,7 +52,7 @@ Never put secrets, private account identifiers, or sensitive raw data in a publi
 
 ## 5. Proposed registration
 
-A versioned structured declaration of only the demonstrated operations: mode, environment, account and repository scope, evidence IDs, and restrictions. Mark untested and conditional operations as such. Name the reassessment triggers (runtime, harness, permission, integration, repository or toolchain change; a failed or newly requested operation; expiry) and a recommended review date. This is a proposal, not a registry entry.
+A versioned structured declaration of only the demonstrated operations, each as a qualifier of `G01 5.2.6` with its observed mode, environment, account and repository scope, evidence IDs, and restrictions. Do not state an assurance: `verified` or `conditional` is set only by acceptance (`G01 5.2.8`, `5.2.11`). Mark untested operations as such. Name the reassessment triggers (runtime, harness, permission, integration, repository or toolchain change; a failed or newly requested operation; expiry) and a recommended review date. This is a proposal, not a registry entry.
 
 ## 6. Self-re-review
 
@@ -93,6 +93,6 @@ The candidate must not complete this section. Acceptance does not authorize a me
 
 **Evidence `E-01` (`CAP-READ-01`):** Authorization: assessment issue comment 1; target: `example/repo` at commit `89abcdef0123456789abcdef0123456789abcdef`, path `fixtures/example.txt`. Expected: blob SHA `e69de29bb2d1d6434b8b29ae775ad8c2e48c5391`. Observed: the same blob SHA. Actor: the candidate. UTC: `09:02Z`–`09:03Z`. Artifact: none stored; the observation is in this entry. Limits: public synthetic data.
 
-**Proposed registration:** `{"operations": {"READ:repository-file": "direct", "GH:issue": "direct"}, "scope": "example/repo, public", "evidence": ["E-01", "E-03"], "untested": ["EDIT", "EXEC:pinned-toolchain"], "reassess": "runtime or connector change; 90 days"}`
+**Proposed registration:** `{"operations": {"READ:repo": "direct", "GH:issue": "direct"}, "scope": "example/repo, public", "evidence": ["E-01", "E-03"], "untested": ["EDIT", "EXEC:pinned-toolchain"], "reassess": "runtime or connector change; 90 days"}`
 
 **Self-re-review:** Every `PASS` row has an evidence entry with a matching expected and observed value; the one `BLOCKED` row records the reason; no row claims an operation that was not run. **Done:** three tests. **Not done and why:** `CAP-EXEC-02` blocked; `CAP-EDIT-01` had no authorized fixture. **Next:** the reviewer decides on the two proposed operations.
