@@ -119,11 +119,34 @@ class RepoFactsTests(unittest.TestCase):
         self.assertIn("--fail-on-drift", src)
         self.assertTrue(re.search(r"Defaults to a dry run", src))
 
-    def test_no_workflow_calls_the_prototype_or_holds_drive_credentials(self) -> None:
-        for p in (ROOT / ".github" / "workflows").glob("*.yml"):
+    def test_only_dedicated_workflow_calls_the_readonly_prototype(self) -> None:
+        workflows = ROOT / ".github" / "workflows"
+        dedicated = workflows / "drive-drift.yml"
+        self.assertTrue(dedicated.is_file())
+        for p in workflows.glob("*.yml"):
             t = p.read_text()
-            self.assertNotIn("drive_readonly", t, p.name)
+            if p != dedicated:
+                self.assertNotIn("drive_readonly", t, p.name)
             self.assertNotIn("publish_drive", t, p.name)
+
+    def test_drift_workflow_has_narrow_auth_and_manual_main_trigger(self) -> None:
+        src = (ROOT / ".github" / "workflows" / "drive-drift.yml").read_text()
+        self.assertRegex(src, r"(?m)^on:\n  workflow_dispatch:\n\npermissions: \{\}$")
+        self.assertIn("if: github.ref == 'refs/heads/main'", src)
+        self.assertIn("contents: read", src)
+        self.assertEqual(src.count("id-token: write"), 1)
+        self.assertIn("persist-credentials: false", src)
+        self.assertRegex(src, r"google-github-actions/auth@[0-9a-f]{40}\b")
+        self.assertIn("token_format: access_token", src)
+        self.assertIn("access_token_scopes: https://www.googleapis.com/auth/drive.readonly", src)
+        self.assertIn("create_credentials_file: false", src)
+        self.assertIn("export_environment_variables: false", src)
+        self.assertIn("python3 tools/drive_readonly.py --fail-on-drift", src)
+        self.assertNotIn("--apply", src)
+        self.assertNotIn("secrets.", src)
+        self.assertNotIn("upload-artifact", src)
+        self.assertNotRegex(src, r"(?m)^\s*(pull_request(?:_target)?|push|schedule|workflow_call):")
+        self.assertNotRegex(src, r"(?m)^\s*contents:\s*write\s*$")
 
 
 if __name__ == "__main__":
