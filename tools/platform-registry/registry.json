@@ -716,8 +716,7 @@
       ],
       "restrictions": [
         "Never changes R2 paths"
-      ],
-      "table_label": "Gemini (Task: Linux sandbox + GitHub MCP)"
+      ]
     }
   ]
 }
