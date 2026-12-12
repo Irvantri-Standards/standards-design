@@ -45,6 +45,10 @@ jobs:
           python3 -m unittest discover -s tools/tests -v
           node tools/tests/test_pdf_finish.mjs
 
+      - name: Run library checks
+        id: library-checks
+        run: python3 tools/library_checks.py --report-dir check-report
+
       - name: Verify generated artifacts are drift-free
         id: build-check
         run: |
@@ -52,10 +56,6 @@ jobs:
           python3 tools/build_readme.py --check
           python3 tools/sync_pub01.py --check
           python3 tools/sync_skills.py --check
-
-      - name: Run library checks
-        id: library-checks
-        run: python3 tools/library_checks.py --report-dir check-report
 
       - name: Publish summary
         if: always()
