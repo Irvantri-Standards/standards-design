@@ -44,7 +44,9 @@ def file_entries(directory: Path, exclude: set[str]) -> list[dict[str, Any]]:
     return out
 
 
-def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str]) -> dict[str, Any]:
+def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
+          subject_sha: str | None = None, dispatch: str | None = None) -> dict[str, Any]:
+    """`subject_sha` names a subject other than the workflow commit (verify-full.yml)."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     report = json.loads((report_dir / "check-report.json").read_text(encoding="utf-8")) if (report_dir / "check-report.json").exists() else {}
@@ -55,11 +57,15 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str])
     for c in commands:
         text, _, code = c.rpartition("=")
         cmds.append({"command": text, "exit_code": int(code)})
+    sha = subject_sha or env.get("GITHUB_SHA", "")
+    ref = subject_sha or env.get("GITHUB_REF", "")
+    other = {"workflow_sha": env.get("GITHUB_SHA", "")} if subject_sha else {}
     return {
         "schema_version": SCHEMA_VERSION,
         "mode": mode,
-        "subject": {"repository": repo, "commit_sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "event": env.get("GITHUB_EVENT_NAME", ""), **({"pr_head_sha": env["PR_HEAD_SHA"]} if env.get("PR_HEAD_SHA") else {})},
+        "subject": {"repository": repo, "commit_sha": sha, "ref": ref, "event": env.get("GITHUB_EVENT_NAME", ""), **other, **({"pr_head_sha": env["PR_HEAD_SHA"]} if env.get("PR_HEAD_SHA") else {})},
         "run": {
+            **({"dispatch": dispatch} if dispatch else {}),
             "workflow": env.get("GITHUB_WORKFLOW", ""), "run_id": run_id, "run_attempt": env.get("GITHUB_RUN_ATTEMPT", ""),
             "run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{run_id}" if repo and run_id else "",
         },
@@ -70,7 +76,7 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str])
             "known_issue_findings": meta.get("known_issue_findings"), "checks": len(report.get("checks", [])),
             "report_commit": meta.get("commit"),
         },
-        "artifacts": [{"name": f"library-check-report-{env.get('GITHUB_SHA', '')}", "files": file_entries(report_dir, {MANIFEST_NAME})}],
+        "artifacts": [{"name": f"library-check-report-{sha}", "files": file_entries(report_dir, {MANIFEST_NAME})}],
         "retention": {"requested_days": None, "guarantee": "none", "note": "Artifacts expire; the governance record in git is the durable evidence (A04 5.1.7)."},
     }
 
@@ -155,6 +161,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--mode", default="full")
     b.add_argument("--command", action="append", default=[], help="'<command>=<exit code>'")
     b.add_argument("--out")
+    b.add_argument("--subject-sha")
+    b.add_argument("--dispatch", choices=("assisted", "direct"))
     v = sub.add_parser("verify")
     v.add_argument("--manifest", required=True)
     v.add_argument("--report-dir")
@@ -164,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--artifact-expires")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        m = build(Path(a.report_dir), a.mode, a.command, dict(os.environ))
+        m = build(Path(a.report_dir), a.mode, a.command, dict(os.environ), a.subject_sha, a.dispatch)
         text = json.dumps(m, indent=2, sort_keys=True) + "\n"
         if a.out:
             Path(a.out).write_text(text, encoding="utf-8")

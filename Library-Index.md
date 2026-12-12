@@ -271,6 +271,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-061` | ChatGPT (Web) Platform Registration Pre-Release Gate | `05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for ChatGPT (Web) Platform Registration Pre-Release Gate |
 | `REC-A04-062` | Exact SHA Verification and Category Routing Pre-Release Gate | `05_Records/REC-A04-062_Exact-SHA-Verification-and-Category-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Retrospective decision record for #151 and #152 (issues #146, #147); non-conformities open |
 | `REC-A04-063` | Claude Authoring Eligibility Waiver for Issues 146 and 147 | `05_Records/REC-A04-063_Claude-Authoring-Eligibility-Waiver-Issues-146-147.md` | `2026-12-12` | `A04`, `G01` | `Open` | `2026-12-31` | Waiver of `G01 §5.2.3` for two pull requests (issues #146, #147) |
+| `REC-A04-064` | Exact SHA Verification Trust Boundary Pre-Release Gate | `05_Records/REC-A04-064_Exact-SHA-Verification-Trust-Boundary-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Correction of the exact-SHA verification runner (issue #146) |
 
 ---
 
