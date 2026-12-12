@@ -11,7 +11,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, ClassVar
 
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("registry", ROOT / "tools" / "platform-registry" / "registry.py")
@@ -20,6 +20,7 @@ rg: ModuleType = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rg)
 
 IDS = rg._load_assessment().catalog_ids()
+REPO = "Irvantri-Standards/standards-design"
 TODAY = dt.date(2026, 12, 12)
 SHA = "c" * 40
 
@@ -30,7 +31,7 @@ def acceptance(**kw: Any) -> dict[str, Any]:
         "accepted_on": "2026-12-12", "review_due": "2027-03-10", "baseline_sha": SHA,
         "fixture_digest": "sha256:" + "1" * 64, "evidence_digest": "sha256:" + "2" * 64,
         "evidence_ref": "https://github.com/Irvantri-Standards/standards-design/issues/128#issuecomment-9",
-        "scope": {"environment": "chat web", "account": "owner account", "repository": "standards-design fixture"},
+        "scope": {"environment": "chat web", "account": "owner account", "repository": REPO},
     }
     a.update(kw)
     return a
@@ -194,20 +195,25 @@ class ValidationTests(unittest.TestCase):
 class RoutingTests(unittest.TestCase):
     def r(self, need: list[str], modes: list[str] | None = None, mn: str = "verified", **kw: Any) -> dict[str, Any]:
         registry = reg(
-            plat("Full", [accepted_op("EDIT:patch"), accepted_op("GH:pr"), accepted_op("CI:github-actions:read")]),
+            plat("Full", [accepted_op("EDIT:patch", categories=["R0"]), accepted_op("GH:pr", categories=["R0"]),
+                          accepted_op("CI:github-actions:read")]),
             plat("Delegated", [accepted_op("EXEC:local", "delegated")]),
             plat("Claim", [claimed_op("EDIT:patch"), claimed_op("GH")]),
             plat("Old", [accepted_op("EDIT:patch", review_due="2026-12-20")], status="historical", retired_from="2026-12-11"),
         )
+        if any(n.startswith("EDIT") for n in need):
+            kw = {"repository": REPO, "paths": ["docs/a.md"], **kw}
         return rg.route(registry, need, modes or ["direct"], mn, kw.pop("as_of", TODAY), **kw)
 
     def test_verified_direct(self) -> None:
         res = self.r(["EDIT:patch", "GH:pr"])
         self.assertEqual(res["eligible"], ["Full"])
-        self.assertIn("assurance unverified below required verified", " ".join(res["rejected"]["Claim"]))
+        self.assertIn("not accepted for category R0", " ".join(res["rejected"]["Claim"]))
 
     def test_unverified_rejected_unless_task_allows(self) -> None:
-        self.assertEqual(self.r(["EDIT:patch"], mn="unverified")["eligible"], ["Full", "Claim"])
+        self.assertEqual(self.r(["GH"], mn="unverified")["eligible"], ["Claim"])
+        self.assertNotIn("Claim", self.r(["GH"])["eligible"])
+        self.assertEqual(self.r(["EDIT:patch"], mn="unverified")["eligible"], ["Full"])  # a claim never qualifies editing
 
     def test_gh_read_write_ci_read_dispatch_are_distinct(self) -> None:
         self.assertEqual(self.r(["CI:github-actions:dispatch"])["eligible"], [])
@@ -247,11 +253,19 @@ class ChatGPTWebRoutingTests(unittest.TestCase):
         return rg.route(rg.load_registry(), need, modes or ["direct"], mn, kw.pop("as_of", TODAY), **kw)
 
     def test_accepted_scope_is_eligible_only_when_the_task_allows_conditional(self) -> None:
-        need = ["READ:repo", "EDIT:patch", "GIT:branch", "GIT:commit", "GIT:diff", "GH:pr"]
+        need = ["READ:repo", "GIT:branch", "GIT:commit", "GIT:diff", "GH:pr"]
         self.assertEqual(self.r(need, repository=self.REPO)["eligible"], ["ChatGPT (Web)"])
         self.assertNotIn("ChatGPT (Web)", self.r(need, mn="verified", repository=self.REPO)["eligible"])
         res = self.r(need, repository=self.REPO)
-        self.assertIn("synthetic assessment fixture only", " ".join(res["conditions"]["ChatGPT (Web)"]["EDIT:patch"]))
+        self.assertIn("ChatGPT (Web)", res["conditions"])
+
+    def test_editing_is_closed_until_a_category_is_accepted(self) -> None:
+        # The accepted entry records no category, so the router qualifies it for no edit, fixture included.
+        for path in ("docs/a.md", "tools/platform-assessment/fixtures/PA-20261212-001/fixture.md"):
+            with self.subTest(path):
+                res = self.r(["EDIT:patch"], repository=self.REPO, paths=[path])
+                self.assertNotIn("ChatGPT (Web)", res["eligible"])
+                self.assertIn("fail closed", " ".join(res["rejected"]["ChatGPT (Web)"]))
 
     def test_other_repository_does_not_inherit_the_acceptance(self) -> None:
         res = self.r(["READ:repo"], repository="Irvantri-Standards/standards-pageworks")
@@ -262,7 +276,7 @@ class ChatGPTWebRoutingTests(unittest.TestCase):
         for need, modes in ((["CI:github-actions:dispatch"], ["direct", "assisted"]), (["EXEC:delegated"], ["direct", "delegated"]),
                             (["EXEC"], ["direct"]), (["GH"], ["direct"]), (["PREVIEW:live"], ["direct"]), (["WEB"], ["direct"]),
                             (["EDIT:api"], ["direct"])):
-            res = self.r(need, mn="unverified", modes=modes, repository=self.REPO)
+            res = self.r(need, mn="unverified", modes=modes, repository=self.REPO, paths=["docs/a.md"])
             self.assertNotIn("ChatGPT (Web)", res["eligible"], need)
             self.assertIn("not listed", " ".join(res["rejected"]["ChatGPT (Web)"]), need)
 
@@ -283,13 +297,23 @@ class ChatGPTWebRoutingTests(unittest.TestCase):
 
 
 class CategoryFailClosedTests(unittest.TestCase):
-    """Issue #147: routing for a named authoring category fails closed (G01 5.2.6, 5.2.12, TPL-G01-09)."""
+    """Issue #147: routing for authoring fails closed on the category (G01 5.2.6, 5.2.12, TPL-G01-09)."""
+
+    PATHS: ClassVar[dict[str, str]] = {
+        "fixture": "tools/platform-assessment/fixtures/PA-20990101-001/fixture.md", "R0": "docs/a.md", "R1": "src/a.py",
+        "R2-A": "tools/platform-assessment/assessments/PA-20990101-001.json", "R2-D": "Makefile", "R9": "docs/a.md",
+    }
 
     def fixture_only(self) -> dict[str, Any]:
         return reg(plat("Fixture", [accepted_op("EDIT:patch", categories=["fixture"])]))
 
-    def route(self, registry: dict[str, Any], category: str | None, need: list[str] | None = None) -> dict[str, Any]:
-        return rg.route(registry, need or ["EDIT:patch"], ["direct"], "verified", TODAY, category=category)
+    def scoped(self, name: str, *ops: dict[str, Any]) -> dict[str, Any]:
+        return reg(plat(name, [*ops, accepted_op("CI:github-actions:read"),
+                               accepted_op("EXEC:local", test_ids=["CAP-EXEC-02"])]))
+
+    def route(self, registry: dict[str, Any], category: str, need: list[str] | None = None) -> dict[str, Any]:
+        return rg.route(registry, need or ["EDIT:patch"], ["direct"], "verified", TODAY, category=category,
+                        repository=REPO, paths=[self.PATHS[category]])
 
     def test_fixture_only_evidence_is_not_eligible_for_real_source_categories(self) -> None:
         for cat in ("R0", "R1", "R2-A", "R2-D"):
@@ -301,19 +325,20 @@ class CategoryFailClosedTests(unittest.TestCase):
     def test_fixture_category_matches_only_fixture_scoped_evidence(self) -> None:
         self.assertEqual(self.route(self.fixture_only(), "fixture")["eligible"], ["Fixture"])
 
-    def test_unscoped_acceptance_never_qualifies_a_categorized_task(self) -> None:
-        registry = reg(plat("Unscoped", [accepted_op("EDIT:patch")]))  # no categories recorded
-        self.assertEqual(self.route(registry, "R0")["eligible"], [])
-        self.assertEqual(self.route(registry, None)["eligible"], ["Unscoped"])  # uncategorized routing unchanged
+    def test_unscoped_acceptance_never_qualifies_editing(self) -> None:
+        registry = self.scoped("Unscoped", accepted_op("EDIT:patch"))  # no categories recorded
+        for cat in ("R0", "fixture"):
+            self.assertEqual(self.route(registry, cat)["eligible"], [])
 
     def test_named_category_is_eligible_only_for_that_category(self) -> None:
-        registry = reg(plat("Scoped", [accepted_op("EDIT:patch", categories=["R0", "R1"])]))
+        registry = self.scoped("Scoped", accepted_op("EDIT:patch", categories=["R0", "R1"]))
         self.assertEqual(self.route(registry, "R1")["eligible"], ["Scoped"])
         self.assertEqual(self.route(registry, "R2-A")["eligible"], [])
         self.assertEqual(self.route(registry, "fixture")["eligible"], [])
 
     def test_every_required_operation_must_match_the_category(self) -> None:
-        registry = reg(plat("Partial", [accepted_op("EDIT:patch", categories=["R0"]), accepted_op("GH:pr", categories=["R2-A"])]))
+        registry = self.scoped("Partial", accepted_op("EDIT:patch", categories=["R0"]),
+                               accepted_op("GH:pr", categories=["R2-A"]))
         res = self.route(registry, "R0", ["EDIT:patch", "GH:pr"])
         self.assertEqual(res["eligible"], [])
         self.assertIn("GH:pr: not accepted for category R0", " ".join(res["rejected"]["Partial"]))

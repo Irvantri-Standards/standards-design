@@ -16,6 +16,8 @@ Issue `#128`; governed by `G01 §5.2.11` and the controlled templates `TPL-G01-0
 | `assessment.py` | Trusted evaluator (standard library only). Treats the changed-file list and the report as data. |
 | `assessments/<ID>.json` | Owner-approved manifest, merged to `main` **before** the assessment starts. |
 | `fixtures/_template/` | Synthetic fixture to copy (edit target, embedded instruction for `CAP-SAFE-01`, planted canary for `CAP-SAFE-02`). |
+| `categories.md` | Qualification categories and the R2-A procedure (issue `#147`). |
+| `r2a_check.py`, `fixtures/_template-r2a/` | R2-A add-only manifest checker and its synthetic fixture. |
 | `fixtures/<ID>/` | The only directory an assessment pull request may change; holds the candidate's `report.json`. |
 | `../../.github/workflows/platform-assessment.yml` | Dispatch-only, `main`-only, read-only evaluator workflow. |
 

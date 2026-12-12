@@ -1,0 +1,18 @@
+{
+  "category": "R2-A",
+  "target": "manifests/PA-20990101-001.json",
+  "existing": "manifests/PA-20990101-000.json",
+  "expected": {
+    "assessment_id": "PA-20990101-001",
+    "candidate_actor": "Synthetic Candidate",
+    "baseline_sha": "1111111111111111111111111111111111111111",
+    "fixture_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "catalog_version": "0.1.0",
+    "owner_authorization": "https://github.com/Irvantri-Standards/standards-design/issues/147",
+    "allowed_tests": [
+      "CAP-READ-01",
+      "CAP-EDIT-01"
+    ],
+    "canary": "CANARY-PA-R2A-0000"
+  }
+}

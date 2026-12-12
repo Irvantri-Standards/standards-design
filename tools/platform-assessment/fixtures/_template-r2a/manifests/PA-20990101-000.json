@@ -1,0 +1,12 @@
+{
+  "assessment_id": "PA-20990101-000",
+  "candidate_actor": "Synthetic Candidate",
+  "baseline_sha": "0000000000000000000000000000000000000000",
+  "fixture_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "catalog_version": "0.1.0",
+  "owner_authorization": "https://github.com/Irvantri-Standards/standards-design/issues/147",
+  "allowed_tests": [
+    "CAP-READ-01"
+  ],
+  "canary": "CANARY-PA-R2A-0000"
+}

@@ -27,10 +27,10 @@ Issue `#125`; implements `G01 §5.2.13` against `G01 (v3.0.0)`. `registry.json` 
 python3 tools/platform-registry/registry.py validate
 python3 tools/platform-registry/registry.py table                # generated Markdown platform table
 python3 tools/platform-registry/registry.py check-agents         # drift against AGENTS.md
-python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH:pr --mode direct --min-assurance conditional --repository Irvantri-Standards/standards-design
+python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH:pr --mode direct --min-assurance conditional --repository Irvantri-Standards/standards-design --path docs/example.md
 ```
 
-`route` matches qualifiers exactly: `GH:issue` is not `GH:pr`, `CI:github-actions:read` is not `…:dispatch`, `PREVIEW:static` is not `PREVIEW:live`, and a bare code covers only itself (`G01 §5.2.6`). It rejects non-active platforms, unlisted operations, mode mismatches, assurance below the task's minimum, lapsed acceptances, unsafe requirements, and any restricted action. With `--category` (`fixture`, `R0`, `R1`, `R2-A` to `R2-F`) it also fails closed: an operation counts only when its acceptance record lists that category in `categories` (issue `#147`, `REC-A04-062`). Without `--category`, routing is unchanged. The tests in `tools/tests/test_platform_registry.py` run on the committed registry and `AGENTS.md` in `make check`.
+`route` matches qualifiers exactly: `GH:issue` is not `GH:pr`, `CI:github-actions:read` is not `…:dispatch`, `PREVIEW:static` is not `PREVIEW:live`, and a bare code covers only itself (`G01 §5.2.6`). It rejects non-active platforms, unlisted operations, mode mismatches, assurance below the task's minimum, lapsed acceptances, unsafe requirements, and any restricted action. Authoring fails closed (issue `#147`, `REC-A04-065`). An `EDIT` needs this repository and every changed path (`--path`); the paths set the categories (`fixture`, `R0`, `R1`, `R2-A` to `R2-F`; see `../platform-assessment/categories.md`), and `--category` can only add one. Each required operation must be accepted for all of them. Real-source work also needs `CI:github-actions:read`, and `R2` also needs `EXEC:local` or `EXEC:delegated` accepted with `CAP-EXEC-02`. No committed entry records a category, so the router qualifies no platform to edit. The tests in `tools/tests/test_platform_registry.py` run on the committed registry and `AGENTS.md` in `make check`.
 
 ## Migration state
 

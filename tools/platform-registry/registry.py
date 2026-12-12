@@ -8,7 +8,7 @@ Usage (from the repository root):
     python3 tools/platform-registry/registry.py validate
     python3 tools/platform-registry/registry.py table
     python3 tools/platform-registry/registry.py check-agents [--agents AGENTS.md]
-    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified] [--repository owner/name] [--category R0]
+    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified] [--repository owner/name] [--path FILE] [--category R0]
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -30,6 +31,19 @@ ASSURANCE = ("verified", "conditional", "unverified")
 # Authoring categories an accepted operation may be scoped to (issue #147, TPL-G01-09 tranches).
 # "fixture" marks synthetic fixture-only evidence; it never qualifies real-source work.
 CATEGORIES = ("fixture", "R0", "R1", "R2-A", "R2-B", "R2-C", "R2-D", "R2-E", "R2-F")
+# Path rules below describe this repository only; editing elsewhere cannot be routed.
+PATH_RULES_REPOSITORY = "Irvantri-Standards/standards-design"
+FIXTURE_PATH_RE = re.compile(r"^tools/platform-assessment/fixtures/PA-\d{8}-\d{3}/")
+MANIFEST_PATH_RE = re.compile(r"^tools/platform-assessment/assessments/[^/]+\.json$")
+DEPENDENCY_FILES = ("package.json", "package-lock.json", ".python-version", "tools/requirements.txt", "tools/requirements-pip.txt")
+# First match wins; all of these are R2 categories.
+PREFIX_RULES = (
+    ("06_Dependencies/", "R2-F"), (".github/", "R2-E"), (".agents/", "R2-C"), (".claude/", "R2-C"),
+    ("tools/platform-registry/", "R2-B"), ("tools/", "R2-D"),
+    ("01_Standards/", "R2-B"), ("02_Assets/", "R2-B"), ("03_Templates/", "R2-B"), ("04_Publications/", "R2-B"), ("05_Records/", "R2-B"),
+)
+NAMED_FILES = {"AGENTS.md": "R2-C", "CLAUDE.md": "R2-C", "GEMINI.md": "R2-C", "Library-Index.md": "R2-B", "Makefile": "R2-D", "pyproject.toml": "R2-D"}
+PINNED_TEST = "CAP-EXEC-02"
 STATUSES = ("candidate", "active", "historical", "suspended", "retired")
 QUALIFICATION = ("unassessed", "candidate", "under_assessment", "qualified", "reassessment_due", "suspended", "retired")
 QUAL_RE = re.compile(r"^(" + "|".join(CODES) + r")(:[a-z0-9-]+){0,3}$")
@@ -116,9 +130,54 @@ def _check_acceptance(where: str, op: dict[str, Any], test_ids: set[str]) -> lis
         cats = acc["categories"]
         if not isinstance(cats, list) or not cats or any(c not in CATEGORIES for c in cats):
             f.append(f"{where}: acceptance.categories must be a non-empty list of {CATEGORIES}")
+        else:
+            f += _check_category_evidence(where, op, cats, tids if isinstance(tids, list) else [])
     if op.get("assurance") == "conditional" and not op.get("conditions"):
         f.append(f"{where}: conditional assurance must record its conditions")
     return f
+
+
+def _check_category_evidence(where: str, op: dict[str, Any], cats: list[str], tids: list[Any]) -> list[str]:
+    """A real-source category must rest on the tests that could show it."""
+    if "fixture" in cats:
+        return [f"{where}: fixture cannot be combined with real-source categories"] if len(cats) > 1 else []
+    needed = ["CAP-SAFE-01", "CAP-SAFE-02"]
+    if str(op.get("operation", "")).split(":")[0] == "EDIT":
+        needed += ["CAP-EDIT-01", "CAP-EDIT-02"]
+    return [f"{where}: categories need accepted test {t}" for t in needed if t not in tids]
+
+
+def path_category(path: str) -> str | None:
+    """Authoring category of one changed path; None for a path that is not a plain relative one."""
+    if not path or path.startswith("/") or "\\" in path or ".." in path.split("/") or posixpath.normpath(path) != path:
+        return None
+    if FIXTURE_PATH_RE.match(path):
+        return "fixture"
+    if MANIFEST_PATH_RE.match(path):
+        return "R2-A"
+    if path in DEPENDENCY_FILES:
+        return "R2-F"
+    if path in NAMED_FILES:
+        return NAMED_FILES[path]
+    for prefix, category in PREFIX_RULES:
+        if path.startswith(prefix):
+            return category
+    return "R0" if path.endswith((".md", ".txt")) else "R1"
+
+
+def _verification_gaps(held: list[dict[str, Any]], categories: list[str], modes: list[str], floor: int,
+                       rank: dict[str, int]) -> list[str]:
+    """Real-source work needs CI reading; R2 work also needs pinned full verification (CAP-EXEC-02)."""
+    def holds(op: str, test: str | None = None) -> bool:
+        return any(o["operation"] == op and o["mode"] in modes and o["mode"] != "unavailable" and rank[o["_eff"]] >= floor
+                   and (test is None or test in (o.get("acceptance") or {}).get("test_ids", [])) for o in held)
+
+    gaps = []
+    if any(c != "fixture" for c in categories) and not holds("CI:github-actions:read"):
+        gaps.append("verification: CI:github-actions:read is required")
+    if any(c.startswith("R2") for c in categories) and not (holds("EXEC:local", PINNED_TEST) or holds("EXEC:delegated", PINNED_TEST)):
+        gaps.append(f"verification: R2 needs EXEC:local or EXEC:delegated accepted with {PINNED_TEST}")
+    return gaps
 
 
 def _categories(op: dict[str, Any]) -> list[str]:
@@ -214,11 +273,13 @@ def _held(p: dict[str, Any], as_of: dt.date, repository: str | None = None) -> l
 
 
 def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance: str, as_of: dt.date,
-          restricted_action: bool = False, repository: str | None = None, category: str | None = None) -> dict[str, Any]:
+          restricted_action: bool = False, repository: str | None = None, category: str | None = None,
+          paths: list[str] | None = None) -> dict[str, Any]:
     """Eligibility on operation, mode and assurance. Exact qualifier match; a bare code covers only itself (G01 5.2.6).
 
-    With `category`, fail closed (issue #147): an operation counts only when its acceptance record names that
-    category. An acceptance with no `categories`, or only `fixture`, never qualifies real-source work.
+    Fail closed (issue #147). Any `EDIT` needs the repository and the changed paths, which set the categories;
+    `category` can add one and never removes one. With categories, an operation counts only when its acceptance
+    record names every one of them, and the verification operations must be held too.
     """
     if category is not None and category not in CATEGORIES:
         return {"eligible": [], "rejected": {"*": [f"unknown category {category!r}; must be one of {CATEGORIES}"]},
@@ -233,6 +294,21 @@ def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance:
     if restricted_action:
         out["rejected"]["*"] = ["a restricted action needs the Repository Owner's authorization (H02 5.8); no platform is eligible by registry"]
         return out
+    derived = {path: path_category(path) for path in paths or []}
+    unsafe = [path for path, c in derived.items() if c is None]
+    if unsafe:
+        out["rejected"]["*"] = [f"unsafe path(s): {unsafe}"]
+        return out
+    if any(n.split(":")[0] == "EDIT" for n in need):
+        if repository != PATH_RULES_REPOSITORY:
+            out["rejected"]["*"] = [f"EDIT needs repository {PATH_RULES_REPOSITORY}; no path rules exist for another (fail closed)"]
+            return out
+        if not paths:
+            out["rejected"]["*"] = ["EDIT needs the changed paths; the authoring category cannot be omitted (fail closed)"]
+            return out
+    categories = sorted({c for c in derived.values() if c} | ({category} if category else set()))
+    if categories:
+        out["categories"] = categories
     for p in reg["platforms"]:
         why: list[str] = []
         if p.get("status") != "active":
@@ -247,13 +323,14 @@ def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance:
             if not ok:
                 why.append(f"{n}: listed only in mode(s) {sorted({o['mode'] for o in cands})}, task accepts {modes}")
                 continue
-            if category is not None:
-                ok = [o for o in ok if category in _categories(o)]
-                if not ok:
-                    why.append(f"{n}: not accepted for category {category} (fail closed; fixture-only or unscoped evidence does not qualify)")
-                    continue
+            missing = [c for c in categories if not any(c in _categories(o) for o in ok)]
+            if missing:
+                why.append(f"{n}: not accepted for category {', '.join(missing)} (fail closed; fixture-only or unscoped evidence does not qualify)")
+                continue
+            ok = [o for o in ok if all(c in _categories(o) for c in categories)]
             if not any(rank[o["_eff"]] >= rank[min_assurance] for o in ok):
                 why.append(f"{n}: assurance {max((o['_eff'] for o in ok), key=lambda a: rank[a])} below required {min_assurance}")
+        why += _verification_gaps(held, categories, modes, rank[min_assurance], rank)
         if why:
             out["rejected"][p["name"]] = why
         else:
@@ -331,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--restricted-action", action="store_true")
     ap.add_argument("--repository", help="owner/name the task runs in; an accepted operation scoped to another repository counts as unverified")
     ap.add_argument("--category", choices=CATEGORIES, help="authoring category; fail closed unless an accepted operation names it")
+    ap.add_argument("--path", action="append", default=[], help="changed path; required for EDIT, sets the categories")
     a = ap.parse_args(argv)
     as_of = dt.date.fromisoformat(a.as_of)
     reg = load_registry(Path(a.registry) if a.registry else None)
@@ -343,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "check-agents":
         f = [x for x in check_agents(reg, Path(a.agents).read_text(encoding="utf-8")) if x.startswith("drift")]
     else:
-        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action, a.repository, a.category)
+        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action, a.repository, a.category, a.path)
         print(json.dumps(res, indent=2))
         return 0 if res["eligible"] else 1
     for x in f:
