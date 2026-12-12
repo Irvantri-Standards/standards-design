@@ -1,0 +1,43 @@
+# CI verification evidence and artifact retention
+
+Issue `#122`. Tooling: `tools/ci_evidence.py` (build and verify a manifest); tests: `tools/tests/test_ci_evidence.py`. Related: `A04 §5.1.7` (CI citation), `H01 §5.7.1` (least privilege), `#128` (assessment results), `#125` (registry).
+
+## 1. What was measured (2026-12-12)
+
+Read through the GitHub REST API (`GET /repos/…/actions/artifacts`) for `standards-design`, public repository:
+
+| Artifact | Created (UTC) | Expires (UTC) | Days | Requested |
+| :--- | :--- | :--- | :--- | :--- |
+| `library-check-report-65918659…` | 2026-12-12 03:09:52 | 2027-03-12 03:09:33 | 90 | `retention-days: 400` |
+| `library-check-report-daf91d2b…` | 2026-12-12 03:10:47 | 2027-03-12 03:10:24 | 90 | `400` |
+| `library-check-report-c7e4b1e6…` | 2026-12-12 03:12:05 | 2027-03-12 03:11:43 | 90 | `400` |
+| `irvantri-design-system-c7e4b1e6…` | 2026-12-12 03:12:06 | 2027-03-12 03:11:43 | 90 | `retention-days: 90` |
+
+The listing also reports about 13.9 KB per report and about 107 KB per design-system bundle. The same finding was observed independently on run `48896143992` (artifact `16581390019`, expiry `2027-03-11`). `standards-pageworks` lists **0 artifacts** and its workflows contain no upload step.
+
+**Reading.** Reports requested for 400 days expire after 90. A cap at the repository, organization or plan level is the likely cause, but the settings endpoint is not reachable from this session (the proxy returned 403), so the cause, the maximum allowed value, and any storage cost are **not verified**. These are observations for these runs, not a policy GitHub guarantees; the requested value in the workflow is therefore not evidence of any retention.
+
+## 2. Policy
+
+1. **No retention guarantee is claimed.** An artifact is a convenience copy that may expire in about 90 days, or earlier if deleted. A manifest records `retention.guarantee: "none"` and the validator rejects any other value.
+2. **Durable evidence is the governance record in git.** A `REC-` record cites the commit SHA, the CI run URL (`new_rec.py --cite-ci`, `A04 §5.1.7`) and the measured results copied into it. Those survive artifact expiry; the run page itself may not.
+3. **Bind evidence to a subject.** Every claim names the full commit SHA, workflow, run ID, run attempt, toolchain, commands with exit codes, results, and the artifact name with a SHA-256 for each file. A pass for another SHA, a different run, an unlisted or altered file, or an unknown verdict is not evidence.
+4. **An expired artifact is cited by its record**, never re-created and passed off as the original.
+5. **Longer-lived copies are a separate, Owner-decided step.** If the Owner wants an archive beyond 90 days, the options are (a) commit a sanitized manifest (no raw logs) to a path outside the Drive mirror, or (b) an access-controlled archive. Neither is built here; no credential, setting, or Drive change is made.
+
+## 3. Manifest (`schema_version` `1.0.0`)
+
+`subject` (repository, full `commit_sha`, ref, event), `run` (workflow, `run_id`, `run_attempt`, `run_url`), `toolchain` (Python version, runner OS), `commands` (text and integer exit code), `results` (`pass` or `fail` verdict, failing and known counts, check count, the commit the report itself names), `artifacts` (name and per-file path, SHA-256, bytes), `retention` (`guarantee: "none"`). `verify` rejects: wrong schema or mode; short or missing SHA; non-numeric run ID or attempt; a run URL that does not match the repository and run; a different expected SHA or run; missing toolchain or commands; `unknown` verdicts; a `pass` with failing findings or a non-zero exit code; a report that names another commit; missing, altered, extra or unsafe-path files; and a retention guarantee. With `--now` and `--artifact-expires` it reports an expired artifact and points to the record.
+
+```sh
+python3 tools/ci_evidence.py build --report-dir check-report --mode full --command "make check=0" --out check-report/evidence-manifest.json
+python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json --report-dir check-report --expect-sha <SHA> --expect-run-id <ID>
+```
+
+## 4. Modes
+
+Only modes with a distinct subject and result are defined: **`full`** (`library-checks`: lint, tests, build-check, the library checks) and **`browser`** (`browser-e2e`: the browser measurements). **`quick`** is not defined: `make check` is the one pinned entry and a faster subset would be a second, weaker definition of a pass. **`print`** is not defined: no print-specific workflow exists to describe. Add either with a workflow that runs it and a test that fixes its meaning.
+
+## 5. Workflows: what is and is not changed
+
+Unchanged here: required check names (`library-checks`, `e2e`, `pr-body-check`), normal `pull_request` and `push` triggers, `permissions`, and the pinned action SHAs (a test pins these facts). **Proposed, not made:** (a) set `retention-days` on the report upload to the value that is honored (`90`) so the file stops claiming 400, and (b) add a step that builds and verifies the manifest and uploads it with the report. Both touch an R2 workflow and need the Owner's decision (`REC-A04-056`). `workflow_dispatch` access and token scope were not tested in this change; the dispatch path of `#128` is the first live test.
