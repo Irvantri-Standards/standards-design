@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import re
@@ -27,6 +28,17 @@ PLATFORM_LINE = re.compile(r"^[ \t>*_-]*\*{0,2}Platform:?\*{0,2}:?[ \t]*(.+?)[ \
 RETIRED = re.compile(r"^Codex\b", re.IGNORECASE)  # `Codex` and `Codex (...)`, incl. `Codex (Multica)`
 RETIRED_FROM = "2026-12-11"  # pull requests opened on or after this date may not use a retired label
 REQUIRED_FOR_CODEX = "ChatGPT (Codex / Work / Web)"
+# Prospective UTC cutoff (issue 120, REC-A04-051): pull requests opened on or after this date must name the
+# actual surface. Earlier pull requests keep the policy that applied when they were opened. `None` disables.
+COMBINED_RETIRED_FROM: str | None = "2026-12-19"
+SURFACE_NAMES = ("ChatGPT (Web)", "ChatGPT (Codex)", "ChatGPT (Work)")
+# One Platform field per line: optional quote/bullet prefix, `Platform:`, `**Platform:**` or `**Platform**:`
+# (also with `_`), then the value. The colon is required.
+PLATFORM_FIELD = re.compile(
+    r"^[ \t>]*(?:[-*+][ \t]+)?[*_]{0,2}Platform[*_]{0,2}[ \t]*:[*_]{0,2}[ \t]*(.*?)[ \t]*$",
+    re.IGNORECASE | re.MULTILINE,
+)
+HIDDEN = re.compile(r"<!--.*?-->|^[ \t]*(```|~~~).*?^[ \t]*\1[^\n]*$", re.DOTALL | re.MULTILINE)
 ROW = re.compile(r"^\|\s*([^|]+?)\s*\|", re.MULTILINE)
 
 
@@ -43,26 +55,49 @@ def canonical_platforms(agents_md: str) -> list[str]:
     return sorted(set(names), key=len, reverse=True)
 
 
-def check_body(body: str, platforms: list[str], enforce_retired: bool = True) -> list[str]:
+def check_body(
+    body: str, platforms: list[str], enforce_retired: bool = True, *, enforce_surfaces: bool = False,
+) -> list[str]:
     """Return a list of problems; empty means the body conforms.
 
-    With ``enforce_retired`` a `Codex` / `Codex (...)` Platform is rejected: Codex work is attributed
-    as `ChatGPT (Codex / Work / Web)` from ``RETIRED_FROM`` on (Owner decision, issue 116).
+    Historical PRs keep the applicable attribution policy. New PRs after the
+    surface transition must have exactly one non-retired canonical Platform.
+    The surface transition date is independent of the earlier Codex cutoff.
     """
     problems: list[str] = []
-    values = [v.strip("*_` ") for v in PLATFORM_LINE.findall(body)]
-    named = [v for v in values if any(v == p or v.startswith(p + " (") for p in platforms)]
-    retired = [v for v in named if RETIRED.match(v)] if enforce_retired else []
-    if retired and len(retired) == len(named):
-        problems.append(
-            f"Platform `{retired[0]}` is retired for new pull requests; use `{REQUIRED_FOR_CODEX}` "
-            f"(retired from {RETIRED_FROM})"
-        )
-    elif not named:
-        problems.append(
-            "Platform: missing or not a canonical name from the AGENTS.md Platforms table "
-            "(optional context may follow in parentheses, G01 5.1.5)"
-        )
+    if enforce_surfaces:
+        # Comments and fenced code are not part of the visible field list.
+        values = [v.strip("*_` ") for v in PLATFORM_FIELD.findall(HIDDEN.sub("", body))]
+        if len(values) != 1:
+            problems.append("Platform: exactly one Platform field is required")
+        else:
+            value = values[0]
+            name = next((p for p in sorted(platforms, key=len, reverse=True)
+                         if value == p or (value.startswith(p + " (")
+                                           and value.endswith(")")
+                                           and value[len(p) + 2:-1].strip())), None)
+            if name is None:
+                problems.append("Platform: missing or not a canonical name from the Platforms table")
+            elif RETIRED.match(name) or name == REQUIRED_FOR_CODEX:
+                problems.append(
+                    f"Platform `{name}` is retired; use the actual registered surface: "
+                    + ", ".join(SURFACE_NAMES)
+                )
+    else:
+        # Preserve the existing validation policy for historical PRs.
+        values = [v.strip("*_` ") for v in PLATFORM_LINE.findall(body)]
+        named = [v for v in values if any(v == p or v.startswith(p + " (") for p in platforms)]
+        retired = [v for v in named if RETIRED.match(v)] if enforce_retired else []
+        if retired and len(retired) == len(named):
+            problems.append(
+                f"Platform `{retired[0]}` is retired for new pull requests; use `{REQUIRED_FOR_CODEX}` "
+                f"(retired from {RETIRED_FROM})"
+            )
+        elif not named:
+            problems.append(
+                "Platform: missing or not a canonical name from the AGENTS.md Platforms table "
+                "(optional context may follow in parentheses, G01 5.1.5)"
+            )
     lowered = body.lower()
     for field, needle in (("Done", "done"), ("Not done and why", "not done and why"), ("Next", "next")):
         if not re.search(rf"\*{{0,2}}{re.escape(needle)}\*{{0,2}}\s*:", lowered):
@@ -70,6 +105,12 @@ def check_body(body: str, platforms: list[str], enforce_retired: bool = True) ->
     if not re.search(r"self[- ]re-?review", lowered):
         problems.append("No self-re-review pass is recorded (G01 5.5.9)")
     return problems
+
+
+def policy_for(created_date: str) -> tuple[bool, bool]:
+    """Return (enforce_retired, enforce_surfaces) for a pull request opened on ``created_date`` (UTC, YYYY-MM-DD)."""
+    surfaces = COMBINED_RETIRED_FROM is not None and created_date >= COMBINED_RETIRED_FROM
+    return created_date >= RETIRED_FROM, surfaces
 
 
 def is_automation(pr: dict) -> bool:
@@ -81,13 +122,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--body-file", help="check this file instead of the GitHub event payload")
     ap.add_argument("--agents", default=str(ROOT / "AGENTS.md"))
+    ap.add_argument("--as-of", help="UTC date (YYYY-MM-DD) whose policy applies to --body-file; default today")
     args = ap.parse_args()
     platforms = canonical_platforms(Path(args.agents).read_text(encoding="utf-8"))
     if not platforms:
         print("pr-body-check: no Platforms table found in AGENTS.md", file=sys.stderr)
         return 2
-    enforce_retired = True
     if args.body_file:
+        as_of = args.as_of or dt.datetime.now(dt.UTC).date().isoformat()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
+            print("pr-body-check: --as-of must be YYYY-MM-DD", file=sys.stderr)
+            return 2
+        enforce_retired, enforce_surfaces = policy_for(as_of)
         body = Path(args.body_file).read_text(encoding="utf-8")
     else:
         event_path = os.environ.get("GITHUB_EVENT_PATH")
@@ -103,8 +149,8 @@ def main() -> int:
             return 0
         body = pr.get("body") or ""
         # Pull requests opened before the cutoff keep their original label.
-        enforce_retired = str(pr.get("created_at") or "9999")[:10] >= RETIRED_FROM
-    problems = check_body(body, platforms, enforce_retired)
+        enforce_retired, enforce_surfaces = policy_for(str(pr.get("created_at") or "9999")[:10])
+    problems = check_body(body, platforms, enforce_retired, enforce_surfaces=enforce_surfaces)
     for p in problems:
         print(f"::error::pr-body-check: {p}")
     if problems:
