@@ -1,0 +1,146 @@
+"""Tests for tools/regenerate.py (issue #123)."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import regenerate as rg
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def git(d: Path, *a: str) -> str:
+    return subprocess.run(["git", *a], cwd=d, capture_output=True, text=True, check=True).stdout.strip()
+
+
+class RepoCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self._t = tempfile.TemporaryDirectory()
+        self.d = Path(self._t.name) / "repo"
+        self.d.mkdir()
+        self.out = Path(self._t.name) / "out"
+        git(self.d, "init", "-q")
+        git(self.d, "config", "user.email", "t@example.com")
+        git(self.d, "config", "user.name", "t")
+        (self.d / "gen.py").write_text("import sys\nfrom pathlib import Path\nPath(sys.argv[1] if len(sys.argv) > 1 else 'out.txt').write_text('v2\\n')\n")
+        (self.d / "bad.py").write_text("from pathlib import Path\nPath('AGENTS.md').write_text('x')\n")
+        (self.d / "out.txt").write_text("v1\n")
+        (self.d / "AGENTS.md").write_text("rules\n")
+        git(self.d, "add", "-A")
+        git(self.d, "commit", "-q", "-m", "base")
+        self.sha = git(self.d, "rev-parse", "HEAD")
+
+    def tearDown(self) -> None:
+        self._t.cleanup()
+
+    def gens(self, script: str = "gen.py", globs: list[str] | None = None) -> rg.Gen:
+        return [("g", [script], globs or ["out.txt"])]
+
+
+class RunTests(RepoCase):
+    def test_drift_produces_patch_and_manifest(self) -> None:
+        m = rg.run(self.d, self.sha, self.out, self.gens())
+        self.assertEqual(m["verdict"], "drift")
+        self.assertEqual(m["changed_files"], ["out.txt"])
+        patch = (self.out / "regen.patch").read_bytes()
+        self.assertEqual(m["patch"]["sha256"], rg.sha256(patch))
+        self.assertEqual(rg.check_patch(m, patch, self.gens()), [])
+        self.assertEqual(git(self.d, "rev-parse", "HEAD"), self.sha)  # nothing committed
+        self.assertNotIn("push", json.dumps(m["generators"]))
+
+    def test_patch_applies_to_base(self) -> None:
+        rg.run(self.d, self.sha, self.out, self.gens())
+        git(self.d, "checkout", "-q", "--", ".")
+        git(self.d, "reset", "-q")
+        subprocess.run(["git", "apply", "--check", str(self.out / "regen.patch")], cwd=self.d, check=True)
+
+    def test_no_drift(self) -> None:
+        (self.d / "out.txt").write_text("v2\n")
+        git(self.d, "commit", "-qam", "v2")
+        m = rg.run(self.d, git(self.d, "rev-parse", "HEAD"), self.out, self.gens())
+        self.assertEqual(m["verdict"], "no-drift")
+        self.assertEqual((self.out / "regen.patch").read_bytes(), b"")
+
+    def test_out_of_scope_output_rejected(self) -> None:
+        m = rg.run(self.d, self.sha, self.out, self.gens("bad.py"))
+        self.assertEqual(m["verdict"], "rejected")
+        self.assertTrue(any("out-of-scope" in f for f in m["findings"]))
+
+    def test_generator_failure_rejected(self) -> None:
+        (self.d / "boom.py").write_text("raise SystemExit(3)\n")
+        git(self.d, "add", "-A")
+        git(self.d, "commit", "-qm", "boom")
+        m = rg.run(self.d, git(self.d, "rev-parse", "HEAD"), self.out, self.gens("boom.py"))
+        self.assertEqual(m["verdict"], "rejected")
+        self.assertEqual(m["generators"][0]["exit_code"], 3)
+
+    def test_wrong_sha_and_dirty_tree_refused(self) -> None:
+        with self.assertRaises(SystemExit) as e:
+            rg.run(self.d, "a" * 40, self.out, self.gens())
+        self.assertIn("not the reviewed SHA", str(e.exception))
+        with self.assertRaises(SystemExit):
+            rg.run(self.d, "abc", self.out, self.gens())
+        (self.d / "stray.txt").write_text("x")
+        with self.assertRaises(SystemExit) as e2:
+            rg.run(self.d, self.sha, self.out, self.gens())
+        self.assertIn("not clean", str(e2.exception))
+
+
+class CheckPatchTests(RepoCase):
+    def make(self) -> tuple[dict, bytes]:
+        m = rg.run(self.d, self.sha, self.out, self.gens())
+        return m, (self.out / "regen.patch").read_bytes()
+
+    def test_tampered_patch(self) -> None:
+        m, p = self.make()
+        self.assertIn("digest does not match", " ".join(rg.check_patch(m, p + b"\n+x\n", self.gens())))
+
+    def test_patch_touching_other_path(self) -> None:
+        m, p = self.make()
+        evil = p.replace(b"out.txt", b"AGENTS.md")
+        m["patch"]["sha256"] = rg.sha256(evil)
+        out = " ".join(rg.check_patch(m, evil, self.gens()))
+        self.assertIn("not an allowed generator output", out)
+        self.assertIn("differ from the manifest", out)
+
+    def test_traversal_and_modes_and_findings(self) -> None:
+        self.assertFalse(rg.allowed("../x", ["*"]))
+        self.assertFalse(rg.allowed("/etc/passwd", ["*"]))
+        m, p = self.make()
+        mode = p + b"\nold mode 100644\nnew mode 100755\n"
+        m["patch"]["sha256"] = rg.sha256(mode)
+        self.assertIn("modes, renames", " ".join(rg.check_patch(m, mode, self.gens())))
+        m["findings"] = ["x"]
+        self.assertIn("do not apply", " ".join(rg.check_patch(m, p, self.gens())))
+
+
+class RepoFactsTests(unittest.TestCase):
+    def test_generator_list_is_fixed_and_files_exist(self) -> None:
+        for _, argv, _ in rg.GENERATORS:
+            self.assertTrue((ROOT / argv[0]).is_file(), argv)
+            self.assertEqual(len(argv), 1, "no arguments are taken from outside")
+
+    def test_every_make_build_generator_is_covered(self) -> None:
+        mk = (ROOT / "Makefile").read_text()
+        for tool in ("build_tokens_css.py", "build_readme.py", "sync_skills.py"):
+            self.assertIn(f"tools/{tool}", mk)
+            self.assertTrue(any(tool in a for _, av, _ in rg.GENERATORS for a in av), tool)
+
+    def test_workflow_is_read_only_dispatch_only_without_writes(self) -> None:
+        wf = (ROOT / ".github" / "workflows" / "regenerate.yml").read_text()
+        self.assertRegex(wf, r"(?m)^on:\n  workflow_dispatch:")
+        self.assertIn("contents: read", wf)
+        self.assertNotRegex(wf, r"(?m)^\s+[a-z-]+: write")
+        for word in ("git push", "git commit", "gh pr", "gh release", "secrets.", "publish_drive"):
+            self.assertNotIn(word, wf)
+        self.assertIn("persist-credentials: false", wf)
+
+
+if __name__ == "__main__":
+    unittest.main()
