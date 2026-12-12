@@ -1,0 +1,108 @@
+name: Release record preparation (patch only)
+
+# Issue #126. Measures one named commit with the pinned tools and uploads a PROPOSED release
+# record as an exact patch plus a manifest that binds the measured report to that commit.
+# It NEVER commits, pushes, opens a pull request, tags, releases, or publishes to Drive, and it
+# accepts nothing: a human or an authorized agent completes the record's narrative, opens the
+# pull request, and cites the CI run; the Owner reviews and merges; tag-release.yml remains the
+# only thing that tags the register.
+#
+# Dispatch only, from `main`. The trusted driver (tools/release_prep.py) comes from `main`; the
+# measurement and record tools come from the named commit, so the job holds a read-only token,
+# no secrets and no persisted credentials.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full 40-character commit SHA to measure (the reviewed SHA)"
+        required: true
+        type: string
+      title:
+        description: "Record title, English Title Case (e.g. 'B02 Color Update Pre-Release Gate')"
+        required: true
+        type: string
+      summary:
+        description: "One-line Library-Index summary (plain text)"
+        required: true
+        type: string
+      standards:
+        description: "Related standard codes, comma-separated"
+        required: false
+        default: "A01,A02,A04"
+        type: string
+      date:
+        description: "Record date, ISO 8601 (UTC)"
+        required: true
+        type: string
+
+# H01 §5.7.1: read-only.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-prep-${{ inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REVIEWED_SHA: ${{ inputs.sha }}
+      TITLE: ${{ inputs.title }}
+      SUMMARY: ${{ inputs.summary }}
+      STANDARDS: ${{ inputs.standards }}
+      DATE: ${{ inputs.date }}
+    steps:
+      - name: Validate the commit input
+        run: |
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full 40-character commit SHA"; exit 2; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: trusted
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: subject
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned pip and locked dependencies (H01 §5.4.2)
+        run: |
+          python -m pip install --require-hashes -r trusted/tools/requirements-pip.txt
+          python -m pip install --require-hashes -r trusted/tools/requirements.txt
+
+      - name: Measure and propose (trusted driver, subject tools)
+        run: python3 trusted/tools/release_prep.py propose --root subject --expect-sha "$REVIEWED_SHA" --title "$TITLE" --summary "$SUMMARY" --standards "$STANDARDS" --date "$DATE" --out-dir out
+        continue-on-error: true
+
+      - name: Check the patch before upload
+        run: python3 trusted/tools/release_prep.py check-patch --manifest out/release-manifest.json --patch out/release.patch
+
+      - name: Summary
+        run: |
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open("out/release-manifest.json"))
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("### Release record proposal on `%s`: `%s`\n\nProposal only (record incomplete); nothing was committed, tagged or published.\n" % (m["base_sha"][:7], m["verdict"]))
+          PY
+
+      - name: Upload patch, manifest and measured report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-prep-${{ inputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/release.patch
+            out/release-manifest.json
+            out/check-report/check-report.json
+          retention-days: 90
