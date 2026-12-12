@@ -1,0 +1,85 @@
+name: Regenerate generated files (patch only)
+
+# Issue #123. Runs the repository's fixed generators on one named, reviewed commit and uploads
+# an exact patch and a manifest. It NEVER commits, pushes, opens a pull request, tags, or
+# publishes: a human or an authorized agent reviews the patch and applies it through a normal
+# pull request, where the required checks run on the result.
+#
+# - Dispatch only, from `main`. The trusted driver (tools/regenerate.py) comes from `main`;
+#   the generators themselves come from the named commit, which is why the job holds a
+#   read-only token, no secrets, and no persisted credentials.
+# - `sha` must be a full commit SHA of this repository; the driver refuses a checkout that
+#   differs, a dirty tree, an out-of-scope output, or a failing generator.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Full 40-character commit SHA of this repository to regenerate on (the reviewed SHA)"
+        required: true
+        type: string
+
+# H01 §5.7.1: read-only.
+permissions:
+  contents: read
+
+concurrency:
+  group: regenerate-${{ inputs.sha }}
+  cancel-in-progress: false
+
+jobs:
+  regenerate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      REVIEWED_SHA: ${{ inputs.sha }}
+    steps:
+      - name: Validate input
+        run: |
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "sha must be a full 40-character commit SHA"; exit 2; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: trusted
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: subject
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned pip and locked dependencies (H01 §5.4.2)
+        run: |
+          python -m pip install --require-hashes -r trusted/tools/requirements-pip.txt
+          python -m pip install --require-hashes -r trusted/tools/requirements.txt
+
+      - name: Regenerate (trusted driver, subject generators)
+        run: python3 trusted/tools/regenerate.py run --root subject --expect-sha "$REVIEWED_SHA" --out-dir out
+        continue-on-error: true
+
+      - name: Check the patch before upload
+        run: python3 trusted/tools/regenerate.py check-patch --manifest out/regen-manifest.json --patch out/regen.patch
+
+      - name: Summary
+        run: |
+          python3 - <<'PY'
+          import json, os
+          m = json.load(open("out/regen-manifest.json"))
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("### Regeneration on `%s`: `%s`\n\n%s changed file(s). Patch only; nothing was committed.\n" % (m["base_sha"][:7], m["verdict"], len(m["changed_files"])))
+          PY
+
+      - name: Upload patch and manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: regen-${{ inputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            out/regen.patch
+            out/regen-manifest.json
+          retention-days: 90
