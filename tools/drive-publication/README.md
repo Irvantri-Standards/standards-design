@@ -156,3 +156,16 @@ The executor revalidates folder ancestry and sibling identity before mutations, 
 The Owner configured a browser-only user OAuth credential and stored `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` in the GitHub environment `drive_publication`. No agent has seen or requested a value. `.github/workflows/drive-oauth-verify.yml` is a manual, main-only check of that credential. It has no checkout, no third-party action, no pull-request trigger, no artifact and no job summary. Its only step exchanges the refresh token at the Google token endpoint, requires the granted scope to be exactly the full `drive` scope, reads the account identity, and finds exactly one non-trashed folder named `Standards Design — Publication Backend Sandbox (2026-12-12)` owned by that account with list and add-children capabilities. Any failure prints one fixed line naming the stage (credential presence, OAuth token exchange, Drive account read, sandbox lookup and capability check) and exits 1; success prints three fixed lines including `Drive mutations: NONE`. It sends one token POST and two Drive GET requests and nothing else.
 
 What a pass proves: the credential works and carries the full scope, and the named sandbox is unique and owned by the account. What it does not prove: that writes work (only a later, separately reviewed sandbox mutation test can), that the environment is protected, or anything about the production mirror. The main-only guard inside the file can be edited on another branch, so the real protection of the secrets is the environment's own settings, which the Owner must confirm: deployment branches limited to `main`, a required reviewer and no bypass. The scope inside a refresh token is the one requested when the Owner signed in, not the one listed in the Google console; a token issued with `drive.file` fails at the token exchange, because `drive.file` cannot see the sandbox or the existing mirror files. The full `drive` scope covers the whole Drive of that account, and refresh tokens of an app in test mode expire after about seven days. A fresh, independently approved governance decision is needed before any production write or durable use of this credential; `REC-A04-037`, `REC-A04-060`, `REC-A04-070` and the production hold stay in force.
+
+### 11.9 Owner Authorization comment validator (offline, inert)
+
+`tools/owner_authorization.py` accepts one already-fetched GitHub comment and returns the `Authorization` that `portable_apply.apply_authorized` needs, or refuses with fixed text. The comment must be by `haryirfantri` with association `OWNER`, in this repository, never edited, at most 24 hours old, not in the caller's consumed set, and consist of exactly this block and nothing else:
+
+```
+Owner Authorization: apply portable plan
+Source commit: <40 hex>
+Plan SHA-256: <64 hex>
+Target snapshot SHA-256: <64 hex>
+```
+
+It makes no network call and no workflow uses it. It proves only that the Owner's account posted the comment; any tool holding the Owner's token can do the same, so the `drive_publication` environment's required reviewer stays the real approval gate. Remaining before any apply: a durable consumed-authorization ledger, an operational single-writer lock, durable receipt storage, an approved archive-date policy, the apply workflow and a sandbox mutation test.

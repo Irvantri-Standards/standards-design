@@ -363,9 +363,14 @@ class PrivateReceiptTests(Fixture):
 class InertTests(unittest.TestCase):
     def test_nothing_imports_the_executor(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
-            if path.name != "portable_apply.py":
+            if path.name not in {"portable_apply.py", "owner_authorization.py"}:  # the validator is itself inert
                 self.assertNotIn("portable_apply", path.read_text(encoding="utf-8"), path.name)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_nothing_imports_the_authorization_validator(self) -> None:
+        for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
+            if path.name != "owner_authorization.py":
+                self.assertNotIn("owner_authorization", path.read_text(encoding="utf-8"), path.name)
