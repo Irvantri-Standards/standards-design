@@ -270,6 +270,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-060` | Drive Publication Research and Read-Only Prototype Pre-Release Gate | `05_Records/REC-A04-060_Drive-Publication-Research-and-Read-Only-Prototype-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H02` | `Closed` | `None` | Pre-Release Gate for the platform-independent Drive publication research, decision proposal and read-only prototype (issue #124); no decision made. |
 | `REC-A04-061` | ChatGPT (Web) Platform Registration Pre-Release Gate | `05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for ChatGPT (Web) Platform Registration Pre-Release Gate |
 | `REC-A04-062` | Exact SHA Verification and Category Routing Pre-Release Gate | `05_Records/REC-A04-062_Exact-SHA-Verification-and-Category-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Retrospective decision record for #151 and #152 (issues #146, #147); non-conformities open |
+| `REC-A04-063` | Claude Authoring Eligibility Waiver for Issues 146 and 147 | `05_Records/REC-A04-063_Claude-Authoring-Eligibility-Waiver-Issues-146-147.md` | `2026-12-12` | `A04`, `G01` | `Open` | `2026-12-31` | Waiver of `G01 §5.2.3` for two pull requests (issues #146, #147) |
 
 ---
 
