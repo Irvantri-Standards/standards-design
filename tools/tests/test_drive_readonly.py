@@ -211,11 +211,12 @@ class MainTests(unittest.TestCase):
 
 
 class RepoFactsTests(unittest.TestCase):
-    def test_publish_drive_is_unchanged_in_contract(self) -> None:
+    def test_publish_drive_is_preview_only(self) -> None:
         src = (ROOT / "tools" / "publish_drive.py").read_text()
         self.assertIn("GdriveCliBackend()", src)
         self.assertIn("--fail-on-drift", src)
-        self.assertTrue(re.search(r"Defaults to a dry run", src))
+        self.assertTrue(re.search(r"Always a dry run", src))
+        self.assertIn("--apply is retired", src)
 
     def test_only_dedicated_workflow_calls_the_readonly_prototype(self) -> None:
         workflows = ROOT / ".github" / "workflows"

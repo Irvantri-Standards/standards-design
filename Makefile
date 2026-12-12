@@ -42,6 +42,5 @@ build-dist: ## Build @irvantri/design-system (CSS, TypeScript, Tailwind v3/v4) i
 publish-dry: ## Preview Google Drive one-way mirror changes (no mutations)
 	$(PY) tools/publish_drive.py --dry-run
 
-publish: ## Publish main to Google Drive mirror and verify zero drift
-	$(PY) tools/publish_drive.py --apply
-	$(PY) tools/publish_drive.py --dry-run --fail-on-drift
+publish: ## Retired: production Drive publication is held (issue #167); use publish-dry
+	@echo "publish is retired: production Drive publication is held. Use make publish-dry." >&2; exit 1

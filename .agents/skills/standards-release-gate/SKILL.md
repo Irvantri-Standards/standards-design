@@ -58,8 +58,7 @@ Run from `main` immediately after merge (never from a feature branch):
 ```bash
 git checkout main && git pull --ff-only
 python3 tools/publish_drive.py --dry-run
-python3 tools/publish_drive.py --apply
 python3 tools/publish_drive.py --dry-run --fail-on-drift
 ```
 
-Confirm `Planned actions: 0`. If `gdrive` is unavailable in the session, notify the Owner clearly and record the pending Drive publish in a `TPL-G01-05` Handoff Note comment on the PR/issue.
+`--apply` is retired and production publication stays held (`REC-A04-070`), so report the planned actions instead of expecting `Planned actions: 0`. If `gdrive` is unavailable in the session, notify the Owner clearly and record the pending Drive publish in a `TPL-G01-05` Handoff Note comment on the PR/issue.

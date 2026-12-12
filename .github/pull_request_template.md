@@ -28,4 +28,4 @@
 - **Next:**
 
 ## Post-merge (required when the controlled library changed)
-- [ ] On `main`, run `python3 tools/publish_drive.py --apply` and confirm `python3 tools/publish_drive.py --dry-run --fail-on-drift` exits `0`
+- [ ] On `main`, run `python3 tools/publish_drive.py --dry-run` and report the planned actions (`--apply` is retired and production publication stays held, `REC-A04-070`)
