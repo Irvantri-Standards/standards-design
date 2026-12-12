@@ -105,6 +105,7 @@ The candidate `.github/workflows/drive-drift.yml` runs only on manual dispatch f
 Interpret the first run by its exact SHA, workflow run URL and sanitized summary:
 - Exit 0: prototype reports no drift (not full exact-byte verification; checksum-less size-matching binaries can be skipped).
 - Exit 2: prototype reports drift; successful authentication/read probe, not synchronization success.
+- Exit 5, 6 or 7: the token could not be shown to read the intended mirror (root not a listable folder, `Library-Index.md` not readable as raw bytes with the reported size, or an incomplete listing). Drift is only reported after these access checks pass, so an empty or unshared result is never a drift verdict.
 - Other exit or authentication error: probe failed, not a drift verdict. If an unexpected exit 2 is possible from argument parsing, distinguish it from the explicit drift exit by checking the command contract during review.
 
 No raw plan, file IDs, tokens or unfiltered diagnostics are published. A successful pilot is not a release gate or permission to publish. Keep the account as Viewer; the signed-in CLI remains the production write path, subject to the existing publication hold. Disable the dedicated provider or remove its impersonation binding/Viewer share to stop future access if needed. Existing GitHub agent sign-ins and merge authority in REC-A04-037 are unchanged. The separate read-only automation decision is recorded in `REC-A04-070`; the older records are not edited in place.
