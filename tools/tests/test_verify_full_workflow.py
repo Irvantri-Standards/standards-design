@@ -9,6 +9,7 @@ and the full `make check` gate recorded in SHA-bound evidence.
 import re
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "verify-full.yml"
@@ -17,12 +18,14 @@ PINNED_USE = re.compile(r"^\s*-?\s*uses:\s+(\S+)@([0-9a-f]{40})\b", re.MULTILINE
 
 
 class VerifyFullWorkflowTest(unittest.TestCase):
+    raw: ClassVar[str]
+    text: ClassVar[str]
+
     @classmethod
     def setUpClass(cls) -> None:
         # Guards run on executable YAML only; explanatory comments may name what is forbidden.
-        raw = WORKFLOW.read_text(encoding="utf-8")
-        cls.raw = raw
-        cls.text = "\n".join(line for line in raw.splitlines() if not line.lstrip().startswith("#"))
+        cls.raw = WORKFLOW.read_text(encoding="utf-8")
+        cls.text = "\n".join(line for line in cls.raw.splitlines() if not line.lstrip().startswith("#"))
 
     def test_dispatch_only_no_pull_request_trigger(self) -> None:
         # A candidate pull request must never trigger a run of its own Makefile.
