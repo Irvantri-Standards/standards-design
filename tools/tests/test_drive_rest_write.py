@@ -410,7 +410,7 @@ class HygieneTests(Base):
 
     def test_module_is_inert(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
-            if path.name not in {"drive_rest_write.py", "portable_apply.py"}:  # the executor is itself inert (see its test)
+            if path.name not in {"drive_rest_write.py", "portable_apply.py", "sandbox_mutation_test.py"}:  # inert executor; sandbox-only test (own tests)
                 self.assertNotIn("drive_rest_write", path.read_text(encoding="utf-8"), path.name)
         src = (ROOT / "tools" / "drive_rest_write.py").read_text(encoding="utf-8")
         self.assertNotIn('"DELETE"', src.replace('("DELETE"', "").split("SHAPES", 1)[1])
