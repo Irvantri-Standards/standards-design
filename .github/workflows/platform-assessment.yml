@@ -1,0 +1,96 @@
+name: Platform assessment evaluator
+
+# Issue #128 (G01 5.2.11). Evaluates a candidate platform's disposable assessment pull request
+# against an Owner-approved manifest. This is a detection control, not access isolation.
+#
+# - Dispatch only, and only from `main`: the evaluator and the manifest are the merged, approved copy.
+# - The candidate's changed-file list and report are fetched through the API as data and are
+#   never checked out, executed, or interpolated into a command.
+# - Read-only token, no secrets, no write, no tag, no release, no Drive publish, no deploy.
+# - The result is `ACCEPTABLE_FOR_REVIEW` or `REJECTED`. Neither grants a capability; the
+#   Repository Owner accepts operations through normal registration.
+
+on:
+  workflow_dispatch:
+    inputs:
+      assessment_id:
+        description: "Assessment ID, PA-YYYYMMDD-NNN (a manifest of that name must exist on main)"
+        required: true
+        type: string
+      pr_number:
+        description: "Disposable assessment pull request number"
+        required: true
+        type: string
+
+# H01 §5.7.1: least privilege.
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: platform-assessment-${{ inputs.assessment_id }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ASSESSMENT_ID: ${{ inputs.assessment_id }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate inputs
+        run: |
+          [[ "$ASSESSMENT_ID" =~ ^PA-[0-9]{8}-[0-9]{3}$ ]] || { echo "bad assessment_id"; exit 2; }
+          [[ "$PR_NUMBER" =~ ^[0-9]{1,7}$ ]] || { echo "bad pr_number"; exit 2; }
+          test -f "tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" || { echo "no approved manifest on main"; exit 2; }
+
+      - name: Fetch candidate data (read-only, not executed)
+        run: |
+          mkdir -p out
+          gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq '{head_sha: .head.sha, base_ref: .base.ref, state: .state, merged: .merged, same_repo: (.head.repo.full_name == .base.repo.full_name)}' > out/pr.json
+          python3 - <<'PY'
+          import json, sys
+          p = json.load(open("out/pr.json"))
+          if p["base_ref"] != "main" or p["merged"] or not p["same_repo"]:
+              sys.exit("assessment PR must be open, unmerged, same-repository, and target main")
+          PY
+          HEAD_SHA=$(python3 -c 'import json;print(json.load(open("out/pr.json"))["head_sha"])')
+          echo "HEAD_SHA=${HEAD_SHA}" >> "$GITHUB_ENV"
+          gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)' > out/changed.txt
+          gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/tools/platform-assessment/fixtures/${ASSESSMENT_ID}/report.json?ref=${HEAD_SHA}" > out/report.json || echo '{}' > out/report.json
+
+      - name: Evaluate (trusted code from main)
+        run: |
+          python3 tools/platform-assessment/assessment.py evaluate \
+            --manifest "tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" \
+            --changed-files out/changed.txt --report out/report.json --out out/result.json || true
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("out/result.json"))
+          r["subject_pr_head_sha"] = os.environ["HEAD_SHA"]
+          r["evaluator_commit"] = os.environ["GITHUB_SHA"]
+          r["run_id"] = os.environ["GITHUB_RUN_ID"]
+          r["run_attempt"] = os.environ["GITHUB_RUN_ATTEMPT"]
+          json.dump(r, open("out/result.json", "w"), indent=2, sort_keys=True)
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("### Assessment %s: `%s`\n\n%d finding(s). Evaluator output only; it grants no capability.\n" % (r["assessment_id"], r["verdict"], len(r["findings"])))
+          PY
+
+      - name: Upload sanitized result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: platform-assessment-${{ inputs.assessment_id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/result.json
+          retention-days: 90
