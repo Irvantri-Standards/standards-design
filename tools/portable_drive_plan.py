@@ -248,14 +248,16 @@ class Capture:
 
 
 def export_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
-                verify_root: Callable[[], None] | None = None) -> dict[str, Any]:
-    with capture_plan(backend, root_id, repo_root, verify_root) as cap:
+                verify_root: Callable[[], None] | None = None, *,
+                target_label: str = "standards-design-mirror") -> dict[str, Any]:
+    with capture_plan(backend, root_id, repo_root, verify_root, target_label=target_label) as cap:
         return cap.envelope
 
 
 @contextlib.contextmanager
 def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
-                 verify_root: Callable[[], None] | None = None) -> Iterator[Capture]:
+                 verify_root: Callable[[], None] | None = None, *,
+                 target_label: str = "standards-design-mirror") -> Iterator[Capture]:
     """`verify_root` re-proves root access and the known-file anchor; it runs just before and after the Drive capture.
     The scratch files (source bytes, Drive bytes) exist only while the context is open."""
     with tempfile.TemporaryDirectory() as scratch:
@@ -305,7 +307,7 @@ def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
         if check_main(repo_root) != source["commit"]:
             raise PortablePlanError("canonical main changed during planning")
         result = {"schema_version": SCHEMA, "source": source,
-                  "target": {"configured_root": "standards-design-mirror", "snapshot_sha256": frozen.snapshot_digest()},
+                  "target": {"configured_root": target_label, "snapshot_sha256": frozen.snapshot_digest()},
                   "archive_policy": "versioned", "actions": actions}
         yield Capture({**result, "plan_sha256": digest(result)}, frozen, src)
 

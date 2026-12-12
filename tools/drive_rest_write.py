@@ -1,9 +1,8 @@
-"""Guarded Drive write backend for the future publication executor (issue #167). Inert: only the equally inert executor imports it; no workflow or command runs it.
+"""Guarded Drive write backend for the publication executor and sandbox workflows (issue #167).
 
 A `DriveBackend` that writes through the Drive REST API with a short-lived access token from an
-environment variable. No workflow, command line or default path uses it; a later executor must be bound
-to an Owner Authorization (exact source commit and plan digest) before it may call anything here.
-The Owner must also issue a write-capable keyless credential, which is a separate settings change.
+authorized environment. Sandbox callers use a scoped write path. The executor binds an apply to the
+source commit, plan digest and target snapshot digest.
 
 What this transport does, each covered by a test:
   * builds only fixed request shapes (explicit method, path and ID pattern per operation); never DELETE,
@@ -23,7 +22,8 @@ What this transport does, each covered by a test:
     response body, a Drive ID or a local or Drive path.
 
 What it does not do: root containment, immutable `99_Archive/` exclusion, archive-before-update ordering,
-single-writer exclusion and plan freshness belong to the executor. Drive has no atomic compare-and-swap, so
+single-writer exclusion and plan freshness belong to the executor and its caller. The optional
+pre-write guard can re-check the destination parent just before a mutation is sent. Drive has no atomic compare-and-swap, so
 check-then-write (including list-then-create) narrows the race but cannot close it, and a refused duplicate
 name is not idempotency.
 """
@@ -101,10 +101,12 @@ def _name(value: str) -> str:
 
 
 class WriteRestBackend(dr.ReadOnlyRestBackend):
-    def __init__(self, token: str, opener: dr.Opener | None = None) -> None:
+    def __init__(self, token: str, opener: dr.Opener | None = None, *,
+                 before_write: Callable[[str], None] | None = None) -> None:
         super().__init__(token, opener)
         self._expected: dict[str, tuple[str, str, str]] = {}
         self._halted = False
+        self._before_write = before_write
 
     # ----------------------------------------------------------------- plumbing
 
@@ -128,10 +130,12 @@ class WriteRestBackend(dr.ReadOnlyRestBackend):
             raise DriveWriteError("Drive returned a malformed response")
         return data
 
-    def _mutate(self, method: str, url: str, headers: dict[str, str], body: bytes) -> dict[str, Any]:
+    def _mutate(self, method: str, url: str, headers: dict[str, str], body: bytes, parent: str) -> dict[str, Any]:
         """Send a write; if it was sent and the outcome is unknown, halt the backend."""
         if self._halted:
             raise DriveWriteError("backend halted after an unproven write; reconcile first")
+        if self._before_write is not None:
+            self._before_write(parent)
         try:
             return self._send(method, url, headers, body)
         except _NotSent:
@@ -263,7 +267,7 @@ class WriteRestBackend(dr.ReadOnlyRestBackend):
         _, parent, name = self._check_current(_id(file_id))
         self._expected.pop(file_id)  # consumed: another write needs a new authorized observation
         q = urllib.parse.urlencode({"supportsAllDrives": "true", "fields": META_FIELDS})
-        self._mutate("PATCH", f"{UPLOAD_API}/{file_id}?uploadType=media&{q}", {"Content-Type": "application/octet-stream"}, data)
+        self._mutate("PATCH", f"{UPLOAD_API}/{file_id}?uploadType=media&{q}", {"Content-Type": "application/octet-stream"}, data, parent)
         self._verify(file_id, name=name, parent=parent, kind="file", data=data)
 
     def upload(self, src: Path, parent_id: str, name: str | None = None) -> str:
@@ -281,7 +285,7 @@ class WriteRestBackend(dr.ReadOnlyRestBackend):
                 + f"\r\n--{boundary}\r\nContent-Type: {mime}\r\n\r\n".encode() + data + f"\r\n--{boundary}--".encode())
         q = urllib.parse.urlencode({"supportsAllDrives": "true", "fields": META_FIELDS})
         made = self._mutate("POST", f"{UPLOAD_API}?uploadType=multipart&{q}",
-                            {"Content-Type": f"multipart/related; boundary={boundary}"}, body)
+                            {"Content-Type": f"multipart/related; boundary={boundary}"}, body, parent_id)
         new_id = made.get("id")
         if not isinstance(new_id, str) or not re.fullmatch(ID, new_id):
             self._halted = True
@@ -294,7 +298,8 @@ class WriteRestBackend(dr.ReadOnlyRestBackend):
         final = self._check_destination(_id(parent_id), name)
         q = urllib.parse.urlencode({"supportsAllDrives": "true", "fields": META_FIELDS})
         made = self._mutate("POST", f"{dr.API}?{q}", {"Content-Type": "application/json; charset=UTF-8"},
-                            json.dumps({"name": final, "mimeType": pd.FOLDER_MIME, "parents": [parent_id]}).encode("utf-8"))
+                            json.dumps({"name": final, "mimeType": pd.FOLDER_MIME, "parents": [parent_id]}).encode("utf-8"),
+                            parent_id)
         new_id = made.get("id")
         if not isinstance(new_id, str) or not re.fullmatch(ID, new_id):
             self._halted = True
@@ -308,5 +313,5 @@ class WriteRestBackend(dr.ReadOnlyRestBackend):
         self._expected.pop(file_id)
         q = urllib.parse.urlencode({"supportsAllDrives": "true", "fields": META_FIELDS})
         self._mutate("PATCH", f"{dr.API}/{file_id}?{q}", {"Content-Type": "application/json; charset=UTF-8"},
-                     json.dumps({"trashed": True}).encode("utf-8"))
+                     json.dumps({"trashed": True}).encode("utf-8"), parent)
         self._verify(file_id, name=name, parent=parent, kind="trashed")
