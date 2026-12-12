@@ -1,4 +1,4 @@
-<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v2.1). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v3.0). Copy, then replace every <placeholder>. -->
 # AGENTS.md — <Project> Operating Rules
 
 <One sentence: what the project is.>
@@ -74,7 +74,7 @@ enforced only by review says `review` in its enforcement column.
 ### Platforms
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | --- | --- | --- | --- | --- |
-<!-- Use one canonical `Product` or `Product (Surface)` name per row. Do not put models, runtime, infrastructure, or colons in the Platform cell. Put runtime and harness details in the role/entry context; put model names only in PR attribution or commit trailers. -->
+<!-- Use one canonical `Product` or `Product (Surface)` name per row. Do not put models, runtime, infrastructure, or colons in the Platform cell. Put runtime and harness details in the role/entry context; put model names only in PR attribution or commit trailers. List operations as `CODE[:qualifier] (mode, assurance)`, for example `EDIT:patch (direct, verified)`; write `none verified` for a surface with no verified operation (G01 5.2.5). Keep historical names, marked historical with their cutoff date. -->
 
 ### R2 paths (mirrored in .github/CODEOWNERS)
 - <paths>

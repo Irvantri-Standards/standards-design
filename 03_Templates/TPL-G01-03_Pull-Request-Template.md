@@ -1,11 +1,11 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v2.1). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v3.0). Copy, then replace every <placeholder>. -->
 Closes #
 
 ## Scope
 Files changed and why (one line each). Explain anything outside the issue's scope.
 
 ## Verification
-Commands run and their results (check command, E2E, manual checks), or "not run locally — no EXEC; relying on CI".
+Commands run and their results (check command, E2E, manual checks), or "not run locally — no EXEC:local; relying on CI" and name any delegated run with its exact commit SHA.
 Evidence for each acceptance criterion in the issue.
 
 ## Risk

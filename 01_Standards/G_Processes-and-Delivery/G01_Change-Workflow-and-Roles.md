@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v2.4.0` |
+| **Version** | `v3.0.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-12` |
 | **Next Review** | `2027-06-05` |
@@ -57,7 +57,11 @@ The following documents are referenced in this standard. For undated references,
 ## 4. Terms & Definitions
 
 For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*, *Required Check*, and *Deployed-App Profile*, refer to `C02`. For the *single-identity model*, *separate-identity model*, *Owner Authorization*, and *Restricted Action*, refer to `H02 §4`. For the purposes of this standard, the following definitions apply:
-* **Capability Code:** One of the five fixed identifiers in `5.2.1` naming a capability that a task requires and a platform provides.
+* **Capability Code:** One of the nine fixed identifiers in `5.2.1` naming a capability that a task requires and a platform provides.
+* **Operation:** A Capability Code with an optional qualifier (`5.2.6`), for example `EDIT:patch` or `CI:github-actions:dispatch`: the unit that a task requires, a platform holds, and an assessment tests.
+* **Operating Mode:** How a platform performs an operation: `direct`, `delegated`, `assisted`, or `unavailable` (`5.2.7`).
+* **Assurance State:** Whether an operation is `verified`, `conditional`, or `unverified` for a stated scope (`5.2.8`); it is separate from the operation, its mode, and any permission.
+* **Assessment:** The authorized, evidence-based test of a candidate platform's operations, requested by `TPL-G01-09`, run with `TPL-G01-11`, and reported in `TPL-G01-10` (`5.2.11`).
 * **Decision Record:** An Architecture Decision Record (`ADR`): one file recording one decision about the repository, with its status, date, decision, rationale, and consequence, in the form of `TPL-G01-04`.
 * **Handoff Note:** A comment in the form of `TPL-G01-05`, left on a pull request or issue when work stops unfinished, stating what exists, what was verified, what remains and why, the single next step, and known traps.
 * **Agent Response:** A message from an agent to the Repository Owner, whether a chat answer, an order acknowledgement, a task report, or a review, written in the form of `TPL-G01-08`.
@@ -90,36 +94,66 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 ### 5.2 Capability Routing
 **5.2.1** Issues and Project Profiles SHALL express capabilities only with the following Capability Codes:
 
-| Code | Capability |
-| :--- | :--- |
-| `PATCH` | Edits existing files by line-level difference, not by rewriting the whole file |
-| `EXEC` | Runs the repository toolchain locally: install, typecheck, test, build |
-| `GH` | Creates branches, commits, and pull requests; reads issues, pull requests, and check results |
-| `PREVIEW` | Shows a live rendered preview while editing |
-| `WEB` | Reads live web pages, including the deployed site |
+| Code | Capability | Standard qualifiers (`5.2.6`) |
+| :--- | :--- | :--- |
+| `READ` | Inspects project files, repositories, and context, without write authority | `READ:repo` |
+| `EDIT` | Creates or safely modifies source (`5.2.10`) | `EDIT:patch`, `EDIT:api` |
+| `EXEC` | Runs commands and toolchains: install, typecheck, test, build | `EXEC:local`, `EXEC:delegated` |
+| `GIT` | Manages branches, commits, and diffs | `GIT:branch`, `GIT:commit`, `GIT:diff` |
+| `GH` | Collaborates on GitHub: issues, pull requests, and reviews | `GH:issue`, `GH:pr`, `GH:review` |
+| `CI` | Interacts with automated verification | `CI:<provider>:read`, `CI:<provider>:dispatch`, `CI:<provider>:rerun` |
+| `PREVIEW` | Renders and inspects application output | `PREVIEW:static`, `PREVIEW:live` |
+| `WEB` | Retrieves external web information, including the deployed site | `WEB:retrieve` |
+| `INT` | Interacts with an external service | `INT:<service>:<read\|write\|publish>` |
 
-**5.2.2** Every issue SHALL state the Capability Codes its task requires, including at least those listed for its task type below. An issue to edit an existing source file SHOULD also state `EXEC`.
+**5.2.2** Every issue SHALL state the operations its task requires, using the Capability Codes of `5.2.1` and, where the task needs a specific operation, a qualifier (`5.2.6`), including at least those listed for its task type below. An issue SHALL state the acceptable operating modes (`5.2.7`) where a task cannot accept every mode, and any execution or preview constraint.
 
 | Task Type | Minimum Capability Codes |
 | :--- | :--- |
-| Add, upgrade, or remove a dependency | `EXEC` + `GH` |
-| Edit an existing source file | `PATCH` + `GH` |
-| Create new files or edit documentation | `GH` |
-| Change spanning several repositories | `EXEC` + `GH` in each repository (`5.9.3`) |
-| User interface prototyping | `PREVIEW`; the pull request is opened by a platform with `PATCH` + `GH` |
-| `CI`, ruleset, or deploy diagnosis | `GH` |
-| Audit or triage | `GH`, plus `WEB` where the deployed site is examined |
-| Review | `GH` |
+| Add, upgrade, or remove a dependency | `EDIT`, `EXEC` (the pinned package manager), `GIT`, `GH`, `CI` |
+| Edit an existing source file | `READ`, `EDIT`, `GIT`, `GH`, `CI`; the issue SHOULD also state `EXEC` |
+| Create new files or edit documentation | `READ`, `EDIT`, `GIT`, `GH` |
+| Change spanning several repositories | `READ`, `EDIT`, `GIT`, `GH`, `CI` in each repository (`5.9.3`); `EXEC` where a dependency changes |
+| User interface prototyping | `PREVIEW:live` (the pull request is opened by a platform with `EDIT`, `GIT`, and `GH`) |
+| `CI`, ruleset, or deploy diagnosis | `CI`, `READ`, `GH` |
+| Audit or triage | `READ`, `GH`, plus `WEB` where the deployed site is examined |
+| Review | `READ`, `GH` |
+| Inspection execution (`G03`) | `READ`, `EXEC`, `CI`; the frozen inputs and evidence policy are authorized separately |
+| External diagnostics or publication | `INT:<service>:<operation>`, plus `READ` or `EXEC` as applicable; each operation permitted explicitly |
 
-> **Informative Note:** Only the pinned package manager can regenerate a lockfile, and the frozen install in `H01` rejects a mismatched one. For edits, the risk is retyping a file, not its size: a whole-file rewrite can silently drop code anywhere in it. Audits produce issues, never code. A diagnosis task also needs read access to the deploy platform's logs where the evidence is there; that access is not a Capability Code.
+> **Informative Note:** Only the pinned package manager can regenerate a lockfile, and the frozen install in `H01` rejects a mismatched one. For edits, the risk is retyping a file, not its size: a whole-file rewrite can silently drop code anywhere in it (`5.2.10`). Audits produce issues, never code. A diagnosis task also needs read access to the deploy platform's logs where the evidence is there; that access is not a Capability Code. Retrieving the result of a `CI` run does not show the right to dispatch one, and a static render does not show a live preview.
 
-**5.2.3** An Author SHALL work on an issue only on a platform whose platform-table row (`5.2.5`) lists every Capability Code the issue states. Where no listed platform holds them all, the issue SHALL be split into issues that each can be met.
+**5.2.3** An Author SHALL work on an issue only on a platform whose platform-table row (`5.2.5`) lists every operation the issue states, in a mode the issue accepts, with an assurance state (`5.2.8`) of `verified`, or `conditional` where the issue says so. Where no listed platform holds them all, the issue SHALL be split into issues that each can be met, or handed to a platform that does. Capability matching SHALL NOT be read as permission, review, or an Owner Authorization.
 
-**5.2.4** A platform without `PATCH` SHALL NOT change an existing file unless the pull request lists every removed line or block and the Change Reviewer confirms in the pull request that each removal is intended.
+**5.2.4** A platform that does not hold `EDIT:patch` as `verified` SHALL NOT change an existing file unless the pull request lists every removed line or block and the Change Reviewer confirms in the pull request that each removal is intended.
 
-**5.2.5** The Project Profile SHALL contain a platform table giving, for each platform used, its canonical platform name, entry file, Capability Codes, the reason it is used, and the date it was last verified (`YYYY-MM-DD`). A canonical platform name SHALL be `Product` or `Product (Surface)` only; it SHALL NOT include model names, runtime or infrastructure notes, or colons. Runtime and harness details belong in the Capability Codes or role column, and model names belong only in pull request attribution or commit trailers. Every row SHALL state a reason, and every platform named in a pull request body SHALL appear in the table.
+**5.2.5** The Project Profile SHALL contain a platform table giving, for each platform used, its canonical platform name, entry file, operations with their mode and assurance state (`5.2.1`, `5.2.7`, `5.2.8`), the reason it is used, and the date it was last verified (`YYYY-MM-DD`). A surface with no verified operation SHALL say so. A canonical platform name SHALL be `Product` or `Product (Surface)` only; it SHALL NOT include model names, runtime or infrastructure notes, or colons. Runtime and harness details belong in the operations or role column, and model names belong only in pull request attribution or commit trailers. Every row SHALL state a reason, and every platform named in a pull request body SHALL appear in the table. Historical names SHALL stay in the table, marked as historical with the date from which they are not accepted for new pull requests, and SHALL NOT be relabelled on earlier pull requests.
 
-> **Informative Note:** `Antigravity` and `OpenCode` are examples of bare `Product` names. `Claude (Code / Web)`, `Gemini (CLI)`, and `Gemini (Task)` are examples of `Product (Surface)` names when those surfaces differ in entry file or Capability Codes. Usage-limit fallback is a valid reason, so several platforms with the same capabilities can be justified. A platform nobody can give a reason for is removed.
+> **Informative Note:** `Antigravity` and `OpenCode` are examples of bare `Product` names. `Claude (Code / Web)`, `Gemini (CLI)`, and `Gemini (Task)` are examples of `Product (Surface)` names when those surfaces differ in entry file or operations. A capability shown on one surface is no evidence for another, so `ChatGPT (Web)`, `ChatGPT (Codex)`, and `ChatGPT (Work)` are separate rows. Usage-limit fallback is a valid reason, so several platforms with the same operations can be justified. A platform nobody can give a reason for is removed.
+
+**5.2.6** An operation qualifier SHALL have the form `CODE` or `CODE:segment[:segment…]`, where each segment is lowercase letters, digits, and hyphens, there are at most three segments after the code, and the code is one of `5.2.1`. A code with no qualifier SHALL mean every standard qualifier of that code that the task or row names, and SHALL NOT be read as covering an operation it does not name. A service-specific operation SHALL be a qualifier of `INT` or `CI`, not a new top-level code.
+
+> **Example:** `EDIT:patch`, `EXEC:delegated`, `CI:github-actions:dispatch`, `INT:cloudflare:read`, `INT:google-drive:publish`.
+
+**5.2.7** Every operation in a platform-table row SHALL carry exactly one operating mode: `direct` (the platform performs it with its own tools, including a connector or API it is given), `delegated` (an approved runner performs it for a subject the platform identifies, and the platform retrieves the result), `assisted` (a named role performs a step the platform cannot), or `unavailable`. An assisted operation SHALL name the assisting role and SHALL NOT satisfy a requirement for independent execution. A mode SHALL NOT be taken as proof that the operation is permitted or that it succeeded: a direct API write does not by itself show safe editing.
+
+**5.2.8** Eligibility SHALL rest on four independent dimensions: the operation (`5.2.1`, `5.2.6`), its mode (`5.2.7`), the permission and authority to perform it (`5.1`, `H02`), and its assurance. An assurance state SHALL be one of `verified` (an accepted assessment report under `5.2.11` covers that operation, mode, and scope, and is current under `5.2.12`), `conditional` (verified only under stated conditions, which the row SHALL record), or `unverified` (declared or observed but not accepted). Each non-`unverified` entry SHALL record its date, the environment, account, and repository scope, and a reference to the accepted report. A registry entry SHALL NOT grant a permission or an authority; the Repository Owner's decisions and `H02 §5.8` are unchanged.
+
+**5.2.9** An operation MAY be performed in `delegated` mode only where the issue accepts `EXEC:delegated` or the corresponding delegated qualifier, the runner is a repository-owned, approved workflow or service, the subject is an exact commit SHA that the Author names, and the result (run, attempt, commands, exit status, and logs) can be retrieved. Delegation SHALL NOT include an unrestricted remote shell, SHALL NOT run candidate-controlled code with write credentials or deployment privileges, and SHALL NOT merge, roll back, or change settings. Delegated execution does not replace the Author's check duty (`5.5.4`) or a Required Check (`H01`), and SHALL NOT be described as local execution.
+
+**5.2.10** A controlled `EDIT` SHALL read the exact baseline, SHALL prevent a stale overwrite, SHALL preserve unrelated content, SHALL show the complete diff before the pull request is opened, and SHALL disclose every removed line or block with the reviewer confirmation required by `5.2.4`. `EDIT:api` and a scripted transformation qualify only where those properties are demonstrated in an accepted assessment report; an uncontrolled whole-file replacement remains restricted.
+
+**5.2.11** A platform SHALL be registered for an operation only after: nomination of the candidate surface; an assessment authorized by a handoff in the form of `TPL-G01-09` and run with the tests of `TPL-G01-11`; a report in the form of `TPL-G01-10`; and acceptance by the Repository Owner or a reviewer the Repository Owner authorizes, naming the accepted operations, modes, scope, restrictions, and review date. Advertised features, visible tools, another surface's results, and a candidate's own claims SHALL NOT be accepted as evidence, and a candidate SHALL NOT accept its own report or raise its own permissions. Acceptance MAY cover only some operations. A candidate that is not registered MAY be assessed only under an explicit Owner authorization that names the operations, targets, and fixtures; that authorization SHALL NOT allow production authoring, a merge, or a restricted action (`H02 §5.8`).
+
+> **Informative Note:** The lifecycle runs nomination, authorized assessment, report and evidence, acceptance, active registration, then reassessment, suspension, or retirement. Fixture success in a sandbox shows nothing about a repository's access or its pinned toolchain.
+
+**5.2.12** An operation's `verified` state SHALL lapse, and the affected operation SHALL be treated as `unverified`, when any of the following occurs and no accepted reassessment follows: three calendar months pass (`5.11.2`); the runtime or harness changes significantly; the permission, connection, or integration scope changes; the repository or toolchain it was assessed against changes; or the operation fails or is newly requested. Historical attribution remains traceable after a suspension or retirement.
+
+**5.2.13** The platform table MAY be generated from a versioned machine-readable registry. Where it is, the registry SHALL be the source, a check SHALL fail when the table drifts from it, and each entry SHALL record the schema version, canonical name, status (`candidate`, `active`, `historical`, `suspended`, or `retired`) with effective dates, entry file, role and reason, each operation with its mode, method or provider, assurance state, evidence reference, verification date, and scope, and its restrictions. A registry SHALL NOT hold secrets.
+
+**5.2.14** Until `2027-03-05` (the Migration Date), a platform-table row and an issue MAY use the five Capability Codes of `G01 (v2.4.0)`, read through this mapping: `PATCH` as `EDIT:patch`; `EXEC` as `EXEC:local`; `GH` as `GIT`, `GH`, and `CI:github-actions:read`; `PREVIEW` as `PREVIEW:live`; `WEB` as `WEB`. A legacy declaration SHALL be read as mode `direct`, assurance `unverified`, and SHALL NOT be treated as verified or relabelled as verified because of the mapping. A row added or changed after `2026-12-12` SHOULD use the codes of `5.2.1`. From the Migration Date every row and issue SHALL use `5.2.1`.
+
+> **Informative Note:** Historical issues and pull requests keep the codes they used. Existing platforms move to verified entries one operation at a time, as reports are accepted.
 
 ### 5.3 Risk Classes
 **5.3.1** Every issue SHALL carry exactly one Risk Class label (`risk:R0`, `risk:R1`, or `risk:R2`). Every pull request SHALL state its Risk Class in its body, and that class SHALL NOT be lower than the label of the issue it implements. A pull request opened by Automation SHALL carry a Risk Class label.
@@ -156,7 +190,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.5.3** A pull request SHALL change only files within the scope stated in its issue. Where the scope has to grow, the Author SHALL record the new scope in a comment on the issue before pushing the out-of-scope change.
 
-**5.5.4** An Author with `EXEC` SHALL run the repository's check command before pushing and record the command and its result in the pull request body. An Author without `EXEC` SHALL state in the pull request body that the check was not run locally.
+**5.5.4** An Author with `EXEC:local` SHALL run the repository's check command before pushing and record the command and its result in the pull request body. An Author without `EXEC:local` SHALL state in the pull request body that the check was not run locally, and SHALL name any delegated execution (`5.2.9`) it relied on, with the run and the exact commit SHA, or state that there was none. A delegated run and the Required Checks (`H01`) do not replace each other.
 
 **5.5.5** The repository SHALL contain `.github/pull_request_template.md` based on `TPL-G01-03`. Every pull request other than one opened by Automation SHALL use it, completing its Scope, Verification, Risk, and Status sections.
 
@@ -267,7 +301,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `G01-C1` | `CODEOWNERS` names exactly one GitHub user as code owner of the R2 paths (`5.1.1`); every sampled merge into `main` was made by the Repository Owner, or by an agent only where the `H01` ruleset is active and either the pull request is `risk:R0` and the profile records `R0 only`, or the profile records `on authorization` and an Owner Authorization to merge that pull request is recorded on it before the merge (`5.1.2`, `5.1.3`); `R1` and `R2` pull requests carry review by a non-committing Change Reviewer (`5.1.4`); and under the single-identity model every agent pull request names its platform (`5.1.5`). | PR sample, Ruleset audit |
-| `G01-C2` | Issues use only the five Capability Codes and state at least the minimum for their task type (`5.2.1`, `5.2.2`); each sampled pull request was authored on a platform whose table row holds every stated code (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table uses canonical `Product` or `Product (Surface)` names, has entry file, codes, reason, and date for every row, covers every platform named in a pull request, and verifies that each pull request `Platform` field starts with the exact canonical table name (`5.1.5`, `5.2.5`). | PR sample, Profile review |
+| `G01-C2` | Issues use only the nine Capability Codes and qualifiers (`5.2.1`, `5.2.6`) and state at least the minimum for their task type (`5.2.2`), or, before the Migration Date, the legacy codes mapped by `5.2.14`; each sampled pull request was authored on a platform whose table row holds every stated operation in an accepted mode and assurance (`5.2.3`); whole-file writer removals are listed and confirmed (`5.2.4`); and the platform table uses canonical `Product` or `Product (Surface)` names, has entry file, operations with mode and assurance, reason, and date for every row, keeps historical names marked, covers every platform named in a pull request, and verifies that each pull request `Platform` field starts with the exact canonical table name (`5.1.5`, `5.2.5`, `5.2.7`, `5.2.8`). | PR sample, Profile review |
 | `G01-C3` | Every issue carries exactly one Risk Class label and no pull request states a lower class than its issue (`5.3.1`); changes touching the listed `R2` categories or paths are classed `R2` (`5.3.2`) and reviewed by the Repository Owner (`5.3.3`); deployed-app `R2` pull requests in repositories that build Preview Deployments record a preview check (`5.3.4`); and `.github/CODEOWNERS` lists every profile R2 path (`5.3.5`). | PR sample, Repository audit |
 | `G01-C4` | The issue template exists and sampled changes start from completed issues (`5.4.1`); no issue combines a defect fix with restyling or refactoring (`5.4.2`); audit findings exist as issues (`5.4.3`); and Repository Owner decisions are Decision Records referenced from their issue, which closed on merge (`5.4.4`). | Repository audit, PR sample |
 | `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a Handoff Note (`5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`); and sampled agent responses to the Repository Owner follow `TPL-G01-08`, with a plain-text Verdict, Evidence, and Decision needed alongside any chart or interactive view (`5.5.10`). | PR sample, Repository audit |
@@ -277,6 +311,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C9` | Platform instruction files are Shims or `TPL-G01-07` entries (`5.8.6`); skill folders are generated copies, not links (`5.8.7`); Decision Records follow the file, index, status, and immutability rules (`5.8.8`); the doc checks fail on each listed condition (`5.8.9`); and no status file exists (`5.8.10`). | Repository audit, CI log review |
 | `G01-C10` | In sampled changes spanning several repositories, the upstream pull request merged before the downstream one, which synced to the merged upstream commit (`5.9.3`). | PR sample |
 | `G01-C11` | Every platform-table row has a last-verified date within three calendar months of the audit date (`5.11.2`). | Profile review |
+| `G01-C12` | Every operation recorded as `verified` or `conditional` cites an accepted `TPL-G01-10` report whose handoff (`TPL-G01-09`) and tests (`TPL-G01-11`) match the scope, which no candidate accepted for itself (`5.2.11`); `verified` entries are current under `5.2.12`; delegated operations name the runner and the exact commit SHA (`5.2.9`); and no registry entry is treated as a permission (`5.2.8`). | Registry and report review, PR sample |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -284,22 +319,23 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v2.1)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
-| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
-| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
-| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v2.1)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
-| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v2.1)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
-| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v2.1)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
-| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v2.1)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
-| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v2.3)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
-| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v2.4)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
-| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v2.4)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
-| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v2.4)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v3.0)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v3.0)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v3.0)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v3.0)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v3.0)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v3.0)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v3.0)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
+| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v3.0)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
+| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v3.0)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
+| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v3.0)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
+| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v3.0)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.0.0` | `2026-12-12` | Major | Issue 121: capability-based routing. Nine functional Capability Codes (READ, EDIT, EXEC, GIT, GH, CI, PREVIEW, WEB, INT) replace the five (5.2.1); operation qualifiers, operating modes, assurance states, delegated execution, controlled EDIT, the qualification lifecycle, reassessment triggers, registry contract and a migration to 2027-03-05 (5.2.2-5.2.14); 5.5.4 distinguishes local from delegated execution; G01-C2 revised and G01-C12 added | Hary Irfantri |
 | `v2.4.0` | `2026-12-12` | Minor | Issue 127: register the platform capability assessment handoff, report, and test catalog templates (TPL-G01-09, TPL-G01-10, TPL-G01-11); no clause changes, the five Capability Codes in 5.2 remain binding | Hary Irfantri |
 | `v2.3.0` | `2026-12-11` | Minor | Issue 112: codify the Agent Response form (TPL-G01-08) for answers, acknowledgements, reports, and reviews, with optional rich and interactive elements (5.5.10) | Hary Irfantri |
 | `v2.2.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Authors (5.5.9) | Hary Irfantri |

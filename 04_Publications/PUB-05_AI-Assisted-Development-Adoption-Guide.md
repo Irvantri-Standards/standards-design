@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.6.0` |
+| **Version** | `v1.7.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-12` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.4.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v3.0.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,7 +36,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v2.4.0` |
+| `G01` | `v3.0.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.7.0` | `2026-12-12` | Minor | Synchronized `G01 (v3.0.0)` for capability-based routing (nine Capability Codes, operation qualifiers, operating modes, assurance states; issue `#121`): rewrote the capability-routing guidance in Section 6 and marked the legacy example codes as read under the `G01 §5.2.14` mapping until `2027-03-05`. | Hary Irfantri |
 | `v1.6.0` | `2026-12-12` | Minor | Synchronized `G01 (v2.4.0)` for the platform capability assessment templates `TPL-G01-09`, `TPL-G01-10` and `TPL-G01-11` (issue `#127`). | Hary Irfantri |
 | `v1.5.0` | `2026-12-11` | Minor | Synchronized `G01 (v2.3.0)` for the Agent Response form `TPL-G01-08` and `G01 §5.5.10` (issue `#112`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-10` | Minor | Synced the Source Manifest and inline citations to `G01 (v2.2.0)` and `G03 (v1.1.0)` for the self-re-review default and bounded two-pass independent-review escalation trigger (issue `#110`, `REC-A04-047`). | Hary Irfantri |
@@ -99,7 +100,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | :--- | :--- | :--- |
 | A1 | Principles | `G01 §1` (informative list); checkable parts in `G01 §5.8.3` (reason and enforcement), `G01 §5.1.2` (Automation never merges), `G01 §5.8.8` (decisions never rewritten), `H02 §5.5.1` with `H01 §5.4.2`, `H01 §5.7.2`, `G02 §5.1.3` (pinning) |
 | A2 | Roles, agent merge, attribution | `G01 §5.1.1`–`§5.1.5`; role terms in `C02` |
-| A3 | Capability routing, platform table | `G01 §5.2.1`–`§5.2.5`; quarterly re-verification in `G01 §5.11.2` |
+| A3 | Capability routing, platform table | `G01 §5.2.1`–`§5.2.14`; quarterly re-verification in `G01 §5.11.2` |
 | A4 | Risk classes, `CODEOWNERS` | `G01 §5.3.1`–`§5.3.5`; code-owner review under the separate-identity model in `H01 §5.1.2` |
 | A5 Stage 1 | Intake and triage | `G01 §5.4.1`–`§5.4.5` |
 | A5 Stage 2 | Execute | `G01 §5.5.1`–`§5.5.8` |
@@ -215,17 +216,22 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 
 ## 6. Capability Routing Guidance (`v2.1` A3)
 
-**Capability Codes.** `PATCH`, `EXEC`, `GH`, `PREVIEW`, and `WEB` are the only codes (`G01 §5.2.1`). Each issue states the codes its task needs, at least the minimum for its task type (`G01 §5.2.2`). An Author picks a platform whose platform-table row lists every stated code; where none does, the issue is split (`G01 §5.2.3`).
+**Capability Codes.** Nine codes are fixed: `READ`, `EDIT`, `EXEC`, `GIT`, `GH`, `CI`, `PREVIEW`, `WEB`, and `INT` (`G01 §5.2.1`). Where a task needs a specific operation the issue adds a qualifier, such as `EXEC:delegated` or `CI:github-actions:dispatch` (`G01 §5.2.6`), and says which operating modes it accepts. An Author picks a platform whose row lists every stated operation in an accepted mode with `verified` assurance; where none does, the issue is split or handed to a platform that does (`G01 §5.2.3`). The legacy five codes (`PATCH`, `EXEC`, `GH`, `PREVIEW`, `WEB`) remain readable until `2027-03-05` through the mapping in `G01 §5.2.14`, and a legacy row is read as `unverified`.
+
+**Four separate questions.** What the operation is, how the platform performs it (`direct`, `delegated`, `assisted`), whether anyone permitted it, and whether an accepted assessment shows it works are four different facts (`G01 §5.2.7`, `§5.2.8`). A platform's row never grants authority, and a connector that appears in the tool list is not evidence that the operation works.
 
 **Reading the minimums.**
-- Dependency changes need `EXEC`, because only the pinned package manager can regenerate the lockfile and the Frozen Install rejects a mismatched one (`G01 §5.2.2`, `H01 §5.4.2`).
-- Editing an existing file needs `PATCH`. A platform that rewrites whole files can still edit one, provided the pull request lists every removed line or block and the Change Reviewer confirms each removal (`G01 §5.2.4`).
-- User interface prototyping can start on a `PREVIEW` platform, but the pull request comes from a platform with `PATCH` + `GH` (`G01 §5.2.2`).
-- Diagnosis of `CI`, rulesets, or deploys needs `GH`. Read access to deploy-platform logs, for example through an `MCP` server, is useful but is not a Capability Code (note after `G01 §5.2.2`).
+- Dependency changes need `EDIT` and `EXEC` of the pinned package manager, because only that manager can regenerate the lockfile and the Frozen Install rejects a mismatched one; the issue says whether `EXEC:delegated` is acceptable (`G01 §5.2.2`, `§5.2.9`, `H01 §5.4.2`).
+- Editing an existing file needs `EDIT`. A platform that rewrites whole files, without `EDIT:patch` verified, can still edit one, provided the pull request lists every removed line or block and the Change Reviewer confirms each removal (`G01 §5.2.4`, `§5.2.10`).
+- User interface prototyping can start on a `PREVIEW:live` platform, but the pull request comes from a platform with `EDIT`, `GIT`, and `GH` (`G01 §5.2.2`). A static render is `PREVIEW:static`, not a live preview.
+- Diagnosis of `CI`, rulesets, or deploys needs `CI`, `READ`, and `GH`. Retrieving a run result is `CI:<provider>:read`; starting a run is `dispatch`, a separate operation. Read access to deploy-platform logs, for example through an `MCP` server, is useful but is not a Capability Code (note after `G01 §5.2.2`).
 - Audits and triage produce issues, never code (`G01 §5.4.3`; note after `§5.2.2`).
+- An author without `EXEC:local` records that the check was not run locally and names any delegated run with its exact commit SHA; neither a delegated run nor a Required Check replaces the other (`G01 §5.5.4`, `§5.2.9`).
+
+**Registering a platform.** A new surface or operation is nominated, assessed under an Owner-authorized handoff (`TPL-G01-09`) with the versioned tests (`TPL-G01-11`), reported (`TPL-G01-10`), and accepted by the Repository Owner or an authorized reviewer before its row says `verified`; a candidate never accepts its own report (`G01 §5.2.11`). A `verified` entry lapses on a runtime, permission, integration, or toolchain change, a failed or newly requested operation, or after three months (`G01 §5.2.12`, `§5.11.2`).
 
 **Platform notes.**
-- Each platform in use has a row with its entry file, codes, reason, and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
+- Each platform in use has a row with its entry file, operations with mode and assurance, reason, and last-verified date (`G01 §5.2.5`). Usage-limit fallback is a valid reason, so several platforms with the same codes can coexist. A platform nobody can give a reason for comes out of the table.
 - The canonical table name is `Product` or `Product (Surface)` only; model names, runtime or infrastructure notes, and colons do not belong in the Platform cell. Put runtime and harness details in the role column, and put model names only in pull request attribution or commit trailers. A pull request `Platform` field starts with the exact canonical table name, with optional model or harness context in parentheses after it (`G01 §5.1.5`, `G01 §5.2.5`).
 - A chat platform that cannot read `AGENTS.md` from the repository uses `TPL-G01-07` as its system instruction, recorded as its entry file (`G01 §5.8.6`).
 - Capabilities change between platform releases, so each row is re-verified at least every three months (`G01 §5.11.2`).
@@ -233,7 +239,7 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 
 **Example rows (from Section 9, to be re-verified before use).**
 
-| Platform | Entry file | Typical codes | Typical role |
+| Platform | Entry file | Typical legacy codes (read as `unverified` until assessed, `G01 §5.2.14`) | Typical role |
 | :--- | :--- | :--- | :--- |
 | Claude (Code / Web) | `CLAUDE.md` (Shim) | `PATCH`, `EXEC`, `GH` | Local check, pull requests, `CI` and GitHub operations |
 | Antigravity | `AGENTS.md` | `PATCH`, `EXEC`, `GH` | Local check, pull requests, deploy diagnostics through an `MCP` server |
