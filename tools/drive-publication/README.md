@@ -169,3 +169,9 @@ Target snapshot SHA-256: <64 hex>
 ```
 
 It makes no network call and no workflow uses it. It proves only that the Owner's account posted the comment; any tool holding the Owner's token can do the same, so the `drive_publication` environment's required reviewer stays the real approval gate. Remaining before any apply: a durable consumed-authorization ledger, an operational single-writer lock, durable receipt storage, an approved archive-date policy, the apply workflow and a sandbox mutation test.
+
+### 11.10 One-use authorization ledger and writer lock (inert)
+
+`tools/apply_ledger.py` needs nothing outside the repository. It relies on one atomic fact: GitHub refuses to create a Git ref that already exists. `consume_authorization(send, comment_id, sha)` creates `refs/tags/drive-apply-authorization-<comment id>`, so a second use of the same Owner Authorization comment is refused, and the module never deletes that tag. `WriterLock` creates `refs/tags/drive-apply-lock` for the whole run and deletes it on exit; if the delete cannot be proven, the tag stays and blocks the next run until the Owner removes it (fail closed). Requests are fixed (POST `git/refs`; DELETE of the single lock tag), redirects are refused and errors are fixed text.
+
+What it does not do: it binds only writers that call it, so `publish_drive.py --apply` and any other Drive writer must be retired or gated before this is a single-writer guarantee; it does not decide who may create tags, so the apply workflow change must restrict tag creation by rule and give its token only the permission it needs; nothing uses it yet.
