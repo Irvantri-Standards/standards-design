@@ -1,0 +1,133 @@
+name: Full repository verification (exact SHA)
+
+# Issue #146 (G01 5.5.4, TPL-G01-11 CAP-EXEC-02). Runs the complete `make check` on one
+# explicitly named commit and records SHA-bound evidence with ci_evidence.py.
+#
+# - Dispatch only, and only from `main`: this workflow definition, its Makefile targets and the
+#   evidence tool are the merged, reviewed copies. The subject commit is data, checked out
+#   read-only; its own Makefile and tests are executed, so the trust boundary is the subject
+#   code, which runs with no secrets and a read-only token.
+# - The subject is an explicit 40-character SHA input, never a moving ref or a merge ref.
+# - contents: read only. No pull-requests, issues, packages, deployments, id-token or secrets.
+# - checkout does not persist credentials, so the subject code cannot reuse the job token.
+# - Not an independent delegated PASS when dispatched by the Owner on a candidate's behalf:
+#   the run is an Owner-assisted dispatch and must be recorded as assisted (see the PR text).
+# - No citation comment step here: the artifact is the evidence; comments stay in library-checks.
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject_sha:
+        description: "Full 40-character commit SHA to verify (exact subject, not a branch or merge ref)"
+        required: true
+        type: string
+      assisted:
+        description: "Owner-assisted dispatch (true) or direct delegated run (false); recorded in the evidence"
+        required: true
+        type: boolean
+        default: true
+
+# H01 §5.7.1: least privilege.
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-full-${{ inputs.subject_sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify-full:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Validate subject SHA
+        env:
+          SUBJECT_SHA: ${{ inputs.subject_sha }}
+        run: |
+          [[ "$SUBJECT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "subject_sha must be a full 40-character lowercase SHA"; exit 2; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.subject_sha }}
+          persist-credentials: false
+
+      - name: Confirm checkout is the subject
+        env:
+          SUBJECT_SHA: ${{ inputs.subject_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SUBJECT_SHA" || { echo "checkout does not match subject_sha"; exit 2; }
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned pip and locked dependencies (H01 §5.4.2)
+        run: |
+          python -m pip install --require-hashes -r tools/requirements-pip.txt
+          python -m pip install --require-hashes -r tools/requirements.txt
+
+      - name: Record observed toolchain
+        run: |
+          {
+            echo "python: $(python3 --version 2>&1)"
+            echo "pip: $(python3 -m pip --version)"
+            echo "node: $(node --version)"
+            echo "make: $(make --version | head -n1)"
+          } | tee toolchain.txt
+
+      - name: Run full repository check (make check)
+        id: make-check
+        run: |
+          set +e
+          make check > make-check.log 2>&1
+          rc=$?
+          cat make-check.log
+          echo "exit=${rc}" >> "$GITHUB_OUTPUT"
+          exit "${rc}"
+        continue-on-error: true
+
+      - name: Build SHA-bound evidence manifest
+        if: always()
+        env:
+          # The evidence records the subject commit, not the workflow commit on main.
+          GITHUB_SHA: ${{ inputs.subject_sha }}
+          CHECK_OUTCOME: ${{ steps.make-check.outcome }}
+          CHECK_EXIT: ${{ steps.make-check.outputs.exit }}
+          ASSISTED: ${{ inputs.assisted }}
+        run: |
+          mkdir -p check-report
+          cp toolchain.txt make-check.log check-report/ 2>/dev/null || true
+          code=${CHECK_EXIT:-1}
+          echo "assisted=${ASSISTED}" > check-report/dispatch.txt
+          python3 tools/ci_evidence.py build --report-dir check-report --mode full \
+            --command "make check=${code}" \
+            --out check-report/evidence-manifest.json
+          python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json \
+            --report-dir check-report --expect-sha "$GITHUB_SHA" --expect-run-id "$GITHUB_RUN_ID" || true
+
+      - name: Summary
+        if: always()
+        env:
+          CHECK_OUTCOME: ${{ steps.make-check.outcome }}
+          SUBJECT_SHA: ${{ inputs.subject_sha }}
+        run: |
+          {
+            echo "### Full verification of \`${SUBJECT_SHA}\`"
+            echo ""
+            echo "- make check outcome: \`${CHECK_OUTCOME}\`"
+            echo "- dispatch: $([ "${{ inputs.assisted }}" = "true" ] && echo "Owner-assisted (not independent delegated PASS)" || echo "direct delegated run")"
+            echo "- evidence: check-report/evidence-manifest.json (artifact)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: full-verification-${{ inputs.subject_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: check-report/
+          retention-days: 90
+
+      - name: Fail when make check failed
+        if: steps.make-check.outcome != 'success'
+        run: exit 1
