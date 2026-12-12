@@ -8,12 +8,17 @@ covered by an assessment manifest on the trusted commit that authorizes CAP-EXEC
 change since the manifest's baseline inside that assessment's fixture directory. Standard library
 only; the subject is read as git data and nothing in it is executed.
 
+For an assessment, the manifest must also state its test window, today (UTC) must fall inside it,
+and the fixture template at the manifest's baseline must match the manifest's fixture digest.
+
 Usage:
-    python3 tools/verify_subject.py --subject <SHA> [--assessment-id PA-YYYYMMDD-NNN] [--base HEAD]
+    python3 tools/verify_subject.py --subject <SHA> [--assessment-id PA-YYYYMMDD-NNN] [--base HEAD] [--today YYYY-MM-DD]
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import re
 import subprocess
@@ -60,7 +65,20 @@ def is_ancestor(repo: Path, old: str, new: str) -> bool:
     return subprocess.run(cmd, check=False, capture_output=True).returncode == 0
 
 
-def manifest_refusals(repo: Path, subject: str, base: str, assessment_id: str) -> list[str]:
+FIXTURE_TEMPLATE = "tools/platform-assessment/fixtures/_template"
+
+
+def tree_digest(repo: Path, commit: str, directory: str) -> str:
+    """`assessment.fixture_digest` of a directory as stored in a commit, read from git, not the worktree."""
+    h = hashlib.sha256()
+    names = sorted(x for x in git(repo, "ls-tree", "-r", "-z", "--name-only", commit, "--", directory).split("\0") if x)
+    for name in names:
+        data = subprocess.run(["git", "-C", str(repo), "show", f"{commit}:{name}"], check=True, capture_output=True).stdout
+        h.update(name[len(directory) + 1:].encode() + b"\0" + hashlib.sha256(data).digest())
+    return "sha256:" + h.hexdigest()
+
+
+def manifest_refusals(repo: Path, subject: str, base: str, assessment_id: str, today: dt.date | None = None) -> list[str]:
     """The manifest is read from the trusted commit, never from the subject."""
     if not assessment.ID_RE.match(assessment_id):
         return ["assessment ID must match PA-YYYYMMDD-NNN"]
@@ -77,16 +95,19 @@ def manifest_refusals(repo: Path, subject: str, base: str, assessment_id: str) -
         found.append("manifest names a different assessment")
     if REQUIRED_TEST not in manifest["allowed_tests"]:
         found.append(f"manifest does not authorize {REQUIRED_TEST}")
+    found += assessment.window_refusals(manifest, today or dt.datetime.now(dt.UTC).date())
     baseline = manifest["baseline_sha"]
     if not is_ancestor(repo, baseline, subject):
         return [*found, "subject does not descend from the manifest baseline"]
+    if tree_digest(repo, baseline, FIXTURE_TEMPLATE) != manifest["fixture_digest"]:
+        found.append("fixture template at the manifest baseline does not match the manifest's fixture_digest")
     scope = f"{assessment.FIXTURE_ROOT}{assessment_id}/"
     found += [f"{path!r}: changed since the baseline outside the authorized scope {scope}"
               for _, path in changes(repo, baseline, subject) if not path.startswith(scope)]
     return found
 
 
-def refusals(repo: Path, subject: str, base: str = "HEAD", assessment_id: str = "") -> list[str]:
+def refusals(repo: Path, subject: str, base: str = "HEAD", assessment_id: str = "", today: dt.date | None = None) -> list[str]:
     """Return the reasons to refuse `subject`; an empty list admits it."""
     if not SHA_RE.match(subject):
         return ["subject must be a full 40-character lowercase SHA"]
@@ -103,7 +124,7 @@ def refusals(repo: Path, subject: str, base: str = "HEAD", assessment_id: str = 
         elif not allowed_path(path):
             found.append(f"{path!r}: differs from the trusted commit outside content and assessment data")
     if assessment_id:
-        found += manifest_refusals(repo, subject, base, assessment_id)
+        found += manifest_refusals(repo, subject, base, assessment_id, today)
     elif not is_ancestor(repo, subject, base):
         found.append("subject is not merged into the trusted commit and no assessment ID was given")
     return found
@@ -114,8 +135,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--subject", required=True)
     ap.add_argument("--assessment-id", default="")
     ap.add_argument("--base", default="HEAD")
+    ap.add_argument("--today", help="UTC date for the window check; default today (tests only)")
     a = ap.parse_args(argv)
-    found = refusals(ROOT, a.subject, a.base, a.assessment_id)
+    today = dt.date.fromisoformat(a.today) if a.today else None
+    found = refusals(ROOT, a.subject, a.base, a.assessment_id, today)
     for reason in found:
         print(reason)
     print(f"verify-subject: {'REFUSED' if found else 'ADMITTED'} {a.subject}")

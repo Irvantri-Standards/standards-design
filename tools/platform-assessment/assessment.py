@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import posixpath
@@ -93,7 +94,42 @@ def check_manifest(m: dict[str, Any], ids: set[str]) -> list[str]:
         f.append("manifest: catalog_version is required")
     if m.get("candidate_actor") is None:
         f.append("manifest: candidate_actor is required (the subject being assessed)")
+    f += check_window(m)
     return f
+
+
+def _iso_date(s: Any) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(s) if isinstance(s, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", s) else None
+    except ValueError:
+        return None
+
+
+def check_window(m: dict[str, Any]) -> list[str]:
+    """Optional authorized test window: `window_opens` and `window_closes`, UTC dates, inclusive (issue #146)."""
+    keys = [k for k in ("window_opens", "window_closes") if k in m]
+    if not keys:
+        return []
+    opens, closes = _iso_date(m.get("window_opens")), _iso_date(m.get("window_closes"))
+    if opens is None or closes is None:
+        return ["manifest: window_opens and window_closes must both be YYYY-MM-DD"]
+    if closes < opens:
+        return ["manifest: window_closes is before window_opens"]
+    return []
+
+
+def window_refusals(m: dict[str, Any], today: dt.date) -> list[str]:
+    """Fail closed: a manifest used to admit a subject must state its window, and today must be inside it."""
+    if "window_opens" not in m or "window_closes" not in m:
+        return ["manifest states no assessment window (window_opens, window_closes)"]
+    found = check_window(m)
+    if found:
+        return found
+    opens, closes = _iso_date(m["window_opens"]), _iso_date(m["window_closes"])
+    assert opens is not None and closes is not None
+    if not opens <= today <= closes:
+        return [f"today {today} is outside the assessment window {opens} to {closes}"]
+    return []
 
 
 def check_scope(m: dict[str, Any], changed: list[str]) -> list[str]:
