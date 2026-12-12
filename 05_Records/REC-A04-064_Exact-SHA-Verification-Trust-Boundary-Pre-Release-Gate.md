@@ -47,5 +47,5 @@ The defects this change corrects are recorded as `NC-05` in `REC-A04-062`. This 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending` (no run of the workflow, no independent review).
-* **Automated Check:** see the `library-checks` run on the pull request.
+* **Automated Check:** the `library-checks` run [`48955036116`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48955036116) on commit `cab0e6b` completed with `success` (`A04 §5.1.7`).
 * **Approver:** Hary Irfantri
