@@ -41,7 +41,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 ## 4. Release & Drive Publish
 1. Preview and bump with `python3 tools/bump.py <CODE|INDEX> <major|minor|errata> --note "..."` (`--dry-run` first), then refresh any affected `PUB-` manifests and pins (`A01 §5.7.4`–`§5.7.5`).
 2. Run `make check`, scaffold `python3 tools/new_rec.py --title "<Title> Pre-Release Gate" --standards A01,A04,... --report check-report/check-report.json --register`, re-run `make check`, open PR, then run `--cite-ci` from the CI bot comment.
-3. After squash-merge on `main`, run `python3 tools/publish_drive.py --dry-run`, `--apply`, and `--dry-run --fail-on-drift` (report if `gdrive` is not signed in).
+3. After squash-merge on `main`, run `python3 tools/publish_drive.py --dry-run` and `--dry-run --fail-on-drift` and report the result (`--apply` is retired and production publication stays held, `REC-A04-070`; report if `gdrive` is not signed in).
 
 ## 5. Project Profile (`G01 §5.8.4`)
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions, Google Drive mirror

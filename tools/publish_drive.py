@@ -25,14 +25,14 @@ Behaviour:
       none       never snapshot.
     Archive names follow A02 §5.6.1: `_vX.Y.Z` for versioned Markdown, else
     `_YYYY-MM-DD`, with `-rNN` added on collision.
-  * Defaults to a dry run; pass --apply to execute mutations.
+  * Always a dry run. `--apply` is retired (issue #167): it is refused before any Drive access. Production writes belong to the
+    governed, digest-bound apply path (REC-A04-070), which is not enabled; the production publication hold stays.
 
 Usage (from the repository root):
     python3 tools/publish_drive.py --dry-run
-    python3 tools/publish_drive.py --apply
     python3 tools/publish_drive.py --dry-run --fail-on-drift
 
-Exit status: 0 on success; 2 with --fail-on-drift when any action is planned.
+Exit status: 0 on success; 2 with --fail-on-drift when any action is planned; 3 when --apply is requested (retired).
 """
 from __future__ import annotations
 
@@ -408,7 +408,7 @@ def render_summary(plan: Plan, mode: str, root_id: str, commit: str | None) -> s
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--drive-root-id", default=DEFAULT_DRIVE_ROOT_ID, help="Google Drive folder ID for Standards Design")
-    ap.add_argument("--apply", action="store_true", help="Apply mutations to Google Drive (default is dry-run)")
+    ap.add_argument("--apply", action="store_true", help="Retired: refused before any Drive access (issue #167)")
     ap.add_argument("--dry-run", action="store_true", help="Preview changes without modifying Drive (default)")
     ap.add_argument("--archive-policy", choices=["versioned", "all", "none"], default="versioned",
                     help="When to snapshot outgoing Drive files into 99_Archive/ (default: versioned)")
@@ -420,7 +420,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan-json", type=Path, help="Write the planned actions as JSON to this file")
     ap.add_argument("--fail-on-drift", action="store_true", help="Exit 2 when any action is planned (drift detection)")
     args = ap.parse_args(argv)
-    do_apply = args.apply and not args.dry_run
+    if args.apply:
+        print("--apply is retired: this script no longer writes to Google Drive. Production publication stays held; "
+              "see tools/drive-publication/README.md section 11.", file=sys.stderr)
+        return 3
+    do_apply = False
     policy = "all" if args.archive_outgoing else args.archive_policy
     today = dt.date.today().isoformat()
 
@@ -453,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
         apply_plan(be, plan, args.drive_root_id, today)
         print("\nPublish complete.")
     elif not do_apply:
-        print("\nDry-run complete. Re-run with --apply to execute.")
+        print("\nDry-run complete. Nothing was written.")
     else:
         print("\nNothing to publish.")
 

@@ -6,6 +6,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import hashlib
+import io
 import subprocess
 import sys
 import tempfile
@@ -283,6 +284,19 @@ class GdriveCliBackendTests(unittest.TestCase):
         self.assertEqual(mock_run.call_count, 3)
         self.assertEqual(sleeps, [2, 4])
 
+
+
+class ApplyRetiredTests(unittest.TestCase):
+    def test_apply_is_refused_before_any_drive_access(self) -> None:
+        with patch.object(pd, "GdriveCliBackend", side_effect=AssertionError("Drive was touched")), \
+                patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.assertEqual(pd.main(["--apply"]), 3)
+        self.assertIn("retired", err.getvalue())
+
+    def test_apply_with_dry_run_is_still_refused(self) -> None:
+        with patch.object(pd, "GdriveCliBackend", side_effect=AssertionError("Drive was touched")), \
+                patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(pd.main(["--apply", "--dry-run"]), 3)
 
 if __name__ == "__main__":
     unittest.main()
