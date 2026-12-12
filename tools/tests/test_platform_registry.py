@@ -92,15 +92,16 @@ class RepoRegistryTests(unittest.TestCase):
             self.assertEqual(o["acceptance"]["review_due"], "2027-03-12")
             self.assertEqual(o["acceptance"]["scope"]["repository"], "Irvantri-Standards/standards-design")
             self.assertTrue(o["conditions"])
-        for k in ("ChatGPT (Codex)", "ChatGPT (Work)"):
-            self.assertEqual(by[k]["operations"], [], k)
+        self.assertEqual(by["ChatGPT (Work)"]["operations"], [])
+        self.assertEqual({o["operation"] for o in by["ChatGPT (Codex)"]["operations"]},
+                         {"READ:repo", "EXEC:local", "GH:issue", "CI:github-actions:read"})
 
     def test_historical_dates_preserved(self) -> None:
         by = {p["name"]: p for p in rg.load_registry()["platforms"]}
         self.assertEqual(by["Codex"]["retired_from"], "2026-12-11")
         self.assertEqual(by["Codex (Multica)"]["retired_from"], "2026-12-11")
         self.assertEqual(by["ChatGPT (Codex / Work / Web)"]["retired_from"], "2026-12-19")
-        self.assertEqual(by["ChatGPT (Codex)"]["operations"], [])
+        self.assertTrue(all(o["assurance"] == "unverified" for o in by["ChatGPT (Codex)"]["operations"]))
         self.assertEqual({o["operation"] for o in by["ChatGPT (Web)"]["operations"]}, {
             "READ:repo", "EDIT:patch", "GIT:branch", "GIT:commit", "GIT:diff", "GH:issue", "GH:pr", "CI:github-actions:read", "EXEC:local"})
 
@@ -278,9 +279,11 @@ class ChatGPTWebRoutingTests(unittest.TestCase):
         res = self.r(["READ:repo"], as_of=dt.date(2027, 3, 13), repository=self.REPO)
         self.assertNotIn("ChatGPT (Web)", res["eligible"])
 
-    def test_no_other_platform_lists_the_accepted_operations(self) -> None:
-        res = self.r(["READ:repo"], mn="unverified", repository=self.REPO)
-        self.assertEqual(res["eligible"], ["ChatGPT (Web)"])  # no other platform lists READ:repo
+    def test_unverified_claims_do_not_supply_formal_assurance(self) -> None:
+        res = self.r(["READ:repo"], mn="conditional", repository=self.REPO)
+        self.assertEqual(res["eligible"], ["ChatGPT (Web)"])
+        self.assertNotIn("ChatGPT (Codex)", res["eligible"])
+        self.assertNotIn("Claude (Code / Web)", res["eligible"])
 
 
 class CategoryFailClosedTests(unittest.TestCase):
@@ -519,6 +522,39 @@ class CommittedPlanTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(rg.main(["route", "--op", "EDIT:patch", "--as-of", "2026-12-12"]), 1)
             self.assertEqual(rg.main(["route", "--op", "READ:repo", "--category", "R0", "--as-of", "2026-12-12"]), 1)
+
+
+class ProfileProvenanceTests(unittest.TestCase):
+    def test_active_profiles_are_complete_without_changing_assurance(self) -> None:
+        for p in rg.load_registry()["platforms"]:
+            if p["status"] != "active":
+                self.assertNotIn("profile", p)
+                continue
+            self.assertTrue(p["profile"]["environment"], p["name"])
+            self.assertTrue(p["profile"]["evidence"], p["name"])
+            if p["name"] != "ChatGPT (Web)":
+                self.assertTrue(all(o["assurance"] == "unverified" and o["basis"] == "claimed"
+                                    for o in p["operations"]))
+
+    def test_profile_is_optional_and_malformed_evidence_is_rejected(self) -> None:
+        self.assertEqual(findings(plat("Legacy", [])), "")
+        good = {"kind": "observed_report", "source": "https://github.com/Irvantri-Standards/standards-design/issues/148",
+                "summary": "Historical report", "operations": ["READ:repo"]}
+        profile = {"environment": "sandbox", "evidence": [good]}
+        self.assertEqual(findings(plat("Alpha", [claimed_op("READ:repo")], profile=profile)), "")
+        for change in ({"kind": "verified"}, {"source": "https://example.com/"}, {"summary": ""},
+                       {"operations": ["EDIT:patch"]}):
+            invalid = {"environment": "sandbox", "evidence": [dict(good, **change)]}
+            self.assertIn("profile evidence", findings(plat("Alpha", [claimed_op("READ:repo")], profile=invalid)))
+
+    def test_historical_observation_does_not_change_planner_state(self) -> None:
+        registry = rg.load_registry()
+        plan = rg.plan(registry, ["READ:repo"], ["direct"], TODAY, repository=REPO)
+        self.assertEqual(states(plan, "ChatGPT (Codex)")["READ:repo"], "preflight_required")
+        self.assertEqual(states(plan, "ChatGPT (Work)")["READ:repo"], "preflight_required")
+        formal = rg.plan(registry, ["READ:repo"], ["direct"], TODAY, repository=REPO, min_assurance="conditional")
+        self.assertEqual(states(formal, "ChatGPT (Codex)")["READ:repo"], "formal_assurance_missing")
+        self.assertEqual(states(formal, "ChatGPT (Work)")["READ:repo"], "formal_assurance_missing")
 
 
 if __name__ == "__main__":

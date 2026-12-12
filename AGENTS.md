@@ -55,24 +55,24 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ### Platforms
 
-Name the surface you work on (`ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Work)`) in PRs opened from 2026-12-19 UTC (`REC-A04-051`). The three legacy rows (`Codex`, `Codex (Multica)`, `ChatGPT (Codex / Work / Web)`) support earlier PRs only. A surface lists only Capability Codes observed on that surface; none is carried over from another.
+Name the surface you work on (`ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Work)`) in PRs opened from 2026-12-19 UTC (`REC-A04-051`). The three legacy rows (`Codex`, `Codex (Multica)`, `ChatGPT (Codex / Work / Web)`) support earlier PRs only. A surface lists only its own declarations or observations; none is carried over from another. Detailed methods, scope, historical provenance and evidence limits are in `tools/platform-registry/registry.json`; ordinary preflight is independent of formal assurance.
 
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | :--- | :--- | :--- | :--- | :--- |
-| Antigravity | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, Drive publish | Primary local & Drive publishing workflow | `2026-12-05` |
-| GitHub Copilot | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local checks, PRs, GitHub operations | Coding-agent implementation and review fallback | `2026-12-08` |
-| Grok | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud `make check`, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
-| DeepSeek Harness | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud `make check`, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
-| Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud checks, PRs | Usage-limit fallback across platforms | `2026-12-08` |
-| Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | `PATCH`, `EXEC`, `GH` — local checks, PRs | Usage-limit fallback across platforms | `2026-12-05` |
-| OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
+| Antigravity | `AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB`, `PREVIEW:live` — direct, unverified; no operation formally verified | Primary local & Drive publishing workflow | `2026-12-05` |
+| GitHub Copilot | `AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB` — direct, unverified; no operation formally verified | Coding-agent implementation and review fallback | `2026-12-08` |
+| Grok | `AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB` — direct, unverified; no operation formally verified | Standalone platform & usage-limit fallback | `2026-12-08` |
+| DeepSeek Harness | `AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB` — direct, unverified; no operation formally verified | Standalone platform & usage-limit fallback | `2026-12-08` |
+| Claude (Code / Web) | `CLAUDE.md` → `@AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB`, `READ:repo`, `GIT:branch`, `GIT:commit`, `GIT:diff`, `GH:pr`, `PREVIEW:live` — direct, unverified; no operation formally verified | Usage-limit fallback across platforms | `2026-12-08` |
+| Gemini (CLI / Code Assist) | `GEMINI.md` → `@AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read` — direct, unverified; no operation formally verified | Usage-limit fallback across platforms | `2026-12-05` |
+| OpenCode (T3 Code) | `AGENTS.md` | `EDIT:patch`, `EXEC:local`, `GIT`, `GH`, `CI:github-actions:read`, `WEB`, `PREVIEW:live`, `GIT:branch`, `GH:pr` — direct, unverified; no operation formally verified | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
 | Codex | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — T3 Code harness; local Python/Node checks and GitHub PRs; pinned Python 3.12 unavailable | Historical only | `2026-12-09` |
 | Codex (Multica) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — Multica local runtime; repository checks and PR workflow subject to assigned role and Owner authorization | Historical only | `2026-12-08` |
 | ChatGPT (Codex / Work / Web) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — combined registration; not evidence for any single surface | Historical only | `2026-12-08` |
 | ChatGPT (Web) | `AGENTS.md` | Standards Design only; direct, conditional (`PA-20261212-001`, accepted 2026-12-12, review due 2027-03-12): `READ:repo`, `EDIT:patch` (synthetic fixture only; no production editing inferred), `GIT:branch`, `GIT:commit`, `GIT:diff`, `GH:issue`, `GH:pr` (creation and inspection), `CI:github-actions:read`, `EXEC:local` (limited sandbox commands). `CAP-EXEC-02` (pinned toolchain, full `make check`) and `CAP-CI-02` (dispatch) BLOCKED; `PREVIEW`, `WEB`, `INT` and other repositories not assessed (`#141`, `#144`) | GitHub-native triage, review, governance and scoped Standards Design pull requests that need no pinned local toolchain or workflow dispatch | `2026-12-12` |
-| ChatGPT (Codex) | `AGENTS.md` | No Capability Code verified; may contribute operations shown by preflight (`G01 §5.2.15`); formal assurance needs assessment (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
-| ChatGPT (Work) | `AGENTS.md` | No Capability Code verified; may contribute operations shown by preflight (`G01 §5.2.15`); formal assurance needs assessment (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
-| Gemini (Task) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — Linux sandbox; PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
+| ChatGPT (Codex) | `AGENTS.md` | `READ:repo`, `EXEC:local`, `GH:issue`, `CI:github-actions:read` — direct, unverified; no operation formally verified | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
+| ChatGPT (Work) | `AGENTS.md` | No operation listed; no operation verified; ordinary preflight (`G01 §5.2.15`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
+| Gemini (Task) | `TPL-G01-07` (task instructions) | `EDIT:api`, `GIT`, `GH`, `CI:github-actions:read`, `EXEC:local`, `WEB` — direct, unverified; no operation formally verified; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
 
 ### Chat-Platform Instructions (`TPL-G01-07`)
 Include the session and post-compaction guidance from §2 with each block. Paste the block for the platform into its task instructions; re-paste after this section changes.
