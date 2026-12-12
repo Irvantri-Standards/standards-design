@@ -1,0 +1,138 @@
+"""Tests for tools/ci_evidence.py (issue #122)."""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import ci_evidence as ce
+
+SHA = "d" * 40
+ENV = {"GITHUB_REPOSITORY": "Irvantri-Standards/standards-design", "GITHUB_SHA": SHA, "GITHUB_RUN_ID": "123456", "GITHUB_RUN_ATTEMPT": "1",
+       "GITHUB_WORKFLOW": "Library checks", "GITHUB_REF": "refs/pull/1/merge", "GITHUB_EVENT_NAME": "pull_request", "RUNNER_OS": "Linux"}
+
+
+class Base(unittest.TestCase):
+    def setUp(self) -> None:
+        self._t = tempfile.TemporaryDirectory()
+        self.dir = Path(self._t.name)
+        meta = {"verdict": "pass", "failing_findings": 0, "known_issue_findings": 0, "commit": SHA}
+        (self.dir / "check-report.json").write_text(json.dumps({"meta": meta, "checks": [{}, {}]}))
+        (self.dir / "check-report.md").write_text("# report\n")
+        self.m = ce.build(self.dir, "full", ["make check=0"], ENV)
+
+    def tearDown(self) -> None:
+        self._t.cleanup()
+
+    def v(self, m: dict[str, Any] | None = None, **kw: Any) -> str:
+        return " | ".join(ce.verify(m or self.m, kw.pop("report_dir", self.dir), kw.pop("expect_sha", None), kw.pop("expect_run_id", None), **kw))
+
+
+class BuildVerifyTests(Base):
+    def test_built_manifest_verifies(self) -> None:
+        self.assertEqual(self.v(), "")
+        self.assertEqual(self.m["results"]["checks"], 2)
+        self.assertEqual({e["path"] for e in self.m["artifacts"][0]["files"]}, {"check-report.json", "check-report.md"})
+        self.assertEqual(self.m["run"]["run_url"], "https://github.com/Irvantri-Standards/standards-design/actions/runs/123456")
+        self.assertEqual(self.m["retention"]["guarantee"], "none")
+
+    def test_sha_and_run_binding(self) -> None:
+        self.assertIn("another commit", self.v(expect_sha="e" * 40))
+        self.assertIn("expected run", self.v(expect_run_id="999"))
+        self.assertEqual(self.v(expect_sha=SHA, expect_run_id="123456"), "")
+
+    def test_tampered_missing_and_extra_files(self) -> None:
+        (self.dir / "check-report.md").write_text("# edited\n")
+        self.assertIn("digest mismatch", self.v())
+        (self.dir / "check-report.md").unlink()
+        self.assertIn("missing from the report directory", self.v())
+        (self.dir / "other.txt").write_text("x")
+        self.assertIn("not listed in the manifest", self.v())
+
+    def test_wrong_commit_in_report(self) -> None:
+        m = copy.deepcopy(self.m)
+        m["results"]["report_commit"] = "f" * 40
+        self.assertIn("report_commit differs", self.v(m))
+
+    def test_unknown_verdict_and_pass_with_failure(self) -> None:
+        m = copy.deepcopy(self.m)
+        m["results"]["verdict"] = "unknown"
+        self.assertIn("unknown is not evidence", self.v(m))
+        m = copy.deepcopy(self.m)
+        m["commands"][0]["exit_code"] = 2
+        self.assertIn("a pass verdict needs", self.v(m))
+
+    def test_required_fields(self) -> None:
+        for path, msg in [(("subject", "commit_sha"), "40-character"), (("run", "run_id"), "numeric"), (("run", "run_attempt"), "numeric"),
+                          (("run", "workflow"), "run.workflow"), (("toolchain", "python"), "toolchain.python"), (("subject", "repository"), "Irvantri-Standards")]:
+            with self.subTest(field=path):
+                m = copy.deepcopy(self.m)
+                m[path[0]][path[1]] = ""
+                self.assertIn(msg, self.v(m))
+        m = copy.deepcopy(self.m)
+        m["commands"] = []
+        self.assertIn("commands must list", self.v(m))
+        m = copy.deepcopy(self.m)
+        m["mode"] = "quick"
+        self.assertIn("mode must be", self.v(m))
+
+    def test_run_url_must_match(self) -> None:
+        m = copy.deepcopy(self.m)
+        m["run"]["run_url"] = "https://example.com/x/actions/runs/123456"
+        self.assertIn("run.run_url", self.v(m))
+
+    def test_no_retention_guarantee(self) -> None:
+        m = copy.deepcopy(self.m)
+        m["retention"]["guarantee"] = "400 days"
+        self.assertIn("not guaranteed", self.v(m))
+
+    def test_unsafe_paths_and_bad_digest(self) -> None:
+        m = copy.deepcopy(self.m)
+        m["artifacts"][0]["files"][0]["path"] = "../x"
+        m["artifacts"][0]["files"][1]["sha256"] = "zz"
+        out = self.v(m, report_dir=None)
+        self.assertIn("unsafe path", out)
+        self.assertIn("sha256 must be 64 hex", out)
+
+    def test_expired_artifact_points_to_record(self) -> None:
+        out = self.v(now=dt.date(2027, 3, 13), artifact_expires=dt.date(2027, 3, 12))
+        self.assertIn("cite the governance record", out)
+        self.assertEqual(self.v(now=dt.date(2027, 3, 12), artifact_expires=dt.date(2027, 3, 12)), "")
+
+    def test_build_rejects_undefined_mode(self) -> None:
+        with self.assertRaises(ValueError):
+            ce.build(self.dir, "quick", [], ENV)
+
+    def test_missing_report_is_not_a_pass(self) -> None:
+        (self.dir / "check-report.json").unlink()
+        m = ce.build(self.dir, "full", ["make check=0"], ENV)
+        self.assertEqual(m["results"]["verdict"], "unknown")
+        self.assertIn("unknown is not evidence", self.v(m))
+
+
+class WorkflowFactsTests(unittest.TestCase):
+    """Pin the facts the policy states about the existing workflows."""
+
+    root = Path(__file__).resolve().parents[2]
+
+    def test_required_workflow_names_and_triggers_unchanged(self) -> None:
+        wf = (self.root / ".github" / "workflows" / "library-checks.yml").read_text()
+        self.assertIn("name: Library checks", wf)
+        self.assertIn("on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:", wf)
+
+    def test_actions_pinned_in_every_workflow(self) -> None:
+        import re
+        for p in (self.root / ".github" / "workflows").glob("*.yml"):
+            for m in re.finditer(r"uses:\s*(\S+)", p.read_text()):
+                self.assertRegex(m.group(1), r"@[0-9a-f]{40}$", p.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

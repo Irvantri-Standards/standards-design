@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.15` |
+| **Version** | `v2.5.16` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-12` |
@@ -263,6 +263,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-053` | G01 v3.0.0 Capability-Based Routing Pre-Release Gate | `05_Records/REC-A04-053_G01-v300-Capability-Based-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for G01 v3.0.0 Capability-Based Routing Pre-Release Gate |
 | `REC-A04-054` | Platform Assessment Harness Pre-Release Gate | `05_Records/REC-A04-054_Platform-Assessment-Harness-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for Platform Assessment Harness Pre-Release Gate |
 | `REC-A04-055` | Platform Capability Registry Pre-Release Gate | `05_Records/REC-A04-055_Platform-Capability-Registry-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for Platform Capability Registry Pre-Release Gate |
+| `REC-A04-056` | CI Evidence and Artifact Retention Pre-Release Gate | `05_Records/REC-A04-056_CI-Evidence-and-Artifact-Retention-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H01` | `Closed` | `None` | Pre-Release Gate for CI Evidence and Artifact Retention Pre-Release Gate |
 
 ---
 
@@ -295,6 +296,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.16` | `2026-12-12` | Errata | Registered REC-A04-056 for the CI evidence policy and manifest tooling (issue #122). | Hary Irfantri |
 | `v2.5.15` | `2026-12-12` | Errata | Registered REC-A04-055 for the platform capability registry (issue #125). | Hary Irfantri |
 | `v2.5.14` | `2026-12-12` | Errata | Registered REC-A04-054 for the platform assessment harness (issue #128). | Hary Irfantri |
 | `v2.5.13` | `2026-12-12` | Errata | Synchronized PUB-02 (v2.9.0) and PUB-05 (v1.7.0) to G01 (v3.0.0) for capability-based routing (issue #121). | Hary Irfantri |
