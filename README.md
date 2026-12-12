@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.5.11` · **Last updated:** 2026-12-12
+> **Status:** Approved · **Register:** `v2.5.12` · **Last updated:** 2026-12-12
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -44,9 +44,9 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | --- | ---: | --- |
 | Normative standards | 28 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
-| Executable templates | 16 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
+| Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 51 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`051`, `REC-G03-001`) |
+| Governance records | 52 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`052`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 ---
