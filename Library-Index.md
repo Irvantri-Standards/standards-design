@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.22` |
+| **Version** | `v2.5.23` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-12` |
@@ -271,7 +271,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-061` | ChatGPT (Web) Platform Registration Pre-Release Gate | `05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for ChatGPT (Web) Platform Registration Pre-Release Gate |
 | `REC-A04-062` | Exact SHA Verification and Category Routing Pre-Release Gate | `05_Records/REC-A04-062_Exact-SHA-Verification-and-Category-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Retrospective decision record for #151 and #152 (issues #146, #147); non-conformities open |
 | `REC-A04-066` | Progressive Capability Revision Pre-Release Gate | `05_Records/REC-A04-066_Progressive-Capability-Revision-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Open` | `None` | G01 v4.0.0 platform-neutral tasks and progressive capability checks (issue #157) |
-| `REC-A04-067` | Claude Authoring Eligibility Waiver for Issue 157 | `05_Records/REC-A04-067_Claude-Authoring-Eligibility-Waiver-Issue-157.md` | `2026-12-12` | `A04`, `G01` | `Open` | `2026-12-31` | Waiver of `G01 §5.2.3` for one pull request (issue #157) |
+| `REC-A04-067` | Claude Authoring Eligibility Waiver for Issue 157 | `05_Records/REC-A04-067_Claude-Authoring-Eligibility-Waiver-Issue-157.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `2026-12-31` | Waiver of `G01 §5.2.3` for one pull request (issue #157) |
 | `REC-A04-063` | Claude Authoring Eligibility Waiver for Issues 146 and 147 | `05_Records/REC-A04-063_Claude-Authoring-Eligibility-Waiver-Issues-146-147.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `2026-12-31` | Waiver of `G01 §5.2.3` for two pull requests (issues #146, #147) |
 | `REC-A04-064` | Exact SHA Verification Trust Boundary Pre-Release Gate | `05_Records/REC-A04-064_Exact-SHA-Verification-Trust-Boundary-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Correction of the exact-SHA verification runner (issue #146) |
 
@@ -306,6 +306,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.23` | `2026-12-12` | Errata | Close REC-A04-067 (issue #157) | Hary Irfantri |
 | `v2.5.22` | `2026-12-12` | Errata | Synced `G01` (`v4.0.0`, `MAJOR`): Issue 157: platform-neutral tasks and progressive operation-level capability checks with checkpoint continuity (4, 5.1.5, 5.2.2, 5.2.3, 5.2.8, 5.2.10, 5.2.12, new 5.2.15-5.2.16, 5.5.4, 5.5.7, 5.5.10, 5.11.2, G01-C2, G01-C5); formal assessment kept where explicitly required | Hary Irfantri |
 | `v2.5.21` | `2026-12-12` | Errata | Register the accepted ChatGPT (Web) operations from assessment PA-20261212-001 (issue #144) | Hary Irfantri |
 | `v2.5.20` | `2026-12-12` | Errata | Registered REC-A04-060 for Drive publication research (issue #124). | Hary Irfantri |

@@ -35,9 +35,12 @@ Stale-text search (`G01 §5.7.2`): searched for the handoff, split-the-issue, el
 
 Local checks on Windows, not a pinned `make check`; the pull request's `library-checks` run is the evidence of record.
 
+Follow-up, `2026-12-12`: the registry router and its tests, formerly listed in §4 as not done, were changed in `#159` (merged as `7e2ad86`), which also corrected the stale-text items above. It did not rely on `REC-A04-067`.
+
+Stop and resume (`G01 §5.2.16`), observed on `#157` itself: `ChatGPT (Web)` stopped before the push at a recorded Checkpoint (issue `#157` comment of `2026-12-12T10:19:12Z`, archive SHA-256 `2363f638…ddf67f`), naming the missing operation (pinned `make check`); `Claude (Code / Web)` resumed the same issue without reassignment, ran the pinned check and opened `#159`, then checked the archive against the Checkpoint hash and adopted two of its stricter rules (`dd3d640`). Recorded as practical evidence, not a formal assessment.
+
 ## 4. Not Done
 
-* The registry router and its tests still apply the earlier whole-task rule.
 * Cold Archive of `G01 (v3.0.0)` and Drive publication follow the merge (`A01 §5.7.2`).
 
 ## 5. Findings
