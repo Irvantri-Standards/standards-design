@@ -355,7 +355,7 @@ class PlanTests(unittest.TestCase):
             plat("Full", [accepted_op("EDIT:patch", categories=["R1"], scope=SCOPE), accepted_op("GH:pr", assurance="conditional", scope=SCOPE)]),
             plat("Claim", [claimed_op("READ:repo"), claimed_op("GH:issue")]),
             plat("Bare", []),
-            plat("Assist", [accepted_op("EXEC:local", "assisted", assisting_role="Repository Owner")]),
+            plat("Assist", [accepted_op("EXEC:local", "assisted", assisting_role="Repository Owner", scope=SCOPE)]),
             plat("NoR2", [claimed_op("EDIT:api")], restrictions=["Never changes R2 paths"], restriction_rules={"Never changes R2 paths": "no_r2_write"}),
             plat("NoPublish", [], restrictions=["no publication"], restriction_rules={"no publication": "restricted_action"}),
             plat("Unmapped", [claimed_op("READ:repo")], restrictions=["only on Tuesdays"]),
@@ -392,9 +392,11 @@ class PlanTests(unittest.TestCase):
 
     def test_formal_scope_mode_repository_category_and_expiry(self) -> None:
         f = self.p(["EDIT:patch", "GH:pr"], repository=REPO, paths=["x.md"], risk="R1", min_assurance="conditional")
-        self.assertEqual(states(f, "Full"), {"EDIT:patch": "formal_scope_check_required", "GH:pr": "formal_scope_check_required"})
+        # A formal source write without a category fails closed; GH:pr is not a source write.
+        self.assertEqual(states(f, "Full"), {"EDIT:patch": "formal_assurance_missing", "GH:pr": "formal_scope_check_required"})
+        self.assertIn("must name its category", " ".join(f["platforms"]["Full"]["operations"]["EDIT:patch"]["reasons"]))
         self.assertIn("condition: only files under 100 KB", f["platforms"]["Full"]["operations"]["GH:pr"]["reasons"])
-        v = self.p(["GH:pr"], min_assurance="verified")
+        v = self.p(["GH:pr"], repository=REPO, min_assurance="verified")
         self.assertEqual(states(v, "Full"), {"GH:pr": "formal_assurance_missing"})  # conditional is below verified
         other = self.p(["GH:pr"], repository="Irvantri-Standards/standards-pageworks", min_assurance="conditional")
         self.assertEqual(states(other, "Full"), {"GH:pr": "formal_assurance_missing"})  # acceptance does not carry over
@@ -402,12 +404,20 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(states(cat, "Full"), {"EDIT:patch": "formal_scope_check_required"})
         cat0 = self.p(["EDIT:patch"], repository=REPO, paths=["x.md"], risk="R0", min_assurance="verified", category="R0")
         self.assertEqual(states(cat0, "Full"), {"EDIT:patch": "formal_assurance_missing"})
-        lapsed = self.p(["GH:pr"], min_assurance="conditional", as_of=dt.date(2027, 3, 11))
+        lapsed = self.p(["GH:pr"], repository=REPO, min_assurance="conditional", as_of=dt.date(2027, 3, 11))
         self.assertEqual(states(lapsed, "Full"), {"GH:pr": "formal_assurance_missing"})
 
+    def test_formal_assurance_without_repository_fails_closed(self) -> None:
+        res = self.p(["GH:pr"], min_assurance="conditional")
+        self.assertEqual(states(res, "Full"), {"GH:pr": "formal_assurance_missing"})
+        self.assertIn("scoped to a repository", " ".join(res["platforms"]["Full"]["operations"]["GH:pr"]["reasons"]))
+        committed = rg.plan(rg.load_registry(), ["EDIT:patch"], ["direct"], TODAY, repository=REPO, paths=["01_Standards/x.md"],
+                            risk="R0", min_assurance="conditional")
+        self.assertEqual(states(committed, "ChatGPT (Web)"), {"EDIT:patch": "formal_assurance_missing"})  # fixture-only, uncategorized
+
     def test_assisted_does_not_satisfy_independent_execution(self) -> None:
-        self.assertEqual(states(self.p(["EXEC:local"], min_assurance="verified"), "Assist"), {"EXEC:local": "formal_assurance_missing"})
-        res = self.p(["EXEC:local"], min_assurance="verified", modes=["direct", "assisted"])
+        self.assertEqual(states(self.p(["EXEC:local"], repository=REPO, min_assurance="verified"), "Assist"), {"EXEC:local": "formal_assurance_missing"})
+        res = self.p(["EXEC:local"], repository=REPO, min_assurance="verified", modes=["direct", "assisted"])
         self.assertEqual(states(res, "Assist"), {"EXEC:local": "formal_scope_check_required"})
 
     def test_no_r2_write_restriction(self) -> None:

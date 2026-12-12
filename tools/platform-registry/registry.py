@@ -403,6 +403,13 @@ def plan(reg: dict[str, Any], need: list[str], modes: list[str], as_of: dt.date,
                 cands = [o for o in held if o["operation"] == n and o["mode"] in modes and o["mode"] != "unavailable"]
                 if category is not None:
                     cands = [o for o in cands if category in _categories(o)]
+                # Fail closed: accepted assurance is scoped to a repository, and to a category for source writes.
+                if repository is None:
+                    cands = []
+                    why.append("formal assurance is scoped to a repository; give repository")
+                elif is_source_write(n) and category is None:
+                    cands = []
+                    why.append("a formal source write must name its category; uncategorized evidence does not qualify")
                 ok = [o for o in cands if rank[o["_eff"]] >= rank[min_assurance]]
                 if not ok:
                     state = "formal_assurance_missing"
