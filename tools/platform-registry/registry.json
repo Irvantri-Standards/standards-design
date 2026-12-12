@@ -1,0 +1,723 @@
+{
+  "schema_version": "1.0.0",
+  "g01_version": "3.0.0",
+  "note": "Registry is data. It grants no permission or authority (G01 5.2.8). Every operation below is a claim read as unverified under the G01 5.2.14 migration until an accepted assessment report is recorded.",
+  "platforms": [
+    {
+      "name": "Antigravity",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Local checks, PRs, Drive publish",
+      "reason": "Primary local & Drive publishing workflow",
+      "last_verified": "2026-12-05",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "GitHub Copilot",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Local checks, PRs, GitHub operations",
+      "reason": "Coding-agent implementation and review fallback",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "Grok",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Local/cloud make check, PRs",
+      "reason": "Standalone platform & usage-limit fallback",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "DeepSeek Harness",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Local/cloud make check, PRs",
+      "reason": "Standalone platform & usage-limit fallback",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "Claude (Code / Web)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "CLAUDE.md → @AGENTS.md",
+      "role": "Local/cloud checks, PRs",
+      "reason": "Usage-limit fallback across platforms",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "Gemini (CLI / Code Assist)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "GEMINI.md → @AGENTS.md",
+      "role": "Local checks, PRs",
+      "reason": "Usage-limit fallback across platforms",
+      "last_verified": "2026-12-05",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "OpenCode (T3 Code)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Local make check, PRs",
+      "reason": "Usage-limit fallback (Antigravity / Claude)",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "Codex",
+      "status": "historical",
+      "retired_from": "2026-12-11",
+      "entry_file": "AGENTS.md",
+      "role": "T3 Code harness; historical",
+      "reason": "Historical only",
+      "last_verified": "2026-12-09",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "Codex (Multica)",
+      "status": "historical",
+      "retired_from": "2026-12-11",
+      "entry_file": "AGENTS.md",
+      "role": "Multica local runtime; historical",
+      "reason": "Historical only",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "ChatGPT (Codex / Work / Web)",
+      "status": "historical",
+      "retired_from": "2026-12-19",
+      "entry_file": "AGENTS.md",
+      "role": "Combined registration; not evidence for any single surface",
+      "reason": "Historical only",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:patch",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "PATCH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "ChatGPT (Web)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "Issue and CI-log operations observed 2026-12-12; branch, commit and PR writes, EDIT, EXEC, WEB and PREVIEW not verified",
+      "reason": "GitHub triage, review and governance that need only issue and CI-log access",
+      "last_verified": "2026-12-12",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "GH:issue",
+          "mode": "direct",
+          "method": "connector, observed 2026-12-12",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "connector, observed 2026-12-12",
+          "assurance": "unverified",
+          "basis": "claimed"
+        }
+      ],
+      "restrictions": []
+    },
+    {
+      "name": "ChatGPT (Codex)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "No operation claimed",
+      "reason": "Surface-specific attribution registered ahead of its assessment",
+      "last_verified": "2026-12-12",
+      "qualification": "unassessed",
+      "operations": [],
+      "restrictions": []
+    },
+    {
+      "name": "ChatGPT (Work)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "AGENTS.md",
+      "role": "No operation claimed",
+      "reason": "Surface-specific attribution registered ahead of its assessment",
+      "last_verified": "2026-12-12",
+      "qualification": "unassessed",
+      "operations": [],
+      "restrictions": []
+    },
+    {
+      "name": "Gemini (Task)",
+      "status": "active",
+      "retired_from": null,
+      "entry_file": "TPL-G01-07 (task instructions)",
+      "role": "Linux sandbox + GitHub MCP; make build-check and library_checks.py in a Python 3.11.2 sandbox",
+      "reason": "Non-R2 implementation, triage & review fallback",
+      "last_verified": "2026-12-08",
+      "qualification": "unassessed",
+      "operations": [
+        {
+          "operation": "EDIT:api",
+          "mode": "direct",
+          "method": "GitHub MCP whole-file writes (G01 5.2.4)",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GIT",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "GH",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "GH"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "EXEC"
+        },
+        {
+          "operation": "WEB",
+          "mode": "direct",
+          "method": "legacy five-code claim (G01 5.2.14)",
+          "assurance": "unverified",
+          "basis": "claimed",
+          "legacy_code": "WEB"
+        }
+      ],
+      "restrictions": [
+        "Never changes R2 paths"
+      ],
+      "table_label": "Gemini (Task: Linux sandbox + GitHub MCP)"
+    }
+  ]
+}
