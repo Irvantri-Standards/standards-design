@@ -1,4 +1,4 @@
-<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.1). Copy, then replace every <placeholder>. -->
 # AGENTS.md — <Project> Operating Rules
 
 <One sentence: what the project is.>

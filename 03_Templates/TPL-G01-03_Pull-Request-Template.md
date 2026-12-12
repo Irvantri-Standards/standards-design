@@ -1,4 +1,4 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v4.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v4.1). Copy, then replace every <placeholder>. -->
 Closes #
 
 ## Scope

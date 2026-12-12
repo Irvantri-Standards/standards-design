@@ -1,4 +1,4 @@
-<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v4.0). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
+<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v4.1). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
 # Platform Capability Assessment Report
 
 **Assessment ID:** [ID]  
