@@ -282,5 +282,60 @@ class ChatGPTWebRoutingTests(unittest.TestCase):
         self.assertEqual(res["eligible"], ["ChatGPT (Web)"])  # no other platform lists READ:repo
 
 
+class CategoryFailClosedTests(unittest.TestCase):
+    """Issue #147: routing for a named authoring category fails closed (G01 5.2.6, 5.2.12, TPL-G01-09)."""
+
+    def fixture_only(self) -> dict[str, Any]:
+        return reg(plat("Fixture", [accepted_op("EDIT:patch", categories=["fixture"])]))
+
+    def route(self, registry: dict[str, Any], category: str | None, need: list[str] | None = None) -> dict[str, Any]:
+        return rg.route(registry, need or ["EDIT:patch"], ["direct"], "verified", TODAY, category=category)
+
+    def test_fixture_only_evidence_is_not_eligible_for_real_source_categories(self) -> None:
+        for cat in ("R0", "R1", "R2-A", "R2-D"):
+            with self.subTest(category=cat):
+                res = self.route(self.fixture_only(), cat)
+                self.assertEqual(res["eligible"], [])
+                self.assertIn("fail closed", " ".join(res["rejected"]["Fixture"]))
+
+    def test_fixture_category_matches_only_fixture_scoped_evidence(self) -> None:
+        self.assertEqual(self.route(self.fixture_only(), "fixture")["eligible"], ["Fixture"])
+
+    def test_unscoped_acceptance_never_qualifies_a_categorized_task(self) -> None:
+        registry = reg(plat("Unscoped", [accepted_op("EDIT:patch")]))  # no categories recorded
+        self.assertEqual(self.route(registry, "R0")["eligible"], [])
+        self.assertEqual(self.route(registry, None)["eligible"], ["Unscoped"])  # uncategorized routing unchanged
+
+    def test_named_category_is_eligible_only_for_that_category(self) -> None:
+        registry = reg(plat("Scoped", [accepted_op("EDIT:patch", categories=["R0", "R1"])]))
+        self.assertEqual(self.route(registry, "R1")["eligible"], ["Scoped"])
+        self.assertEqual(self.route(registry, "R2-A")["eligible"], [])
+        self.assertEqual(self.route(registry, "fixture")["eligible"], [])
+
+    def test_every_required_operation_must_match_the_category(self) -> None:
+        registry = reg(plat("Partial", [accepted_op("EDIT:patch", categories=["R0"]), accepted_op("GH:pr", categories=["R2-A"])]))
+        res = self.route(registry, "R0", ["EDIT:patch", "GH:pr"])
+        self.assertEqual(res["eligible"], [])
+        self.assertIn("GH:pr: not accepted for category R0", " ".join(res["rejected"]["Partial"]))
+
+    def test_unknown_category_is_rejected_by_routing_and_validation(self) -> None:
+        res = self.route(self.fixture_only(), "R9")
+        self.assertEqual(res["eligible"], [])
+        self.assertIn("unknown category", " ".join(res["rejected"]["*"]))
+        self.assertIn("acceptance.categories must be a non-empty list", findings(plat("Bad", [accepted_op("EDIT:patch", categories=["R9"])])))
+
+    def test_empty_categories_list_is_invalid(self) -> None:
+        self.assertIn("acceptance.categories", findings(plat("Empty", [accepted_op("EDIT:patch", categories=[])])))
+
+    def test_committed_chatgpt_web_is_not_eligible_for_any_named_category(self) -> None:
+        # Committed accepted scope has no categories recorded, so every categorized task stays closed.
+        committed = rg.load_registry()
+        for cat in ("R0", "R1", "R2-A", "fixture"):
+            with self.subTest(category=cat):
+                res = rg.route(committed, ["READ:repo", "EDIT:patch"], ["direct", "delegated"], "conditional", TODAY,
+                               repository="Irvantri-Standards/standards-design", category=cat)
+                self.assertNotIn("ChatGPT (Web)", res["eligible"])
+
+
 if __name__ == "__main__":
     unittest.main()
