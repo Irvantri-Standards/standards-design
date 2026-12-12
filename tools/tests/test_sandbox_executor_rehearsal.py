@@ -45,7 +45,7 @@ class RehearsalTests(unittest.TestCase):
         self.comment = {
             "id": 12, "html_url": rehearsal.owner.REPO_URL + "pull/42#issuecomment-12",
             "created_at": NOW.isoformat(), "updated_at": NOW.isoformat(),
-            "user": {"login": rehearsal.owner.OWNER_LOGIN}, "author_association": "OWNER",
+            "user": {"login": rehearsal.owner.OWNER_LOGIN}, "author_association": "MEMBER",
         }
         self.env = {"GITHUB_SHA": self.source, "REHEARSAL_COMMENT": "12", "REHEARSAL_GITHUB_TOKEN": "test",
                     "REHEARSAL_ARCHIVE_DATE": DATE}

@@ -159,7 +159,7 @@ What a pass proves: the credential works and carries the full scope, and the nam
 
 ### 11.9 Owner Authorization comment validator (offline)
 
-`tools/owner_authorization.py` accepts one already-fetched GitHub comment and returns the `Authorization` that `portable_apply.apply_authorized` needs, or refuses with fixed text. The comment must be by `haryirfantri` with association `OWNER`, in this repository, never edited, at most 24 hours old, not in the caller's consumed set, and consist of exactly this block and nothing else:
+`tools/owner_authorization.py` accepts one already-fetched GitHub comment and returns the `Authorization` that `portable_apply.apply_authorized` needs, or refuses with fixed text. The comment must be by the named Repository Owner account `haryirfantri`, in this repository, never edited, at most 24 hours old, absent from the caller's consumed set, and consist of exactly the block below. The validator accepts `OWNER` and `MEMBER` for that login because GitHub reports the Owner as `MEMBER` on this organization repository.
 
 ```
 Owner Authorization: apply portable plan
