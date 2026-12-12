@@ -36,7 +36,7 @@ python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.js
 
 ## 4. Modes
 
-Only modes with a distinct subject and result are defined: **`full`** (`library-checks`: lint, tests, build-check, the library checks) and **`browser`** (`browser-e2e`: the browser measurements). **`quick`** is not defined: `make check` is the one pinned entry and a faster subset would be a second, weaker definition of a pass. **`print`** is not defined: no print-specific workflow exists to describe. Add either with a workflow that runs it and a test that fixes its meaning.
+Only modes with a distinct subject and result are defined: **`full`** (`library-checks`: lint, tests, build-check, the library checks) and **`browser`** (`browser-e2e`: the browser measurements). **`quick`** is not defined: `make check` is the one pinned entry and a faster subset would be a second, weaker definition of a pass. **`print`** is not defined: no print-specific workflow exists to describe. Add either with a workflow that runs it and a test that fixes its meaning. `verify-full.yml` (issue `#146`, `REC-A04-062`) also records `full` evidence: a dispatch from `main` that runs `make check` on one explicit commit SHA. It is not a required check.
 
 ## 5. Workflows: what changed
 
