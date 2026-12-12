@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-063` |
 | **Record Type** | Waiver |
 | **Date** | `2026-12-12` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A04 (v1.3.0)`, `G01 (v3.0.0)` |
@@ -23,7 +23,7 @@
 | 6 | Compensating Controls | See §3. |
 | 7 | Remediation Plan | See §4. |
 | 8 | Expiry Date | `2026-12-31`, or earlier when both pull requests are merged or closed. |
-| 9 | Disposition and Sign-Off | `Approved`, `2026-12-12`, Hary Irfantri (Approver). Entered by `Claude (Code / Web)` on the Approver's chat instruction: "Do it all for me. I authorise you." |
+| 9 | Disposition and Sign-Off | `Approved`, `2026-12-12`, Hary Irfantri (Approver). Entered by `Claude (Code / Web)` on the Approver's chat instruction: "Do it all for me. I authorise you." `Closed`, `2026-12-12`, on the Approver's instruction (§7). |
 
 ## 2. Known Defects to Fix First
 
@@ -61,3 +61,7 @@ This waiver does not cover `#148`, any other repository, or any merge. It does n
 | ID | Severity | Finding | Owner | Due | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `NC-01` | Major | The pull request filing this record was prepared, committed and merged by `Claude (Code / Web)` on the Repository Owner's instruction, before this waiver was in force and outside its scope (`G01 (v3.0.0) §5.2.3`). | Hary Irfantri | `2027-01-01` | `Open` |
+
+## 7. Closure
+
+`Closed` on `2026-12-12` by the Approver, entered by `Claude (Code / Web)` on the instruction "Close REC-A04-063 and remove it from the active-waiver list, since #155 is merged and #156 is closed." `#155` merged and `#156` closed unmerged, so both pull requests in scope have ended. Finding `NC-01` in §6 is not closed by this.

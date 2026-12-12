@@ -17,7 +17,7 @@
 | :--- | :--- | :--- |
 | 1 | Waiver ID | `REC-A04-067` |
 | 2 | Requestor and Responsible Owner | Hary Irfantri |
-| 3 | Target Scope | One pull request on `Irvantri-Standards/standards-design`, authored by `Claude (Code / Web)`: the `G01 (v4.0.0)` revision for issue `#157` with its synchronized templates, skill, `AGENTS.md`, publications, records and register. The registry router and its tests are not covered. |
+| 3 | Target Scope | One pull request on `Irvantri-Standards/standards-design`, authored by `Claude (Code / Web)`: the `G01 (v4.0.0)` revision for issue `#157` with its synchronized templates, skill, `AGENTS.md`, publications, records and register. It also records the closure of `REC-A04-063` on the Approver's instruction. The registry router and its tests are not covered. |
 | 4 | Waived Clauses | `G01 (v3.0.0) §5.2.3` (author eligibility). `G01 (v3.0.0) §5.5.4` only for the pre-push repository check where `make` or the pinned toolchain is unavailable, with that stated in the pull request. |
 | 5 | Objective Justification | No platform holds `verified` operations for these paths, and the revision that removes that requirement cannot be authored while it applies. |
 | 6 | Compensating Controls | One branch and one pull request; no commit to `main`; the pull request lists what it removes or replaces (`G01 (v3.0.0) §5.2.4`, not waived); required checks pass before merge; the Repository Owner reviews the diff and merges or separately authorizes the merge (`H02 (v2.0.0) §5.8`); no permission, credential, setting or ruleset change. |

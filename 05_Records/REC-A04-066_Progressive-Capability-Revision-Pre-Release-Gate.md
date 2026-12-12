@@ -18,10 +18,14 @@ Pre-Release Gate (`A04 (v1.3.0) §5.1.5`) for `G01 (v4.0.0)` and its synchronize
 ## 2. Decisions (`G01 §5.7.3`)
 
 1. A task is platform-neutral; an active registered platform contributes the operations it can show it performs, and stops at a checkpoint otherwise.
-2. A Capability Preflight establishes ordinary eligibility. It changes no assurance state and widens no recorded restriction.
-3. Formal assessment stays where a standard, task or risk control explicitly requires it.
-4. `R2` work does not by itself require formal assurance; Owner review of `R2` changes is unchanged (`G01 §5.3.3`).
+2. A Capability Preflight establishes ordinary eligibility and changes no assurance state. An Owner-imposed restriction binds until lifted; a limitation of assessment evidence does not.
+3. Formal assessment governs accepted assurance claims, and stays required where a standard, task or risk control explicitly requires it.
+4. `R2` work does not by itself require formal assurance; Every `R2` safeguard is unchanged (`G01 §5.3`). API and scripted edits need a controlled baseline, stale-write protection, a complete diff and exact readback.
 5. Clause numbers are kept; the two new clauses are appended as `5.2.15` and `5.2.16`.
+
+The Repository Owner confirmed decisions 2 to 4 in review on `2026-12-12`.
+
+Reading applied to committed entries, with no registry change: the `ChatGPT (Web)` limits on production editing, pinned toolchain and unassessed operations are limitations of evidence; its bar on merge, deployment, publication, settings and permission changes, and the `Gemini (Task)` bar on `R2` paths, remain restrictions.
 
 ## 3. Evidence
 
