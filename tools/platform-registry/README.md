@@ -1,6 +1,6 @@
 # Platform capability registry
 
-Issues `#125` and `#157`; implements `G01 §5.2.13` against `G01 (v4.0.0)`. `registry.json` is the machine-readable source for the platform table; `registry.py` validates it, generates the table, checks it against `AGENTS.md`, and plans which operations a platform may attempt (`G01 §5.2.3`, `§5.2.15`). Standard library only. Nothing here runs a command taken from an issue, a pull request, or the registry.
+Issues `#125` and `#157`; implements `G01 §5.2.13` against `G01 (v4.1.0)`. `registry.json` is the machine-readable source for the platform table; `registry.py` validates it, generates the table, checks it against `AGENTS.md`, and plans which operations a platform may attempt (`G01 §5.2.3`, `§5.2.15`). Standard library only. Nothing here runs a command taken from an issue, a pull request, or the registry.
 
 **The registry grants nothing.** It is not a permission, an authority, a review, or an Owner Authorization (`G01 §5.2.3`, `§5.2.8`). `route` plans, per active platform and per operation, what must still happen before that operation, and says so in its output; the Repository Owner's decisions and `H02 §5.8` stay independent. A registry entry is also not evidence that an operation works: only current run evidence (a Capability Preflight, `G01 §5.2.15`) or an accepted assessment report (`G01 §5.2.11`) is.
 

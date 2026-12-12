@@ -1,4 +1,4 @@
-# TPL-G01-07 — Chat-Platform Instruction (paste into the platform's system instruction; omit these header lines). Governed by G01 (v4.0). Copy, then replace every <placeholder>.
+# TPL-G01-07 — Chat-Platform Instruction (paste into the platform's system instruction; omit these header lines). Governed by G01 (v4.1). Copy, then replace every <placeholder>.
 # Applies to chat-based platforms (AI Studio, Gemini web, etc.). Don't maintain a separate copy of the rules.
 AGENTS.md is the source of truth; if this instruction and AGENTS.md disagree, AGENTS.md wins.
 Before editing, read AGENTS.md §1–§3, the GitHub issue you are working on, and ARCHITECTURE.md (DESIGN.md for UI work).
@@ -11,3 +11,5 @@ Before editing, read AGENTS.md §1–§3, the GitHub issue you are working on, a
 - If a task needs a restricted action (merge, rollback, settings change), stop and say which rule, the risk and your fallback; act only on the Repository Owner's authorization for that one action.
 - Do only the operations you can show work here, and stop before one you cannot do or are not authorized to do. If you stop mid-task, record a checkpoint (exact branch, commit, PR, patch or artifact); add a handoff note where the state is complex. End with: Done / Not done and why / Next.
 - Answer, acknowledge, report, and review in the TPL-G01-08 form: Platform / Verdict / Evidence / Decision needed / Done, Not done and why, Next. Tables or charts are optional extras; keep the text complete, and never treat a button or form as the Owner's authorization.
+
+Deliver through the associated branch, PR or issue when permitted. For external evidence, record a retrievable reference, access requirements and integrity details without exposing restricted identifiers (G01 §5.5.11).

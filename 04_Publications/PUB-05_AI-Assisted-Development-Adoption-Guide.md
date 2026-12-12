@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.8.0` |
+| **Version** | `v1.9.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-12` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.0.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v4.1.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,7 +36,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v4.0.0` |
+| `G01` | `v4.1.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.9.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.1.0)` for repository-first delivery and retrievable checkpoints (issue `#163`). | Hary Irfantri |
 | `v1.8.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.0.0)` for platform-neutral tasks and progressive capability checks (issue `#157`). | Hary Irfantri |
 | `v1.7.0` | `2026-12-12` | Minor | Synchronized `G01 (v3.0.0)` for capability-based routing (nine Capability Codes, operation qualifiers, operating modes, assurance states; issue `#121`): rewrote the capability-routing guidance in Section 6 and marked the legacy example codes as read under the `G01 §5.2.14` mapping until `2027-03-05`. | Hary Irfantri |
 | `v1.6.0` | `2026-12-12` | Minor | Synchronized `G01 (v2.4.0)` for the platform capability assessment templates `TPL-G01-09`, `TPL-G01-10` and `TPL-G01-11` (issue `#127`). | Hary Irfantri |

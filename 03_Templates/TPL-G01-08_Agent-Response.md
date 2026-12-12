@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.1). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
@@ -13,9 +13,9 @@
 
 **Decision needed:** <omit when none. One line per action, naming the exact action and its target in plain words. A recommendation is not an authorization.>
 
-**Done / Not done and why / Next:** <omit for a plain answer. One line each. When blocked, name the operation and the missing capability, and say if another platform is needed.>
+**Done / Not done and why / Next:** <omit for a plain answer. One line each. Identify delivered outputs and their repository-native or authorized fallback locations under Done; where external, record access requirements and relevant integrity references without exposing restricted identifiers. When blocked, name the operation and the missing capability, and say if another platform is needed.>
 
-**Checkpoint:** <only for an unfinished stop: exact branch, SHA, pull request, patch, or artifact>
+**Checkpoint:** <only for an unfinished stop: exact branch, SHA, pull request, patch, or artifact; associated issue/PR reference, retrievable location, access requirements and integrity reference where relevant, fallback limitation if repository delivery is unavailable>
 
 <!-- Variants: keep the frame and add the lines below.
 Answer (to a question): sources read; confidence and unknowns; take no action that was not asked for.
