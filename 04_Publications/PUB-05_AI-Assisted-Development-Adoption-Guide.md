@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.5.0` |
+| **Version** | `v1.6.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-11` |
+| **Effective Date** | `2026-12-12` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v2.3.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v2.4.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,7 +36,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v2.3.0` |
+| `G01` | `v2.4.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.6.0` | `2026-12-12` | Minor | Synchronized `G01 (v2.4.0)` for the platform capability assessment templates `TPL-G01-09`, `TPL-G01-10` and `TPL-G01-11` (issue `#127`). | Hary Irfantri |
 | `v1.5.0` | `2026-12-11` | Minor | Synchronized `G01 (v2.3.0)` for the Agent Response form `TPL-G01-08` and `G01 §5.5.10` (issue `#112`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-10` | Minor | Synced the Source Manifest and inline citations to `G01 (v2.2.0)` and `G03 (v1.1.0)` for the self-re-review default and bounded two-pass independent-review escalation trigger (issue `#110`, `REC-A04-047`). | Hary Irfantri |
 | `v1.3.0` | `2026-12-08` | Minor | Added canonical platform naming and exact-prefix pull request attribution guidance for `G01 (v2.1.0)` (issue `#97`). | Hary Irfantri |

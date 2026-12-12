@@ -3,14 +3,14 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v2.3.0` |
+| **Version** | `v2.4.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-11` |
+| **Effective Date** | `2026-12-12` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Supersedes** | `None` |
-| **Governs** | `TPL-G01-01`, `TPL-G01-02`, `TPL-G01-03`, `TPL-G01-04`, `TPL-G01-05`, `TPL-G01-06`, `TPL-G01-07`, `TPL-G01-08` |
+| **Governs** | `TPL-G01-01`, `TPL-G01-02`, `TPL-G01-03`, `TPL-G01-04`, `TPL-G01-05`, `TPL-G01-06`, `TPL-G01-07`, `TPL-G01-08`, `TPL-G01-09`, `TPL-G01-10`, `TPL-G01-11` |
 
 ## 1. Purpose
 
@@ -292,11 +292,15 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v2.1)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
 | `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v2.1)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
 | `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v2.3)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
+| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v2.4)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
+| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v2.4)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
+| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v2.4)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.4.0` | `2026-12-12` | Minor | Issue 127: register the platform capability assessment handoff, report, and test catalog templates (TPL-G01-09, TPL-G01-10, TPL-G01-11); no clause changes, the five Capability Codes in 5.2 remain binding | Hary Irfantri |
 | `v2.3.0` | `2026-12-11` | Minor | Issue 112: codify the Agent Response form (TPL-G01-08) for answers, acknowledgements, reports, and reviews, with optional rich and interactive elements (5.5.10) | Hary Irfantri |
 | `v2.2.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Authors (5.5.9) | Hary Irfantri |
 | `v2.1.0` | `2026-12-08` | Minor | Issue 97: codify canonical platform naming and exact-prefix pull request attribution | Hary Irfantri |
