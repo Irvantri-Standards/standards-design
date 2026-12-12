@@ -61,6 +61,7 @@ class RehearsalTests(unittest.TestCase):
     def opener(self, request: urllib.request.Request) -> Resp:
         if request.host == "api.github.com":
             self.assertEqual(request.full_url, "https://api.github.com/repos/Irvantri-Standards/standards-design/issues/comments/12")
+            self.assertIsNone(request.get_header("Authorization"))
             return Resp(json.dumps(self.comment).encode())
         return self.fake(request)
 
@@ -80,11 +81,12 @@ class RehearsalTests(unittest.TestCase):
         self.comment["body"] = f"Owner Authorization: {mode} sandbox executor rehearsal\nSource commit: {self.source}"
 
     def preview_approval(self) -> str:
+        read_env = {key: value for key, value in self.env.items() if key != "REHEARSAL_GITHUB_TOKEN"}
         self.approve("fixture")
-        rehearsal.run("fixture", self.env, self.opener, self.repo)
+        rehearsal.run("fixture", read_env, self.opener, self.repo)
         self.fake.reqs.clear()
         self.approve("preview")
-        output, verified = rehearsal.run("preview", self.env, self.opener, self.repo)
+        output, verified = rehearsal.run("preview", read_env, self.opener, self.repo)
         self.assertTrue(verified)
         self.assertEqual(self.fake.writes(), [])
         self.assertEqual(self.refs, set())
@@ -182,6 +184,14 @@ class RehearsalTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_authorization_failure_reports_only_an_allowed_reason(self) -> None:
+        output = io.StringIO()
+        with (mock.patch.object(rehearsal, "dispatch_mode", return_value="fixture"),
+              mock.patch.object(rehearsal, "run", side_effect=rehearsal.owner.OwnerAuthorizationError(
+                  "the comment is not recent")), redirect_stdout(output)):
+            self.assertEqual(rehearsal.main({"GITHUB_STEP_SUMMARY": "unused"}), 1)
+        self.assertIn("Authorization refused: the comment is not recent", output.getvalue())
+
     def test_failure_output_uses_stage_and_status_only(self) -> None:
         def fail(*args: object, progress: rehearsal.Progress) -> None:
             progress.stage = "PR authorization lookup"
@@ -209,6 +219,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("group: drive-sandbox-mutation-test", workflow)
         self.assertNotIn("contents: write", workflow.split("  apply:", 1)[0])
         self.assertIn("contents: write", workflow.split("  apply:", 1)[1])
+        self.assertNotIn("REHEARSAL_GITHUB_TOKEN", workflow.split("  apply:", 1)[0])
+        self.assertNotIn("pull-requests:", workflow)
         for use in re.findall(r"uses: (\S+)", workflow):
             self.assertRegex(use, r"@[0-9a-f]{40}$")
         for path in [*(ROOT / ".github").rglob("*.yml"), *(ROOT / "tools").glob("*.py")]:

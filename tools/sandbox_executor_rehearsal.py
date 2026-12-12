@@ -30,6 +30,22 @@ OBSOLETE = "01_Standards/rehearsal-obsolete.txt"
 OBSOLETE_BYTES = b"Synthetic obsolete rehearsal file.\n"
 HISTORY = "rehearsal-history.txt"
 MODES = {"fixture", "preview", "apply"}
+AUTHORIZATION_REFUSALS = {
+    "the comment is not by the Repository Owner",
+    "the comment is not in this repository",
+    "the comment address does not match its id",
+    "comment timestamps are missing",
+    "comment timestamps are malformed",
+    "the comment was edited after it was posted",
+    "the comment is not recent",
+    "the comment was already used",
+    "the comment has no text",
+    "the comment is not exactly one authorization block",
+    "the authorization digests are malformed",
+    "authorization is for another operation or source",
+    "authorization is for another source",
+    "authorization changed during planning",
+}
 
 
 class RehearsalError(RuntimeError):
@@ -59,12 +75,12 @@ def dispatch_mode(env: Mapping[str, str]) -> str:
 
 def get_approval(opener: sandbox.Opener, env: Mapping[str, str]) -> dict[str, Any]:
     comment_id = env.get("REHEARSAL_COMMENT", "")
-    token = env.get("REHEARSAL_GITHUB_TOKEN", "")
-    if not re.fullmatch(r"[1-9][0-9]{0,18}", comment_id) or not token:
+    if not re.fullmatch(r"[1-9][0-9]{0,18}", comment_id):
         raise RehearsalError("a GitHub PR comment is required")
+    # The reviewed authorization resides on a public PR in this fixed repository.
     request = urllib.request.Request(
         f"https://api.github.com/repos/{portable.REPOSITORY}/issues/comments/{comment_id}",
-        headers={"Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}"},
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "standards-design-sandbox-rehearsal"},
     )
     with opener(request) as response:
         comment = json.loads(response.read(65537))
@@ -240,6 +256,8 @@ def main(env: Mapping[str, str] | None = None) -> int:
         print("Sandbox rehearsal stopped at: " + progress.stage)
         if isinstance(exc, urllib.error.HTTPError) and 400 <= exc.code <= 599:
             print(f"Provider HTTP status: {exc.code}")
+        if isinstance(exc, (owner.OwnerAuthorizationError, RehearsalError)) and str(exc) in AUTHORIZATION_REFUSALS:
+            print("Authorization refused: " + str(exc))
         if progress.drive_write_may_have_started:
             print("A Drive write may have started. Inspect the rehearsal folder before any retry.")
         else:

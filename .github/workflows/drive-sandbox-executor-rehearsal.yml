@@ -35,7 +35,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -49,7 +48,6 @@ jobs:
           REHEARSAL_MODE: ${{ inputs.operation }}
           REHEARSAL_COMMENT: ${{ inputs.authorization_comment }}
           REHEARSAL_ARCHIVE_DATE: ${{ inputs.archive_date }}
-          REHEARSAL_GITHUB_TOKEN: ${{ github.token }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
@@ -66,7 +64,6 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
-      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
