@@ -1,11 +1,14 @@
 """Offline rehearsal coverage with an exact Git source and fake provider transports."""
 from __future__ import annotations
 
+import io
 import json
 import re
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
+from contextlib import redirect_stdout
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest import mock
@@ -146,6 +149,24 @@ class RehearsalTests(unittest.TestCase):
             rehearsal.run("fixture", self.env, self.opener, self.repo)
         self.assertEqual(self.fake.writes(), [])
 
+    def test_fixture_progress_distinguishes_early_failure_from_uncertain_write(self) -> None:
+        self.approve("fixture")
+        progress = rehearsal.Progress()
+        self.exchange.side_effect = ValueError("bad exchange")
+        with self.assertRaises(ValueError):
+            rehearsal.run("fixture", self.env, self.opener, self.repo, progress=progress)
+        self.assertEqual(progress.stage, "OAuth exchange")
+        self.assertFalse(progress.drive_write_may_have_started)
+        self.assertEqual(self.fake.writes(), [])
+
+        self.exchange.side_effect = None
+        self.fake.fail_after_write = True
+        with self.assertRaises(rehearsal.drive.DriveWriteUncertain):
+            rehearsal.run("fixture", self.env, self.opener, self.repo, progress=progress)
+        self.assertEqual(progress.stage, "fixture folder creation")
+        self.assertTrue(progress.drive_write_may_have_started)
+        self.assertEqual(len(self.fake.writes()), 1)
+
     def test_write_guard_refuses_a_destination_moved_out_of_fixture(self) -> None:
         self.preview_approval()
         fixture = next(i for i, row in self.fake.files.items() if row["name"] == rehearsal.FIXTURE)
@@ -161,6 +182,21 @@ class RehearsalTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_failure_output_uses_stage_and_status_only(self) -> None:
+        def fail(*args: object, progress: rehearsal.Progress) -> None:
+            progress.stage = "PR authorization lookup"
+            raise urllib.error.HTTPError("https://example.invalid/private", 403, "private response", {}, None)  # type: ignore[arg-type]
+
+        output = io.StringIO()
+        with (mock.patch.object(rehearsal, "dispatch_mode", return_value="fixture"),
+              mock.patch.object(rehearsal, "run", side_effect=fail), redirect_stdout(output)):
+            self.assertEqual(rehearsal.main({"GITHUB_STEP_SUMMARY": "unused"}), 1)
+        self.assertEqual(output.getvalue().splitlines(), [
+            "Sandbox rehearsal stopped at: PR authorization lookup",
+            "Provider HTTP status: 403",
+            "This run did not reach a Drive write.",
+        ])
+
     def test_only_guarded_main_dispatch_can_use_the_runner(self) -> None:
         name = "drive-sandbox-executor-rehearsal.yml"
         workflow = (ROOT / ".github/workflows" / name).read_text()

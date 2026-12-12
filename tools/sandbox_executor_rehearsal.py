@@ -5,8 +5,10 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -32,6 +34,12 @@ MODES = {"fixture", "preview", "apply"}
 
 class RehearsalError(RuntimeError):
     """A rehearsal precondition was not met."""
+
+
+@dataclass
+class Progress:
+    stage: str = "dispatch inputs"
+    drive_write_may_have_started: bool = False
 
 
 def dispatch_mode(env: Mapping[str, str]) -> str:
@@ -107,12 +115,16 @@ def named_fixture(backend: drive.WriteRestBackend, sandbox_id: str, drive_root: 
     return fixture
 
 
-def seed(backend: drive.WriteRestBackend, sandbox_id: str) -> None:
+def seed(backend: drive.WriteRestBackend, sandbox_id: str, progress: Progress) -> None:
+    progress.stage = "existing fixture check"
     if any(row.get("name") == FIXTURE for row in backend.list(sandbox_id)):
         raise RehearsalError("the rehearsal folder already exists; inspect it before continuing")
+    progress.stage = "fixture folder creation"
     fixture = backend.mkdir(FIXTURE, sandbox_id)
+    progress.stage = "fixture child folder creation"
     archive = backend.mkdir("99_Archive", fixture)
     standards = backend.mkdir("01_Standards", fixture)
+    progress.stage = "fixture file upload"
     backend.upload_bytes(ANCHOR_BYTES, fixture, ANCHOR)
     backend.upload_bytes(OBSOLETE_BYTES, standards, Path(OBSOLETE).name)
     backend.upload_bytes(b"Synthetic preexisting archive entry.\n", archive, HISTORY)
@@ -129,11 +141,16 @@ def check_rehearsal_plan(plan: dict[str, Any]) -> None:
             raise RehearsalError("plan does not archive the expected synthetic bytes")
 
 
-def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -> tuple[str, bool]:
+def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path, *,
+        progress: Progress | None = None) -> tuple[str, bool]:
+    progress = Progress() if progress is None else progress
+    progress.stage = "current main verification"
     source = portable.check_main(root)
     if source != env.get("GITHUB_SHA"):
         raise RehearsalError("dispatch source is stale")
+    progress.stage = "PR authorization lookup"
     comment = get_approval(opener, env)
+    progress.stage = "PR authorization validation"
     now = owner.utc_now()
     if mode == "apply":
         authorization = owner.authorization_from_comment(comment, now=now)
@@ -143,12 +160,16 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
         expected = f"Owner Authorization: {mode} sandbox executor rehearsal\nSource commit: {source}"
         if owner.owner_comment_text(comment, now=now).replace("\r\n", "\n").strip() != expected:
             raise RehearsalError("authorization is for another operation or source")
+    progress.stage = "archive date validation"
     archive_date = env.get("REHEARSAL_ARCHIVE_DATE", "")
     if mode != "fixture" and date.fromisoformat(archive_date).isoformat() != archive_date:
         raise RehearsalError("an explicit ISO archive date is required")
     target_label = f"standards-design-sandbox-rehearsal:{archive_date}"
+    progress.stage = "OAuth exchange"
     token = sandbox.exchange_token(opener, env)
+    progress.stage = "Owner sandbox lookup"
     sandbox_id = sandbox.find_sandbox(opener, token)
+    progress.stage = "Owner sandbox ancestry"
     observation = drive.WriteRestBackend(token, opener)
     drive_root = observation.metadata("root").get("id")
     if not isinstance(drive_root, str) or not drive_root or drive_root == sandbox_id:
@@ -157,11 +178,13 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
     if mode == "fixture":
         def sandbox_parent(parent: str) -> None:
             check_ancestry(observation, parent, sandbox_id, drive_root)
+            progress.drive_write_may_have_started = True
 
         backend = drive.WriteRestBackend(token, opener, before_write=sandbox_parent)
-        seed(backend, sandbox_id)
+        seed(backend, sandbox_id, progress)
         return "Synthetic rehearsal fixture created inside the Owner sandbox.\n", True
 
+    progress.stage = "rehearsal folder lookup"
     fixture = named_fixture(observation, sandbox_id, drive_root)
 
     def verify_fixture() -> None:
@@ -173,6 +196,7 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
             verify_fixture()
             read.verify_access(observation, fixture)
 
+        progress.stage = "read-only plan preview"
         plan = portable.export_plan(observation, fixture, root, verify_access, target_label=target_label)
         check_rehearsal_plan(plan)
         review.verify_source(plan, root, current_main=True)
@@ -182,6 +206,7 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
     def before_write(parent: str) -> None:
         verify_fixture()
         check_ancestry(observation, parent, fixture, drive_root)
+        progress.drive_write_may_have_started = True
 
     def consume(plan: dict[str, Any]) -> None:
         check_rehearsal_plan(plan)
@@ -193,6 +218,7 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
     send = ledger.github_transport(env["REHEARSAL_GITHUB_TOKEN"])
     backend = drive.WriteRestBackend(token, opener, before_write=before_write)
     # The authorization is parsed in the apply branch before any call to Drive.
+    progress.stage = "sandbox executor"
     result = executor.apply_authorized(backend, fixture, root, authorization,
                                        writer_lock=ledger.WriterLock(send, source), today=archive_date,
                                        verify_root=verify_fixture, target_label=target_label, before_apply=consume)
@@ -202,14 +228,22 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path) -
 
 def main(env: Mapping[str, str] | None = None) -> int:
     env = os.environ if env is None else env
+    progress = Progress()
     try:
         mode = dispatch_mode(env)
         summary = Path(env["GITHUB_STEP_SUMMARY"])
-        output, verified = run(mode, env, sandbox.default_opener(), Path(__file__).resolve().parents[1])
+        output, verified = run(mode, env, sandbox.default_opener(), Path(__file__).resolve().parents[1], progress=progress)
+        progress.stage = "job summary"
         with summary.open("a", encoding="utf-8") as stream:
             stream.write(output)
-    except Exception:  # noqa: BLE001 - no provider diagnostics, credentials, or Drive identities
-        print("Sandbox rehearsal stopped. Inspect the sandbox and authorization state before any retry.")
+    except Exception as exc:  # noqa: BLE001 - provider response bodies and URLs must never be printed
+        print("Sandbox rehearsal stopped at: " + progress.stage)
+        if isinstance(exc, urllib.error.HTTPError) and 400 <= exc.code <= 599:
+            print(f"Provider HTTP status: {exc.code}")
+        if progress.drive_write_may_have_started:
+            print("A Drive write may have started. Inspect the rehearsal folder before any retry.")
+        else:
+            print("This run did not reach a Drive write.")
         return 1
     return 0 if verified else 1
 
