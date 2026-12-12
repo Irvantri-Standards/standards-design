@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "g01_version": "3.0.0",
-  "note": "Registry is data. It grants no permission or authority (G01 5.2.8). Every operation below is a claim read as unverified under the G01 5.2.14 migration until an accepted assessment report is recorded.",
+  "g01_version": "4.0.0",
+  "note": "Registry is data. It grants no permission or authority (G01 5.2.8). Every operation below is a claim read as unverified under the G01 5.2.14 migration until an accepted assessment report is recorded. Ordinary eligibility comes from a Capability Preflight at run time (G01 5.2.15), never from this file; restrictions bind until the Repository Owner lifts them.",
   "platforms": [
     {
       "name": "Antigravity",
@@ -902,14 +902,19 @@
         }
       ],
       "restrictions": [
+        "no merge, deployment, publication, settings or permission change"
+      ],
+      "restriction_rules": {
+        "no merge, deployment, publication, settings or permission change": "restricted_action"
+      },
+      "evidence_limits": [
         "no production editing inferred from the synthetic fixture",
         "no pinned toolchain or full make check (CAP-EXEC-02 BLOCKED)",
         "no direct workflow dispatch (CAP-CI-02 BLOCKED)",
         "no PREVIEW, WEB or INT operation",
-        "no repository other than Irvantri-Standards/standards-design",
-        "no merge, deployment, publication, settings or permission change",
-        "owner decision: https://github.com/Irvantri-Standards/standards-design/issues/141#issuecomment-7645618549"
-      ]
+        "no repository other than Irvantri-Standards/standards-design"
+      ],
+      "owner_decision": "https://github.com/Irvantri-Standards/standards-design/issues/141#issuecomment-7645618549"
     },
     {
       "name": "ChatGPT (Codex)",
@@ -995,7 +1000,10 @@
       ],
       "restrictions": [
         "Never changes R2 paths"
-      ]
+      ],
+      "restriction_rules": {
+        "Never changes R2 paths": "no_r2_write"
+      }
     }
   ]
 }

@@ -61,6 +61,20 @@ class CheckBodyTests(unittest.TestCase):
     def test_empty_body_fails(self):
         self.assertGreaterEqual(len(pbc.check_body("", PLATFORMS)), 4)
 
+    def test_one_primary_platform_with_other_contributors_passes(self):
+        # G01 (v4.0.0) 5.1.5: the opening platform keeps the one Platform field; later contributors are named elsewhere.
+        body = GOOD.replace(
+            "- **Platform:** Claude (Code / Web)",
+            "- **Platform:** Claude (Code / Web)\n- **Other contributors:** ChatGPT (Web) (checkpoint on the issue)\n"
+            "- **Previous Platform:** ChatGPT (Web)",
+        )
+        for surfaces in (False, True):
+            self.assertEqual(pbc.check_body(body, PLATFORMS + ["ChatGPT (Web)"], enforce_surfaces=surfaces), [], surfaces)
+
+    def test_a_second_platform_field_still_fails(self):
+        body = GOOD.replace("- **Platform:** Claude (Code / Web)", "- **Platform:** Claude (Code / Web)\n- **Platform:** ChatGPT (Web)")
+        self.assertIn("Platform: exactly one Platform field is required", pbc.check_body(body, PLATFORMS + ["ChatGPT (Web)"], enforce_surfaces=True))
+
 
 class RetiredLabelTests(unittest.TestCase):
     def test_codex_labels_rejected_with_required_form(self):

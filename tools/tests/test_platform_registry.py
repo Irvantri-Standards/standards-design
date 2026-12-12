@@ -1,4 +1,4 @@
-"""Tests for tools/platform-registry/registry.py (issue #125).
+"""Tests for tools/platform-registry/registry.py (issues #125, #157).
 
 Run from the repository root:
     python3 -m unittest discover -s tools/tests -v
@@ -107,7 +107,8 @@ class RepoRegistryTests(unittest.TestCase):
     def test_generated_table_marks_historical_and_unassessed(self) -> None:
         t = rg.generate_table(rg.load_registry(), TODAY)
         self.assertIn("Historical only; not accepted for pull requests opened from 2026-12-19", t)
-        self.assertIn("No operation verified; not eligible for any issue until assessed", t)
+        self.assertIn("No operation verified; may contribute operations shown by a Capability Preflight (G01 5.2.15)", t)
+        self.assertNotIn("not eligible for any issue", t)
         self.assertNotIn("(direct, verified)", t)
         self.assertIn("`EDIT:patch` (direct, conditional)", t)
 
@@ -335,6 +336,189 @@ class CategoryFailClosedTests(unittest.TestCase):
                 res = rg.route(committed, ["READ:repo", "EDIT:patch"], ["direct", "delegated"], "conditional", TODAY,
                                repository="Irvantri-Standards/standards-design", category=cat)
                 self.assertNotIn("ChatGPT (Web)", res["eligible"])
+
+
+REPO = "Irvantri-Standards/standards-design"
+R2 = ["AGENTS.md", ".github/", "tools/"]
+SCOPE = {"environment": "cloud", "account": "owner account", "repository": REPO}
+
+
+def states(res: dict[str, Any], name: str) -> dict[str, str]:
+    return {op: v["state"] for op, v in res["platforms"][name]["operations"].items()}
+
+
+class PlanTests(unittest.TestCase):
+    """Issue #157: operation-level planning under G01 (v4.0.0) 5.2.3, 5.2.15 and 5.2.16. No state is a pass."""
+
+    def registry(self) -> dict[str, Any]:
+        return reg(
+            plat("Full", [accepted_op("EDIT:patch", categories=["R1"], scope=SCOPE), accepted_op("GH:pr", assurance="conditional", scope=SCOPE)]),
+            plat("Claim", [claimed_op("READ:repo"), claimed_op("GH:issue")]),
+            plat("Bare", []),
+            plat("Assist", [accepted_op("EXEC:local", "assisted", assisting_role="Repository Owner", scope=SCOPE)]),
+            plat("NoR2", [claimed_op("EDIT:api")], restrictions=["Never changes R2 paths"], restriction_rules={"Never changes R2 paths": "no_r2_write"}),
+            plat("NoPublish", [], restrictions=["no publication"], restriction_rules={"no publication": "restricted_action"}),
+            plat("Unmapped", [claimed_op("READ:repo")], restrictions=["only on Tuesdays"]),
+            plat("Old", [accepted_op("EDIT:patch", review_due="2026-12-20")], status="historical", retired_from="2026-12-11"),
+            plat("Paused", [claimed_op("READ:repo")], status="suspended"),
+        )
+
+    def p(self, need: list[str], **kw: Any) -> dict[str, Any]:
+        modes = kw.pop("modes", ["direct"])
+        return rg.plan(self.registry(), need, modes, kw.pop("as_of", TODAY), r2_paths=kw.pop("r2_paths", R2), **kw)
+
+    def test_partial_contribution_needs_no_listing_or_assurance(self) -> None:
+        res = self.p(["READ:repo", "GH:issue", "EDIT:patch", "EXEC:local"], repository=REPO, paths=["01_Standards/x.md"], risk="R0")
+        self.assertTrue(res["valid"])
+        for name in ("Claim", "Bare", "Full"):
+            self.assertEqual(set(states(res, name).values()), {"preflight_required"}, name)
+        self.assertIn("not listed in the registry", " ".join(res["platforms"]["Bare"]["operations"]["READ:repo"]["reasons"]))
+
+    def test_no_state_is_a_pass_and_registry_is_not_promoted(self) -> None:
+        registry = self.registry()
+        before = copy.deepcopy(registry)
+        res = rg.plan(registry, ["EDIT:patch", "GH:pr"], ["direct"], TODAY, repository=REPO, paths=["01_Standards/x.md"], risk="R1",
+                      min_assurance="conditional", r2_paths=R2)
+        self.assertEqual(registry, before)
+        every = {v["state"] for p in res["platforms"].values() for v in p["operations"].values()}
+        self.assertTrue(every <= set(rg.PLAN_STATES))
+        self.assertNotIn("pass", " ".join(every))
+        self.assertEqual(states(res, "Claim"), {"EDIT:patch": "formal_assurance_missing", "GH:pr": "formal_assurance_missing"})
+
+    def test_inactive_platforms_are_left_out(self) -> None:
+        res = self.p(["READ:repo"])
+        self.assertNotIn("Old", res["platforms"])
+        self.assertNotIn("Paused", res["platforms"])
+
+    def test_formal_scope_mode_repository_category_and_expiry(self) -> None:
+        f = self.p(["EDIT:patch", "GH:pr"], repository=REPO, paths=["x.md"], risk="R1", min_assurance="conditional")
+        # A formal source write without a category fails closed; GH:pr is not a source write.
+        self.assertEqual(states(f, "Full"), {"EDIT:patch": "formal_assurance_missing", "GH:pr": "formal_scope_check_required"})
+        self.assertIn("must name its category", " ".join(f["platforms"]["Full"]["operations"]["EDIT:patch"]["reasons"]))
+        self.assertIn("condition: only files under 100 KB", f["platforms"]["Full"]["operations"]["GH:pr"]["reasons"])
+        v = self.p(["GH:pr"], repository=REPO, min_assurance="verified")
+        self.assertEqual(states(v, "Full"), {"GH:pr": "formal_assurance_missing"})  # conditional is below verified
+        other = self.p(["GH:pr"], repository="Irvantri-Standards/standards-pageworks", min_assurance="conditional")
+        self.assertEqual(states(other, "Full"), {"GH:pr": "formal_assurance_missing"})  # acceptance does not carry over
+        cat = self.p(["EDIT:patch"], repository=REPO, paths=["x.md"], risk="R1", min_assurance="verified", category="R1")
+        self.assertEqual(states(cat, "Full"), {"EDIT:patch": "formal_scope_check_required"})
+        cat0 = self.p(["EDIT:patch"], repository=REPO, paths=["x.md"], risk="R0", min_assurance="verified", category="R0")
+        self.assertEqual(states(cat0, "Full"), {"EDIT:patch": "formal_assurance_missing"})
+        lapsed = self.p(["GH:pr"], repository=REPO, min_assurance="conditional", as_of=dt.date(2027, 3, 11))
+        self.assertEqual(states(lapsed, "Full"), {"GH:pr": "formal_assurance_missing"})
+
+    def test_formal_assurance_without_repository_fails_closed(self) -> None:
+        res = self.p(["GH:pr"], min_assurance="conditional")
+        self.assertEqual(states(res, "Full"), {"GH:pr": "formal_assurance_missing"})
+        self.assertIn("scoped to a repository", " ".join(res["platforms"]["Full"]["operations"]["GH:pr"]["reasons"]))
+        committed = rg.plan(rg.load_registry(), ["EDIT:patch"], ["direct"], TODAY, repository=REPO, paths=["01_Standards/x.md"],
+                            risk="R0", min_assurance="conditional")
+        self.assertEqual(states(committed, "ChatGPT (Web)"), {"EDIT:patch": "formal_assurance_missing"})  # fixture-only, uncategorized
+
+    def test_assisted_does_not_satisfy_independent_execution(self) -> None:
+        self.assertEqual(states(self.p(["EXEC:local"], repository=REPO, min_assurance="verified"), "Assist"), {"EXEC:local": "formal_assurance_missing"})
+        res = self.p(["EXEC:local"], repository=REPO, min_assurance="verified", modes=["direct", "assisted"])
+        self.assertEqual(states(res, "Assist"), {"EXEC:local": "formal_scope_check_required"})
+
+    def test_no_r2_write_restriction(self) -> None:
+        r2 = self.p(["READ:repo", "EDIT:api"], repository=REPO, paths=["tools/x.py"], risk="R2")
+        self.assertEqual(states(r2, "NoR2"), {"READ:repo": "preflight_required", "EDIT:api": "blocked"})
+        self.assertEqual(states(r2, "Bare")["EDIT:api"], "preflight_required")
+        ok = self.p(["EDIT:api"], repository=REPO, paths=["01_Standards/x.md"], risk="R0")
+        self.assertEqual(states(ok, "NoR2"), {"EDIT:api": "preflight_required"})
+        risk_only = self.p(["EDIT:api"], repository=REPO, paths=["01_Standards/x.md"], risk="R2")
+        self.assertEqual(states(risk_only, "NoR2"), {"EDIT:api": "blocked"})
+        elsewhere = self.p(["EDIT:api"], repository="Irvantri-Standards/standards-pageworks", paths=["src/x.ts"], risk="R1")
+        self.assertEqual(states(elsewhere, "NoR2"), {"EDIT:api": "blocked"})  # R2 paths unknown there: fail closed
+
+    def test_r2_paths_raise_the_risk_floor(self) -> None:
+        res = self.p(["EDIT:patch"], repository=REPO, paths=["AGENTS.md"], risk="R1")
+        self.assertFalse(res["valid"])
+        self.assertIn("below R2", " ".join(res["errors"]))
+        self.assertTrue(rg.is_r2_path(".github/workflows/x.yml", R2))
+        self.assertFalse(rg.is_r2_path("AGENTS.md.bak", R2))
+        self.assertFalse(rg.is_r2_path("toolsx/a.py", R2))
+
+    def test_restricted_action_rule_and_flag(self) -> None:
+        res = self.p(["INT:google-drive:publish", "INT:google-drive:read"])
+        self.assertEqual(states(res, "NoPublish"), {"INT:google-drive:publish": "blocked", "INT:google-drive:read": "preflight_required"})
+        flagged = self.p(["GH:pr"], restricted_action=True)
+        self.assertFalse(flagged["valid"])
+        self.assertEqual(flagged["platforms"], {})
+        self.assertIn("Repository Owner's authorization", " ".join(flagged["errors"]))
+
+    def test_unknown_restriction_fails_closed(self) -> None:
+        res = self.p(["READ:repo"])
+        self.assertEqual(states(res, "Unmapped"), {"READ:repo": "blocked"})
+        self.assertIn("fail closed", " ".join(res["platforms"]["Unmapped"]["operations"]["READ:repo"]["reasons"]))
+        self.assertIn("has no known rule", findings(plat("U", [], restrictions=["only on Tuesdays"])))
+        self.assertIn("has no known rule", findings(plat("U", [], restrictions=["x"], restriction_rules={"x": "sometimes"})))
+        self.assertIn("not a restriction", findings(plat("U", [], restriction_rules={"y": "no_r2_write"})))
+        self.assertIn("restrictions must be a list", findings(plat("U", [], restrictions="none")))
+        self.assertIn("evidence_limits must be", findings(plat("U", [], evidence_limits=[""])))
+        self.assertIn("owner_decision", findings(plat("U", [], owner_decision="https://example.com")))
+
+    def test_invalid_requests_are_rejected(self) -> None:
+        cases: list[tuple[dict[str, Any], str]] = [
+            ({"need": ["rm -rf /"]}, "unsafe"), ({"need": []}, "unsafe"), ({"modes": ["unavailable"]}, "accepted modes"),
+            ({"modes": ["remote"]}, "accepted modes"), ({"repository": "../x"}, "owner/name"), ({"risk": "R3"}, "risk must be"),
+            ({"min_assurance": "unverified"}, "not formal assurance"), ({"category": "R0"}, "applies only to formal"),
+            ({"category": "R9", "min_assurance": "verified"}, "unknown category"),
+        ]
+        for path in ("/etc/passwd", "../x", "a/../b", "a\\b", "", "./a"):
+            cases.append(({"paths": [path]}, "relative to the repository root"))
+        for kw, msg in cases:
+            with self.subTest(kw=kw):
+                need = kw.pop("need", ["READ:repo"])
+                res = self.p(need, **kw)
+                self.assertFalse(res["valid"])
+                self.assertIn(msg, " ".join(res["errors"]))
+                self.assertEqual(res["platforms"], {})
+
+    def test_source_write_needs_repository_paths_and_risk(self) -> None:
+        for kw in ({}, {"repository": REPO, "risk": "R0"}, {"repository": REPO, "paths": ["x.md"]}, {"paths": ["x.md"], "risk": "R0"}):
+            for op in ("EDIT:patch", "GIT:commit", "GIT"):
+                res = self.p([op], **kw)
+                self.assertFalse(res["valid"], (op, kw))
+                self.assertIn("needs repository, changed paths and risk", " ".join(res["errors"]))
+        self.assertTrue(self.p(["GIT:branch", "GH:pr"])["valid"])  # not source writes
+
+
+class CommittedPlanTests(unittest.TestCase):
+    """The committed registry and CODEOWNERS under plan()."""
+
+    def test_committed_restrictions_are_mapped_and_limits_do_not_block(self) -> None:
+        by = {p["name"]: p for p in rg.load_registry()["platforms"]}
+        self.assertEqual(by["ChatGPT (Web)"]["restriction_rules"], {"no merge, deployment, publication, settings or permission change": "restricted_action"})
+        self.assertEqual(by["Gemini (Task)"]["restriction_rules"], {"Never changes R2 paths": "no_r2_write"})
+        self.assertEqual(len(by["ChatGPT (Web)"]["evidence_limits"]), 5)
+        self.assertTrue(by["ChatGPT (Web)"]["owner_decision"].endswith("issuecomment-7645618549"))
+        res = rg.plan(rg.load_registry(), ["READ:repo", "EDIT:patch", "EXEC:local", "GH:pr"], ["direct"], TODAY,
+                      repository=REPO, paths=["tools/platform-registry/registry.py"], risk="R2")
+        self.assertTrue(res["valid"])
+        self.assertEqual(set(states(res, "ChatGPT (Web)").values()), {"preflight_required"})  # limits of evidence, not restrictions
+        self.assertEqual(set(states(res, "Claude (Code / Web)").values()), {"preflight_required"})
+        self.assertEqual(states(res, "Gemini (Task)")["EDIT:patch"], "blocked")
+        self.assertNotIn("Codex", res["platforms"])  # historical
+
+    def test_committed_codeowners_paths_match_agents(self) -> None:
+        r2 = rg.load_r2_paths()
+        for path in ("AGENTS.md", ".github/", "tools/", "Library-Index.md", "06_Dependencies/"):
+            self.assertIn(path, r2)
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        line = next(x for x in agents.splitlines() if x.startswith("- `AGENTS.md`, `CLAUDE.md`"))
+        self.assertEqual(sorted(x.strip("` ") for x in line[2:].split(",")), sorted(r2))
+
+    def test_cli_valid_plan_exits_zero_and_invalid_request_exits_one(self) -> None:
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = rg.main(["route", "--op", "READ:repo", "--as-of", "2026-12-12"])
+        self.assertEqual(code, 0)
+        self.assertIn("preflight_required", out.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rg.main(["route", "--op", "EDIT:patch", "--as-of", "2026-12-12"]), 1)
+            self.assertEqual(rg.main(["route", "--op", "READ:repo", "--category", "R0", "--as-of", "2026-12-12"]), 1)
 
 
 if __name__ == "__main__":
