@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.19` |
+| **Version** | `v2.5.20` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-12` |
@@ -267,6 +267,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-057` | Deterministic Regeneration Patch Pre-Release Gate | `05_Records/REC-A04-057_Deterministic-Regeneration-Patch-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H01` | `Closed` | `None` | Pre-Release Gate for Deterministic Regeneration Patch Pre-Release Gate |
 | `REC-A04-058` | Library Checks Evidence Manifest and Retention Pre-Release Gate | `05_Records/REC-A04-058_Library-Checks-Evidence-Manifest-and-Retention-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H01` | `Closed` | `None` | Pre-Release Gate for Library Checks Evidence Manifest and Retention Pre-Release Gate |
 | `REC-A04-059` | Release Record Preparation Patch Pre-Release Gate | `05_Records/REC-A04-059_Release-Record-Preparation-Patch-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H01` | `Closed` | `None` | Pre-Release Gate for the patch-only release record preparation workflow (issue #126). |
+| `REC-A04-060` | Drive Publication Research and Read-Only Prototype Pre-Release Gate | `05_Records/REC-A04-060_Drive-Publication-Research-and-Read-Only-Prototype-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H02` | `Closed` | `None` | Pre-Release Gate for the platform-independent Drive publication research, decision proposal and read-only prototype (issue #124); no decision made. |
 
 ---
 
@@ -299,6 +300,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.20` | `2026-12-12` | Errata | Registered REC-A04-060 for Drive publication research (issue #124). | Hary Irfantri |
 | `v2.5.19` | `2026-12-12` | Errata | Registered REC-A04-059 for release record preparation (issue #126). | Hary Irfantri |
 | `v2.5.18` | `2026-12-12` | Errata | Registered REC-A04-058 for the library-checks evidence manifest and retention change (issue #122). | Hary Irfantri |
 | `v2.5.17` | `2026-12-12` | Errata | Registered REC-A04-057 for the regeneration patch tooling (issue #123). | Hary Irfantri |
