@@ -78,6 +78,8 @@ Neither change grants a platform any capability, permission or authority. Issues
 | `NC-03` | `#151`, `#152` and this record authored by a platform without `verified` assurance | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Open |
 | `NC-04` | `#150` prepared by `ChatGPT (Web)` outside its accepted scope (closed unmerged) | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Open |
 
+| `NC-05` | `verify-full.yml` as merged in `#151` could record the wrong commit, took its verification tools from the subject and suppressed a verification failure; Decision 1 in §1 overstated it. Never dispatched; corrected by the change in `REC-A04-064` | `G01 §5.2.9` | Major | Hary Irfantri | `2027-01-01` | Open |
+
 `NC-02` detail: the authorization was given before the merge at 2026-12-12 08:32:07 UTC, but the comment meant to record it failed on shell quoting and the merge command ran anyway. It was posted [afterwards and marked late](https://github.com/Irvantri-Standards/standards-design/pull/151#issuecomment-7648310468). The record for `#152` was posted before its merge.
 
 Due dates count 15 weekdays from 2026-12-12 with no holiday allowance. Closure needs Approver inspection (`A04 §5.2.3`); the author closes none of these. `NC-03` continues for further authoring by this platform until it is assessed or covered by a registered waiver.

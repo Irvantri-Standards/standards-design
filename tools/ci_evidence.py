@@ -44,7 +44,15 @@ def file_entries(directory: Path, exclude: set[str]) -> list[dict[str, Any]]:
     return out
 
 
-def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str]) -> dict[str, Any]:
+def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
+          subject_sha: str | None = None, artifact_name: str | None = None,
+          delegated: dict[str, Any] | None = None) -> dict[str, Any]:
+    """`subject_sha` names a subject other than the workflow commit (verify-full.yml).
+
+    `delegated` holds the extra run facts of that workflow (check result, source artifact,
+    assessment ID). Such a run is always `assisted`: with one shared identity, nothing GitHub
+    records can show which platform started it.
+    """
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     report = json.loads((report_dir / "check-report.json").read_text(encoding="utf-8")) if (report_dir / "check-report.json").exists() else {}
@@ -55,11 +63,16 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str])
     for c in commands:
         text, _, code = c.rpartition("=")
         cmds.append({"command": text, "exit_code": int(code)})
+    sha = subject_sha or env.get("GITHUB_SHA", "")
+    ref = subject_sha or env.get("GITHUB_REF", "")
+    other = {"workflow_sha": env.get("GITHUB_SHA", "")} if subject_sha else {}
     return {
         "schema_version": SCHEMA_VERSION,
         "mode": mode,
-        "subject": {"repository": repo, "commit_sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "event": env.get("GITHUB_EVENT_NAME", ""), **({"pr_head_sha": env["PR_HEAD_SHA"]} if env.get("PR_HEAD_SHA") else {})},
+        "subject": {"repository": repo, "commit_sha": sha, "ref": ref, "event": env.get("GITHUB_EVENT_NAME", ""), **other, **({"pr_head_sha": env["PR_HEAD_SHA"]} if env.get("PR_HEAD_SHA") else {})},
         "run": {
+            **({"dispatch": "assisted", "actor": env.get("GITHUB_ACTOR", ""),
+                "triggering_actor": env.get("GITHUB_TRIGGERING_ACTOR", ""), **delegated} if delegated is not None else {}),
             "workflow": env.get("GITHUB_WORKFLOW", ""), "run_id": run_id, "run_attempt": env.get("GITHUB_RUN_ATTEMPT", ""),
             "run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{run_id}" if repo and run_id else "",
         },
@@ -70,13 +83,28 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str])
             "known_issue_findings": meta.get("known_issue_findings"), "checks": len(report.get("checks", [])),
             "report_commit": meta.get("commit"),
         },
-        "artifacts": [{"name": f"library-check-report-{env.get('GITHUB_SHA', '')}", "files": file_entries(report_dir, {MANIFEST_NAME})}],
+        "artifacts": [{"name": artifact_name or f"library-check-report-{sha}", "files": file_entries(report_dir, {MANIFEST_NAME})}],
         "retention": {"requested_days": None, "guarantee": "none", "note": "Artifacts expire; the governance record in git is the durable evidence (A04 5.1.7)."},
     }
 
 
+def _verify_dispatched(r: dict[str, Any], res: dict[str, Any]) -> list[str]:
+    f = []
+    if r.get("dispatch") != "assisted":
+        f.append("run.dispatch must be assisted: delegated attribution cannot be verified")
+    if not (r.get("actor") and r.get("triggering_actor")):
+        f.append("run.actor and run.triggering_actor are required")
+    source = r.get("source_artifact") or {}
+    if not (RUN_ID_RE.match(str(source.get("id", ""))) and DIGEST_RE.match(str(source.get("sha256", "")))):
+        f.append("run.source_artifact needs the raw artifact id and sha256")
+    if res.get("verdict") == "pass" and r.get("check_result") != "success":
+        f.append("a pass verdict needs a successful check job")
+    return f
+
+
 def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, expect_run_id: str | None,
-           now: dt.date | None = None, artifact_expires: dt.date | None = None) -> list[str]:
+           now: dt.date | None = None, artifact_expires: dt.date | None = None,
+           expect_artifact_name: str | None = None) -> list[str]:
     f: list[str] = []
     if m.get("schema_version") != SCHEMA_VERSION:
         f.append(f"schema_version must be {SCHEMA_VERSION}")
@@ -114,8 +142,12 @@ def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, e
         f.append("results.verdict must be pass or fail (unknown is not evidence)")
     if res.get("verdict") == "pass" and (res.get("failing_findings") not in (0,) or any(isinstance(c, dict) and c.get("exit_code") != 0 for c in cmds or [])):
         f.append("a pass verdict needs zero failing findings and zero exit codes")
-    if res.get("report_commit") and res.get("report_commit") != s.get("commit_sha"):
+    if not res.get("report_commit"):
+        f.append("results.report_commit is required")
+    elif res.get("report_commit") != s.get("commit_sha"):
         f.append("results.report_commit differs from subject.commit_sha")
+    if "dispatch" in r or "workflow_sha" in s:
+        f += _verify_dispatched(r, res)
     ret = m.get("retention") or {}
     if ret.get("guarantee") != "none":
         f.append("retention.guarantee must be 'none': artifact retention is not guaranteed")
@@ -123,6 +155,8 @@ def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, e
     if not isinstance(arts, list) or not arts:
         f.append("artifacts must name at least one artifact with file digests")
     else:
+        if expect_artifact_name and [a.get("name") for a in arts] != [expect_artifact_name]:
+            f.append("artifact name differs from the uploaded artifact")
         for a in arts:
             if not str(a.get("name", "")).strip() or not a.get("files"):
                 f.append("each artifact needs a name and files")
@@ -155,6 +189,12 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--mode", default="full")
     b.add_argument("--command", action="append", default=[], help="'<command>=<exit code>'")
     b.add_argument("--out")
+    b.add_argument("--subject-sha")
+    b.add_argument("--artifact-name")
+    b.add_argument("--check-result", help="check job result; marks a dispatched exact-SHA run")
+    b.add_argument("--source-artifact-id", default="")
+    b.add_argument("--source-artifact-digest", default="")
+    b.add_argument("--assessment-id", default="")
     v = sub.add_parser("verify")
     v.add_argument("--manifest", required=True)
     v.add_argument("--report-dir")
@@ -162,9 +202,16 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--expect-run-id")
     v.add_argument("--now")
     v.add_argument("--artifact-expires")
+    v.add_argument("--expect-artifact-name")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        m = build(Path(a.report_dir), a.mode, a.command, dict(os.environ))
+        delegated = None
+        if a.check_result:
+            delegated = {"check_result": a.check_result,
+                         "source_artifact": {"id": a.source_artifact_id, "sha256": a.source_artifact_digest}}
+            if a.assessment_id:
+                delegated["assessment_id"] = a.assessment_id
+        m = build(Path(a.report_dir), a.mode, a.command, dict(os.environ), a.subject_sha, a.artifact_name, delegated)
         text = json.dumps(m, indent=2, sort_keys=True) + "\n"
         if a.out:
             Path(a.out).write_text(text, encoding="utf-8")
@@ -172,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
             print(text, end="")
         return 0
     m = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
-    f = verify(m, Path(a.report_dir) if a.report_dir else None, a.expect_sha, a.expect_run_id, dt.date.fromisoformat(a.now) if a.now else None, dt.date.fromisoformat(a.artifact_expires) if a.artifact_expires else None)
+    f = verify(m, Path(a.report_dir) if a.report_dir else None, a.expect_sha, a.expect_run_id, dt.date.fromisoformat(a.now) if a.now else None, dt.date.fromisoformat(a.artifact_expires) if a.artifact_expires else None, a.expect_artifact_name)
     for x in f:
         print(x)
     print(f"ci-evidence verify: {'FAIL' if f else 'OK'} ({len(f)} finding(s))")
