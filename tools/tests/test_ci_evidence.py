@@ -116,6 +116,14 @@ class BuildVerifyTests(Base):
         self.assertEqual(m["results"]["verdict"], "unknown")
         self.assertIn("unknown is not evidence", self.v(m))
 
+    def test_pr_head_sha_recorded_and_checked(self) -> None:
+        env = dict(ENV, PR_HEAD_SHA="e" * 40)
+        m = ce.build(self.dir, "full", ["make check=0"], env)
+        self.assertEqual(m["subject"]["pr_head_sha"], "e" * 40)
+        self.assertEqual(self.v(m), "")
+        m["subject"]["pr_head_sha"] = "xyz"
+        self.assertIn("pr_head_sha", self.v(m))
+
 
 class WorkflowFactsTests(unittest.TestCase):
     """Pin the facts the policy states about the existing workflows."""
@@ -126,6 +134,23 @@ class WorkflowFactsTests(unittest.TestCase):
         wf = (self.root / ".github" / "workflows" / "library-checks.yml").read_text()
         self.assertIn("name: Library checks", wf)
         self.assertIn("on:\n  pull_request:\n  push:\n    branches: [main]\n  workflow_dispatch:", wf)
+
+    def test_library_checks_builds_manifest_and_requests_honest_retention(self) -> None:
+        wf = (self.root / ".github" / "workflows" / "library-checks.yml").read_text()
+        self.assertIn("tools/ci_evidence.py build", wf)
+        self.assertIn("tools/ci_evidence.py verify", wf)
+        self.assertIn('--expect-sha "$GITHUB_SHA" --expect-run-id "$GITHUB_RUN_ID"', wf)
+        self.assertNotIn("retention-days: 400", wf)
+        self.assertIn("retention-days: 90", wf)
+        self.assertIn("permissions:\n  contents: read", wf)
+        self.assertIn("pull-requests: write # CI citation comment", wf)
+        self.assertNotRegex(wf, r"(?m)^\s+(contents|actions|id-token|packages): write")
+
+    def test_manifest_step_takes_no_text_from_events_except_sha(self) -> None:
+        wf = (self.root / ".github" / "workflows" / "library-checks.yml").read_text()
+        block = wf.split("Build and verify the evidence manifest")[1].split("Comment A04")[0]
+        run = block.split("run: |")[1]
+        self.assertNotIn("${{", run)
 
     def test_actions_pinned_in_every_workflow(self) -> None:
         import re

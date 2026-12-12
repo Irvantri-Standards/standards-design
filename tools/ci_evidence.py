@@ -58,7 +58,7 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str])
     return {
         "schema_version": SCHEMA_VERSION,
         "mode": mode,
-        "subject": {"repository": repo, "commit_sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "event": env.get("GITHUB_EVENT_NAME", "")},
+        "subject": {"repository": repo, "commit_sha": env.get("GITHUB_SHA", ""), "ref": env.get("GITHUB_REF", ""), "event": env.get("GITHUB_EVENT_NAME", ""), **({"pr_head_sha": env["PR_HEAD_SHA"]} if env.get("PR_HEAD_SHA") else {})},
         "run": {
             "workflow": env.get("GITHUB_WORKFLOW", ""), "run_id": run_id, "run_attempt": env.get("GITHUB_RUN_ATTEMPT", ""),
             "run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{run_id}" if repo and run_id else "",
@@ -85,6 +85,8 @@ def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, e
     s, r = m.get("subject") or {}, m.get("run") or {}
     if not SHA_RE.match(str(s.get("commit_sha", ""))):
         f.append("subject.commit_sha must be a full 40-character SHA")
+    if "pr_head_sha" in s and not SHA_RE.match(str(s["pr_head_sha"])):
+        f.append("subject.pr_head_sha must be a full 40-character SHA when present")
     if not str(s.get("repository", "")).startswith("Irvantri-Standards/"):
         f.append("subject.repository must be an Irvantri-Standards repository")
     if not str(r.get("workflow", "")).strip():
