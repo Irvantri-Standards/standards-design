@@ -31,7 +31,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Gate controlled releases with `tools/bump.py`, `make check`, `tools/new_rec.py --register`, and `--cite-ci` | Measured gate evidence & CI traceability (`A04 §5.1.5`–`§5.1.7`) | `library-checks` (`revision-history`, `pin-sync`) |
 | Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `publish_drive.py --dry-run --fail-on-drift` |
 | Write every PR body with a canonical `Platform:`, a Status (Done / Not done and why / Next), and a recorded self-re-review | Lets the Owner read every PR the same way (`G01 §5.5.8`–`§5.5.10`) | `tools/pr_body_check.py` (`pr-body-check` workflow) |
-| Attribute Codex work as `ChatGPT (Codex / Work / Web)`; the labels `Codex` and `Codex (Multica)` are retired for pull requests opened from 2026-12-11 (history is unchanged) | Owner decision (issue `#116`): one registered form, no tolerance going forward | `tools/pr_body_check.py` (`pr-body-check` workflow) |
+| Name the ChatGPT surface you work on: `ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Work)`. `Codex` and `Codex (Multica)` are retired for pull requests opened from 2026-12-11, and `ChatGPT (Codex / Work / Web)` from 2026-12-19 UTC; exactly one `Platform:` field (history is unchanged) | Owner decisions (issues `#116`, `#120`, `REC-A04-051`): one registered form per surface; no capability is inferred from another surface | `tools/pr_body_check.py` (`pr-body-check` workflow) |
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
 | Never place raw Archify HTML among controlled library files | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
 | Verify Chromium `@media print` / E2E (`tools/e2e/`) before adopting new CSS in `TPL-E01-*` | Prevents print/browser regressions (`E01`, `D04`) | `browser-e2e.yml`; review |
@@ -54,7 +54,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ### Platforms
 
-Use **ChatGPT (Codex / Work / Web)** for all Codex work. The two legacy rows support PRs opened before 2026-12-11.
+Name the surface you work on (`ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Work)`) in PRs opened from 2026-12-19 UTC (`REC-A04-051`). The three legacy rows (`Codex`, `Codex (Multica)`, `ChatGPT (Codex / Work / Web)`) support earlier PRs only. A surface lists only Capability Codes observed on that surface; none is carried over from another.
 
 | Platform | Entry file | Capabilities / role | Why we use it | Last verified |
 | :--- | :--- | :--- | :--- | :--- |
@@ -67,7 +67,10 @@ Use **ChatGPT (Codex / Work / Web)** for all Codex work. The two legacy rows sup
 | OpenCode (T3 Code) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local `make check`, PRs | Usage-limit fallback (Antigravity / Claude) | `2026-12-08` |
 | Codex | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — T3 Code harness; local Python/Node checks and GitHub PRs; pinned Python 3.12 unavailable | Historical only | `2026-12-09` |
 | Codex (Multica) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — Multica local runtime; repository checks and PR workflow subject to assigned role and Owner authorization | Historical only | `2026-12-08` |
-| ChatGPT (Codex / Work / Web) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — local/cloud checks, PRs | Standalone platform & usage-limit fallback | `2026-12-08` |
+| ChatGPT (Codex / Work / Web) | `AGENTS.md` | `PATCH`, `EXEC`, `GH`, `WEB` — combined registration; not evidence for any single surface | Historical only | `2026-12-08` |
+| ChatGPT (Web) | `AGENTS.md` | `GH` — issue and CI-log operations observed 2026-12-12; branch, commit and PR writes, `PATCH`, `EXEC` (sandbox Python 3.13.5, no pinned toolchain), `WEB` and `PREVIEW` not verified (`#127`, `#128`) | GitHub triage, review and governance that need only issue and CI-log access | `2026-12-12` |
+| ChatGPT (Codex) | `AGENTS.md` | No Capability Code verified; not eligible for any issue until assessed (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
+| ChatGPT (Work) | `AGENTS.md` | No Capability Code verified; not eligible for any issue until assessed (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
 | Gemini (Task: Linux sandbox + GitHub MCP) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
 
 ### Chat-Platform Instructions (`TPL-G01-07`)
