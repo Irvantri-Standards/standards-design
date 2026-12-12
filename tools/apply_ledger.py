@@ -1,4 +1,4 @@
-"""One-use authorization ledger and single-writer lock backed by Git tag refs (issue #167). Inert: nothing imports it yet.
+"""One-use authorization ledger and single-writer lock backed by Git tag refs (issue #167). The sandbox executor rehearsal uses both guards.
 
 Both guards use one atomic primitive that needs no machine of the Owner's and no storage outside the repository: creating a
 Git ref that already exists is refused by GitHub (HTTP 422), so exactly one caller can create it.

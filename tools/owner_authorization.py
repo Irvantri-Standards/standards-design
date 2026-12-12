@@ -1,4 +1,4 @@
-"""Offline validator for a quoted Owner Authorization comment (issue #167). Inert: nothing imports or runs it yet.
+"""Offline validator for a quoted Owner Authorization comment (issue #167). The sandbox rehearsal uses it.
 
 It turns one GitHub issue comment (already fetched; this module does no network) into a `portable_apply.Authorization`
 only when every rule holds, otherwise it raises `OwnerAuthorizationError` with fixed text:
@@ -46,13 +46,13 @@ def _time(value: object) -> datetime:
     return parsed
 
 
-def authorization_from_comment(
+def owner_comment_text(
     comment: Mapping[str, Any],
     *,
     now: datetime,
     consumed: Collection[int] = (),
     max_age: timedelta = timedelta(hours=24),
-) -> Authorization:
+) -> str:
     user = comment.get("user")
     if not isinstance(user, Mapping) or user.get("login") != OWNER_LOGIN or comment.get("author_association") != "OWNER":
         raise OwnerAuthorizationError("the comment is not by the Repository Owner")
@@ -72,6 +72,17 @@ def authorization_from_comment(
     body = comment.get("body")
     if not isinstance(body, str):
         raise OwnerAuthorizationError("the comment has no text")
+    return body
+
+
+def authorization_from_comment(
+    comment: Mapping[str, Any],
+    *,
+    now: datetime,
+    consumed: Collection[int] = (),
+    max_age: timedelta = timedelta(hours=24),
+) -> Authorization:
+    body = owner_comment_text(comment, now=now, consumed=consumed, max_age=max_age)
     lines = [ln.strip() for ln in body.replace("\r\n", "\n").split("\n") if ln.strip()]
     if len(lines) != 1 + len(FIELDS) or lines[0] != HEADER:
         raise OwnerAuthorizationError("the comment is not exactly one authorization block")
@@ -81,7 +92,7 @@ def authorization_from_comment(
         if not line.startswith(prefix):
             raise OwnerAuthorizationError("the comment is not exactly one authorization block")
         values.append(line[len(prefix):])
-    auth = Authorization(values[0], values[1], values[2], url)
+    auth = Authorization(values[0], values[1], values[2], str(comment["html_url"]))
     try:
         auth.validate()
     except RuntimeError:

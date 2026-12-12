@@ -1,7 +1,7 @@
-"""Digest-bound executor for an authorized portable plan (issue #167). Inert: nothing imports or runs it.
+"""Digest-bound executor for an authorized portable plan (issue #167).
 
-`apply_authorized` is a library function. No workflow or command line calls it, so merging it enables no Drive write.
-It takes an injected backend (the guarded `WriteRestBackend` in production, a fake in tests), an exclusive-writer lock
+`apply_authorized` is a library function called by the sandbox rehearsal.
+It takes an injected backend (the guarded `WriteRestBackend` in rehearsal, a fake in tests), an exclusive-writer lock
 and an `Authorization` that names the exact source commit, plan digest and target snapshot digest the Owner approved.
 
 Order of operations, each covered by a test:
@@ -14,8 +14,8 @@ Order of operations, each covered by a test:
   5. the first refusal or unproven write stops the run; nothing is retried and the result records what happened;
   6. after a complete run a fresh capture must show zero remaining actions, otherwise the result is not `verified`.
 
-The result is the raw material for a publication receipt (a separate change); it carries repository paths, kinds and
-hashes, never Drive IDs, tokens or Drive error text. An authorization is the Owner's act and is never created here.
+Use `publication_receipt` for public evidence. The raw result also contains restricted identity evidence.
+An authorization is the Owner's act and is never created here.
 """
 from __future__ import annotations
 
@@ -240,6 +240,8 @@ def apply_authorized(
     writer_lock: AbstractContextManager[Any],
     today: str,
     verify_root: Callable[[], None] | None = None,
+    target_label: str = "standards-design-mirror",
+    before_apply: Callable[[dict[str, Any]], None] | None = None,
 ) -> ApplyResult:
     authorization.validate()
     try:
@@ -259,12 +261,14 @@ def apply_authorized(
     result: ApplyResult | None = None
     try:
         with writer_lock:
-            with pp.capture_plan(backend, root_id, repo_root, verify_access) as cap:
+            with pp.capture_plan(backend, root_id, repo_root, verify_access, target_label=target_label) as cap:
                 env = cap.envelope
                 if (env["plan_sha256"] != authorization.plan_sha256 or env["source"]["commit"] != authorization.source_commit
                         or env["target"]["snapshot_sha256"] != authorization.target_snapshot_sha256):
                     raise ApplyError("the fresh plan does not match the authorized digests; nothing was written")
                 steps, archive_id = _resolve(cap, today)
+                if before_apply is not None:
+                    before_apply(env)
                 result = ApplyResult(
                     env["plan_sha256"], env["source"]["commit"],
                     [Outcome(s.kind, s.path, "not-attempted", before=s.action["before"], after=s.action["after"],
@@ -284,7 +288,7 @@ def apply_authorized(
                 _execute(backend, cap, steps, archive_id, result, repo_root)
             if result.complete and not result.halted:
                 try:
-                    with pp.capture_plan(backend, root_id, repo_root, verify_access) as after:
+                    with pp.capture_plan(backend, root_id, repo_root, verify_access, target_label=target_label) as after:
                         _final_verify(backend, after, result)
                 except Exception:  # noqa: BLE001 - preserve completed outcomes; no raw failure details
                     result.verification = "unverified"
