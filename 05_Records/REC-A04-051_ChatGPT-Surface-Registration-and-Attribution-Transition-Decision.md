@@ -40,7 +40,7 @@ Under `G01 §5.2.3` a surface with no registered code cannot take an issue that 
 | `2026-12-11` to `2026-12-18` | As above, but `Codex` and `Codex (...)` are rejected; `ChatGPT (Codex / Work / Web)` and the three surface names are accepted. |
 | From `2026-12-19` | Exactly one `Platform:` field naming a table row, optionally followed by non-empty context in parentheses. `Codex`, `Codex (...)`, and `ChatGPT (Codex / Work / Web)`, with or without context, are rejected. |
 
-* **Cutoff.** The new cutoff, `2026-12-19` (UTC), is prospective and independent of the `2026-12-11` cutoff, which stays. No earlier pull request is invalidated or relabelled; the date compared is the pull request's creation date. The date was proposed by the implementing author as one week after the program approval, and it is the one value in this record that the Repository Owner has not yet chosen. Merging this pull request records the Owner's confirmation; a different date is a one-line change in `tools/pr_body_check.py`, `AGENTS.md`, and this record, and a test fails if they disagree.
+* **Cutoff.** The new cutoff, `2026-12-19` (UTC), is prospective and independent of the `2026-12-11` cutoff, which stays. No earlier pull request is invalidated or relabelled; the date compared is the pull request's creation date. The date was proposed by the implementing author as one week after the program approval, and the Repository Owner confirmed it on `2026-12-12` in the working session ("Keep the 2026-12-19 cutoff"; not recorded on an issue). A different date is a one-line change in `tools/pr_body_check.py`, `AGENTS.md`, and this record, and a test fails if they disagree.
 * **Field grammar.** After the cutoff the validator ignores HTML comments and fenced code blocks, then requires one line of the form `Platform: ...`, `**Platform:** ...`, `**Platform**: ...`, or the underscore variants, with an optional list or quote prefix. Zero or several fields, an empty value, an unknown name, a suffix after the name, and empty parentheses are all rejected, so optional context cannot bypass retirement. Before the cutoff the historical grammar is unchanged.
 * **Bootstrap.** The pull request that introduces this rule is opened before the cutoff, so it is judged by the policy in force on its creation date. The `pr-body-check` workflow runs the validator from the pull request's own tree, so the same pull request is also checked by the new code.
 * **Automation.** Pull requests opened by a bot stay exempt (`G01 §5.5.5`).
@@ -81,7 +81,7 @@ Revisit this decision when any of the following occurs:
 
 | Role | Name | Date | Decision |
 | :--- | :--- | :--- | :--- |
-| **Owner** | Hary Irfantri | `2026-12-12` | Program approved (issue `#120`); cutoff `2026-12-19` pending confirmation |
+| **Owner** | Hary Irfantri | `2026-12-12` | Program approved (issue `#120`); cutoff `2026-12-19` confirmed in the working session |
 | **Approver** | Hary Irfantri | — | Pending |
 
 Merging the pull request that adds this record records Approver sign-off (`A01 §5.9.2`).
