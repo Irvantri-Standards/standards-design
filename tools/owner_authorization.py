@@ -4,7 +4,8 @@ It turns one GitHub issue comment (already fetched; this module does no network)
 only when every rule holds, otherwise it raises `OwnerAuthorizationError` with fixed text:
 
   * the comment lives in this repository and is a comment on the named issue or pull request;
-  * its author is the Repository Owner login with association OWNER, and it was never edited (created == updated);
+  * its author is the Repository Owner login with association OWNER or MEMBER, and it was never edited
+    (created == updated). GitHub reports the named Owner as MEMBER on this organization repository;
   * it is recent (default 24 hours) and not from the future;
   * it contains exactly one authorization block with a source commit, a plan digest and a target snapshot digest, and
     the block is the whole comment apart from blank lines (no hidden extra instructions);
@@ -54,7 +55,8 @@ def owner_comment_text(
     max_age: timedelta = timedelta(hours=24),
 ) -> str:
     user = comment.get("user")
-    if not isinstance(user, Mapping) or user.get("login") != OWNER_LOGIN or comment.get("author_association") != "OWNER":
+    if (not isinstance(user, Mapping) or user.get("login") != OWNER_LOGIN
+            or comment.get("author_association") not in ("OWNER", "MEMBER")):
         raise OwnerAuthorizationError("the comment is not by the Repository Owner")
     url = comment.get("html_url")
     cid = comment.get("id")

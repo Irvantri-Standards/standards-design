@@ -35,8 +35,14 @@ class OwnerAuthorizationTests(unittest.TestCase):
 
     def test_other_author_or_association(self) -> None:
         refuses(user={"login": "someone"})
+        refuses(user={"login": "someone"}, author_association="MEMBER")
         refuses(author_association="CONTRIBUTOR")
         refuses(user=None)
+
+    def test_named_owner_can_have_member_association_on_org_repo(self) -> None:
+        authorization = oa.authorization_from_comment(comment(author_association="MEMBER"), now=NOW)
+        self.assertEqual((authorization.source_commit, authorization.plan_sha256, authorization.target_snapshot_sha256),
+                         (C, P, T))
 
     def test_foreign_or_mismatched_address(self) -> None:
         refuses(html_url="https://github.com/other/repo/issues/1#issuecomment-42")
