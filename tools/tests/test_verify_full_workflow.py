@@ -188,6 +188,26 @@ class AdmissionTest(unittest.TestCase):
                 self.assertTrue(self.refused({name: "changed\n"}))
                 self.git("reset", "-q", "--hard", self.base)
 
+    def test_stale_assessment_branch_is_revalidated_by_a_new_baseline(self) -> None:
+        # #146: main changes a verification file after the baseline. The old branch is refused; once the Owner
+        # approves a manifest on the new main and the branch merges that main, it is admitted again.
+        baseline, _ = self.approve()
+        old = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.git("update-ref", "refs/remotes/origin/assessment", old)
+        self.git("checkout", "-q", "--detach", self.base)
+        moved = self.commit({"tools/t.py": "x = 2\n"})
+        self.base = moved
+        _, trusted = self.approve(baseline_sha=moved)
+        refused = vs.refusals(self.tmp, old, trusted, PA)
+        self.assertTrue(any("tools/t.py" in r for r in refused))
+        self.git("checkout", "-q", "--detach", old)
+        self.git("merge", "-q", "--no-edit", moved)
+        merged = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/work", merged)
+        self.assertEqual(vs.refusals(self.tmp, merged, trusted, PA), [])
+        sneaky = self.commit({FIXTURE: "{}\n", "tools/t.py": "x = 3\n"})
+        self.assertTrue(any("tools/t.py" in r for r in vs.refusals(self.tmp, sneaky, trusted, PA)))
+
     def test_deleting_a_verification_file_is_refused(self) -> None:
         (self.tmp / "tools" / "t.py").unlink()
         self.assertTrue(self.refused({}))
