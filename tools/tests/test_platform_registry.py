@@ -79,10 +79,21 @@ class RepoRegistryTests(unittest.TestCase):
             self.assertRegex(n, rg.NAME_RE, n)
         self.assertTrue(all("table_label" not in p for p in rg.load_registry()["platforms"]))
 
-    def test_nothing_is_promoted(self) -> None:
+    def test_only_the_accepted_assessment_is_promoted(self) -> None:
         for p in rg.load_registry()["platforms"]:
             for o in p["operations"]:
+                if p["name"] == "ChatGPT (Web)":
+                    continue
                 self.assertEqual(o["assurance"], "unverified", p["name"])
+        by = {p["name"]: p for p in rg.load_registry()["platforms"]}
+        for o in by["ChatGPT (Web)"]["operations"]:
+            self.assertEqual((o["mode"], o["assurance"], o["basis"]), ("direct", "conditional", "accepted"), o["operation"])
+            self.assertEqual(o["acceptance"]["report_id"], "PA-20261212-001")
+            self.assertEqual(o["acceptance"]["review_due"], "2027-03-12")
+            self.assertEqual(o["acceptance"]["scope"]["repository"], "Irvantri-Standards/standards-design")
+            self.assertTrue(o["conditions"])
+        for k in ("ChatGPT (Codex)", "ChatGPT (Work)"):
+            self.assertEqual(by[k]["operations"], [], k)
 
     def test_historical_dates_preserved(self) -> None:
         by = {p["name"]: p for p in rg.load_registry()["platforms"]}
@@ -90,13 +101,15 @@ class RepoRegistryTests(unittest.TestCase):
         self.assertEqual(by["Codex (Multica)"]["retired_from"], "2026-12-11")
         self.assertEqual(by["ChatGPT (Codex / Work / Web)"]["retired_from"], "2026-12-19")
         self.assertEqual(by["ChatGPT (Codex)"]["operations"], [])
-        self.assertEqual({o["operation"] for o in by["ChatGPT (Web)"]["operations"]}, {"GH:issue", "CI:github-actions:read"})
+        self.assertEqual({o["operation"] for o in by["ChatGPT (Web)"]["operations"]}, {
+            "READ:repo", "EDIT:patch", "GIT:branch", "GIT:commit", "GIT:diff", "GH:issue", "GH:pr", "CI:github-actions:read", "EXEC:local"})
 
     def test_generated_table_marks_historical_and_unassessed(self) -> None:
         t = rg.generate_table(rg.load_registry(), TODAY)
         self.assertIn("Historical only; not accepted for pull requests opened from 2026-12-19", t)
         self.assertIn("No operation verified; not eligible for any issue until assessed", t)
         self.assertNotIn("(direct, verified)", t)
+        self.assertIn("`EDIT:patch` (direct, conditional)", t)
 
     def test_drift_is_detected(self) -> None:
         r = rg.load_registry()
@@ -223,6 +236,50 @@ class RoutingTests(unittest.TestCase):
         registry = reg(plat("P", [accepted_op("PREVIEW:static")]))
         self.assertEqual(rg.route(registry, ["PREVIEW:live"], ["direct"], "verified", TODAY)["eligible"], [])
         self.assertEqual(rg.route(registry, ["PREVIEW:static"], ["direct"], "verified", TODAY)["eligible"], ["P"])
+
+
+class ChatGPTWebRoutingTests(unittest.TestCase):
+    """The committed ChatGPT (Web) entry (PA-20261212-001): conditional, one repository, no dispatch or full toolchain."""
+
+    REPO = "Irvantri-Standards/standards-design"
+
+    def r(self, need: list[str], mn: str = "conditional", modes: list[str] | None = None, **kw: Any) -> dict[str, Any]:
+        return rg.route(rg.load_registry(), need, modes or ["direct"], mn, kw.pop("as_of", TODAY), **kw)
+
+    def test_accepted_scope_is_eligible_only_when_the_task_allows_conditional(self) -> None:
+        need = ["READ:repo", "EDIT:patch", "GIT:branch", "GIT:commit", "GIT:diff", "GH:pr"]
+        self.assertEqual(self.r(need, repository=self.REPO)["eligible"], ["ChatGPT (Web)"])
+        self.assertNotIn("ChatGPT (Web)", self.r(need, mn="verified", repository=self.REPO)["eligible"])
+        res = self.r(need, repository=self.REPO)
+        self.assertIn("synthetic assessment fixture only", " ".join(res["conditions"]["ChatGPT (Web)"]["EDIT:patch"]))
+
+    def test_other_repository_does_not_inherit_the_acceptance(self) -> None:
+        res = self.r(["READ:repo"], repository="Irvantri-Standards/standards-pageworks")
+        self.assertNotIn("ChatGPT (Web)", res["eligible"])
+        self.assertIn("assurance unverified below required conditional", " ".join(res["rejected"]["ChatGPT (Web)"]))
+
+    def test_blocked_and_unassessed_operations_are_not_eligible(self) -> None:
+        for need, modes in ((["CI:github-actions:dispatch"], ["direct", "assisted"]), (["EXEC:delegated"], ["direct", "delegated"]),
+                            (["EXEC"], ["direct"]), (["GH"], ["direct"]), (["PREVIEW:live"], ["direct"]), (["WEB"], ["direct"]),
+                            (["EDIT:api"], ["direct"])):
+            res = self.r(need, mn="unverified", modes=modes, repository=self.REPO)
+            self.assertNotIn("ChatGPT (Web)", res["eligible"], need)
+            self.assertIn("not listed", " ".join(res["rejected"]["ChatGPT (Web)"]), need)
+
+    def test_mode_mismatch_and_restricted_action(self) -> None:
+        self.assertNotIn("ChatGPT (Web)", self.r(["GH:pr"], modes=["delegated"], repository=self.REPO)["eligible"])
+        res = self.r(["GH:pr"], restricted_action=True, repository=self.REPO)
+        self.assertEqual(res["eligible"], [])
+        self.assertIn("Repository Owner's authorization", " ".join(res["rejected"]["*"]))
+
+    def test_lapses_after_the_review_date(self) -> None:
+        self.assertEqual(self.r(["READ:repo"], as_of=dt.date(2027, 3, 12), repository=self.REPO)["eligible"], ["ChatGPT (Web)"])
+        res = self.r(["READ:repo"], as_of=dt.date(2027, 3, 13), repository=self.REPO)
+        self.assertNotIn("ChatGPT (Web)", res["eligible"])
+
+    def test_no_other_platform_lists_the_accepted_operations(self) -> None:
+        res = self.r(["READ:repo"], mn="unverified", repository=self.REPO)
+        self.assertEqual(res["eligible"], ["ChatGPT (Web)"])  # no other platform lists READ:repo
 
 
 if __name__ == "__main__":

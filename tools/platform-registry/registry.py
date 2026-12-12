@@ -8,7 +8,7 @@ Usage (from the repository root):
     python3 tools/platform-registry/registry.py validate
     python3 tools/platform-registry/registry.py table
     python3 tools/platform-registry/registry.py check-agents [--agents AGENTS.md]
-    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified]
+    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified] [--repository owner/name]
 """
 from __future__ import annotations
 
@@ -186,15 +186,26 @@ def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[st
     return f
 
 
-def _held(p: dict[str, Any], as_of: dt.date) -> list[dict[str, Any]]:
-    return [dict(o, _eff=effective_assurance(o, as_of)) for o in p.get("operations", [])]
+def _held(p: dict[str, Any], as_of: dt.date, repository: str | None = None) -> list[dict[str, Any]]:
+    """Operations with their effective assurance. With `repository`, an accepted operation whose acceptance scope names
+    another repository counts as unverified: an assessment does not carry over to a different repository (G01 5.2.12)."""
+    out = []
+    for o in p.get("operations", []):
+        eff = effective_assurance(o, as_of)
+        acc = o.get("acceptance")
+        scope = acc.get("scope") if isinstance(acc, dict) else None
+        if repository and eff != "unverified" and isinstance(scope, dict) and scope.get("repository") != repository:
+            eff = "unverified"
+        out.append(dict(o, _eff=eff))
+    return out
 
 
 def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance: str, as_of: dt.date,
-          restricted_action: bool = False) -> dict[str, Any]:
+          restricted_action: bool = False, repository: str | None = None) -> dict[str, Any]:
     """Eligibility on operation, mode and assurance. Exact qualifier match; a bare code covers only itself (G01 5.2.6)."""
     rank = {"unverified": 0, "conditional": 1, "verified": 2}
     out: dict[str, Any] = {"eligible": [], "rejected": {}, "note": "Eligibility only: capability is not permission (G01 5.2.3, 5.2.8)."}
+    conditions: dict[str, dict[str, list[str]]] = {}
     bad = [n for n in need if not QUAL_RE.match(n)]
     if bad or not need:
         out["rejected"]["*"] = [f"unsafe or unknown required operation(s): {bad or need}"]
@@ -206,7 +217,7 @@ def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance:
         why: list[str] = []
         if p.get("status") != "active":
             why.append(f"platform status is {p.get('status')}")
-        held = _held(p, as_of)
+        held = _held(p, as_of, repository)
         for n in need:
             cands = [o for o in held if o["operation"] == n]
             if not cands:
@@ -222,6 +233,12 @@ def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance:
             out["rejected"][p["name"]] = why
         else:
             out["eligible"].append(p["name"])
+            cond = {n: o["conditions"] for n in need for o in held if o["operation"] == n and o.get("conditions") and o["_eff"] == "conditional"}
+            if cond:
+                conditions[p["name"]] = cond
+    if conditions:
+        out["conditions"] = conditions
+        out["note"] += " Conditional operations are eligible only within the listed conditions; the registry cannot enforce them."
     return out
 
 
@@ -287,6 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mode", action="append", default=[])
     ap.add_argument("--min-assurance", default="verified", choices=ASSURANCE)
     ap.add_argument("--restricted-action", action="store_true")
+    ap.add_argument("--repository", help="owner/name the task runs in; an accepted operation scoped to another repository counts as unverified")
     a = ap.parse_args(argv)
     as_of = dt.date.fromisoformat(a.as_of)
     reg = load_registry(Path(a.registry) if a.registry else None)
@@ -299,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "check-agents":
         f = [x for x in check_agents(reg, Path(a.agents).read_text(encoding="utf-8")) if x.startswith("drift")]
     else:
-        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action)
+        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action, a.repository)
         print(json.dumps(res, indent=2))
         return 0 if res["eligible"] else 1
     for x in f:
