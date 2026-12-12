@@ -269,6 +269,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-059` | Release Record Preparation Patch Pre-Release Gate | `05_Records/REC-A04-059_Release-Record-Preparation-Patch-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H01` | `Closed` | `None` | Pre-Release Gate for the patch-only release record preparation workflow (issue #126). |
 | `REC-A04-060` | Drive Publication Research and Read-Only Prototype Pre-Release Gate | `05_Records/REC-A04-060_Drive-Publication-Research-and-Read-Only-Prototype-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H02` | `Closed` | `None` | Pre-Release Gate for the platform-independent Drive publication research, decision proposal and read-only prototype (issue #124); no decision made. |
 | `REC-A04-061` | ChatGPT (Web) Platform Registration Pre-Release Gate | `05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for ChatGPT (Web) Platform Registration Pre-Release Gate |
+| `REC-A04-062` | Bootstrap Qualification Infrastructure Waiver | `05_Records/REC-A04-062_Bootstrap-Qualification-Infrastructure-Waiver.md` | `2026-12-12` | `A04`, `G01`, `H02` | `Approved` | `2026-12-19` | Scoped waiver for ChatGPT (Web) draft R2 PRs for issues #146 and #147 only |
 
 ---
 
