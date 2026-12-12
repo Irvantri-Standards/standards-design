@@ -25,20 +25,25 @@ Pre-Release Gate (`A04 (v1.3.0) §5.1.5`) for the first change under issue `#146
 
 ## 2. Decisions (`G01 §5.7.3`)
 
-1. A subject is admitted only if it is on a branch of this repository and differs from `main` in library content and assessment data alone. Changes to tools, workflows, the `Makefile` or dependencies cannot be verified by this runner.
-2. Evidence is built in a separate job from `main`. The result comes from the check job's status, so the recorded exit code is `0` or `1`, not the raw `make` code.
-3. `GITHUB_SHA` and `GITHUB_REF` are removed from the `make check` process so the report names the subject.
+1. A subject differs from `main` in library content and assessment data alone, and is either merged into `main` or covered by an approved assessment manifest that authorizes `CAP-EXEC-02`, within its fixture directory. Executable changes are verified separately (`tools/ci-evidence/README.md`).
+2. Evidence is built in a separate job from `main`. It records the actual `make check` exit code, and a `pass` also needs a successful check job and a report naming the subject.
+3. Every run is recorded as `assisted`. With one shared identity, the GitHub actor cannot show which platform started a run, so no delegated pass is claimed.
+4. The raw artifact is downloaded by ID with digest verification. The manifest names the uploaded evidence artifact; its ID and digest go to the run summary, since a file cannot contain its own artifact digest.
+5. `GITHUB_SHA` and `GITHUB_REF` are removed from the `make check` process so the report names the subject.
 
 ## 3. Evidence
 
-Local, Windows, not a pinned `make check`: the new and `ci_evidence` tests (33) passed, `ruff` and `mypy` passed, the workflow parsed as YAML. The workflow itself has **not been run**: it dispatches only from `main`.
+Local, Windows, Python `3.12.10` and Node `26`, not a pinned `make check`: 239 unit tests run, 238 passed; `test_uncited_current_citation_only_and_stale` fails here, as it did before this change, and passes in `CI`. `ruff` and `mypy` passed and the workflow parsed as YAML. The evidence step's script was run locally with stand-in run values for exit codes `0`, `2` and none. The workflow itself has **not been run**: it dispatches only from `main`.
+
+Self-re-review (`G01 §5.5.9`), one pass by the author: the existing manifest `PA-20261212-001` cannot admit a current subject because verification files changed after its baseline, so a qualification run needs a new manifest.
 
 ## 4. Open Items for `#146`
 
 * Demonstrate a complete run on an approved subject after merge.
-* Decide whether a candidate-started trigger is added; dispatch-only leaves delegated `CAP-EXEC-02` blocked for platforms that cannot dispatch.
+* `CAP-EXEC-02` delegated stays unclaimed until runs can be attributed to a candidate and a candidate-started trigger is decided.
 * Reconcile the `full` mode claim of `library-checks`, and clarify `G01 §5.5.4`.
-* Admission does not require an approved pull request: any branch of this repository qualifies.
+* Manifests have no expiry field, so admission does not enforce the assessment window. It also does not check the fixture digest.
+* An assessment branch is refused once `main` changes verification files after its baseline.
 
 ## 5. Findings
 

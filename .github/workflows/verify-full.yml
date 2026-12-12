@@ -2,13 +2,15 @@ name: Full repository verification (exact SHA)
 
 # Issue #146 (G01 5.5.4, TPL-G01-11 CAP-EXEC-02). Runs `make check` on one explicitly named
 # commit and records SHA-bound evidence. Three jobs keep the trust boundary:
-# - admit: `main` only, no subject code. Refuses a subject that is not on a branch of this
-#   repository or that changes anything `make check` executes (tools/verify_subject.py).
+# - admit: `main` only, no subject code. Refuses a subject that changes anything `make check`
+#   executes, or that is neither merged into main nor covered by an approved assessment
+#   manifest and its scope (tools/verify_subject.py).
 # - check: runs `make check` on the subject and uploads raw output, which is treated as data.
 # - evidence: fresh `main` checkout. Builds and verifies the manifest with the reviewed tool and
 #   takes the result from GitHub's job status, not from a file the check job wrote.
 # A change to tools, workflows, the Makefile or dependencies cannot be verified here.
-# A run dispatched by a person for a candidate is assisted, not an independent delegated pass.
+# Every run is recorded as assisted: with one shared identity nothing here can show which
+# platform started it, so no run claims an independent delegated pass.
 
 on:
   workflow_dispatch:
@@ -17,11 +19,11 @@ on:
         description: "Full 40-character commit SHA to verify (exact subject, not a branch or merge ref)"
         required: true
         type: string
-      assisted:
-        description: "Owner-assisted dispatch (true) or direct delegated run (false); recorded in the evidence"
-        required: true
-        type: boolean
-        default: true
+      assessment_id:
+        description: "Approved assessment manifest ID; leave empty only for a commit already merged into main"
+        required: false
+        type: string
+        default: ""
 
 # H01 §5.7.1: least privilege.
 permissions:
@@ -45,12 +47,17 @@ jobs:
       - name: Admit or refuse the subject
         env:
           SUBJECT_SHA: ${{ inputs.subject_sha }}
-        run: python3 tools/verify_subject.py --subject "$SUBJECT_SHA"
+          ASSESSMENT_ID: ${{ inputs.assessment_id }}
+        run: python3 tools/verify_subject.py --subject "$SUBJECT_SHA" --assessment-id "$ASSESSMENT_ID"
 
   check:
     needs: admit
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      exit_code: ${{ steps.make-check.outputs.exit_code }}
+      artifact_id: ${{ steps.raw.outputs.artifact-id }}
+      artifact_digest: ${{ steps.raw.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -77,6 +84,7 @@ jobs:
           python -m pip install --require-hashes -r tools/requirements.txt
 
       - name: Run full repository check (make check)
+        id: make-check
         # GITHUB_SHA and GITHUB_REF name the workflow commit on main; without them the report
         # names the checked-out subject.
         run: |
@@ -88,10 +96,15 @@ jobs:
             echo "make: $(make --version | head -n1)"
             sha256sum tools/requirements.txt tools/requirements-pip.txt package-lock.json
           } | tee check-report/toolchain.txt
-          set -o pipefail
+          set +e
           env -u GITHUB_SHA -u GITHUB_REF make check 2>&1 | tee check-report/make-check.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "exit_code=${rc}" >> "$GITHUB_OUTPUT"
+          exit "${rc}"
 
       - name: Keep raw output
+        id: raw
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -113,48 +126,73 @@ jobs:
         with:
           python-version: "3.12.16"
 
+      # Without an ID, download-artifact would fetch every artifact of the run.
+      - name: Require the raw artifact identity
+        env:
+          ARTIFACT_ID: ${{ needs.check.outputs.artifact_id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] || { echo "the check job uploaded no raw output"; exit 1; }
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: raw-check-${{ inputs.subject_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.check.outputs.artifact_id }}
           path: ${{ runner.temp }}/report
+          digest-mismatch: error
 
       - name: Build and verify SHA-bound evidence
         env:
           SUBJECT_SHA: ${{ inputs.subject_sha }}
           CHECK_RESULT: ${{ needs.check.result }}
-          DISPATCH: ${{ inputs.assisted && 'assisted' || 'direct' }}
+          CHECK_EXIT: ${{ needs.check.outputs.exit_code }}
+          ARTIFACT_ID: ${{ needs.check.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.check.outputs.artifact_digest }}
+          ASSESSMENT_ID: ${{ inputs.assessment_id }}
+          EVIDENCE_NAME: full-verification-${{ inputs.subject_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           REPORT: ${{ runner.temp }}/report
         run: |
-          code=1
-          if [ "$CHECK_RESULT" = "success" ]; then code=0; fi
+          command=()
+          if [[ "$CHECK_EXIT" =~ ^[0-9]+$ ]]; then command=(--command "make check=${CHECK_EXIT}"); fi
           python3 tools/ci_evidence.py build --report-dir "$REPORT" --mode full \
-            --subject-sha "$SUBJECT_SHA" --dispatch "$DISPATCH" \
-            --command "make check=${code}" \
+            --subject-sha "$SUBJECT_SHA" --artifact-name "$EVIDENCE_NAME" \
+            --check-result "$CHECK_RESULT" --assessment-id "$ASSESSMENT_ID" \
+            --source-artifact-id "$ARTIFACT_ID" --source-artifact-digest "$ARTIFACT_DIGEST" \
+            "${command[@]}" \
             --out "$REPORT/evidence-manifest.json"
           python3 tools/ci_evidence.py verify --manifest "$REPORT/evidence-manifest.json" \
-            --report-dir "$REPORT" --expect-sha "$SUBJECT_SHA" --expect-run-id "$GITHUB_RUN_ID"
+            --report-dir "$REPORT" --expect-sha "$SUBJECT_SHA" --expect-run-id "$GITHUB_RUN_ID" \
+            --expect-artifact-name "$EVIDENCE_NAME"
 
       - name: Summary
         if: always()
         env:
           CHECK_RESULT: ${{ needs.check.result }}
           SUBJECT_SHA: ${{ inputs.subject_sha }}
-          DISPATCH: ${{ inputs.assisted && 'Owner-assisted (not independent delegated PASS)' || 'direct delegated run' }}
+          CHECK_EXIT: ${{ needs.check.outputs.exit_code }}
         run: |
           {
             echo "### Full verification of \`${SUBJECT_SHA}\`"
             echo ""
-            echo "- make check job: \`${CHECK_RESULT}\`"
-            echo "- dispatch: ${DISPATCH}"
+            echo "- make check job: \`${CHECK_RESULT}\`, exit code \`${CHECK_EXIT:-not run}\`"
+            echo "- dispatch: assisted (no independent delegated pass)"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep evidence
+        id: evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: full-verification-${{ inputs.subject_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/report/
           retention-days: 90
+
+      - name: Record the evidence artifact identity
+        if: always()
+        env:
+          ARTIFACT_ID: ${{ steps.evidence.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.evidence.outputs.artifact-digest }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ && "$ARTIFACT_DIGEST" =~ ^[0-9a-f]{64}$ ]] || { echo "evidence artifact was not uploaded"; exit 1; }
+          echo "- evidence artifact: \`${ARTIFACT_ID}\`, sha256 \`${ARTIFACT_DIGEST}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail when make check failed
         if: needs.check.result != 'success'

@@ -5,6 +5,7 @@ The workflow wiring, which cannot run here, is guarded by text checks.
 """
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -23,6 +24,31 @@ import verify_subject as vs
 WORKFLOW = ROOT / ".github" / "workflows" / "verify-full.yml"
 PINNED_USE = re.compile(r"^\s*-?\s*uses:\s+(\S+)@([0-9a-f]{40})\b", re.MULTILINE)
 SUBJECT, TRUSTED = "a" * 40, "b" * 40
+EVIDENCE_NAME = f"full-verification-{SUBJECT}-123-1"
+PA = "PA-20990101-001"
+MANIFEST_PATH = f"tools/platform-assessment/assessments/{PA}.json"
+FIXTURE = f"tools/platform-assessment/fixtures/{PA}/report.json"
+
+
+def workflow_script(step: str) -> str:
+    """The `run:` block of a named workflow step."""
+    lines = WORKFLOW.read_text(encoding="utf-8").splitlines()
+    start = lines.index(f"      - name: {step}")
+    run = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
+    block = []
+    for line in lines[run + 1:]:
+        if line and not line.startswith("          "):
+            break
+        block.append(line[10:])
+    return "\n".join(block)
+
+
+def find_bash() -> str | None:
+    if os.name == "nt":
+        git = shutil.which("git")
+        candidate = Path(git).resolve().parent.parent / "bin" / "bash.exe" if git else None
+        return str(candidate) if candidate and candidate.is_file() else None
+    return shutil.which("bash")
 
 
 class AdmissionTest(unittest.TestCase):
@@ -52,11 +78,58 @@ class AdmissionTest(unittest.TestCase):
     def refused(self, files: dict[str, str]) -> list[str]:
         return vs.refusals(self.tmp, self.commit(files), self.base)
 
-    def test_content_and_assessment_data_are_admitted(self) -> None:
-        self.assertEqual(self.refused({
-            "01_Standards/a.md": "b\n",
-            "tools/platform-assessment/assessments/PA-20990101-001.json": "{}\n",
-        }), [])
+    def approve(self, **changed: object) -> tuple[str, str]:
+        """Merge a manifest into the trusted commit; return (baseline, trusted)."""
+        manifest = {
+            "assessment_id": PA, "candidate_actor": "ChatGPT (Web)", "baseline_sha": self.base,
+            "fixture_digest": "sha256:" + "0" * 64, "catalog_version": "0.1.0",
+            "owner_authorization": "https://github.com/Irvantri-Standards/standards-design/issues/1",
+            "allowed_tests": ["CAP-EXEC-02"], **changed,
+        }
+        return self.base, self.commit({MANIFEST_PATH: json.dumps(manifest)})
+
+    def candidate(self, baseline: str, files: dict[str, str]) -> str:
+        self.git("checkout", "-q", "--detach", baseline)
+        return self.commit(files)
+
+    def test_merged_commit_is_admitted_without_an_assessment(self) -> None:
+        trusted = self.commit({"01_Standards/a.md": "b\n"})
+        self.assertEqual(vs.refusals(self.tmp, self.base, trusted), [])
+
+    def test_unmerged_content_without_an_assessment_is_refused(self) -> None:
+        self.assertTrue(any("not merged" in r for r in self.refused({"01_Standards/a.md": "b\n"})))
+
+    def test_change_inside_the_approved_scope_is_admitted(self) -> None:
+        baseline, trusted = self.approve()
+        sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+        self.assertEqual(vs.refusals(self.tmp, sha, trusted, PA), [])
+
+    def test_change_outside_the_approved_scope_is_refused(self) -> None:
+        baseline, trusted = self.approve()
+        sha = self.candidate(baseline, {FIXTURE: "{}\n", "01_Standards/a.md": "b\n"})
+        self.assertTrue(any("authorized scope" in r for r in vs.refusals(self.tmp, sha, trusted, PA)))
+
+    def test_manifest_without_the_test_or_malformed_is_refused(self) -> None:
+        for changed in ({"allowed_tests": ["CAP-READ-01"]}, {"owner_authorization": "none"},
+                        {"assessment_id": "PA-20990101-002"}):
+            with self.subTest(changed):
+                self.git("checkout", "-q", "--detach", self.base)
+                baseline, trusted = self.approve(**changed)
+                sha = self.candidate(baseline, {FIXTURE: "{}\n"})
+                self.assertTrue(vs.refusals(self.tmp, sha, trusted, PA))
+
+    def test_manifest_only_on_the_subject_is_not_approval(self) -> None:
+        _, approved = self.approve()
+        self.assertTrue(any("no approved manifest" in r for r in vs.refusals(self.tmp, approved, self.base, PA)))
+
+    def test_subject_before_the_baseline_is_refused(self) -> None:
+        later = self.commit({"01_Standards/a.md": "later\n"})
+        _, trusted = self.approve(baseline_sha=later)
+        sha = self.candidate(self.base, {FIXTURE: "{}\n"})
+        self.assertTrue(any("baseline" in r for r in vs.refusals(self.tmp, sha, trusted, PA)))
+
+    def test_bad_assessment_id_is_refused(self) -> None:
+        self.assertTrue(vs.refusals(self.tmp, self.base, self.base, "../../etc"))
 
     def test_changed_verification_files_are_refused(self) -> None:
         for name in ("Makefile", "tools/t.py", "tools/requirements.txt", ".github/workflows/x.yml",
@@ -90,26 +163,58 @@ class EvidenceBindingTest(unittest.TestCase):
     ENV: ClassVar[dict[str, str]] = {
         "GITHUB_REPOSITORY": "Irvantri-Standards/standards-design", "GITHUB_SHA": TRUSTED,
         "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_WORKFLOW": "w",
+        "GITHUB_ACTOR": "owner", "GITHUB_TRIGGERING_ACTOR": "owner",
     }
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
-    def manifest(self, code: int = 0, report_commit: str = SUBJECT) -> dict:
+    def manifest(self, code: int = 0, report_commit: str | None = SUBJECT, result: str = "success") -> dict:
         meta = {"commit": report_commit, "verdict": "pass", "failing_findings": 0}
         (self.tmp / "check-report.json").write_text(json.dumps({"meta": meta, "checks": []}), encoding="utf-8")
-        return ce.build(self.tmp, "full", [f"make check={code}"], self.ENV, subject_sha=SUBJECT, dispatch="assisted")
+        delegated = {"check_result": result, "source_artifact": {"id": "7", "sha256": "1" * 64}}
+        return ce.build(self.tmp, "full", [f"make check={code}"], self.ENV, subject_sha=SUBJECT,
+                        artifact_name=EVIDENCE_NAME, delegated=delegated)
 
-    def findings(self, m: dict, expect: str = SUBJECT) -> list[str]:
-        return ce.verify(m, self.tmp, expect, "123")
+    def findings(self, m: dict, expect: str = SUBJECT, name: str = EVIDENCE_NAME) -> list[str]:
+        return ce.verify(m, self.tmp, expect, "123", expect_artifact_name=name)
 
     def test_manifest_names_the_subject_and_the_workflow_commit(self) -> None:
         m = self.manifest()
         self.assertEqual(m["subject"]["commit_sha"], SUBJECT)
         self.assertEqual(m["subject"]["workflow_sha"], TRUSTED)
         self.assertEqual(m["run"]["dispatch"], "assisted")
+        self.assertEqual(m["run"]["triggering_actor"], "owner")
+        self.assertEqual(m["artifacts"][0]["name"], EVIDENCE_NAME)
         self.assertEqual(self.findings(m), [])
+
+    def test_delegated_attribution_cannot_be_claimed(self) -> None:
+        for key, value in (("dispatch", "direct"), ("dispatch", None), ("actor", ""), ("triggering_actor", "")):
+            with self.subTest(key=key, value=value):
+                m = self.manifest()
+                m["run"][key] = value
+                self.assertTrue(self.findings(m))
+
+    def test_missing_report_commit_fails(self) -> None:
+        for value in (None, ""):
+            with self.subTest(value=value):
+                self.assertIn("results.report_commit is required", self.findings(self.manifest(report_commit=value)))
+
+    def test_actual_exit_code_is_kept_and_cannot_pass(self) -> None:
+        m = self.manifest(code=2, result="failure")
+        self.assertEqual(m["commands"][0]["exit_code"], 2)
+        self.assertTrue(self.findings(m))
+
+    def test_pass_with_a_failed_check_job_fails(self) -> None:
+        self.assertTrue(self.findings(self.manifest(result="failure")))
+
+    def test_wrong_artifact_identity_fails(self) -> None:
+        self.assertTrue(self.findings(self.manifest(), name="library-check-report-" + SUBJECT))
+        for key, value in (("id", ""), ("sha256", "abc")):
+            m = self.manifest()
+            m["run"]["source_artifact"][key] = value
+            self.assertTrue(self.findings(m))
 
     def test_wrong_subject_sha_fails(self) -> None:
         self.assertTrue(self.findings(self.manifest(), expect="c" * 40))
@@ -130,6 +235,25 @@ class EvidenceBindingTest(unittest.TestCase):
         self.assertTrue(self.findings(m))
         (self.tmp / "check-report.json").unlink()
         self.assertTrue(self.findings(m))
+
+
+@unittest.skipUnless(find_bash(), "bash is not available")
+class ExitCodeTest(unittest.TestCase):
+    """Runs the workflow's own script with a stub `make`."""
+
+    def test_make_exit_code_reaches_the_job_output(self) -> None:
+        script = workflow_script("Run full repository check (make check)")
+        script = script[script.index("set +e"):]
+        bash = find_bash()
+        assert bash
+        for code in (0, 2, 124):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / "check-report").mkdir()
+                stub = f"set -e\nenv() {{ shift 4; \"$@\"; }}\nmake() {{ return {code}; }}\n"
+                run = subprocess.run([bash, "-c", stub + script], cwd=tmp, check=False, capture_output=True,
+                                     env={**os.environ, "GITHUB_OUTPUT": "out.txt"})
+                self.assertEqual(run.returncode, code)
+                self.assertEqual((Path(tmp) / "out.txt").read_text(encoding="utf-8").strip(), f"exit_code={code}")
 
 
 class WorkflowWiringTest(unittest.TestCase):
@@ -169,6 +293,14 @@ class WorkflowWiringTest(unittest.TestCase):
         self.assertIn("CHECK_RESULT: ${{ needs.check.result }}", evidence)
         self.assertIn('--subject-sha "$SUBJECT_SHA"', evidence)
         self.assertIn('--expect-sha "$SUBJECT_SHA"', evidence)
+        self.assertIn('--expect-artifact-name "$EVIDENCE_NAME"', evidence)
+        self.assertIn('--assessment-id "$ASSESSMENT_ID"', self.job("admit"))
+        self.assertIn("artifact-ids: ${{ needs.check.outputs.artifact_id }}", evidence)
+        self.assertIn("digest-mismatch: error", evidence)
+        self.assertNotIn("inputs.assisted", self.text)
+        name = "full-verification-${{ inputs.subject_sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+        self.assertIn(f"EVIDENCE_NAME: {name}", evidence)
+        self.assertIn(f"name: {name}", evidence)
         self.assertNotIn("|| true", self.text)
         self.assertNotIn("continue-on-error", self.text)
         self.assertNotRegex(self.text, r"GITHUB_(SHA|REF):")
