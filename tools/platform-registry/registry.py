@@ -160,6 +160,39 @@ def _categories(op: dict[str, Any]) -> list[str]:
     return list(cats) if isinstance(cats, list) else []
 
 
+def _check_profile(where: str, p: dict[str, Any]) -> list[str]:
+    """Optional historical provenance is data, not assurance or a current preflight."""
+    if "profile" not in p:
+        return []
+    profile = p["profile"]
+    if not isinstance(profile, dict):
+        return [f"{where}: profile must be an object"]
+    f: list[str] = []
+    environment = profile.get("environment")
+    if not isinstance(environment, str) or not environment.strip():
+        f.append(f"{where}: profile.environment must be non-empty")
+    evidence = profile.get("evidence")
+    if not isinstance(evidence, list) or not evidence:
+        return f + [f"{where}: profile.evidence must be a non-empty list"]
+    listed = {o.get("operation") for o in p.get("operations", [])}
+    for item in evidence:
+        if not isinstance(item, dict):
+            f.append(f"{where}: profile evidence entry must be an object")
+            continue
+        if item.get("kind") not in ("declared", "observed_report"):
+            f.append(f"{where}: profile evidence kind must be declared or observed_report")
+        source = item.get("source")
+        if not isinstance(source, str) or not source.startswith(REPO_URL):
+            f.append(f"{where}: profile evidence source must be a Standards GitHub URL")
+        summary = item.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            f.append(f"{where}: profile evidence summary must be non-empty")
+        ops = item.get("operations")
+        if not isinstance(ops, list) or not all(isinstance(o, str) and o in listed for o in ops):
+            f.append(f"{where}: profile evidence operations must reference listed operations")
+    return f
+
+
 def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[str]:
     f: list[str] = []
     if reg.get("schema_version") != SCHEMA_VERSION:
@@ -195,6 +228,7 @@ def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[st
             if not str(p.get(k, "")).strip():
                 f.append(f"{w}: {k} is required")
         f += _check_restrictions(w, p)
+        f += _check_profile(w, p)
         if _date(p.get("last_verified")) is None:
             f.append(f"{w}: last_verified must be YYYY-MM-DD")
         opseen: set[tuple[str, str]] = set()

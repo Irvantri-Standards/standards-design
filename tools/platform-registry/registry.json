@@ -60,9 +60,39 @@
           "assurance": "unverified",
           "basis": "claimed",
           "legacy_code": "WEB"
+        },
+        {
+          "operation": "PREVIEW:live",
+          "mode": "direct",
+          "method": "local browser automation; not a deployed Preview or manual visual review",
+          "assurance": "unverified",
+          "basis": "claimed"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Local development; exact current runtime unknown",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-pageworks/pull/139",
+            "summary": "Reported local project checks and Playwright DOM/keyboard probes on the application.",
+            "operations": [
+              "EXEC:local",
+              "PREVIEW:live"
+            ]
+          },
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/blob/08fa9d52e612df4a3754868538af9a042a5be95a/AGENTS.md",
+            "summary": "Legacy registered operations and publication role; no specific integration method inferred.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "Current runtime and pinned toolchain not established by the historical PR; manual visual and screen-reader checks were pending."
+      ]
     },
     {
       "name": "GitHub Copilot",
@@ -123,7 +153,29 @@
           "legacy_code": "WEB"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Windows coding-agent session reported; exact current runtime unknown",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/98",
+            "summary": "Reported direct component checks with Python 3.13; make and pinned Python unavailable.",
+            "operations": [
+              "EXEC:local"
+            ]
+          },
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/blob/08fa9d52e612df4a3754868538af9a042a5be95a/AGENTS.md",
+            "summary": "Existing platform declaration; Copilot App is not assumed equivalent.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "No current pinned check or exact Copilot App surface equivalence established."
+      ]
     },
     {
       "name": "Grok",
@@ -184,7 +236,21 @@
           "legacy_code": "WEB"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Local/cloud role declared; actual runtime unknown",
+        "evidence": [
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/106",
+            "summary": "Legacy platform registration; no same-surface execution result established.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "No attributable operation-level execution evidence found in the reviewed sample."
+      ]
     },
     {
       "name": "DeepSeek Harness",
@@ -245,7 +311,21 @@
           "legacy_code": "WEB"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Local/cloud harness role declared; actual runtime unknown",
+        "evidence": [
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/106",
+            "summary": "Legacy platform registration; OpenCode using a DeepSeek model is a different surface.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "No attributable harness-specific execution evidence found; no inference from model identity."
+      ]
     },
     {
       "name": "Claude (Code / Web)",
@@ -304,9 +384,81 @@
           "assurance": "unverified",
           "basis": "claimed",
           "legacy_code": "WEB"
+        },
+        {
+          "operation": "READ:repo",
+          "mode": "direct",
+          "method": "historical repository read reported in attributed work",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GIT:branch",
+          "mode": "direct",
+          "method": "attributed PR branch",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GIT:commit",
+          "mode": "direct",
+          "method": "attributed PR commits",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GIT:diff",
+          "mode": "direct",
+          "method": "attributed complete diff and self-review",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GH:pr",
+          "mode": "direct",
+          "method": "attributed PR creation and inspection",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "PREVIEW:live",
+          "mode": "direct",
+          "method": "local browser automation; not a deployed Preview or manual visual review",
+          "assurance": "unverified",
+          "basis": "claimed"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Local Windows and cloud code sessions reported; preflight per actual session",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/159",
+            "summary": "Reported exact baseline, controlled diff, branch/PR and pinned make check; merged after recorded Owner authorization.",
+            "operations": [
+              "READ:repo",
+              "GIT:branch",
+              "GIT:commit",
+              "GIT:diff",
+              "GH:pr",
+              "EXEC:local"
+            ]
+          },
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-pageworks/pull/273",
+            "summary": "Reported local Chromium/axe E2E with regression assertion.",
+            "operations": [
+              "PREVIEW:live",
+              "EXEC:local"
+            ]
+          }
+        ]
+      },
+      "evidence_limits": [
+        "Historical runs are not current preflight or formal acceptance; local browser checks do not establish deployed Preview access."
+      ]
     },
     {
       "name": "Gemini (CLI / Code Assist)",
@@ -359,7 +511,21 @@
           "legacy_code": "GH"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Local development role declared; actual runtime unknown",
+        "evidence": [
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/blob/08fa9d52e612df4a3754868538af9a042a5be95a/AGENTS.md",
+            "summary": "Legacy registered capabilities; no specific same-surface run established in the reviewed sample.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "Do not inherit Gemini (Task) evidence; current environment and toolchain unknown."
+      ]
     },
     {
       "name": "OpenCode (T3 Code)",
@@ -418,9 +584,64 @@
           "assurance": "unverified",
           "basis": "claimed",
           "legacy_code": "WEB"
+        },
+        {
+          "operation": "PREVIEW:live",
+          "mode": "direct",
+          "method": "local browser automation; not a deployed Preview or manual visual review",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GIT:branch",
+          "mode": "direct",
+          "method": "reported branch creation/push",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GH:pr",
+          "mode": "direct",
+          "method": "reported PR creation",
+          "assurance": "unverified",
+          "basis": "claimed"
         }
       ],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "T3 Code harness on Windows reported",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/104",
+            "summary": "Reported component checks; GNU Make and pinned versions unavailable.",
+            "operations": [
+              "EXEC:local"
+            ]
+          },
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-pageworks/pull/146",
+            "summary": "Reported local project checks and Playwright DOM measurements.",
+            "operations": [
+              "EXEC:local",
+              "PREVIEW:live"
+            ]
+          },
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-pageworks/pull/145",
+            "summary": "Reported branch push and PR opening.",
+            "operations": [
+              "GIT:branch",
+              "GH:pr"
+            ]
+          }
+        ]
+      },
+      "evidence_limits": [
+        "Historical component checks do not prove pinned Standards Design make check; local browser probe is not deployed Preview access."
+      ]
     },
     {
       "name": "Codex",
@@ -914,31 +1135,122 @@
         "no PREVIEW, WEB or INT operation",
         "no repository other than Irvantri-Standards/standards-design"
       ],
-      "owner_decision": "https://github.com/Irvantri-Standards/standards-design/issues/141#issuecomment-7645618549"
+      "owner_decision": "https://github.com/Irvantri-Standards/standards-design/issues/141#issuecomment-7645618549",
+      "profile": {
+        "environment": "Browser session, GitHub connector and limited sandbox shell",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/issues/157#issuecomment-7649825004",
+            "summary": "Historical run checkpoint: exact repository reads, issue comment, local draft tests; stopped before push.",
+            "operations": [
+              "READ:repo",
+              "GH:issue",
+              "EXEC:local"
+            ]
+          },
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/159",
+            "summary": "Receiving PR attributes checkpoint and continuation to ChatGPT (Web); no new formal claim.",
+            "operations": []
+          }
+        ]
+      }
     },
     {
       "name": "ChatGPT (Codex)",
       "status": "active",
       "retired_from": null,
       "entry_file": "AGENTS.md",
-      "role": "No operation claimed",
+      "role": "Repository reads, preliminary cloud execution, issue and CI retrieval; ordinary preflight; Inspector assurance pending",
       "reason": "Surface-specific attribution registered ahead of its assessment",
       "last_verified": "2026-12-12",
       "qualification": "unassessed",
-      "operations": [],
-      "restrictions": []
+      "operations": [
+        {
+          "operation": "READ:repo",
+          "mode": "direct",
+          "method": "exact-ref GitHub read reported in Codex intake",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "EXEC:local",
+          "mode": "direct",
+          "method": "cloud shell; preliminary local manifest checks",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "GH:issue",
+          "mode": "direct",
+          "method": "attributed issue comment; transport not established",
+          "assurance": "unverified",
+          "basis": "claimed"
+        },
+        {
+          "operation": "CI:github-actions:read",
+          "mode": "direct",
+          "method": "GitHub connector log retrieval reported in intake",
+          "assurance": "unverified",
+          "basis": "claimed"
+        }
+      ],
+      "restrictions": [],
+      "profile": {
+        "environment": "Cloud shell and GitHub connector reported in Codex intake",
+        "evidence": [
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/issues/148",
+            "summary": "Intake reports exact fixture read, shell command output, connector CI retrieval; Bun absent and CLI log route forbidden.",
+            "operations": [
+              "READ:repo",
+              "EXEC:local",
+              "CI:github-actions:read"
+            ]
+          },
+          {
+            "kind": "observed_report",
+            "source": "https://github.com/Irvantri-Standards/standards-design/issues/148#issuecomment-7646636452",
+            "summary": "Comment explicitly attributes intake and local manifest checks to ChatGPT (Codex).",
+            "operations": [
+              "GH:issue",
+              "EXEC:local"
+            ]
+          }
+        ]
+      },
+      "evidence_limits": [
+        "No accepted assurance or pinned Pageworks check; Bun absent in intake. No inheritance from historical Codex, Multica or combined registrations. Inspector assessment remains separate."
+      ]
     },
     {
       "name": "ChatGPT (Work)",
       "status": "active",
       "retired_from": null,
       "entry_file": "AGENTS.md",
-      "role": "No operation claimed",
+      "role": "Active Work surface; no attributable operation listed yet; ordinary preflight",
       "reason": "Surface-specific attribution registered ahead of its assessment",
       "last_verified": "2026-12-12",
       "qualification": "unassessed",
       "operations": [],
-      "restrictions": []
+      "restrictions": [],
+      "profile": {
+        "environment": "Work surface; actual execution environment and integration access unknown",
+        "evidence": [
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/blob/08fa9d52e612df4a3754868538af9a042a5be95a/AGENTS.md",
+            "summary": "Active identity registered; no attributable Work operation established in the reviewed sample.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "No surface-specific observation established. Populate operations from ordinary Work activity; no cross-surface inheritance or new general assessment required."
+      ]
     },
     {
       "name": "Gemini (Task)",
@@ -1003,7 +1315,30 @@
       ],
       "restriction_rules": {
         "Never changes R2 paths": "no_r2_write"
-      }
+      },
+      "profile": {
+        "environment": "Linux sandbox with GitHub MCP declared",
+        "evidence": [
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-design/pull/92",
+            "summary": "Registration and task-instruction provenance; whole-file API edits and partial Python checks described.",
+            "operations": [
+              "EDIT:api",
+              "EXEC:local"
+            ]
+          },
+          {
+            "kind": "declared",
+            "source": "https://github.com/Irvantri-Standards/standards-pageworks/pull/143",
+            "summary": "Task instruction refinement; not a Gemini Task execution result.",
+            "operations": []
+          }
+        ]
+      },
+      "evidence_limits": [
+        "Declared Python 3.11.2 partial checks are not pinned full make check; controlled API edit still requires baseline, diff and stale protection."
+      ]
     }
   ]
 }

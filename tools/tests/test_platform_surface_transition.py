@@ -162,12 +162,11 @@ class AgentsMdSyncTests(unittest.TestCase):
         self.assertIn(str(pbc.COMBINED_RETIRED_FROM), self.agents)
         self.assertIn(pbc.RETIRED_FROM, self.agents)
 
-    def test_no_unverified_codes_for_codex_and_work(self):
+    def test_codex_claims_are_unverified_and_work_is_identity_only(self):
         rows = self.rows()
-        for name in ("ChatGPT (Codex)", "ChatGPT (Work)"):
-            self.assertIn("No Capability Code verified", rows[name])
-            for code in ("`PATCH`", "`EXEC`", "`GH`", "`WEB`", "`PREVIEW`"):
-                self.assertNotIn(code, rows[name].split("|")[3].split("—")[0])
+        self.assertIn("direct, unverified", rows["ChatGPT (Codex)"])
+        self.assertIn("No operation listed; no operation verified", rows["ChatGPT (Work)"])
+        self.assertNotIn("`READ:repo`", rows["ChatGPT (Work)"])
 
 
 if __name__ == "__main__":
