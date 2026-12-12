@@ -21,7 +21,7 @@ The listing also reports about 13.9 KB per report and about 107 KB per design-sy
 
 1. **No retention guarantee is claimed.** An artifact is a convenience copy that may expire in about 90 days, or earlier if deleted. A manifest records `retention.guarantee: "none"` and the validator rejects any other value.
 2. **Durable evidence is the governance record in git.** A `REC-` record cites the commit SHA, the CI run URL (`new_rec.py --cite-ci`, `A04 §5.1.7`) and the measured results copied into it. Those survive artifact expiry; the run page itself may not.
-3. **Bind evidence to a subject.** Every claim names the full commit SHA, workflow, run ID, run attempt, toolchain, commands with exit codes, results, and the artifact name with a SHA-256 for each file. A pass for another SHA, a different run, an unlisted or altered file, or an unknown verdict is not evidence.
+3. **Bind evidence to a subject.** Every claim names the full commit SHA, workflow, run ID, run attempt, toolchain, commands with exit codes, results, and the artifact name with a SHA-256 for each file. In a `library-checks` run, if the library report passes but a recorded command fails, the manifest verdict is `fail` and the finding counts still describe the library report. A pass for another SHA, a different run, an unlisted or altered file, or an unknown verdict is not evidence.
 4. **An expired artifact is cited by its record**, never re-created and passed off as the original.
 5. **Longer-lived copies are a separate, Owner-decided step.** If the Owner wants an archive beyond 90 days, the options are (a) commit a sanitized manifest (no raw logs) to a path outside the Drive mirror, or (b) an access-controlled archive. Neither is built here; no credential, setting, or Drive change is made.
 

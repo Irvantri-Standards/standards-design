@@ -190,7 +190,7 @@ class AdmissionTest(unittest.TestCase):
 
     def test_stale_assessment_branch_is_revalidated_by_a_new_baseline(self) -> None:
         # #146: main changes a verification file after the baseline. The old branch is refused; once the Owner
-        # approves a manifest on the new main and the branch merges that main, it is admitted again.
+        # approves a manifest on main and the branch merges its exact baseline, it is admitted again.
         baseline, _ = self.approve()
         old = self.candidate(baseline, {FIXTURE: "{}\n"})
         self.git("update-ref", "refs/remotes/origin/assessment", old)
@@ -200,6 +200,13 @@ class AdmissionTest(unittest.TestCase):
         _, trusted = self.approve(baseline_sha=moved)
         refused = vs.refusals(self.tmp, old, trusted, PA)
         self.assertTrue(any("tools/t.py" in r for r in refused))
+        self.git("checkout", "-q", "--detach", old)
+        self.git("merge", "-q", "--no-edit", trusted)
+        subject_with_manifest = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/work", subject_with_manifest)
+        self.assertTrue(any(MANIFEST_PATH in r and "authorized scope" in r
+                            for r in vs.refusals(self.tmp, subject_with_manifest, trusted, PA)))
+
         self.git("checkout", "-q", "--detach", old)
         self.git("merge", "-q", "--no-edit", moved)
         merged = self.git("rev-parse", "HEAD")

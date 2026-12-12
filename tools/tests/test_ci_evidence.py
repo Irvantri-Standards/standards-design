@@ -43,6 +43,15 @@ class BuildVerifyTests(Base):
         self.assertEqual(self.m["run"]["run_url"], "https://github.com/Irvantri-Standards/standards-design/actions/runs/123456")
         self.assertEqual(self.m["retention"]["guarantee"], "none")
 
+    def test_failed_drift_check_produces_verifiable_failure_evidence(self) -> None:
+        manifest = ce.build(
+            self.dir, "full",
+            ["python3 tools/library_checks.py=0", "python3 tools/build_tokens_css.py --check=1"], ENV,
+        )
+        self.assertEqual(manifest["results"]["verdict"], "fail")
+        self.assertEqual(manifest["results"]["failing_findings"], 0)
+        self.assertEqual(self.v(manifest), "")
+
     def test_sha_and_run_binding(self) -> None:
         self.assertIn("another commit", self.v(expect_sha="e" * 40))
         self.assertIn("expected run", self.v(expect_run_id="999"))

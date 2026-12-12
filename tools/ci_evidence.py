@@ -63,6 +63,10 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
     for c in commands:
         text, _, code = c.rpartition("=")
         cmds.append({"command": text, "exit_code": int(code)})
+    verdict = str(meta.get("verdict", "unknown"))
+    library_checks_run = mode == "full" and subject_sha is None
+    if library_checks_run and verdict == "pass" and any(command["exit_code"] != 0 for command in cmds):
+        verdict = "fail"
     sha = subject_sha or env.get("GITHUB_SHA", "")
     ref = subject_sha or env.get("GITHUB_REF", "")
     other = {"workflow_sha": env.get("GITHUB_SHA", "")} if subject_sha else {}
@@ -79,7 +83,7 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
         "toolchain": {"python": platform.python_version(), "runner_os": env.get("RUNNER_OS", platform.system())},
         "commands": cmds,
         "results": {
-            "verdict": str(meta.get("verdict", "unknown")), "failing_findings": meta.get("failing_findings"),
+            "verdict": verdict, "failing_findings": meta.get("failing_findings"),
             "known_issue_findings": meta.get("known_issue_findings"), "checks": len(report.get("checks", [])),
             "report_commit": meta.get("commit"),
         },
