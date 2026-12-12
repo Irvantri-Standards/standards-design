@@ -8,7 +8,7 @@ Usage (from the repository root):
     python3 tools/platform-registry/registry.py validate
     python3 tools/platform-registry/registry.py table
     python3 tools/platform-registry/registry.py check-agents [--agents AGENTS.md]
-    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified] [--repository owner/name]
+    python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH --mode direct [--min-assurance verified] [--repository owner/name] [--category R0]
 """
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ SCHEMA_VERSION = "1.0.0"
 CODES = ("READ", "EDIT", "EXEC", "GIT", "GH", "CI", "PREVIEW", "WEB", "INT")
 MODES = ("direct", "delegated", "assisted", "unavailable")
 ASSURANCE = ("verified", "conditional", "unverified")
+# Authoring categories an accepted operation may be scoped to (issue #147, TPL-G01-09 tranches).
+# "fixture" marks synthetic fixture-only evidence; it never qualifies real-source work.
+CATEGORIES = ("fixture", "R0", "R1", "R2-A", "R2-B", "R2-C", "R2-D", "R2-E", "R2-F")
 STATUSES = ("candidate", "active", "historical", "suspended", "retired")
 QUALIFICATION = ("unassessed", "candidate", "under_assessment", "qualified", "reassessment_due", "suspended", "retired")
 QUAL_RE = re.compile(r"^(" + "|".join(CODES) + r")(:[a-z0-9-]+){0,3}$")
@@ -109,9 +112,19 @@ def _check_acceptance(where: str, op: dict[str, Any], test_ids: set[str]) -> lis
     sc = acc.get("scope")
     if not isinstance(sc, dict) or not all(str(sc.get(k, "")).strip() for k in ("environment", "account", "repository")):
         f.append(f"{where}: acceptance.scope needs environment, account and repository (G01 5.2.8)")
+    if "categories" in acc:
+        cats = acc["categories"]
+        if not isinstance(cats, list) or not cats or any(c not in CATEGORIES for c in cats):
+            f.append(f"{where}: acceptance.categories must be a non-empty list of {CATEGORIES}")
     if op.get("assurance") == "conditional" and not op.get("conditions"):
         f.append(f"{where}: conditional assurance must record its conditions")
     return f
+
+
+def _categories(op: dict[str, Any]) -> list[str]:
+    acc = op.get("acceptance")
+    cats = acc.get("categories") if isinstance(acc, dict) else None
+    return list(cats) if isinstance(cats, list) else []
 
 
 def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[str]:
@@ -201,8 +214,15 @@ def _held(p: dict[str, Any], as_of: dt.date, repository: str | None = None) -> l
 
 
 def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance: str, as_of: dt.date,
-          restricted_action: bool = False, repository: str | None = None) -> dict[str, Any]:
-    """Eligibility on operation, mode and assurance. Exact qualifier match; a bare code covers only itself (G01 5.2.6)."""
+          restricted_action: bool = False, repository: str | None = None, category: str | None = None) -> dict[str, Any]:
+    """Eligibility on operation, mode and assurance. Exact qualifier match; a bare code covers only itself (G01 5.2.6).
+
+    With `category`, fail closed (issue #147): an operation counts only when its acceptance record names that
+    category. An acceptance with no `categories`, or only `fixture`, never qualifies real-source work.
+    """
+    if category is not None and category not in CATEGORIES:
+        return {"eligible": [], "rejected": {"*": [f"unknown category {category!r}; must be one of {CATEGORIES}"]},
+                "note": "Eligibility only: capability is not permission (G01 5.2.3, 5.2.8)."}
     rank = {"unverified": 0, "conditional": 1, "verified": 2}
     out: dict[str, Any] = {"eligible": [], "rejected": {}, "note": "Eligibility only: capability is not permission (G01 5.2.3, 5.2.8)."}
     conditions: dict[str, dict[str, list[str]]] = {}
@@ -227,6 +247,11 @@ def route(reg: dict[str, Any], need: list[str], modes: list[str], min_assurance:
             if not ok:
                 why.append(f"{n}: listed only in mode(s) {sorted({o['mode'] for o in cands})}, task accepts {modes}")
                 continue
+            if category is not None:
+                ok = [o for o in ok if category in _categories(o)]
+                if not ok:
+                    why.append(f"{n}: not accepted for category {category} (fail closed; fixture-only or unscoped evidence does not qualify)")
+                    continue
             if not any(rank[o["_eff"]] >= rank[min_assurance] for o in ok):
                 why.append(f"{n}: assurance {max((o['_eff'] for o in ok), key=lambda a: rank[a])} below required {min_assurance}")
         if why:
@@ -305,6 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--min-assurance", default="verified", choices=ASSURANCE)
     ap.add_argument("--restricted-action", action="store_true")
     ap.add_argument("--repository", help="owner/name the task runs in; an accepted operation scoped to another repository counts as unverified")
+    ap.add_argument("--category", choices=CATEGORIES, help="authoring category; fail closed unless an accepted operation names it")
     a = ap.parse_args(argv)
     as_of = dt.date.fromisoformat(a.as_of)
     reg = load_registry(Path(a.registry) if a.registry else None)
@@ -317,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "check-agents":
         f = [x for x in check_agents(reg, Path(a.agents).read_text(encoding="utf-8")) if x.startswith("drift")]
     else:
-        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action, a.repository)
+        res = route(reg, a.op, a.mode or ["direct"], a.min_assurance, as_of, a.restricted_action, a.repository, a.category)
         print(json.dumps(res, indent=2))
         return 0 if res["eligible"] else 1
     for x in f:
