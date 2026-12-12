@@ -1,4 +1,4 @@
-<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v3.0). Catalog version 0.1.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
+<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v4.0). Catalog version 0.1.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
 # Platform Capability Test Catalog
 
 **Catalog version:** `0.1.0` (cite it with the commit SHA of this file in every handoff and report)  

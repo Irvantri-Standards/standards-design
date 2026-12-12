@@ -1,7 +1,11 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v3.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
-**Platform:** <canonical platform name from the `AGENTS.md` Platforms table>
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+**Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
-**Verdict:** <one sentence: the answer, or `Done` / `Partly done` / `Blocked` / `Needs your decision`, with the reason>
+**Task:** <issue or task reference; omit when none>
+
+**Verdict:** <one sentence: the answer, or the run outcome (`Done` / `Partly done` / `Blocked` / `Needs your decision`) with the reason; say whether the task stays open>
+
+**Capability:** <only when starting work or blocked: the operation, how it was checked, and the limit; otherwise omit>
 
 **Evidence:**
 - Verified: <what was checked and how; link, digest, SHA, or command>
@@ -9,14 +13,16 @@
 
 **Decision needed:** <omit when none. One line per action, naming the exact action and its target in plain words. A recommendation is not an authorization.>
 
-**Done / Not done and why / Next:** <omit for a plain answer. One line each.>
+**Done / Not done and why / Next:** <omit for a plain answer. One line each. When blocked, name the operation and the missing capability, and say if another platform is needed.>
+
+**Checkpoint:** <only for an unfinished stop: exact branch, SHA, pull request, patch, or artifact>
 
 <!-- Variants: keep the frame and add the lines below.
 Answer (to a question): sources read; confidence and unknowns; take no action that was not asked for.
 Order acknowledgement (before work): the scope restated in one line; what will not be touched; any Owner Authorization still needed.
 Task report (after work): the pull request or issue link; the files or areas changed; the checks run and their results, failures stated plainly; the remaining risks.
 Review: the head SHA reviewed; what was reproduced; discrepancies; the exact line "This is / is not an approval, freeze, or authorization."
-Mid-task stop: use TPL-G01-05 (Handoff Note) instead.
+Mid-task stop: this frame with Checkpoint; add TPL-G01-05 (Handoff Note) only where the state is complex.
 
 Rich and interactive elements (optional, never a replacement for the text above):
 - Platform chat may add tables, charts, diagrams, checklists, or an interactive artifact. GitHub comments may add GitHub-Flavored Markdown tables, task lists, collapsed <details>, and Mermaid diagrams, and may link a published artifact as "Interactive view (optional)".
