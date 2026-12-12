@@ -152,6 +152,24 @@ class WorkflowFactsTests(unittest.TestCase):
         run = block.split("run: |")[1]
         self.assertNotIn("${{", run)
 
+    def test_library_checks_runs_every_part_of_make_check(self) -> None:
+        # Evidence mode `full` is defined as lint, tests, build-check and the library checks (issue #146).
+        # Every command of those Makefile targets must run in library-checks and be recorded in its manifest.
+        import re
+        mk = (self.root / "Makefile").read_text()
+        wf = (self.root / ".github" / "workflows" / "library-checks.yml").read_text()
+        cmds: list[str] = []
+        for target in ("lint", "test", "build-check", "check"):
+            body = re.search(rf"(?m)^{re.escape(target)}:.*\n((?:\t.*\n)+)", mk)
+            assert body is not None, target
+            cmds += [line.strip().replace("$(PY)", "python3") for line in body.group(1).splitlines()]
+        self.assertEqual(len(cmds), 9)
+        for c in cmds:
+            self.assertIn(c, wf, c)
+        manifest = wf.split("Build and verify the evidence manifest")[1].split("Comment A04")[0]
+        for outcome in ("LINT_OUTCOME", "TEST_OUTCOME", "BUILD_CHECK_OUTCOME", "CHECKS_OUTCOME"):
+            self.assertIn(f'$(code "${outcome}")', manifest, outcome)
+
     def test_actions_pinned_in_every_workflow(self) -> None:
         import re
         for p in (self.root / ".github" / "workflows").glob("*.yml"):
