@@ -47,5 +47,5 @@ This record raises no new finding.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** the `library-checks` run [`48960138327`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48960138327) on commit `567fc82` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** the `library-checks` run [`48960791915`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48960791915) on commit `e9305d8` completed with `success` (`A04 §5.1.7`).
 * **Approver:** Hary Irfantri
