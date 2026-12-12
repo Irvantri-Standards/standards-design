@@ -58,7 +58,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | :--- | :--- | :--- | :--- |
 | Workflow facts | Unit tests | Pass | Name, triggers, permissions, pins unchanged; retention 90; manifest step takes no `${{ }}` in its script |
 | Local simulation of the step | Manual | Pass | `build` then `verify --expect-sha --expect-run-id` on a real report: OK |
-| Live step on a runner | This PR's CI | See Section 6 | Recorded after the run |
+| Live step on a runner | CI run `48924977490` (job `150473138892`) | Pass | Step `Build and verify the evidence manifest` concluded `success` on the merge commit; the uploaded report artifact grew from about 13.9 KB to 14.8 KB with the manifest. A YAML `#` in the step name truncated the displayed name; the name was corrected in the next commit |
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)
 
@@ -67,6 +67,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass`.
-* **Automated Check:** `python3 tools/library_checks.py` measured commit `c1e4fec` with verdict `PASS` (0 failing, 0 known). Cite the `CI` run URL once pull request checks pass (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`48924977490`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48924977490) on commit `4701523` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri

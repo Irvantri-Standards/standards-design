@@ -56,7 +56,7 @@ jobs:
             cat check-report/check-report.md >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Build and verify the evidence manifest (issue #122)
+      - name: Build and verify the evidence manifest (issue 122)
         if: always()
         env:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
