@@ -46,6 +46,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** Pending continuous integration (`CI`) `library-checks` run (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`48969097807`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48969097807) on commit `0a27d71` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
