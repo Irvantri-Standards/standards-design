@@ -71,7 +71,7 @@ Name the surface you work on (`ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Wo
 | ChatGPT (Web) | `AGENTS.md` | `GH` — issue and CI-log operations observed 2026-12-12; branch, commit and PR writes, `PATCH`, `EXEC` (sandbox Python 3.13.5, no pinned toolchain), `WEB` and `PREVIEW` not verified (`#127`, `#128`) | GitHub triage, review and governance that need only issue and CI-log access | `2026-12-12` |
 | ChatGPT (Codex) | `AGENTS.md` | No Capability Code verified; not eligible for any issue until assessed (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
 | ChatGPT (Work) | `AGENTS.md` | No Capability Code verified; not eligible for any issue until assessed (`#127`, `#128`) | Surface-specific attribution registered ahead of its assessment | `2026-12-12` |
-| Gemini (Task: Linux sandbox + GitHub MCP) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
+| Gemini (Task) | `TPL-G01-07` (task instructions) | `GH`, `EXEC`, `WEB` — Linux sandbox; PRs through GitHub MCP (whole-file writes, no `PATCH`); `make build-check` and `python3 tools/library_checks.py` in its Python `3.11.2` sandbox; never changes R2 paths | Non-R2 implementation, triage & review fallback | `2026-12-08` |
 
 ### Chat-Platform Instructions (`TPL-G01-07`)
 Include the session and post-compaction guidance from §2 with each block. Paste the block for the platform into its task instructions; re-paste after this section changes.

@@ -70,6 +70,15 @@ class RepoRegistryTests(unittest.TestCase):
         drift = [x for x in rg.check_agents(rg.load_registry(), (ROOT / "AGENTS.md").read_text(encoding="utf-8")) if x.startswith("drift")]
         self.assertEqual(drift, [])
 
+    def test_every_agents_table_name_is_canonical(self) -> None:
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        names = [x.split("'")[1] for x in rg.check_agents({"platforms": []}, agents) if "is in AGENTS.md" in x]
+        self.assertGreaterEqual(len(names), 14)
+        self.assertIn("Gemini (Task)", names)
+        for n in names:
+            self.assertRegex(n, rg.NAME_RE, n)
+        self.assertTrue(all("table_label" not in p for p in rg.load_registry()["platforms"]))
+
     def test_nothing_is_promoted(self) -> None:
         for p in rg.load_registry()["platforms"]:
             for o in p["operations"]:

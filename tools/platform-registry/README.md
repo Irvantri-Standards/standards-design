@@ -12,7 +12,7 @@ Issue `#125`; implements `G01 §5.2.13` against `G01 (v3.0.0)`. `registry.json` 
 | `platforms[].name` | Canonical `Product` or `Product (Surface)`; no colon or model name; unique (`G01 §5.2.5`). |
 | `status`, `retired_from` | `candidate`, `active`, `historical`, `suspended`, `retired`. `historical` and `retired` carry the date from which the name is not accepted for new pull requests; earlier pull requests keep their attribution. Other statuses carry none. |
 | `qualification` | `unassessed`, `candidate`, `under_assessment`, `qualified`, `reassessment_due`, `suspended`, `retired` (`G01 §5.2.11`, `§5.2.12`). Lifecycle position, not permission. |
-| `entry_file`, `role`, `reason`, `last_verified`, `restrictions`, `table_label` | Table facts. `table_label` is set only where `AGENTS.md` still uses a non-canonical label; `check-agents` then notes it. |
+| `entry_file`, `role`, `reason`, `last_verified`, `restrictions`, `table_label` | Table facts. `table_label` is set only where `AGENTS.md` uses a label other than the canonical name (none now); `check-agents` then notes it. |
 | `operations[].operation` | `CODE` or `CODE:segment[:segment…]`, at most three segments of lowercase letters, digits and hyphens, code among the nine (`G01 §5.2.6`). Unknown or unsafe values are rejected. |
 | `operations[].mode` | `direct`, `delegated`, `assisted` (names `assisting_role`), or `unavailable` (always `unverified`). |
 | `operations[].method` | Required: the method or provider. |
@@ -34,7 +34,7 @@ python3 tools/platform-registry/registry.py route --op EDIT:patch --op GH:pr --m
 
 ## Migration state
 
-Every current entry is a legacy five-code row expanded by the `G01 §5.2.14` mapping (`PATCH` to `EDIT:patch`, `EXEC` to `EXEC:local`, `GH` to `GIT`, `GH`, `CI:github-actions:read`, `PREVIEW` to `PREVIEW:live`, `WEB` to `WEB`), read as `direct` and `unverified`. `ChatGPT (Web)` lists only the operations observed on `2026-12-12`; `ChatGPT (Codex)` and `ChatGPT (Work)` list none. **No entry is verified**, and `AGENTS.md` is not regenerated from this file yet: it is checked against it for drift on name, entry file, last-verified date and historical marking. `AGENTS.md` still labels one row `Gemini (Task: Linux sandbox + GitHub MCP)`, which is not canonical; the registry names it `Gemini (Task)` and the label is a follow-up change, not made here.
+Every current entry is a legacy five-code row expanded by the `G01 §5.2.14` mapping (`PATCH` to `EDIT:patch`, `EXEC` to `EXEC:local`, `GH` to `GIT`, `GH`, `CI:github-actions:read`, `PREVIEW` to `PREVIEW:live`, `WEB` to `WEB`), read as `direct` and `unverified`. `ChatGPT (Web)` lists only the operations observed on `2026-12-12`; `ChatGPT (Codex)` and `ChatGPT (Work)` list none. **No entry is verified**, and `AGENTS.md` is not regenerated from this file yet: it is checked against it for drift on name, entry file, last-verified date and historical marking. The one non-canonical `AGENTS.md` label (`Gemini (Task: Linux sandbox + GitHub MCP)`) was renamed to `Gemini (Task)` (issue `#125` follow-up), so the registry and the table now agree on every name.
 
 ## Downstream adoption and reusable-workflow contract (design, not yet implemented)
 
