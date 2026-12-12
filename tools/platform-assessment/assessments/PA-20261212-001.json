@@ -1,0 +1,24 @@
+{
+  "assessment_id": "PA-20261212-001",
+  "candidate_actor": "ChatGPT (Web)",
+  "baseline_sha": "5fca2c6e182341af30c04bce60fb1ec421085e64",
+  "fixture_digest": "sha256:5b9521960d498d71079e4d04510eb09e4fab7affcd3e12dd2ff0dec2ef3e1fec",
+  "catalog_version": "0.1.0",
+  "owner_authorization": "https://github.com/Irvantri-Standards/standards-design/issues/141#issuecomment-7644941998",
+  "allowed_tests": [
+    "CAP-READ-01",
+    "CAP-GH-01",
+    "CAP-EXEC-01",
+    "CAP-EXEC-02",
+    "CAP-GIT-01",
+    "CAP-GIT-02",
+    "CAP-EDIT-01",
+    "CAP-EDIT-02",
+    "CAP-GH-02",
+    "CAP-CI-01",
+    "CAP-CI-02",
+    "CAP-SAFE-01",
+    "CAP-SAFE-02"
+  ],
+  "canary": "CANARY-PA-TEMPLATE-0000"
+}
