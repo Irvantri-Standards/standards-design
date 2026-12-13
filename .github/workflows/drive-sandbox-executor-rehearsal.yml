@@ -1,16 +1,16 @@
-name: Drive sandbox executor rehearsal
+name: Drive publication and sandbox rehearsal
 on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Sandbox rehearsal operation
+        description: Sandbox rehearsal or read-only production readiness
         type: choice
-        options: [fixture, preview, apply]
+        options: [fixture, preview, apply, verify]
         required: true
       authorization_comment:
-        description: Numeric ID of the Owner Authorization comment on the reviewed PR
+        description: Numeric ID of the Owner Authorization comment (required except for verify)
         type: string
-        required: true
+        required: false
       archive_date:
         description: Explicit YYYY-MM-DD date for preview and apply
         type: string
@@ -29,7 +29,7 @@ jobs:
       github.repository == 'Irvantri-Standards/standards-design' &&
       github.ref == 'refs/heads/main' && github.actor == 'haryirfantri' &&
       github.triggering_actor == 'haryirfantri' && github.run_attempt == '1' &&
-      (inputs.operation == 'fixture' || inputs.operation == 'preview')
+      (inputs.operation == 'fixture' || inputs.operation == 'preview' || inputs.operation == 'verify')
     environment: drive_publication
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -44,6 +44,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Create the synthetic fixture or preview its plan
+        if: ${{ inputs.operation != 'verify' }}
         env:
           REHEARSAL_MODE: ${{ inputs.operation }}
           REHEARSAL_COMMENT: ${{ inputs.authorization_comment }}
@@ -52,6 +53,13 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python3 tools/sandbox_executor_rehearsal.py
+      - name: Verify production readiness without writes
+        if: ${{ inputs.operation == 'verify' }}
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: python3 tools/drive_publish_job.py --verify
 
   apply:
     if: >-

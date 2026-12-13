@@ -1,0 +1,233 @@
+"""Publish protected main automatically, or verify production readiness without writes."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import tempfile
+import urllib.parse
+import urllib.request
+from collections.abc import Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+
+import drive_mirror as mirror
+import drive_readonly as readonly
+import drive_rest_write as drive
+import owner_authorization as owner
+import portable_apply as executor
+import portable_drive_plan as portable
+import publish_drive as publication
+import sandbox_mutation_test as sandbox
+
+AUTO_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-mirror.yml@{portable.MAIN}"
+VERIFY_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-sandbox-executor-rehearsal.yml@{portable.MAIN}"
+JOURNAL_FOLDER = "Standards Design publication journals"
+JOURNAL_NAME = "Standards Design automatic publication journal.jsonl"
+
+
+class PublishJobError(RuntimeError):
+    """Production publication refused a precondition."""
+
+
+def check_dispatch(env: Mapping[str, str], *, verify: bool = False) -> str:
+    required = {
+        "GITHUB_REPOSITORY": portable.REPOSITORY,
+        "GITHUB_REF": portable.MAIN,
+        "GITHUB_REF_PROTECTED": "true",
+        "GITHUB_EVENT_NAME": "workflow_dispatch" if verify else "push",
+        "GITHUB_WORKFLOW_REF": VERIFY_WORKFLOW if verify else AUTO_WORKFLOW,
+    }
+    if verify:
+        required.update(GITHUB_ACTOR=owner.OWNER_LOGIN, GITHUB_TRIGGERING_ACTOR=owner.OWNER_LOGIN, GITHUB_RUN_ATTEMPT="1")
+    run_id = env.get("GITHUB_RUN_ID", "")
+    if any(env.get(key) != value for key, value in required.items()) or not re.fullmatch(r"[1-9][0-9]{0,18}", run_id):
+        raise PublishJobError("unexpected publication workflow context")
+    return run_id
+
+
+class PrivateDriveJournal:
+    """Persist the pending journal in a private folder owned by the OAuth user."""
+
+    def __init__(self, token: str, opener: sandbox.Opener) -> None:
+        self._parent: str | None = None
+        self._backend = drive.WriteRestBackend(token, opener, before_write=self._verify_parent)
+        self._file: str | None = None
+        self._md5: str | None = None
+        root = self._backend.metadata("root").get("id")
+        if not isinstance(root, str) or not root or root == mirror.MIRROR_ID:
+            raise PublishJobError("private journal root could not be verified")
+        self._root = root
+        query = urllib.parse.urlencode({
+            "q": f"name = '{JOURNAL_FOLDER}' and trashed = false",
+            "corpora": "user",
+            "spaces": "drive",
+            "fields": "nextPageToken,incompleteSearch,files(id)",
+            "pageSize": "2",
+        })
+        request = urllib.request.Request(f"{readonly.API}?{query}", headers={"Authorization": f"Bearer {token}"})
+        with opener(request) as response:
+            listing = json.load(response)
+        folders = listing.get("files")
+        if (listing.get("nextPageToken") or listing.get("incompleteSearch", False) is not False
+                or not isinstance(folders, list) or len(folders) > 1):
+            raise PublishJobError("the private journal folder lookup was incomplete or ambiguous")
+        if not folders:
+            _check_destination(self._backend, self._root)
+            return
+        parent = folders[0].get("id")
+        if not isinstance(parent, str) or parent in (self._root, mirror.MIRROR_ID):
+            raise PublishJobError("private journal folder identity could not be verified")
+        self._parent = parent
+        self._verify_parent(parent)
+        matches = [item for item in self._backend.list(self._parent) if item.get("name") == JOURNAL_NAME]
+        if not matches:
+            return
+        if len(matches) != 1 or not isinstance(matches[0].get("id"), str):
+            raise PublishJobError("the automatic publication journal is ambiguous")
+        self._file = matches[0]["id"]
+        self._verify_parent(self._parent)
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "journal.jsonl"
+            self._backend.download(self._file, path)
+            data = path.read_bytes()
+        entries = [json.loads(line) for line in data.splitlines()]
+        if not entries or entries[0].get("event") != "started":
+            raise PublishJobError("the existing publication journal is malformed")
+        if entries[-1].get("event") == "finished":
+            receipt = entries[-1].get("receipt")
+            if not isinstance(receipt, dict) or not isinstance(receipt.get("outcomes"), list):
+                raise PublishJobError("the existing publication receipt is malformed")
+            if any("uncertain" in (out.get("archive_status"), out.get("active_status")) for out in receipt["outcomes"]):
+                raise PublishJobError("the previous automatic publication has an unverified write")
+        elif [entry.get("event") for entry in entries] != ["started", "plan-verified"]:
+            raise PublishJobError("the previous automatic publication requires reconciliation")
+        self._md5 = drive.md5_bytes(data)
+
+    def _verify_parent(self, parent: str) -> None:
+        if self._parent is None and parent == self._root:
+            _check_destination(self._backend, self._root)
+            return
+        if parent != self._parent:
+            raise PublishJobError("unexpected journal destination")
+        info = self._backend.metadata(parent, "id,name,mimeType,trashed,shared,ownedByMe,parents")
+        if (info.get("id") != parent or info.get("name") != JOURNAL_FOLDER
+                or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
+                or info.get("shared") is not False or info.get("ownedByMe") is not True
+                or info.get("parents") != [self._root]):
+            raise PublishJobError("journal destination must be a private folder directly in the OAuth user's My Drive")
+        if self._file is not None:
+            info = self._backend.metadata(self._file, "id,shared,ownedByMe")
+            if info.get("id") != self._file or info.get("shared") is not False or info.get("ownedByMe") is not True:
+                raise PublishJobError("journal must remain private and owned by the OAuth user")
+
+    def __call__(self, data: bytes) -> None:
+        if self._parent is None:
+            self._parent = self._backend.mkdir(JOURNAL_FOLDER, self._root)
+            self._verify_parent(self._parent)
+        if self._file is None:
+            self._file = self._backend.upload_bytes(data, self._parent, JOURNAL_NAME)
+            self._verify_parent(self._parent)
+        else:
+            assert self._md5 is not None
+            self._backend.expect(self._file, self._md5, self._parent, JOURNAL_NAME)
+            self._backend.update_bytes(self._file, data)
+        self._md5 = drive.md5_bytes(data)
+
+
+def _check_destination(backend: drive.WriteRestBackend, folder: str) -> None:
+    info = backend.metadata(folder, drive.DEST_FIELDS)
+    caps = info.get("capabilities")
+    if (info.get("id") != folder or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
+            or not isinstance(caps, dict) or caps.get("canAddChildren") is not True or caps.get("canListChildren") is not True):
+        raise PublishJobError("OAuth user cannot list and add files in a publication folder")
+
+
+def check_mirror_access(token: str, opener: sandbox.Opener) -> None:
+    backend = drive.WriteRestBackend(token, opener)
+    mirror.verify_location(backend)
+    readonly.verify_access(backend, mirror.MIRROR_ID)
+    _check_destination(backend, mirror.MIRROR_ID)
+    archives = [item for item in backend.list(mirror.MIRROR_ID) if item.get("name") == "99_Archive"]
+    if len(archives) != 1 or not isinstance(archives[0].get("id"), str):
+        raise PublishJobError("a unique cold archive is required")
+    archive = archives[0]["id"]
+    if backend.metadata(archive).get("parents") != [mirror.MIRROR_ID]:
+        raise PublishJobError("cold archive is outside the pinned mirror")
+    _check_destination(backend, archive)
+
+
+def verify_readiness(env: Mapping[str, str], opener: sandbox.Opener, repo: Path) -> bool:
+    check_dispatch(env, verify=True)
+    if portable.check_main(repo) != env.get("GITHUB_SHA"):
+        raise PublishJobError("dispatch source is stale")
+
+    results = []
+    token = sandbox.exchange_token(opener, env)
+    print("OAuth credential exchange: passed")
+    checks = (
+        ("Production mirror and archive capability metadata", lambda: check_mirror_access(token, opener)),
+        ("Private Drive journal location and prior publication state", lambda: PrivateDriveJournal(token, opener)),
+    )
+    for name, check in checks:
+        try:
+            check()
+        except Exception:  # noqa: BLE001 - output only the fixed check label
+            print(f"{name}: failed")
+            results.append(False)
+        else:
+            print(f"{name}: passed")
+            results.append(True)
+    print("Drive mutations: none")
+    return all(results)
+
+
+def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path: Path) -> executor.ApplyResult:
+    run_id = check_dispatch(env)
+    source = portable.check_main(repo)
+    if source != env.get("GITHUB_SHA"):
+        raise PublishJobError("the triggering commit is stale")
+    commit_time = portable.git(repo, "show", "-s", "--format=%cI", source).decode("ascii").strip()
+    archive_date = datetime.fromisoformat(commit_time).astimezone(UTC).date().isoformat()
+
+    token = sandbox.exchange_token(opener, env)
+    check_mirror_access(token, opener)
+    journal = PrivateDriveJournal(token, opener)
+    return mirror.apply_mirror(
+        token=token, opener=opener, source_commit=source,
+        run_url=f"https://github.com/{portable.REPOSITORY}/actions/runs/{run_id}",
+        archive_date=archive_date, repo=repo, journal_path=journal_path, persist_journal=journal,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="read-only production readiness check")
+    args = parser.parse_args()
+    opener = sandbox.default_opener()
+    repo = Path(__file__).resolve().parents[1]
+    try:
+        if args.verify:
+            return 0 if verify_readiness(os.environ, opener, repo) else 1
+        with tempfile.TemporaryDirectory() as scratch:
+            result = run(os.environ, opener, repo, Path(scratch) / "journal.jsonl")
+        receipt = json.dumps(executor.publication_receipt(result), indent=2)
+        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+            summary.write(f"## Standards Design Drive publication receipt\n\n```json\n{receipt}\n```\n")
+    except PublishJobError as exc:
+        print(f"Publication refused: {exc}.")
+        return 1
+    except Exception:  # noqa: BLE001 - do not print credentials, payloads, URLs or private Drive identities
+        if args.verify:
+            print("Readiness check stopped before completing. Check the OAuth credential and current main dispatch.")
+        else:
+            print("Publication did not complete. Inspect the private Drive journal before any further apply.")
+        return 1
+    print("Production mirror verified at zero drift." if result.verified else "Production mirror requires reconciliation.")
+    return 0 if result.verified else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

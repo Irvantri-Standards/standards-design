@@ -213,10 +213,11 @@ class WorkflowTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows" / name).read_text()
         self.assertIn("on:\n  workflow_dispatch:\n", workflow)
         self.assertNotIn("pull_request:", workflow)
-        self.assertEqual(workflow.count("environment: drive_publication"), 2)
-        self.assertEqual(workflow.count("github.ref == 'refs/heads/main'"), 2)
-        self.assertEqual(workflow.count("github.triggering_actor == 'haryirfantri'"), 2)
-        self.assertEqual(workflow.count("github.run_attempt == '1'"), 2)
+        sandbox_jobs = workflow.split("\n  publish:\n", 1)[0]
+        self.assertEqual(sandbox_jobs.count("environment: drive_publication"), 2)
+        self.assertEqual(sandbox_jobs.count("github.ref == 'refs/heads/main'"), 2)
+        self.assertEqual(sandbox_jobs.count("github.triggering_actor == 'haryirfantri'"), 2)
+        self.assertEqual(sandbox_jobs.count("github.run_attempt == '1'"), 2)
         self.assertIn("group: drive-sandbox-mutation-test", workflow)
         self.assertNotIn("contents: write", workflow.split("  apply:", 1)[0])
         self.assertIn("contents: write", workflow.split("  apply:", 1)[1])
@@ -225,5 +226,5 @@ class WorkflowTests(unittest.TestCase):
         for use in re.findall(r"uses: (\S+)", workflow):
             self.assertRegex(use, r"@[0-9a-f]{40}$")
         for path in [*(ROOT / ".github").rglob("*.yml"), *(ROOT / "tools").glob("*.py")]:
-            if path.name not in {name, "sandbox_executor_rehearsal.py"}:
+            if path.name not in {name, "sandbox_executor_rehearsal.py", "drive_publish_job.py"}:
                 self.assertNotIn("sandbox_executor_rehearsal", path.read_text(), path.name)

@@ -173,10 +173,10 @@ class StaticTests(unittest.TestCase):
         self.assertNotIn("permissions", src.replace("permissionId", ""))
         self.assertIsNotNone(dw.WriteRestBackend)
 
-    def test_only_the_sandbox_workflows_use_the_tool(self) -> None:
+    def test_only_reviewed_publication_callers_use_the_tool(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
             if path.name not in {"sandbox_mutation_test.py", "drive-sandbox-mutation-test.yml",
-                                 "sandbox_executor_rehearsal.py", "drive-sandbox-executor-rehearsal.yml"}:
+                                 "sandbox_executor_rehearsal.py", "drive-sandbox-executor-rehearsal.yml", "drive_publish_job.py"}:
                 self.assertNotIn("sandbox_mutation_test", path.read_text(encoding="utf-8"), path.name)
 
 

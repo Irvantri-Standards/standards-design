@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 import tempfile
 from collections.abc import Callable
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -244,6 +244,59 @@ def apply_authorized(
     before_apply: Callable[[dict[str, Any]], None] | None = None,
 ) -> ApplyResult:
     authorization.validate()
+
+    def check_plan(plan: dict[str, Any]) -> None:
+        if (plan["plan_sha256"] != authorization.plan_sha256 or plan["source"]["commit"] != authorization.source_commit
+                or plan["target"]["snapshot_sha256"] != authorization.target_snapshot_sha256):
+            raise ApplyError("the fresh plan does not match the authorized digests; nothing was written")
+
+    return _apply(
+        backend, root_id, repo_root, check_plan, authorization.reference,
+        writer_lock=writer_lock, today=today, verify_root=verify_root, target_label=target_label,
+        before_apply=before_apply,
+    )
+
+
+def apply_current_main(
+    backend: dw.WriteRestBackend,
+    root_id: str,
+    repo_root: Path,
+    source_commit: str,
+    run_url: str,
+    *,
+    today: str,
+    verify_root: Callable[[], None],
+    target_label: str,
+    before_apply: Callable[[dict[str, Any]], None],
+) -> ApplyResult:
+    """Apply a fresh exact-source plan from the serialized protected-main workflow."""
+    if not HEX40.fullmatch(source_commit):
+        raise ApplyError("the triggering commit is malformed")
+
+    def check_plan(plan: dict[str, Any]) -> None:
+        if plan["source"]["commit"] != source_commit:
+            raise ApplyError("the fresh plan is for another commit")
+
+    return _apply(
+        backend, root_id, repo_root, check_plan, run_url,
+        writer_lock=nullcontext(), today=today, verify_root=verify_root, target_label=target_label,
+        before_apply=before_apply,
+    )
+
+
+def _apply(
+    backend: dw.WriteRestBackend,
+    root_id: str,
+    repo_root: Path,
+    check_plan: Callable[[dict[str, Any]], None],
+    reference: str,
+    *,
+    writer_lock: AbstractContextManager[Any],
+    today: str,
+    verify_root: Callable[[], None] | None,
+    target_label: str,
+    before_apply: Callable[[dict[str, Any]], None] | None,
+) -> ApplyResult:
     try:
         if date.fromisoformat(today).isoformat() != today:
             raise ValueError
@@ -263,9 +316,7 @@ def apply_authorized(
         with writer_lock:
             with pp.capture_plan(backend, root_id, repo_root, verify_access, target_label=target_label) as cap:
                 env = cap.envelope
-                if (env["plan_sha256"] != authorization.plan_sha256 or env["source"]["commit"] != authorization.source_commit
-                        or env["target"]["snapshot_sha256"] != authorization.target_snapshot_sha256):
-                    raise ApplyError("the fresh plan does not match the authorized digests; nothing was written")
+                check_plan(env)
                 steps, archive_id = _resolve(cap, today)
                 if before_apply is not None:
                     before_apply(env)
@@ -273,8 +324,8 @@ def apply_authorized(
                     env["plan_sha256"], env["source"]["commit"],
                     [Outcome(s.kind, s.path, "not-attempted", before=s.action["before"], after=s.action["after"],
                              archive_status="not-attempted" if s.archive_name else "not-required") for s in steps],
-                    target_snapshot_sha256=authorization.target_snapshot_sha256,
-                    authorization_reference=authorization.reference, archive_date=today,
+                    target_snapshot_sha256=env["target"]["snapshot_sha256"],
+                    authorization_reference=reference, archive_date=today,
                     private_evidence={
                         "root_id": root_id,
                         "initial_dirs": dict(cap.frozen.dirs),

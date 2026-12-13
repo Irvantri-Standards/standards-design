@@ -5,7 +5,7 @@ Run from an exact, clean checkout of canonical main:
     python3 tools/drive_mirror.py --archive-date YYYY-MM-DD
 
 The date is bound into the plan digest. The production apply library is for a
-future reviewed caller in the protected drive_publication environment.
+serialized protected-main automation workflow.
 """
 from __future__ import annotations
 
@@ -17,10 +17,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, BinaryIO
 
-import apply_ledger as ledger
 import drive_readonly as read
 import drive_rest_write as drive
-import owner_authorization as owner
 import portable_apply as executor
 import portable_drive_plan as portable
 import portable_plan_review as review
@@ -43,7 +41,7 @@ def preview(backend: read.ReadOnlyRestBackend, repo: Path, archive_date: str) ->
     )
 
 
-def _verify_location(backend: drive.WriteRestBackend) -> None:
+def verify_location(backend: drive.WriteRestBackend) -> None:
     for folder_id, name, parent in (
         (MIRROR_ID, "Standards Design", STANDARDS_ID),
         (STANDARDS_ID, "Irvantri Standards", GROUP_ID),
@@ -69,7 +67,7 @@ def _verify_write_parent(backend: drive.WriteRestBackend, folder_id: str) -> Non
                 or len(parents) != 1 or not isinstance(parents[0], str)):
             raise MirrorError("the write destination is outside the pinned mirror")
         folder_id = parents[0]
-    _verify_location(backend)
+    verify_location(backend)
 
 
 @contextmanager
@@ -95,46 +93,39 @@ def apply_mirror(
     *,
     token: str,
     opener: read.Opener,
-    github: ledger.Transport,
-    fetch_comment: Callable[[], dict[str, Any]],
+    source_commit: str,
+    run_url: str,
     archive_date: str,
     repo: Path,
     journal_path: Path,
+    persist_journal: Callable[[bytes], None],
 ) -> executor.ApplyResult:
-    """Candidate library for a protected production job.
-
-    The caller supplies a Drive write token, a freshly queried PR comment, the
-    authenticated GitHub transport and a private durable journal destination.
-    The protected deployment and its approval are responsibilities of the caller.
-    """
+    """Publish the exact triggering commit, with a durable journal before any write."""
     target_label = portable.dated_mirror_label(archive_date)
-    comment = fetch_comment()
-    authorization = owner.authorization_from_comment(comment, now=owner.utc_now(), sandbox_account_check=True)
-    if portable.check_main(repo) != authorization.source_commit:
-        raise MirrorError("authorization is for another source")
 
     with _journal(journal_path, repo) as journal:
-        _record(journal, "started", authorization=authorization.reference, archive_date=archive_date)
+        _record(journal, "started", run=run_url, source_commit=source_commit, archive_date=archive_date)
         observation = drive.WriteRestBackend(token, opener)
 
+        def persist() -> None:
+            persist_journal(journal_path.read_bytes())
+
         def before_write(parent: str) -> None:
-            _verify_write_parent(observation, parent)
             _record(journal, "write-pending", parent_id=parent)
+            persist()
+            _verify_write_parent(observation, parent)
 
-        def consume(plan: dict[str, Any]) -> None:
-            fresh = owner.authorization_from_comment(fetch_comment(), now=owner.utc_now(), sandbox_account_check=True)
-            if fresh != authorization:
-                raise MirrorError("authorization changed during planning")
+        def save_plan(plan: dict[str, Any]) -> None:
             _record(journal, "plan-verified", plan=plan)
-            ledger.consume_authorization(github, comment["id"], authorization.source_commit)
+            persist()
 
-        result = executor.apply_authorized(
-            drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, authorization,
-            writer_lock=ledger.WriterLock(github, authorization.source_commit),
-            today=archive_date, verify_root=lambda: _verify_location(observation),
-            target_label=target_label, before_apply=consume,
+        result = executor.apply_current_main(
+            drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, source_commit, run_url,
+            today=archive_date, verify_root=lambda: verify_location(observation),
+            target_label=target_label, before_apply=save_plan,
         )
         _record(journal, "finished", receipt=executor.publication_receipt(result), evidence=result.private_evidence)
+        persist()
     return result
 
 

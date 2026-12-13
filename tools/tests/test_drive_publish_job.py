@@ -1,0 +1,196 @@
+"""Exercise the protected job from dispatch through exact-byte mirror verification."""
+from __future__ import annotations
+
+import json
+import unittest
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from unittest import mock
+
+from test_drive_rest_write import FakeDrive, Resp
+from test_portable_apply import Fixture
+
+import drive_publish_job as job
+import drive_readonly as readonly
+
+DATE = "2026-12-13"
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class PublicationDrive(FakeDrive):
+    def writes(self) -> list[urllib.request.Request]:
+        return [request for request in self.reqs if request.get_method() != "GET"]
+
+    def meta(self, fid: str) -> dict:
+        info = super().meta(fid)
+        return {**info, "ownedByMe": True, "owners": [{"permissionId": "owner"}], "shared": self.files[fid].get("shared", False)}
+
+    def route(self, req: urllib.request.Request) -> Resp:
+        url = urllib.parse.urlsplit(req.full_url)
+        if url.path == "/drive/v3/files/root":
+            return Resp(json.dumps(self.meta("my-drive")).encode())
+        query = urllib.parse.parse_qs(url.query).get("q", [""])[0]
+        if query.startswith("name = "):
+            rows = [self.meta(fid) for fid, file in self.files.items()
+                    if file["name"] == job.JOURNAL_FOLDER and not file.get("trashed")]
+            return Resp(json.dumps({"files": rows}).encode())
+        return super().route(req)
+
+
+class PublicationTest(Fixture):
+    drive_cls = PublicationDrive
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.enterContext(mock.patch.object(job.mirror, "MIRROR_ID", "mirror"))
+        files = self.drive.files
+        files["mirror"] = files.pop("root")
+        for row in files.values():
+            if row["parents"] == ["root"]:
+                row["parents"] = ["mirror"]
+        files["mirror"].update(name="Standards Design", parents=[job.mirror.STANDARDS_ID])
+        for fid, name, parents in (
+            (job.mirror.STANDARDS_ID, "Irvantri Standards", [job.mirror.GROUP_ID]),
+            (job.mirror.GROUP_ID, "Irvantri Group", ["my-drive"]),
+            ("my-drive", "My Drive", []),
+            ("journal-parent", job.JOURNAL_FOLDER, ["my-drive"]),
+        ):
+            files[fid] = {"name": name, "mime": job.publication.FOLDER_MIME, "parents": parents, "data": b"", "caps": True}
+        self.journal_path = self.repo.parent / "journal.jsonl"
+        self.env = {
+            "GITHUB_EVENT_NAME": "push", "GITHUB_REPOSITORY": job.portable.REPOSITORY,
+            "GITHUB_REF": job.portable.MAIN, "GITHUB_REF_PROTECTED": "true", "GITHUB_RUN_ID": "1234",
+            "GITHUB_WORKFLOW_REF": job.AUTO_WORKFLOW, "GITHUB_SHA": job.portable.check_main(self.repo),
+            "GOOGLE_CLIENT_ID": "client", "GOOGLE_CLIENT_SECRET": "secret", "GOOGLE_REFRESH_TOKEN": "refresh",
+        }
+        self.verify_env = {
+            **self.env, "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_WORKFLOW_REF": job.VERIFY_WORKFLOW,
+            "GITHUB_ACTOR": job.owner.OWNER_LOGIN, "GITHUB_TRIGGERING_ACTOR": job.owner.OWNER_LOGIN, "GITHUB_RUN_ATTEMPT": "1",
+        }
+
+    def opener(self, req: urllib.request.Request) -> Resp:
+        url = urllib.parse.urlsplit(req.full_url)
+        if req.full_url == job.sandbox.TOKEN_URL:
+            return Resp(json.dumps({"access_token": "tok", "token_type": "bearer", "scope": job.sandbox.SCOPE}).encode())
+        if url.path == "/drive/v3/about":
+            return Resp(json.dumps({"user": {"permissionId": "owner"}}).encode())
+        self.assertEqual(url.netloc, "www.googleapis.com")
+        return self.drive(req)
+
+    def test_dispatch_updates_drive_and_persists_the_receipt(self) -> None:
+        result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertTrue(result.verified)
+        self.assertEqual(self.drive.files["idx"]["data"], b"index\n")
+        self.assertTrue(self.drive.files["gone"]["trashed"])
+        self.assertIn(f"gone_{result.archive_date}.md", self.names("arch"))
+        files = [f for f in self.drive.files.values() if f["parents"] == ["journal-parent"]]
+        self.assertEqual(len(files), 1)
+        self.assertEqual(files[0]["data"], self.journal_path.read_bytes())
+        events = [json.loads(line) for line in files[0]["data"].splitlines()]
+        self.assertEqual(events[1]["event"], "plan-verified")
+        self.assertIn("write-pending", [entry["event"] for entry in events])
+        self.assertTrue(events[-1]["receipt"]["verified"])
+        self.assertFalse(job.mirror.preview(readonly.ReadOnlyRestBackend("tok", self.drive), self.repo, DATE)["actions"])
+
+    def test_refuses_pull_requests_unprotected_refs_and_other_workflows(self) -> None:
+        for override in (
+            {"GITHUB_EVENT_NAME": "pull_request"},
+            {"GITHUB_REF_PROTECTED": "false"},
+            {"GITHUB_WORKFLOW_REF": job.VERIFY_WORKFLOW},
+            {"GITHUB_SHA": "0" * 40},
+        ):
+            with self.subTest(override=override), self.assertRaises(job.PublishJobError):
+                job.run(self.env | override, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_production_readiness_only_reads(self) -> None:
+        with mock.patch("builtins.print") as output:
+            self.assertTrue(job.verify_readiness(self.verify_env, self.opener, self.repo))
+        self.assertEqual(self.drive.writes(), [])
+        self.assertFalse(self.journal_path.exists())
+        output.assert_any_call("Drive mutations: none")
+
+    def test_archive_without_write_capability_refuses_before_changes(self) -> None:
+        self.drive.files["arch"]["caps"] = False
+        with self.assertRaisesRegex(job.PublishJobError, "OAuth user cannot list and add files"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_verified_run_can_sync_again_without_duplicating_files(self) -> None:
+        first = job.run(self.env, self.opener, self.repo, self.journal_path)
+        second = job.run(self.env | {"GITHUB_RUN_ID": "1235"}, self.opener, self.repo, self.journal_path.with_name("next.jsonl"))
+        self.assertTrue(first.verified and second.verified)
+        self.assertEqual(second.outcomes, [])
+        self.assertEqual(self.names("journal-parent"), {job.JOURNAL_NAME})
+
+    def test_journal_that_stopped_before_any_write_can_resume(self) -> None:
+        self.drive.new(job.JOURNAL_NAME, "text/plain", ["journal-parent"],
+                       b'{"event":"started"}\n{"event":"plan-verified"}\n')
+        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
+        self.assertEqual(self.names("journal-parent"), {job.JOURNAL_NAME})
+
+    def test_incomplete_journal_prevents_automatic_replay(self) -> None:
+        self.drive.new(job.JOURNAL_NAME, "text/plain", ["journal-parent"],
+                       b'{"event":"started"}\n{"event":"write-pending"}\n')
+        with self.assertRaisesRegex(job.PublishJobError, "requires reconciliation"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_shared_journal_destination_refuses_before_writes(self) -> None:
+        self.drive.files["journal-parent"]["shared"] = True
+        with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_moved_journal_folder_refuses_before_writes(self) -> None:
+        self.drive.files["journal-parent"]["parents"] = [job.mirror.GROUP_ID]
+        with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_first_automatic_run_creates_its_own_private_journal_folder(self) -> None:
+        del self.drive.files["journal-parent"]
+        self.assertTrue(job.verify_readiness(self.verify_env, self.opener, self.repo))
+        self.assertEqual(self.drive.writes(), [])
+        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
+        folder = next(fid for fid, file in self.drive.files.items() if file["name"] == job.JOURNAL_FOLDER)
+        self.assertEqual(self.drive.meta(folder)["parents"], ["my-drive"])
+        self.assertFalse(self.drive.meta(folder)["shared"])
+        self.assertEqual(self.names(folder), {job.JOURNAL_NAME})
+
+    def test_production_write_stops_if_durable_journal_cannot_be_updated(self) -> None:
+        save = job.PrivateDriveJournal.__call__
+
+        def fail_on_pending(journal, data):
+            if json.loads(data.splitlines()[-1])["event"] == "write-pending":
+                raise OSError("journal unavailable")
+            save(journal, data)
+
+        with mock.patch.object(job.PrivateDriveJournal, "__call__", fail_on_pending):
+            result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertFalse(result.verified)
+        self.assertEqual(self.drive.files["idx"]["data"], b"old index\n")
+        self.assertFalse(self.drive.files["gone"].get("trashed", False))
+
+
+class WorkflowTest(unittest.TestCase):
+    def test_only_protected_main_push_publishes(self) -> None:
+        workflows = ROOT / ".github" / "workflows"
+        publish = (workflows / "drive-mirror.yml").read_text()
+        for file in workflows.glob("*.yml"):
+            if file.name not in {"drive-mirror.yml", "drive-sandbox-executor-rehearsal.yml"}:
+                self.assertNotIn("drive_publish_job.py", file.read_text())
+        for guard in ("push:\n    branches: [main]", "github.ref_protected", "vars.DRIVE_MIRROR_ENABLED",
+                      "cancel-in-progress: false", "environment: drive_publication", "contents: read"):
+            self.assertIn(guard, publish)
+        self.assertNotIn("workflow_dispatch", publish)
+        self.assertNotIn("contents: write", publish)
+        self.assertIn("run: python3 tools/drive_publish_job.py", publish)
+        rehearsal = (workflows / "drive-sandbox-executor-rehearsal.yml").read_text()
+        self.assertIn("run: python3 tools/drive_publish_job.py --verify", rehearsal)
+        self.assertNotIn("run: python3 tools/drive_publish_job.py\n", rehearsal)
+
+
+if __name__ == "__main__":
+    unittest.main()

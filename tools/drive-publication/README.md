@@ -140,7 +140,7 @@ In **Drive drift (read-only)**, set `portable_plan` and `plan_report` to true an
 
 `tools/drive_mirror.py` can also preview locally from a clean checkout of current main with a short-lived `DRIVE_ACCESS_TOKEN`. Run `python3 tools/drive_mirror.py --archive-date YYYY-MM-DD --report`.
 
-The candidate production apply function reuses the guarded executor and adds a check of the pinned folder hierarchy and a private, append-only journal. The journal records the verified plan before mutation, a pending marker before each Drive request that may change state, and the final receipt and identity evidence. A run that ends without a final receipt requires reconciliation. A future production caller needs a reviewed protected job in `drive_publication`, the write-capable user OAuth credential, persistent private journal storage, and the approved archive-date and authorization policies. The CLI and WIF workflow only preview.
+The candidate production apply function reuses the guarded executor and adds a check of the pinned folder hierarchy and a private, append-only journal. The journal records the verified plan before mutation, a pending marker before each Drive request that may change state, and the final receipt and identity evidence. A run that ends without a final receipt requires reconciliation. The CLI and WIF workflow only preview. Section 11.14 documents the automatic production job and its one-time activation.
 
 ### 11.5 Guarded write backend
 
@@ -214,3 +214,19 @@ Source commit: <40 hex>
 Before the apply operation, verify the repository tag rules protect the consumed-authorization references and the writer lock, with the workflow allowed to create both and release only the lock. Only the apply job requests `contents: write`. GitHub Actions has no ref-scoped token permission for this operation. The workflow sends only the ledger's fixed ref requests. Durable receipt storage and the governed production apply workflow remain separate work.
 
 If the main commit, the fixture or the date changes, review a fresh preview before authorizing apply. After a partial or uncertain write, inspect the fixture before authorizing any recovery. A rerun does not reuse an authorization, and the workflow refuses GitHub's rerun action. Drive ancestry checks and writes are separate requests, so keep the fixture free of other writers during rehearsal. The containment check requires the fixture's parent chain to reach the sandbox and the account's My Drive root without crossing the production mirror. The production publication hold remains in force.
+
+### 11.14 Automatic publication after merges
+
+The **Mirror Standards Design to Drive** workflow is triggered by updates to protected `main`, including every merged PR. A run consumes the exact checkout for its triggering SHA and computes a fresh plan from that Git tree and the pinned Drive mirror. The UTC committer date supplies the archive date. There is no per-merge dispatch, deployment review, authorization comment or tag ledger for this path once the repository has approved and enabled automatic publication. The WIF drift workflow remains available for observation.
+
+GitHub Actions serializes production runs and keeps an active run running when a later push arrives. GitHub can coalesce queued runs, and the executor rechecks canonical main so a superseded SHA cannot overwrite a newer one. The latest run compares the full controlled tree and converges the mirror. This may skip publishing intermediate commits when merges are close together. The workflow needs only GitHub contents-read permission. Existing manual sandbox operations keep their own approval and locking arrangements.
+
+The separate **verify** operation in the protected rehearsal workflow is read-only. It checks the authenticated mirror and archive capabilities and the private journal destination. It does not dispatch or approve production publication.
+
+One-time activation by the Repository Owner under the reviewed change:
+
+1. Use the existing `drive_publication` environment with deployments limited to `main` and no required deployment reviewers. The existing `main` PR and CI rules protect the workflow. GitHub applies the environment setting to the sandbox and verification jobs as well.
+2. The workflow reads the existing environment secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`. The OAuth account must be able to write to the pinned mirror and cold archive and be able to create a private folder in My Drive. WIF provides the read-only preview for the existing My Drive mirror.
+3. Once the reviewed workflow, live sandbox verification and activation are approved, set the repository Actions variable `DRIVE_MIRROR_ENABLED` to `true`. The next merge triggers the automatic publisher. Clear the variable to stop future automatic runs. Revoke the automation credential to stop access if needed.
+
+The writer stores the current run's plan, pending mutation markers and result in `Standards Design automatic publication journal.jsonl` inside the dedicated `Standards Design publication journals` folder at the OAuth user’s My Drive root. If the folder is absent, the first authorized automatic run creates it before writing to the mirror. The writer verifies the folder is owned, unshared, unique and directly in My Drive. Each pending marker is written and read back before the mirror mutation. Each completed run records a public-safe receipt in its GitHub job summary. If the journal ends mid-run or records an uncertain write, future runs refuse to write until the Owner reconciles the Drive state. After reconciliation, preserve the old journal under a different name and rerun on the current main commit.

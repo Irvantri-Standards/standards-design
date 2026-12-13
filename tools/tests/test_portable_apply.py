@@ -364,13 +364,13 @@ class EntryPointTests(unittest.TestCase):
     def test_only_the_validator_and_publication_runners_import_the_executor(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
             if path.name not in {"portable_apply.py", "owner_authorization.py", "sandbox_executor_rehearsal.py",
-                                 "drive_mirror.py"}:
+                                 "drive_mirror.py", "drive_publish_job.py"}:
                 self.assertNotIn("portable_apply", path.read_text(encoding="utf-8"), path.name)
 
     def test_only_the_publication_runners_import_the_authorization_validator(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
             if path.name not in {"owner_authorization.py", "sandbox_executor_rehearsal.py",
-                                 "drive_mirror.py"}:
+                                 "drive_mirror.py", "drive_publish_job.py"}:
                 self.assertNotIn("owner_authorization", path.read_text(encoding="utf-8"), path.name)
 
 
