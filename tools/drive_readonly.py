@@ -145,14 +145,22 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
     exports = ap.add_mutually_exclusive_group()
     exports.add_argument("--plan-json", type=Path)
     exports.add_argument("--portable-plan", type=Path, help="Write exact-source read-only plan outside the repository")
+    ap.add_argument("--archive-date", help="With --portable-plan, bind an explicit YYYY-MM-DD archive date")
     ap.add_argument("--fail-on-drift", action="store_true")
     a = ap.parse_args(argv)
+    if a.archive_date is not None and not a.portable_plan:
+        ap.error("--archive-date requires --portable-plan")
     token = os.environ.get(a.token_env, "")
     if not token:
         print(f"drive_readonly: {a.token_env} is not set; nothing was contacted", file=sys.stderr)
         return 4
     be = ReadOnlyRestBackend(token, opener)
     try:
+        target_label = portable.MIRROR_LABEL
+        if a.archive_date is not None:
+            if a.drive_root_id != pd.MIRROR_ID:
+                raise portable.PortablePlanError("dated plans require the pinned mirror")
+            target_label = portable.dated_mirror_label(a.archive_date)
         if a.portable_plan:
             # Local preconditions first: nothing is read from Drive for an unusable request.
             if a.drive_root_id != pd.DEFAULT_DRIVE_ROOT_ID:
@@ -160,7 +168,8 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
             portable.check_output(a.portable_plan, pd.LIB)
         verify_access(be, a.drive_root_id)
         if a.portable_plan:
-            envelope = portable.export_plan(be, a.drive_root_id, pd.LIB, lambda: verify_access(be, a.drive_root_id))
+            envelope = portable.export_plan(be, a.drive_root_id, pd.LIB, lambda: verify_access(be, a.drive_root_id),
+                                            target_label=target_label)
             portable.write_plan(a.portable_plan, pd.LIB, envelope)
             print(portable.summary_line(envelope))
             return 2 if a.fail_on_drift and envelope["actions"] else 0

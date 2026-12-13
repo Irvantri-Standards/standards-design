@@ -53,7 +53,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT
-DEFAULT_DRIVE_ROOT_ID = os.environ.get("STANDARDS_DESIGN_DRIVE_ID", "17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin")
+MIRROR_ID = "17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin"
+DEFAULT_DRIVE_ROOT_ID = os.environ.get("STANDARDS_DESIGN_DRIVE_ID", MIRROR_ID)
 ACTIVE_TOP = ["Library-Index.md", "01_Standards", "02_Assets", "03_Templates", "04_Publications", "05_Records", "06_Dependencies"]
 SKIP_DIRS = {"99_Archive", "98_Drafts"}
 FOLDER_MIME = "application/vnd.google-apps.folder"
