@@ -1,0 +1,47 @@
+name: Drive journal report and reconcile
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: report (read-only) or reconcile (retire a blocked journal; never resumes a write)
+        type: choice
+        options: [report, reconcile]
+        required: true
+      journal_sha256:
+        description: Journal SHA-256 from the report (required for reconcile)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Same group as the automatic mirror: never run beside a publication.
+concurrency:
+  group: standards-design-production-drive-mirror
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    if: >-
+      github.repository == 'Irvantri-Standards/standards-design' &&
+      github.ref == 'refs/heads/main' && github.ref_protected && github.actor == 'haryirfantri' &&
+      github.triggering_actor == 'haryirfantri' && github.run_attempt == '1'
+    environment: drive_publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Report on or retire the publication journal
+        env:
+          RECONCILE_MODE: ${{ inputs.operation }}
+          RECONCILE_DIGEST: ${{ inputs.journal_sha256 }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: python3 tools/drive_reconcile.py
