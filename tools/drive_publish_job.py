@@ -71,7 +71,7 @@ class PrivateDriveJournal:
         with opener(request) as response:
             listing = json.load(response)
         folders = listing.get("files")
-        if (listing.get("nextPageToken") or listing.get("incompleteSearch") is not False
+        if (listing.get("nextPageToken") or listing.get("incompleteSearch", False) is not False
                 or not isinstance(folders, list) or len(folders) > 1):
             raise PublishJobError("the private journal folder lookup was incomplete or ambiguous")
         if not folders:

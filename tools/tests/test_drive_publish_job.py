@@ -34,7 +34,7 @@ class PublicationDrive(FakeDrive):
         if query.startswith("name = "):
             rows = [self.meta(fid) for fid, file in self.files.items()
                     if file["name"] == job.JOURNAL_FOLDER and not file.get("trashed")]
-            return Resp(json.dumps({"files": rows, "incompleteSearch": False}).encode())
+            return Resp(json.dumps({"files": rows}).encode())
         return super().route(req)
 
 
