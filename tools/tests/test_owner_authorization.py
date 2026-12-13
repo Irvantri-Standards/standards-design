@@ -44,6 +44,17 @@ class OwnerAuthorizationTests(unittest.TestCase):
         self.assertEqual((authorization.source_commit, authorization.plan_sha256, authorization.target_snapshot_sha256),
                          (C, P, T))
 
+    def test_sandbox_checks_the_pinned_login_and_numeric_account_id(self) -> None:
+        c = comment(user={"login": oa.OWNER_LOGIN, "id": oa.OWNER_ACCOUNT_ID}, author_association="NONE")
+        with self.assertRaises(oa.OwnerAuthorizationError):
+            oa.authorization_from_comment(c, now=NOW)
+        a = oa.authorization_from_comment(c, now=NOW, sandbox_account_check=True)
+        self.assertEqual((a.source_commit, a.plan_sha256, a.target_snapshot_sha256), (C, P, T))
+        for user in ({"login": oa.OWNER_LOGIN, "id": oa.OWNER_ACCOUNT_ID + 1},
+                     {"login": oa.OWNER_LOGIN}, {"login": "someone", "id": oa.OWNER_ACCOUNT_ID}):
+            with self.subTest(user=user), self.assertRaises(oa.OwnerAuthorizationError):
+                oa.authorization_from_comment(c | {"user": user}, now=NOW, sandbox_account_check=True)
+
     def test_foreign_or_mismatched_address(self) -> None:
         refuses(html_url="https://github.com/other/repo/issues/1#issuecomment-42")
         refuses(html_url=f"{oa.REPO_URL}issues/167#issuecomment-43")

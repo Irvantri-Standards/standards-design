@@ -4,8 +4,8 @@ It turns one GitHub issue comment (already fetched; this module does no network)
 only when every rule holds, otherwise it raises `OwnerAuthorizationError` with fixed text:
 
   * the comment lives in this repository and is a comment on the named issue or pull request;
-  * its author is the Repository Owner login with association OWNER or MEMBER, and it was never edited
-    (created == updated). GitHub reports the named Owner as MEMBER on this organization repository;
+  * its author is the Repository Owner login with association OWNER or MEMBER and it was never edited
+    (created == updated). The sandbox rehearsal checks the login and pinned numeric account ID;
   * it is recent (default 24 hours) and not from the future;
   * it contains exactly one authorization block with a source commit, a plan digest and a target snapshot digest, and
     the block is the whole comment apart from blank lines (no hidden extra instructions);
@@ -25,6 +25,7 @@ from typing import Any
 from portable_apply import Authorization
 
 OWNER_LOGIN = "haryirfantri"
+OWNER_ACCOUNT_ID = 57269799
 REPO_URL = "https://github.com/Irvantri-Standards/standards-design/"
 HEADER = "Owner Authorization: apply portable plan"
 FIELDS = ("Source commit", "Plan SHA-256", "Target snapshot SHA-256")
@@ -53,10 +54,16 @@ def owner_comment_text(
     now: datetime,
     consumed: Collection[int] = (),
     max_age: timedelta = timedelta(hours=24),
+    sandbox_account_check: bool = False,
 ) -> str:
     user = comment.get("user")
-    if (not isinstance(user, Mapping) or user.get("login") != OWNER_LOGIN
-            or comment.get("author_association") not in ("OWNER", "MEMBER")):
+    if not isinstance(user, Mapping) or user.get("login") != OWNER_LOGIN:
+        raise OwnerAuthorizationError("the comment is not by the Repository Owner")
+    if sandbox_account_check:
+        account_id = user.get("id")
+        if type(account_id) is not int or account_id != OWNER_ACCOUNT_ID:
+            raise OwnerAuthorizationError("the comment does not match the pinned Owner account")
+    elif comment.get("author_association") not in ("OWNER", "MEMBER"):
         raise OwnerAuthorizationError("the comment is not by the Repository Owner")
     url = comment.get("html_url")
     cid = comment.get("id")
@@ -83,8 +90,9 @@ def authorization_from_comment(
     now: datetime,
     consumed: Collection[int] = (),
     max_age: timedelta = timedelta(hours=24),
+    sandbox_account_check: bool = False,
 ) -> Authorization:
-    body = owner_comment_text(comment, now=now, consumed=consumed, max_age=max_age)
+    body = owner_comment_text(comment, now=now, consumed=consumed, max_age=max_age, sandbox_account_check=sandbox_account_check)
     lines = [ln.strip() for ln in body.replace("\r\n", "\n").split("\n") if ln.strip()]
     if len(lines) != 1 + len(FIELDS) or lines[0] != HEADER:
         raise OwnerAuthorizationError("the comment is not exactly one authorization block")

@@ -190,6 +190,8 @@ What a pass proves: the credential can create, update and trash files in the san
 
 **Drive sandbox executor rehearsal** is manual and Owner-dispatched from `main`. The `drive_publication` environment must independently limit deployments to `main`, require a reviewer and disallow bypass. All operations share a concurrency group with the sandbox mutation test. Each dispatch needs its own recent, unedited Repository Owner Authorization on the reviewed pull request and the required deployment approval. The workflow takes the numeric GitHub comment number after `#issuecomment-` as **authorization_comment**. Keep the authorization time and platform in the PR conversation. The exact authorization block goes in a separate comment for validation.
 
+The rehearsal validates the comment author against the pinned GitHub login and numeric account ID. GitHub's repository association field is not part of this sandbox identity check. The required environment reviewer remains the independent approval gate.
+
 | Operation | Authorization and behavior |
 | :--- | :--- |
 | `fixture` | Use the two-line block below with `fixture`. It creates the fixed **Portable executor rehearsal - issue 167** folder as a direct child of the unique Owner-owned sandbox. It seeds a synthetic index, an obsolete file and a preexisting archive entry. It refuses an existing fixture, including a partially created one. Leave **archive_date** empty. |
