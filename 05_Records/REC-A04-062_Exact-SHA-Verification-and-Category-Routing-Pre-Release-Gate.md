@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-062` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-12` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A04 (v1.3.0)`, `G01 (v3.0.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)`, `Library-Index.md (v2.5.21)` |
@@ -110,4 +110,6 @@ Prepared by `Claude (Code / Web)`. It sets out objective evidence and a proposal
 
 The Approver stated no `Gate Verdict` for this record, so Section 6 stays `Pending` and the record `Status` stays `Open`. The `NC-03` sentence in Section 5 about further authoring by this platform no longer applies, because `NC-03` is `Closed` and `G01 (v4.1.0) §5.2.3` applies.
 
-**Gate Verdict decision, `2026-12-13` 10:42 UTC.** Asked for the verdicts of `REC-A04-062` and `REC-A04-064` (proposal: `Pass` for both), the Approver, Hary Irfantri, answered "Pass. Merge." in the `Claude (Code / Web)` session. Entered by `Claude (Code / Web)` as `Pass` for this record. All five findings are `Closed` (decision above). The Approver stated no change to the record `Status`, so it stays `Open`.
+**Gate Verdict decision, `2026-12-13` 10:42 UTC.** Asked for the verdicts of `REC-A04-062` and `REC-A04-064` (proposal: `Pass` for both), the Approver, Hary Irfantri, answered "Pass. Merge." in the `Claude (Code / Web)` session. Entered by `Claude (Code / Web)` as `Pass` for this record. All five findings are `Closed` (decision above). 
+
+**Record Status, `2026-12-13` 10:54 UTC.** Asked whether the record `Status` should move to `Closed`, the Approver answered "Closed". Entered by `Claude (Code / Web)`: the record `Status` is `Closed`.
