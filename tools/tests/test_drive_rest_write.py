@@ -411,7 +411,7 @@ class HygieneTests(Base):
     def test_only_the_reviewed_tools_import_the_backend(self) -> None:
         for path in [*(ROOT / "tools").glob("*.py"), *(ROOT / ".github").rglob("*.yml")]:
             if path.name not in {"drive_rest_write.py", "portable_apply.py", "sandbox_mutation_test.py", "sandbox_executor_rehearsal.py",
-                                 "drive_mirror.py"}:
+                                 "drive_mirror.py", "drive_publish_job.py"}:
                 self.assertNotIn("drive_rest_write", path.read_text(encoding="utf-8"), path.name)
         src = (ROOT / "tools" / "drive_rest_write.py").read_text(encoding="utf-8")
         self.assertNotIn('"DELETE"', src.replace('("DELETE"', "").split("SHAPES", 1)[1])

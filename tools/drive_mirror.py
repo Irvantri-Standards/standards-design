@@ -5,7 +5,7 @@ Run from an exact, clean checkout of canonical main:
     python3 tools/drive_mirror.py --archive-date YYYY-MM-DD
 
 The date is bound into the plan digest. The production apply library is for a
-future reviewed caller in the protected drive_publication environment.
+protected caller in the drive_publication environment.
 """
 from __future__ import annotations
 
@@ -100,6 +100,7 @@ def apply_mirror(
     archive_date: str,
     repo: Path,
     journal_path: Path,
+    persist_journal: Callable[[bytes], None] | None = None,
 ) -> executor.ApplyResult:
     """Candidate library for a protected production job.
 
@@ -117,9 +118,14 @@ def apply_mirror(
         _record(journal, "started", authorization=authorization.reference, archive_date=archive_date)
         observation = drive.WriteRestBackend(token, opener)
 
+        def persist() -> None:
+            if persist_journal is not None:
+                persist_journal(journal_path.read_bytes())
+
         def before_write(parent: str) -> None:
-            _verify_write_parent(observation, parent)
             _record(journal, "write-pending", parent_id=parent)
+            persist()
+            _verify_write_parent(observation, parent)
 
         def consume(plan: dict[str, Any]) -> None:
             fresh = owner.authorization_from_comment(fetch_comment(), now=owner.utc_now(), sandbox_account_check=True)
@@ -127,6 +133,7 @@ def apply_mirror(
                 raise MirrorError("authorization changed during planning")
             _record(journal, "plan-verified", plan=plan)
             ledger.consume_authorization(github, comment["id"], authorization.source_commit)
+            persist()
 
         result = executor.apply_authorized(
             drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, authorization,
@@ -135,6 +142,7 @@ def apply_mirror(
             target_label=target_label, before_apply=consume,
         )
         _record(journal, "finished", receipt=executor.publication_receipt(result), evidence=result.private_evidence)
+        persist()
     return result
 
 

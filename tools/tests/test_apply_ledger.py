@@ -114,7 +114,7 @@ class EntryPointTests(unittest.TestCase):
         from pathlib import Path
         root = Path(__file__).resolve().parents[2]
         for path in [*(root / "tools").glob("*.py"), *(root / ".github").rglob("*.yml")]:
-            if path.name not in {"apply_ledger.py", "sandbox_executor_rehearsal.py", "drive_mirror.py"}:
+            if path.name not in {"apply_ledger.py", "sandbox_executor_rehearsal.py", "drive_mirror.py", "drive_publish_job.py"}:
                 self.assertNotIn("apply_ledger", path.read_text(encoding="utf-8"), path.name)
 
 

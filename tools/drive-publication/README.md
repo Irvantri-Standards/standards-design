@@ -140,7 +140,7 @@ In **Drive drift (read-only)**, set `portable_plan` and `plan_report` to true an
 
 `tools/drive_mirror.py` can also preview locally from a clean checkout of current main with a short-lived `DRIVE_ACCESS_TOKEN`. Run `python3 tools/drive_mirror.py --archive-date YYYY-MM-DD --report`.
 
-The candidate production apply function reuses the guarded executor and adds a check of the pinned folder hierarchy and a private, append-only journal. The journal records the verified plan before mutation, a pending marker before each Drive request that may change state, and the final receipt and identity evidence. A run that ends without a final receipt requires reconciliation. A future production caller needs a reviewed protected job in `drive_publication`, the write-capable user OAuth credential, persistent private journal storage, and the approved archive-date and authorization policies. The CLI and WIF workflow only preview.
+The candidate production apply function reuses the guarded executor and adds a check of the pinned folder hierarchy and a private, append-only journal. The journal records the verified plan before mutation, a pending marker before each Drive request that may change state, and the final receipt and identity evidence. A run that ends without a final receipt requires reconciliation. The CLI and WIF workflow only preview. Section 11.14 documents the protected production job and its deployment prerequisites.
 
 ### 11.5 Guarded write backend
 
@@ -214,3 +214,13 @@ Source commit: <40 hex>
 Before the apply operation, verify the repository tag rules protect the consumed-authorization references and the writer lock, with the workflow allowed to create both and release only the lock. Only the apply job requests `contents: write`. GitHub Actions has no ref-scoped token permission for this operation. The workflow sends only the ledger's fixed ref requests. Durable receipt storage and the governed production apply workflow remain separate work.
 
 If the main commit, the fixture or the date changes, review a fresh preview before authorizing apply. After a partial or uncertain write, inspect the fixture before authorizing any recovery. A rerun does not reuse an authorization, and the workflow refuses GitHub's rerun action. Drive ancestry checks and writes are separate requests, so keep the fixture free of other writers during rehearsal. The containment check requires the fixture's parent chain to reach the sandbox and the account's My Drive root without crossing the production mirror. The production publication hold remains in force.
+
+### 11.14 Protected production publication candidate
+
+The existing manual workflow now offers a separate **publish** operation. It uses the existing `drive_publication` environment and user OAuth secrets for the write, and shares the concurrency group with both sandbox writing jobs. It requires current main, an Owner dispatch, a first run attempt and a fresh, exact §11.9 authorization on the reviewed PR. Supply the numeric comment ID and the same ISO archive date used by the dated WIF plan. The archive date controls the name of any unversioned archive copy and is bound by the plan that the Owner approves.
+
+The job verifies active tag rules for `refs/tags/drive-apply-authorization-*` (creation, update and deletion) and `refs/tags/drive-apply-lock` (creation and update), with no exclusions in the matching rules. Before activation, verify the job can create the required refs and release the writer lock, while ordinary writes cannot alter the ledger. These are repository settings for the Owner. The protected environment supplies the separate deployment approval.
+
+On a matching plan, the job stores one private journal per run directly inside the existing Owner sandbox. It verifies the sandbox is private, owned by the OAuth user and outside the mirror. It writes and reads back the plan before mirror writes, then persists each pending marker before sending the corresponding mirror mutation. The job summary only carries the public receipt. If the private journal ends before the receipt, inspect the Drive state and resolve any unfinished operation before approving a new plan. A run never reuses an earlier authorization.
+
+The publish operation is a reviewed activation candidate. A live sandbox executor apply and a verified ledger rule configuration are prerequisites to production enablement. Any production dispatch needs its own exact plan authorization and environment approval.

@@ -75,7 +75,10 @@ def dispatch_mode(env: Mapping[str, str]) -> str:
 
 
 def get_approval(opener: sandbox.Opener, env: Mapping[str, str]) -> dict[str, Any]:
-    comment_id = env.get("REHEARSAL_COMMENT", "")
+    return fetch_pr_comment(opener, env.get("REHEARSAL_COMMENT", ""))
+
+
+def fetch_pr_comment(opener: sandbox.Opener, comment_id: str) -> dict[str, Any]:
     if not re.fullmatch(r"[1-9][0-9]{0,18}", comment_id):
         raise RehearsalError("a GitHub PR comment is required")
     # The reviewed authorization resides on a public PR in this fixed repository.
