@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-071` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-13` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v3.0.0)`, `A04 (v1.3.0)`, `G01 (v4.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)`, `Library-Index.md (v2.5.26)` |
@@ -22,7 +22,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 
 **Trigger.** Issue #192. On 2026-12-13 at 03:20:34 UTC the Repository Owner authorized PR #191 to be marked ready and squash-merged, "which can trigger the live Drive sync" (Owner Authorization on the PR, `H02 §5.8.2`–`§5.8.3`). The merge at 03:20:54 UTC started the first automatic publication. `REC-A04-070` (`Open`) and the rules text still recorded the earlier production publication hold, and no record documented the activation (`G01 §5.7.3`).
 
-**Decision recorded (automatic publication).** Updates to protected `main` publish to the Drive mirror without a per-merge dispatch, comment or tag ledger, through `.github/workflows/drive-mirror.yml` in the `drive_publication` environment, gated by the repository variable `DRIVE_MIRROR_ENABLED`. The Repository Owner confirmed on 2026-12-13 that the `drive_publication` environment has the required-reviewers setting disabled (Owner-stated; the setting is not readable by the reviewing agent). Reported on PR #191 and not independently verified: deployments are limited to `main`. Verified read-only on 2026-12-13: `main` is protected by an active ruleset with no bypass actors (rules: deletion, non-fast-forward, pull request, required status checks) and by branch protection requiring `library-checks` (strict, linear history, no force pushes or deletions) with zero required approving reviews, so R2 review rests on the Owner's practice, not on a branch rule. This supersedes only the production publication hold stated in `REC-A04-070`. Unchanged: `publish_drive.py --apply` stays retired, merge authority stays `on authorization` (`REC-A04-038`), and agent identities and sign-ins stay as in `REC-A04-037`.
+**Decision recorded (automatic publication).** Updates to protected `main` publish to the Drive mirror without a per-merge dispatch, comment or tag ledger, through `.github/workflows/drive-mirror.yml` in the `drive_publication` environment, gated by the repository variable `DRIVE_MIRROR_ENABLED`. The Repository Owner confirmed on 2026-12-13 that the `drive_publication` environment has the required-reviewers setting disabled (Owner-stated; the setting is not readable by the reviewing agent). The Owner also confirmed on 2026-12-13 that the environment's deployment branches are restricted to `main` only (Owner-stated; not readable by the reviewing agent). This restriction is the only control that stops a workflow on another branch from reading the environment secrets, since the `main`-only `if:` guards live in the workflow files themselves. Verified read-only on 2026-12-13: `main` is protected by an active ruleset with no bypass actors (rules: deletion, non-fast-forward, pull request, required status checks) and by branch protection requiring `library-checks` (strict, linear history, no force pushes or deletions) with zero required approving reviews, so R2 review rests on the Owner's practice, not on a branch rule. This supersedes only the production publication hold stated in `REC-A04-070`. Unchanged: `publish_drive.py --apply` stays retired, merge authority stays `on authorization` (`REC-A04-038`), and agent identities and sign-ins stay as in `REC-A04-037`.
 
 **Operating rules.** (1) Stop automatic runs by clearing `DRIVE_MIRROR_ENABLED`; revoke the automation credential to remove access. (2) A run that ends with an uncertain write leaves a private journal that makes later runs refuse to write until the Owner reconciles the Drive state; agents do not rerun or dispatch the workflow in that case and report to the Owner. (3) The WIF `drive-drift.yml` workflow remains a read-only observer. (4) Archive copies are never deleted; the cold archive stays immutable.
 
@@ -62,7 +62,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | Branch protection | #192 | Pass | Read through the GitHub API as described in Section 1 |
 | Receipt (job log) | #194, #195 | Pass | PR #195 (`32869a3`) made the job print the receipt. Run `49068778586` logged `verified: true`, `halted: false`, `remaining_actions: 0`, `identities_verified`, `archive_inventory_verified` and `appended_bytes_verified` all true, source and final source commit `32869a3`, one `UPDATE` outcome (archive `not-required`, active `verified`), and `receipt_sha256` `a903bfba…` |
 | Independent drift check | #196 | Pass | The read-only `drive-drift.yml` workflow (separate workload-identity read-only credential and `tools/drive_readonly.py`, not the publisher's OAuth path) ran as `49069349729` on `32869a3` (dispatched through the reviewing agent's GitHub access) and reported "no drift detected by prototype". The plan compares each controlled file's size and Drive `md5Checksum` with Git |
-| Not verified | #196 | Not verified | The private journal contents, secrets, the deployment branch limit on `drive_publication`, and a direct byte-for-byte download comparison (the independent check relies on Drive's `md5Checksum`) |
+| Not verified | #196 | Not verified | The private journal contents, secrets, and a direct byte-for-byte download comparison (the independent check relies on Drive's `md5Checksum`) |
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)
 
@@ -70,7 +70,7 @@ None.
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `Pass`.
 * **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49069597437`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49069597437) on commit `74ed0d1` completed with `success` (`A04 §5.1.7`).
-* **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
+* **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`). Approver sign-off was instructed by the Repository Owner on 2026-12-13 (issue #200).
 * **Approver:** Hary Irfantri

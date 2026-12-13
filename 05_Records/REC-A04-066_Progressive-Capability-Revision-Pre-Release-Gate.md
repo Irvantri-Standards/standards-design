@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-066` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-12` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v3.0.0)`, `A04 (v1.3.0)`, `G01 (v4.0.0)`, `H02 (v2.0.0)` |
@@ -49,6 +49,7 @@ This record raises no new finding.
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `Pass`.
 * **Automated Check:** the `library-checks` run [`48960791915`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48960791915) on commit `e9305d8` completed with `success` (`A04 §5.1.7`).
+* **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`). Approver sign-off was instructed by the Repository Owner on 2026-12-13 (issue #200).
 * **Approver:** Hary Irfantri

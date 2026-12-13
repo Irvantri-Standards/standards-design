@@ -17,14 +17,14 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Change | Version Gated |
 | :--- | :--- | :--- |
-| *Item code* | *Summary of change* | *Version or pin* |
+| `PUB-01`, `PUB-02`, `PUB-03` | Library-Index citation sync (`PUB-01` and `PUB-03`); `PUB-02` correction of its `PUB-01` reference (per the `Library-Index.md` Revision History, `v2.0.3`) | `PUB-01 v2.1.2`, `PUB-02 v2.1.1`, `PUB-03 v1.3.1` |
 
-**Trigger.** *State the trigger event or Approver decision.*
+**Trigger.** Routine citation synchronization released as `Library-Index.md (v2.0.3)` per `A01 §5.5.6`, `§5.8.1` and `A04 §5.1.5`. The original trigger text was not filled in when the record was scaffolded; this wording is restored from the Revision History row and states nothing beyond it.
 
 ## 2. Method
 
 * **Automated check:** `python3 tools/library_checks.py --report-dir check-report` and `python3 -m unittest discover -s tools/tests -v`.
-* **Additional measurements:** *List any browser, PDF, or manual checks performed.*
+* **Additional measurements:** None recorded when the record was scaffolded.
 
 ## 3. Automated Library Check Evidence (`A04 (v1.2.1) §5.1.6`–`§5.1.7`)
 
@@ -50,7 +50,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.2.1) §
 
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
-| *Item* | *Check ID* | Pass | *Measured evidence or reviewer judgment* |
+| None recorded | n/a | n/a | No manual or targeted verification was recorded when the record was closed; the automated evidence is in Section 3 |
 
 ## 5. Non-Conformity Register (`A04 (v1.2.1) §5.2.2`)
 
