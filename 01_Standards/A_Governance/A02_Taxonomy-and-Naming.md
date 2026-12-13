@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v4.0.0` |
+| **Version** | `v4.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-06` |
+| **Effective Date** | `2026-12-13` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -149,7 +149,6 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 └── 06_Dependencies/
     ├── Color-Profiles/
     ├── Fonts/
-    ├── Scripts/
     └── Dependencies-Manifest.md
 ```
 
@@ -210,6 +209,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v4.1.0` | `2026-12-13` | Minor | Removed Scripts/ from the 5.5.1 layout tree: the four script libraries in 06_Dependencies/Scripts/ were removed (REC-A04-075, issue 224). | Hary Irfantri |
 | `v4.0.0` | `2026-12-06` | Major | Dropped the `Standards Design/` subfolder requirement from `2.1`-`2.2` Scope, `5.5.1`'s directory layout, and `A02-C5`, matching `A01 (v3.0.0)`'s `5.9.1` amendment, so the active directory layout sits at the Authoring Repository root; the actual repository-tree flatten lands separately. See `REC-A04-040`. | Hary Irfantri |
 | `v3.0.0` | `2026-12-05` | Major | Activated Series G (Processes & Delivery) and H (Quality, Security & Information Integrity) per `REC-A04-034`; F remains reserved | Hary Irfantri |
 | `v2.0.0` | `2026-11-28` | Major | Renamed the library root to `Standards Design/`; updated `5.5.1` and `5.5.5` so GitHub holds the active working tree (`01_`–`06_` including `06_Dependencies/Scripts/`) while Google Drive uniquely hosts the append-only `99_Archive/` Cold Archive; updated `5.6.1`–`5.6.3` with collision-free archive suffixes (`_vX.Y.Z` for versioned files, `_YYYY-MM-DD` for unversioned assets/templates) and zero-duplicate enforcement; aligned `A02-C3`, `A02-C5`, and `A02-C6` per `REC-A04-016`. | Hary Irfantri |

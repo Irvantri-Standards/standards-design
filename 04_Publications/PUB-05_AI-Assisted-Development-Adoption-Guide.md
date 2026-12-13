@@ -6,7 +6,7 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.9.1` |
+| **Version** | `v1.9.2` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
@@ -30,7 +30,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | Source | Version |
 | :--- | :--- |
 | `A01` | `v3.0.1` |
-| `A02` | `v4.0.0` |
+| `A02` | `v4.1.0` |
 | `A04` | `v1.3.0` |
 | `C01` | `v1.1.2` |
 | `C02` | `v1.4.0` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.9.2` | `2026-12-13` | Errata | Synchronized the source manifest to `A02 (v4.1.0)`: the layout tree no longer lists Scripts/ (REC-A04-075, issue 224). | Hary Irfantri |
 | `v1.9.1` | `2026-12-13` | Errata | Synchronized the Source Manifest to `A01 (v3.0.1)` and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.9.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.1.0)` for repository-first delivery and retrievable checkpoints (issue `#163`). | Hary Irfantri |
 | `v1.8.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.0.0)` for platform-neutral tasks and progressive capability checks (issue `#157`). | Hary Irfantri |
