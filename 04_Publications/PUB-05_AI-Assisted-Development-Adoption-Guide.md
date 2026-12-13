@@ -6,9 +6,9 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.9.0` |
+| **Version** | `v1.9.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-12` |
+| **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Governing Standards** | `G01 (v4.1.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
@@ -29,7 +29,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Source | Version |
 | :--- | :--- |
-| `A01` | `v3.0.0` |
+| `A01` | `v3.0.1` |
 | `A02` | `v4.0.0` |
 | `A04` | `v1.3.0` |
 | `C01` | `v1.1.2` |
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.9.1` | `2026-12-13` | Errata | Synchronized the Source Manifest to `A01 (v3.0.1)` and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.9.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.1.0)` for repository-first delivery and retrievable checkpoints (issue `#163`). | Hary Irfantri |
 | `v1.8.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.0.0)` for platform-neutral tasks and progressive capability checks (issue `#157`). | Hary Irfantri |
 | `v1.7.0` | `2026-12-12` | Minor | Synchronized `G01 (v3.0.0)` for capability-based routing (nine Capability Codes, operation qualifiers, operating modes, assurance states; issue `#121`): rewrote the capability-routing guidance in Section 6 and marked the legacy example codes as read under the `G01 §5.2.14` mapping until `2027-03-05`. | Hary Irfantri |
@@ -289,7 +290,7 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 
 ## 9. Reference Implementation: Standards Pageworks, as of commit `5aa7537` (2026-12-05); example only
 
-`haryirfantri/standards-pageworks` adopted the standalone standard (`v2`) in December 2026 (its ADR 0011). The values below come from the `v2.1` reference section and are as of commit `5aa7537`. They show one working setup; they are not requirements, and the repository is to be re-read before relying on any value. Pageworks wrote them in `v2.1` terms: its "Tier 1" is the single-identity model and its "Owner" is the Repository Owner.
+`Irvantri-Standards/standards-pageworks` adopted the standalone standard (`v2`) in December 2026 (its ADR 0011). The values below come from the `v2.1` reference section and are as of commit `5aa7537`. They show one working setup; they are not requirements, and the repository is to be re-read before relying on any value. Pageworks wrote them in `v2.1` terms: its "Tier 1" is the single-identity model and its "Owner" is the Repository Owner.
 
 ### 9.1 GitHub configuration (`v2.1` E1)
 
