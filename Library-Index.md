@@ -4,10 +4,10 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.25` |
+| **Version** | `v2.5.26` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
-| **Last Updated** | `2026-12-12` |
+| **Last Updated** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Governing Rules** | `A01` (Document Control), `A02` (Taxonomy & Naming) |
@@ -276,6 +276,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-064` | Exact SHA Verification Trust Boundary Pre-Release Gate | `05_Records/REC-A04-064_Exact-SHA-Verification-Trust-Boundary-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Correction of the exact-SHA verification runner (issue #146) |
 | `REC-A04-068` | Repository-First Delivery Pre-Release Gate | `05_Records/REC-A04-068_Repository-First-Delivery-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H02` | `Open` | `None` | Issue #163. Repository-first delivery and checkpoint recovery. Approval and publication pending. |
 | `REC-A04-070` | Read-Only Drive Drift Workflow Pre-Release Gate | `05_Records/REC-A04-070_Read-Only-Drive-Drift-Workflow-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Issue #167. Manual read-only Drive drift workflow using keyless Workload Identity Federation; no write path, no publication change. Approval and first run pending. |
+| `REC-A04-071` | Automatic Drive Publication Activation Pre-Release Gate | `05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Issue #192: automatic Drive publication from protected main (PR #191), removal of required environment reviewers, the DRIVE_MIRROR_ENABLED kill switch, reconcile-after-failure, and retirement of the held-publication wording. |
 
 ---
 
@@ -308,6 +309,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.26` | `2026-12-13` | Errata | Registered REC-A04-071 for the automatic Drive publication (issue #192). | Hary Irfantri |
 | `v2.5.25` | `2026-12-12` | Errata | Registered REC-A04-070 for the read-only Drive drift workflow (issue #167). | Hary Irfantri |
 | `v2.5.24` | `2026-12-12` | Errata | Synced `G01` (`v4.1.0`, `MINOR`): Establish repository-first delivery and retrievable checkpoints (5.5.11, G01-C5). | Hary Irfantri |
 | `v2.5.23` | `2026-12-12` | Errata | Close REC-A04-067 (issue #157) | Hary Irfantri |

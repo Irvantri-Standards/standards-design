@@ -28,4 +28,4 @@
 - **Next:**
 
 ## Post-merge (required when the controlled library changed)
-- [ ] On `main`, run `python3 tools/publish_drive.py --dry-run` and report the planned actions (`--apply` is retired and production publication stays held, `REC-A04-070`)
+- [ ] After merge, report the `drive-mirror.yml` run conclusion and its job-summary receipt (automatic publication, `REC-A04-071`); on failure stop and report to the Repository Owner

@@ -9,8 +9,8 @@ Roles:
     and append-only Cold Archive (99_Archive/).
 
 Behaviour:
-  * Uses the signed-in `gdrive` CLI (agent or local Owner session) so no
-    long-lived Drive credentials are stored in GitHub Secrets.
+  * Its preview CLI uses the signed-in `gdrive` CLI (agent or local Owner
+    session); the automatic workflow uses its own OAuth environment secrets.
   * Never deletes anything inside Google Drive 99_Archive/.
   * Updates existing Drive files in-place so Drive file IDs and shared links
     remain stable.
@@ -26,7 +26,7 @@ Behaviour:
     Archive names follow A02 §5.6.1: `_vX.Y.Z` for versioned Markdown, else
     `_YYYY-MM-DD`, with `-rNN` added on collision.
   * Always a dry run. `--apply` is retired (issue #167): it is refused before any Drive access. Production writes belong to the
-    governed, digest-bound apply path (REC-A04-070), which is not enabled; the production publication hold stays.
+    governed, digest-bound apply path run by .github/workflows/drive-mirror.yml (REC-A04-071), which reuses this module's planning code.
 
 Usage (from the repository root):
     python3 tools/publish_drive.py --dry-run
