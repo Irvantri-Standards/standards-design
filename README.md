@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.5.33` · **Last updated:** 2026-12-13
+> **Status:** Approved · **Register:** `v2.5.34` · **Last updated:** 2026-12-13
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -27,7 +27,7 @@ Select the entry point that matches the task:
 | Task | Primary entry points |
 | :--- | :--- |
 | **Browse the full controlled catalog** | [Library Index (`Library-Index.md`)](Library-Index.md) — active versions, statuses, owners, review dates, and artifact pins |
-| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/Irvantri-Standards/standards-pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](04_Publications/PUB-04_Document-Master-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](03_Templates/) |
+| **Author a formal document, cover, or `16:9` deck** | [**Standards Pageworks**](https://github.com/Irvantri-Standards/standards-pageworks) (`REC-A03-001`) · [Quick-Start Guide (`PUB-04`)](04_Publications/PUB-04_Standards-Pageworks-Quick-Start.md) · [Official Letterheads (`TPL-E04-01`/`03`)](03_Templates/) |
 | **Build a web interface or product** | [Brand & Design System Guide (`PUB-01`)](04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · [Tokens `JSON`](02_Assets/AST-D01-01_Design-Tokens.json) & [`CSS`](02_Assets/AST-D01-02_Design-Tokens.css) · [Component Kit](02_Assets/AST-D03-01_Component-Kit.css) & [Gallery](02_Assets/AST-D03-02_Component-Gallery.html) |
 | **Configure an AI coding assistant** | [AI Design System Context (`PUB-03` / `DESIGN.md`)](04_Publications/PUB-03_AI-Design-System-Context.md) |
 | **Read the institutional overview** | [Company Overview (`PUB-02`)](04_Publications/PUB-02_Company-Overview.md) |
@@ -46,7 +46,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 74 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`076`, `REC-G03-001`) |
+| Governance records | 75 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`077`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 ---
