@@ -202,6 +202,14 @@ def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path
     )
 
 
+def emit_receipt(result: executor.ApplyResult, summary_path: Path) -> None:
+    """Write the public-safe receipt to the job summary and print it to the job log (readable through the API)."""
+    receipt = json.dumps(executor.publication_receipt(result), indent=2)
+    with summary_path.open("a", encoding="utf-8") as summary:
+        summary.write(f"## Standards Design Drive publication receipt\n\n```json\n{receipt}\n```\n")
+    print(f"Standards Design Drive publication receipt:\n{receipt}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", help="read-only production readiness check")
@@ -213,9 +221,7 @@ def main() -> int:
             return 0 if verify_readiness(os.environ, opener, repo) else 1
         with tempfile.TemporaryDirectory() as scratch:
             result = run(os.environ, opener, repo, Path(scratch) / "journal.jsonl")
-        receipt = json.dumps(executor.publication_receipt(result), indent=2)
-        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
-            summary.write(f"## Standards Design Drive publication receipt\n\n```json\n{receipt}\n```\n")
+        emit_receipt(result, Path(os.environ["GITHUB_STEP_SUMMARY"]))
     except PublishJobError as exc:
         print(f"Publication refused: {exc}.")
         return 1
