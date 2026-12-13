@@ -118,9 +118,9 @@ class TokenExportsTests(unittest.TestCase):
 
             # Verify custom scope + registry + explicit version emits publishConfig and drops private:true
             out_gh = Path(tmp) / "dist-gh"
-            bte.export_bundle(out_gh, scope="@haryirfantri", registry="https://npm.pkg.github.com", version="v1.2.0")
+            bte.export_bundle(out_gh, scope="@irvantri-standards", registry="https://npm.pkg.github.com", version="v1.2.0")
             pkg_gh = json.loads((out_gh / "package.json").read_text(encoding="utf-8"))
-            self.assertEqual(pkg_gh["name"], "@haryirfantri/design-system")
+            self.assertEqual(pkg_gh["name"], "@irvantri-standards/design-system")
             self.assertEqual(pkg_gh["version"], "1.2.0")
             self.assertNotIn("private", pkg_gh)
             self.assertEqual(pkg_gh["publishConfig"]["registry"], "https://npm.pkg.github.com")

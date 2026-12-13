@@ -39,7 +39,7 @@ Self-re-review (`G01 §5.5.9`), one pass by the author: the existing manifest `P
 
 ## 4. Open Items for `#146`
 
-* Demonstrate a complete run on an approved subject after merge.
+* Demonstrate a complete run on an approved subject after merge. *Update `2026-12-13` (issue `#214`):* run [`48956174761`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48956174761) on `7ca8740` (the merge of `#155`, this record's change) completed with `admit`, `check` and `evidence` all `success`, recorded as `assisted`. Whether that satisfies this item, and the Gate Verdict, is the Approver's decision.
 * `CAP-EXEC-02` delegated stays unclaimed until runs can be attributed to a candidate and a candidate-started trigger is decided.
 * Reconcile the `full` mode claim of `library-checks`, and clarify `G01 §5.5.4`.
 * Manifests have no expiry field, so admission does not enforce the assessment window. It also does not check the fixture digest.
@@ -51,6 +51,6 @@ The defects this change corrects are recorded as `NC-05` in `REC-A04-062`. This 
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending` (no run of the workflow, no independent review).
+* **Gate Verdict:** `Pending` (no independent review; one successful run of the workflow is cited in Section 4).
 * **Automated Check:** the `library-checks` run [`48955036116`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48955036116) on commit `cab0e6b` completed with `success` (`A04 §5.1.7`).
 * **Approver:** Hary Irfantri
