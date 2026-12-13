@@ -28,4 +28,4 @@
 - **Next:**
 
 ## Post-merge (required when the controlled library changed)
-- [ ] After merge, report the `drive-mirror.yml` run conclusion and its job-summary receipt (automatic publication, `REC-A04-071`); on failure stop and report to the Repository Owner
+- [ ] After merge, report the `drive-mirror.yml` run conclusion and its receipt from the job log (automatic publication, `REC-A04-071`); on failure stop and report to the Repository Owner

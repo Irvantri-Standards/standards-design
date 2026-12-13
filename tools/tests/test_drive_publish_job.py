@@ -1,6 +1,8 @@
 """Exercise the protected job from dispatch through exact-byte mirror verification."""
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import unittest
 import urllib.parse
@@ -92,6 +94,19 @@ class PublicationTest(Fixture):
         self.assertIn("write-pending", [entry["event"] for entry in events])
         self.assertTrue(events[-1]["receipt"]["verified"])
         self.assertFalse(job.mirror.preview(readonly.ReadOnlyRestBackend("tok", self.drive), self.repo, DATE)["actions"])
+
+    def test_receipt_is_in_the_summary_and_the_job_log(self) -> None:
+        result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        summary = self.repo.parent / "summary.md"
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            job.emit_receipt(result, summary)
+        expected = job.executor.publication_receipt(result)
+        logged = out.getvalue().split(":\n", 1)[1]
+        self.assertEqual(json.loads(logged), expected)
+        self.assertIn(logged.strip(), summary.read_text())
+        self.assertTrue(expected["verified"])
+        self.assertNotIn("tok", logged)
+        self.assertFalse({"mirror", "journal-parent"} & {value for value in json.loads(logged).values() if isinstance(value, str)})
 
     def test_refuses_pull_requests_unprotected_refs_and_other_workflows(self) -> None:
         for override in (

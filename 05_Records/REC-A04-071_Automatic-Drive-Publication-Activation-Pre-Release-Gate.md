@@ -22,7 +22,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 
 **Trigger.** Issue #192. On 2026-12-13 at 03:20:34 UTC the Repository Owner authorized PR #191 to be marked ready and squash-merged, "which can trigger the live Drive sync" (Owner Authorization on the PR, `H02 §5.8.2`–`§5.8.3`). The merge at 03:20:54 UTC started the first automatic publication. `REC-A04-070` (`Open`) and the rules text still recorded the earlier production publication hold, and no record documented the activation (`G01 §5.7.3`).
 
-**Decision recorded (automatic publication).** Updates to protected `main` publish to the Drive mirror without a per-merge dispatch, comment or tag ledger, through `.github/workflows/drive-mirror.yml` in the `drive_publication` environment, gated by the repository variable `DRIVE_MIRROR_ENABLED`. Recorded as reported on PR #191 and not independently verified here: the Owner removed required reviewers from that environment, deployments are limited to `main`, and `main` is the only protected branch. This supersedes only the production publication hold stated in `REC-A04-070`. Unchanged: `publish_drive.py --apply` stays retired, merge authority stays `on authorization` (`REC-A04-038`), and agent identities and sign-ins stay as in `REC-A04-037`.
+**Decision recorded (automatic publication).** Updates to protected `main` publish to the Drive mirror without a per-merge dispatch, comment or tag ledger, through `.github/workflows/drive-mirror.yml` in the `drive_publication` environment, gated by the repository variable `DRIVE_MIRROR_ENABLED`. The Repository Owner confirmed on 2026-12-13 that the `drive_publication` environment has the required-reviewers setting disabled (Owner-stated; the setting is not readable by the reviewing agent). Reported on PR #191 and not independently verified: deployments are limited to `main`. Verified read-only on 2026-12-13: `main` is protected by an active ruleset with no bypass actors (rules: deletion, non-fast-forward, pull request, required status checks) and by branch protection requiring `library-checks` (strict, linear history, no force pushes or deletions) with zero required approving reviews, so R2 review rests on the Owner's practice, not on a branch rule. This supersedes only the production publication hold stated in `REC-A04-070`. Unchanged: `publish_drive.py --apply` stays retired, merge authority stays `on authorization` (`REC-A04-038`), and agent identities and sign-ins stay as in `REC-A04-037`.
 
 **Operating rules.** (1) Stop automatic runs by clearing `DRIVE_MIRROR_ENABLED`; revoke the automation credential to remove access. (2) A run that ends with an uncertain write leaves a private journal that makes later runs refuse to write until the Owner reconciles the Drive state; agents do not rerun or dispatch the workflow in that case and report to the Owner. (3) The WIF `drive-drift.yml` workflow remains a read-only observer. (4) Archive copies are never deleted; the cold archive stays immutable.
 
@@ -58,7 +58,9 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | First automatic run | #167, #191 | Pass | Run `49061052030` (`mirror` job) on `998f117`, event `push`, started 2026-12-13T03:21:02Z and finished 03:32:31Z; all steps succeeded, including "Mirror the protected main commit" |
 | Drive mirror state (read-only, Drive connector) | #192 | Pass | Mirror root visibility `PRIVATE`; in the first 50 results of a recent-changes query, active files changed between 03:24:24Z and 03:30:37Z and versioned archive copies (for example `Library-Index_v2.4.0.md`) were created in a separate folder with `canEdit: false`; the listing was truncated and file contents were not compared with `main` |
 | Wording alignment | #192 | Pass | Searched the repository for "held" and `publish_drive.py` mentions; the files listed in Section 1 were updated, and `REC-A04-070` is left as written because this record supersedes only its hold |
-| Not verified | #192 | Not verified | Receipt contents, zero drift on Drive, the private journal, the environment reviewer removal, branch rules and secrets (settings not visible to the reviewing agent) |
+| Zero drift (job log) | #192 | Pass | The job log of run `49067000345` (`f43d99b`) reads "Production mirror verified at zero drift." |
+| Branch protection | #192 | Pass | Read through the GitHub API as described in Section 1 |
+| Not verified | #192 | Not verified | Receipt contents (until the receipt is printed to the job log, issue #194), the private journal, secrets, deployment branch limit, and the independent byte comparison of Drive with `main` |
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)
 
@@ -67,6 +69,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49066748138`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49066748138) on commit `7e36aa5` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49068108397`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49068108397) on commit `224db82` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
