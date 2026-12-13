@@ -4,7 +4,7 @@
 Governed by E01 §5.3.4 and E03 §5.1.4, §5.3.1, §5.3.5 and §5.4.1.
 
 Input: the PDF saved from the "Export press PDF" button of an HTML authoring
-master such as TPL-E01-03. That PDF is a 230 mm x 317 mm sheet in sRGB: the A4
+master such as Standards Pageworks. That PDF is a 230 mm x 317 mm sheet in sRGB: the A4
 trim sits 10 mm inside each edge, and the sheet carries a 3 mm Bleed and 100% K
 crop marks offset 3 mm.
 
@@ -235,7 +235,7 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
     writer.root_object[NameObject("/OutputIntents")] = ArrayObject([writer._add_object(intent)])
 
     old: Any = reader.metadata or {}
-    cover = pdf_finish.cover_fields(reader)  # TPL-E01-06 covers carry title and Owner (E05 §5.9.2)
+    cover = pdf_finish.cover_fields(reader)  # formal document covers carry title and Owner (E05 §5.9.2)
     title = title or cover.get("title") or str(old.get("/Title") or src.stem)
     author = author or cover.get("owner") or "Irvantri Standards Pte. Ltd."
     if "/Lang" not in writer.root_object:

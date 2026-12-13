@@ -1,5 +1,5 @@
 /*
- * Client-side PDF finisher for TPL-E01-06 Formal Document Master (E05 §5.9.2).
+ * Client-side PDF finisher for browser-saved formal document PDFs (E05 §5.9.2).
  *
  * Appends an ISO 32000-1 §7.5.6 incremental update to a browser-saved PDF so every
  * digital export carries:

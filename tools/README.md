@@ -30,7 +30,7 @@ The GitHub Actions workflow `.github/workflows/library-checks.yml` runs the same
 | `links` | Relative links in Markdown, HTML and SVG, and backticked library paths in the register and manifest (revision history skipped) | `A02-C5`, `A02-C7`, `E01-C3` |
 | `pdf-preflight` | Print: `PDF/X-4` in Info and XMP, one `FOGRA39` CMYK OutputIntent, A4 trim, 3 mm bleed, embedded fonts, CMYK-only operators on `B02` builds, total ink ≤ 300%, no undefined font resources. Digital: exact A4, no bleed, embedded fonts, `sRGB` values on the `B02` palette | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` |
 | `press-export` | Runs `press_export.py` on each `fixtures/*press-layout.pdf` sample and preflights the `PDF/X-4` result: A4 trim, 3 mm bleed, `FOGRA39`, only `B02` CMYK builds, total ink ≤ 300%, embedded fonts | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` |
-| `html-master` | For every registered `HTML` template: literal colors in style rules, free-text fields without a declared character limit, `Save filled copy` and unsaved-changes warning, `Press preview` beside a press export, remote requests, fonts and script libraries embedded byte-identical to `06_Dependencies/` (SHA-256), an `ARIA` Live Region, and that `TPL-E01-06` equals a fresh build from `tools/document-master/`. Enforced only for templates pinned to `E01 (v2.5)` / `E04 (v2.3)` or later (`E01 §5.5.1`) | `E01-C5`, `E04-C4`, `D04-C3` |
+| `html-master` | For every registered `HTML` template: literal colors in style rules, free-text fields without a declared character limit, `Save filled copy` and unsaved-changes warning, `Press preview` beside a press export, remote requests, fonts and script libraries embedded byte-identical to `06_Dependencies/` (SHA-256), and an `ARIA` Live Region. Enforced only for templates pinned to `E01 (v2.5)` / `E04 (v2.3)` or later (`E01 §5.5.1`) | `E01-C5`, `E04-C4`, `D04-C3` |
 | `dependencies` | SHA-256 and byte size of every font, ICC profile and script library against the manifest; no unlisted binaries or scripts; each font folder carries the full OFL-1.1 text and each script folder its MIT `LICENSE`, with a copyright line | `B03-C2`, `A02-C10`, `E03-C4` |
 
 ## Generated CSS Tokens (`AST-D01-02`)
@@ -51,18 +51,13 @@ python3 tools/press_export.py cover-press.pdf --title "Document title"
 
 Replaces each sRGB color with its fixed `B02 §5.1.1` or `§5.6.1` CMYK build from a lookup table, sets A4 TrimBox and 3 mm BleedBox, attaches `ISOcoated_v2_eci.icc` (`FOGRA39`), writes `PDF/X-4` metadata, and preflights the output.
 
-## Formal Document Master (`TPL-E01-06`)
+## Formal documents, covers and decks
 
-`03_Templates/TPL-E01-06_Formal-Document-Master.html` is generated from `tools/document-master/`:
+Formal documents, covers and `16:9` decks are authored in [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) (`E01 §5.5.12`, `E04 §5.4.6`). The earlier single-file `HTML` templates (`TPL-E01-03`, `TPL-E01-06`, `TPL-E04-02`) were retired in `REC-A04-027`, and their generators and browser scripts were removed in issue `#216`; their archived copies live in Google Drive `99_Archive/`. The `HTML` Authoring Master profile (`E01 §5.5`) still governs any master registered in `Library-Index.md`, and the `html-master` check measures each one.
 
-```sh
-python3 tools/build_document_master.py          # writes the template
-python3 tools/build_document_master.py --check  # exit 1 if stale
-```
+The PDF tools below do not depend on any template. `pdf_finish.py` and `press_export.py` accept a PDF exported by any `HTML` authoring master, and `tools/pdf-finish/pdf-finish.js` is the in-browser finisher that such a master can embed. Their regression samples are `tools/fixtures/document_press-layout.pdf` and `tools/fixtures/cover_press-layout.pdf`.
 
-The template opens as a blank `Draft` with a **How to use this template** panel, **Start blank document** and **Load sample document** buttons, and a **Markdown cheat sheet**. The sample (`sampleState()` in `app.js`) is the document behind `fixtures/TPL-E01-06_press-layout.pdf`; load it before saving a fresh fixture. The one-page author guide is `04_Publications/PUB-04_Document-Master-Quick-Start.md`; update it when the workflow or the Export Block messages change.
-
-After **Export A4 PDF**, finish the digital PDF so document properties and bookmarks match `E05 §5.9.2`:
+After exporting a digital A4 PDF from an authoring master, finish it so document properties and bookmarks match `E05 §5.9.2`:
 
 ```sh
 python3 tools/pdf_finish.py "REF-001 Title v1.0.0.pdf"
@@ -89,7 +84,7 @@ Annotated release tags (`register-vX.Y.Z`, `A01 §5.7.2`) are created automatica
 * **PUB-01 token sync (`tools/sync_pub01.py`):** syncs `GENERATED_CSS`, `GENERATED_JSON`, and the `AST-D01-02_Design-Tokens.css` download filename inside `PUB-01_Brand-and-Design-System-Guide.html` (`--check` detects drift).
 * **Downstream token exports (`tools/build_tokens_exports.py` / `make build-dist`):** builds `@irvantri/design-system` into `dist/` with `tokens.css`, `components.css`, typed `tokens.ts`, Tailwind CSS v4 `tokens.tailwind.css`, Tailwind v3 `tailwind.preset.cjs`, and `package.json`.
 * **Governance calendar watch (`tools/governance_watch.py` + `.github/workflows/governance-watch.yml`):** runs monthly on the 1st to flag standards due within 60 days (`A01 §5.6`), expiring waivers/known issues (`A04 §5.4.9`), and upcoming Scheduled Consistency Reviews (`A04 §5.1.2`).
-* **Browser E2E (`tools/e2e/` + `.github/workflows/browser-e2e.yml`):** reproducible Playwright Chromium verification of the `AST-D03-02` Component Gallery (`320`/`768`/`1280 px` reflow, `2 px` Brand Blue focus indicator (`D04 §5.2.4`), dialog, custom listbox and command palette keyboard patterns, status line and polite notice, sticky header scroll region, reduced-motion tokens, `axe-core` WCAG 2.2 AA in light and dark and with overlays open). The other scripts in `tools/e2e/` target templates retired in `REC-A04-027`; the cleanup is tracked in `#211`.
+* **Browser E2E (`tools/e2e/` + `.github/workflows/browser-e2e.yml`):** reproducible Playwright Chromium verification of the `AST-D03-02` Component Gallery (`320`/`768`/`1280 px` reflow, `2 px` Brand Blue focus indicator (`D04 §5.2.4`), dialog, custom listbox and command palette keyboard patterns, status line and polite notice, sticky header scroll region, reduced-motion tokens, `axe-core` WCAG 2.2 AA in light and dark and with overlays open). `tools/e2e/` holds only this script.
 * **Design-system package (`tools/build_tokens_exports.py` + `.github/workflows/publish-package.yml`):** manual dispatch that builds the `@irvantri/design-system` bundle and either uploads a dry-run tarball or publishes to GitHub Packages. The package scope must equal the owning GitHub organization, `@irvantri-standards`.
 * **Makefile:** `make setup` creates `.venv`; `make check`, `make test`, `make build`, `make build-check`, `make build-dist`, `make publish-dry`, and `make publish` run the standard workflows.
 

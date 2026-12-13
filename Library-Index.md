@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.30` |
+| **Version** | `v2.5.31` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-13` |
@@ -279,6 +279,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-071` | Automatic Drive Publication Activation Pre-Release Gate | `05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Issue #192: automatic Drive publication from protected main (PR #191), removal of required environment reviewers, the DRIVE_MIRROR_ENABLED kill switch, reconcile-after-failure, and retirement of the held-publication wording. |
 | `REC-A04-072` | Journal Folder Inside The Mirror Pre-Release Gate | `05_Records/REC-A04-072_Journal-Folder-Inside-The-Mirror-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Pre-Release Gate for Journal Folder Inside The Mirror Pre-Release Gate |
 | `REC-A04-073` | Repository Path Errata Pre-Release Gate | `05_Records/REC-A04-073_Repository-Path-Errata-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `E01`, `E04` | `Closed` | `None` | Pre-Release Gate for Repository Path Errata Pre-Release Gate |
+| `REC-A04-074` | Retired Template Tooling Removal Pre-Release Gate | `05_Records/REC-A04-074_Retired-Template-Tooling-Removal-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `E01`, `E05` | `Closed` | `None` | Pre-Release Gate for Retired Template Tooling Removal Pre-Release Gate |
 
 ---
 
@@ -311,6 +312,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.31` | `2026-12-13` | Errata | Registered REC-A04-074 for the removal of the retired-template tooling and the decoupling of the PDF tools (issue #216). | Hary Irfantri |
 | `v2.5.30` | `2026-12-13` | Errata | Synchronized the Library Index to A01 (v3.0.1), E01 (v2.7.2), E04 (v2.4.2) and PUB-01 to PUB-05 errata for the repository path correction, and registered REC-A04-073 (issue #212). | Hary Irfantri |
 | `v2.5.29` | `2026-12-13` | Errata | Corrected the journal folder sharing rule recorded in REC-A04-072 (issue #208). | Hary Irfantri |
 | `v2.5.28` | `2026-12-13` | Errata | Registered REC-A04-072 for the move of the publication journals into 97_Journals inside the mirror (issue #206). | Hary Irfantri |

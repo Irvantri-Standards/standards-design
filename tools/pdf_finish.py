@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finish a digital PDF exported from TPL-E01-06 (E05 §5.9.2, C01 §5.6.1).
+"""Finish a digital PDF exported from an HTML authoring master such as Standards Pageworks (E05 §5.9.2, C01 §5.6.1).
 
 Browsers differ in what "Save as PDF" writes. This tool makes every digital
 export carry the same document properties:
@@ -259,7 +259,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="output path (default: overwrite the input)")
     ap.add_argument("--title", help="document title (default: read from the cover)")
     ap.add_argument("--author", help="document Owner (default: read from the cover)")
-    ap.add_argument("--outline", type=Path, help="optional JSON outline from TPL-E01-06 collectOutline()")
+    ap.add_argument("--outline", type=Path, help="optional JSON outline from the authoring master's collectOutline()")
     args = ap.parse_args()
     out = args.out or args.pdf
     try:
