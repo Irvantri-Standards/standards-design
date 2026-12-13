@@ -101,7 +101,7 @@ class WriterLock:
         self.held = True
         return self
 
-    def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: TracebackType | None) -> None:
+    def __exit__(self, _et: type[BaseException] | None, _ev: BaseException | None, _tb: TracebackType | None) -> None:
         if not self.held:
             return
         status = self._send("DELETE", f"{API}/tags/{LOCK_TAG}", None)

@@ -130,6 +130,36 @@ class PublicationTest(Fixture):
         self.assertNotIn("drive-secret-id", printed)
         self.assertEqual({n for n in self.names("journal-parent") if n.startswith("receipt-")}, set())
 
+    def advance_main(self) -> None:
+        """Move canonical main (the bare remote) one commit past the checkout, as a later merge would."""
+        tip = job.portable.git(self.bare, "commit-tree", "main^{tree}", "-p", "main", "-m", "later merge").decode().strip()
+        job.portable.git(self.bare, "update-ref", "refs/heads/main", tip)
+
+    def test_a_run_behind_a_newer_main_is_superseded_and_writes_nothing(self) -> None:
+        self.advance_main()
+        with self.assertRaises(job.Superseded):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+        self.assertFalse(self.journal_path.exists())
+
+    def test_superseded_run_exits_zero_from_the_cli(self) -> None:
+        self.advance_main()
+        with mock.patch.object(job, "run", wraps=job.run) as run, mock.patch.object(job.sys, "argv", ["job"]), \
+                mock.patch.dict(job.os.environ, self.env, clear=True), mock.patch.object(job.sandbox, "default_opener", return_value=self.opener), \
+                mock.patch.object(job, "__file__", str(self.repo / "tools" / "drive_publish_job.py")), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            code = job.main()
+        run.assert_called_once()
+        self.assertEqual(code, 0)
+        self.assertIn("Superseded", out.getvalue())
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_a_checkout_that_is_not_the_triggering_commit_still_refuses(self) -> None:
+        self.advance_main()
+        with self.assertRaises(Exception) as caught:
+            job.run(self.env | {"GITHUB_SHA": "0" * 40}, self.opener, self.repo, self.journal_path)
+        self.assertNotIsInstance(caught.exception, job.Superseded)
+
     def test_refuses_pull_requests_unprotected_refs_and_other_workflows(self) -> None:
         for override in (
             {"GITHUB_EVENT_NAME": "pull_request"},

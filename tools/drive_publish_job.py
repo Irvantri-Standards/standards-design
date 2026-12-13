@@ -31,6 +31,10 @@ class PublishJobError(RuntimeError):
     """Production publication refused a precondition."""
 
 
+class Superseded(PublishJobError):
+    """A newer commit is already on `main`; that commit's own run publishes it, so this run writes nothing."""
+
+
 def check_dispatch(env: Mapping[str, str], *, verify: bool = False) -> str:
     required = {
         "GITHUB_REPOSITORY": portable.REPOSITORY,
@@ -264,8 +268,22 @@ def store_receipt(journal: PrivateDriveJournal, env: Mapping[str, str], result: 
         print("::warning::The receipt file was not stored in the private journal folder; the receipt is in this job log.")
 
 
+def is_superseded(env: Mapping[str, str], repo: Path) -> bool:
+    """True when this checkout is the triggering commit and canonical main has since moved on.
+
+    Only a moved `main` counts. A checkout that is not the triggering commit, or a dirty tree, still fails `check_main`.
+    """
+    head = portable.git(repo, "rev-parse", "HEAD").decode("ascii").strip()
+    if head != env.get("GITHUB_SHA"):
+        return False
+    remote = portable.git(repo, "ls-remote", "--exit-code", portable.REMOTE, portable.MAIN).decode("ascii").split()
+    return len(remote) == 2 and remote[1] == portable.MAIN and remote[0] != head
+
+
 def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path: Path) -> executor.ApplyResult:
     run_id = check_dispatch(env)
+    if is_superseded(env, repo):
+        raise Superseded("a newer commit is on main and its own run publishes it")
     source = portable.check_main(repo)
     if source != env.get("GITHUB_SHA"):
         raise PublishJobError("the triggering commit is stale")
@@ -305,6 +323,9 @@ def main() -> int:
         with tempfile.TemporaryDirectory() as scratch:
             result = run(os.environ, opener, repo, Path(scratch) / "journal.jsonl")
         emit_receipt(result, Path(os.environ["GITHUB_STEP_SUMMARY"]))
+    except Superseded as exc:
+        print(f"Superseded: {exc}. This run wrote nothing.")
+        return 0
     except PublishJobError as exc:
         print(f"Publication refused: {exc}.")
         return 1
