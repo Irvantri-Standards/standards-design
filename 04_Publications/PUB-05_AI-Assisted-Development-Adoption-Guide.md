@@ -6,7 +6,7 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.9.2` |
+| **Version** | `v1.9.3` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
@@ -15,7 +15,7 @@
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-08` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-13` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -47,6 +47,7 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.9.3` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v1.9.2` | `2026-12-13` | Errata | Synchronized the source manifest to `A02 (v4.1.0)`: the layout tree no longer lists Scripts/ (REC-A04-075, issue 224). | Hary Irfantri |
 | `v1.9.1` | `2026-12-13` | Errata | Synchronized the Source Manifest to `A01 (v3.0.1)` and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.9.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.1.0)` for repository-first delivery and retrievable checkpoints (issue `#163`). | Hary Irfantri |

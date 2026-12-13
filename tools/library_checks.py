@@ -182,6 +182,36 @@ def load_palette() -> dict:
 
 # --------------------------------------------------------------------------- checks
 
+def _compare_standard_header(rep: Report, c: dict, code: str, cells: list[str], p: Path) -> None:
+    reg_ver, reg_status, reg_review = ticks(cells[3]), ticks(cells[4]), ticks(cells[6])
+    h = md_header(p)
+    got = {"Version": h.get("Version"), "Status": h.get("Status"), "Next Review": h.get("Next Review")}
+    want = {"Version": reg_ver, "Status": reg_status, "Next Review": reg_review}
+    rep.measure(c, code=code, register=want, header=got)
+    for k, wanted in want.items():
+        if got[k] != wanted:
+            rep.fail(c, f"register-sync.{k.lower().replace(' ', '-')}:{code}",
+                     f"{code} {k}: register says `{wanted}`, file header says `{got[k]}`.")
+
+
+def _record_header_status(p: Path) -> str | None:
+    """The first `| **Status** | value |` row: a record may carry a second metadata table further down."""
+    for line in p.read_text(encoding="utf-8").splitlines()[:40]:
+        m = re.match(r"^\|\s*\*\*Status\*\*\s*\|\s*(.*?)\s*\|\s*$", line)
+        if m:
+            return m.group(1).strip().strip("`").strip()
+    return None
+
+
+def _compare_record_status(rep: Report, c: dict, code: str, reg_status: str, p: Path) -> None:
+    """A governance record's Status in the register equals the Status in its own header."""
+    got = _record_header_status(p)
+    rep.measure(c, code=code, register_status=reg_status, header_status=got)
+    if got != reg_status:
+        rep.fail(c, f"register-sync.record-status:{code}",
+                 f"{code} Status: register says `{reg_status}`, record header says `{got}`.")
+
+
 def check_register(rep: Report):
     c = rep.check("register-sync", "Register ↔ file headers and registered paths",
                   ["A01 (header metadata)", "A02-C3", "A02-C5", "A02-C9"])
@@ -206,15 +236,9 @@ def check_register(rep: Report):
             continue
         if re.fullmatch(r"[A-H]\d{2}", code):
             n_std += 1
-            reg_ver, reg_status, reg_review = ticks(cells[3]), ticks(cells[4]), ticks(cells[6])
-            h = md_header(p)
-            got = {"Version": h.get("Version"), "Status": h.get("Status"), "Next Review": h.get("Next Review")}
-            want = {"Version": reg_ver, "Status": reg_status, "Next Review": reg_review}
-            rep.measure(c, code=code, register=want, header=got)
-            for k, wanted in want.items():
-                if got[k] != wanted:
-                    rep.fail(c, f"register-sync.{k.lower().replace(' ', '-')}:{code}",
-                             f"{code} {k}: register says `{wanted}`, file header says `{got[k]}`.")
+            _compare_standard_header(rep, c, code, cells, p)
+        elif re.fullmatch(r"REC-[A-H]\d{2}-\d{3}", code):
+            _compare_record_status(rep, c, code, status, p)
     # Every active file in a coded folder is registered
     registered = set(re.findall(r"`(0[2-5]_[^`]+\.[a-z]+)`", idx))
     for d in ("02_Assets", "03_Templates", "04_Publications", "05_Records"):
@@ -1334,8 +1358,24 @@ def _check_internal_manifest(rep: Report, c: dict, pcode: str, parsed: tuple[dic
         )
 
 
+COMPILED_RE = re.compile(r"""(?:compiled on\s+(?:<span[^>]*>)?`?|\(Compiled\s+`?)(\d{4}-\d{2}-\d{2})""")
+COLOPHON_RE = re.compile(r"(PUB-\d{2})`?\s*·\s*`?(v\d+\.\d+\.\d+)`?\s*·\s*Compiled\s+`?(\d{4}-\d{2}-\d{2})")
+
+
+def _check_pub_stamps(rep: Report, c: dict, pcode: str, text: str, compiled_date: str, version: str | None) -> None:
+    """The notice, the build-manifest caption and the colophon carry the registered compile date and version."""
+    stale = sorted({d for d in COMPILED_RE.findall(text) if d != compiled_date})
+    if stale:
+        rep.fail(c, f"pub-manifest.compile-date:{pcode}",
+                 f"{pcode} states compile date(s) {stale} in its notice or manifest caption; the register says `{compiled_date}` (A01 §5.7.5).")
+    for code, ver, date in COLOPHON_RE.findall(text):
+        if code == pcode and (date != compiled_date or (version and ver != version)):
+            rep.fail(c, f"pub-manifest.colophon:{pcode}",
+                     f"{pcode} colophon reads `{ver}`, compiled `{date}`; the register says `{version}`, `{compiled_date}` (A01 §5.7.5).")
+
+
 def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date: str,
-                    refs: list[tuple[str, str]], reg_idx: str | None) -> None:
+                    refs: list[tuple[str, str]], reg_idx: str | None, version: str | None = None) -> None:
     p = LIB / fpath
     if not p.exists():
         return
@@ -1352,6 +1392,7 @@ def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date:
     if not has_date:
         rep.fail(c, f"pub-manifest.no-date:{pcode}",
                  f"{pcode} (`{fpath}`) does not contain its registered compile date `{compiled_date}` (A01 §5.7.5).")
+    _check_pub_stamps(rep, c, pcode, text, compiled_date, version)
     if parsed is not None:
         _check_internal_manifest(rep, c, pcode, parsed, refs, reg_idx)
 
@@ -1386,7 +1427,8 @@ def check_pub_manifests(rep: Report):
         if reg_idx and live_index_ver and _ver_tuple(reg_idx) > _ver_tuple(live_index_ver):
             rep.fail(c, f"pub-manifest.index-ahead:{pcode}",
                      f"{pcode} Source Manifest cites `Library-Index.md ({reg_idx})`, ahead of live `{live_index_ver}`.")
-        _check_pub_file(rep, c, pcode, fpath, compiled_date, refs, reg_idx)
+        vm = re.search(r"\(`?(v\d+\.\d+\.\d+)`?", cells[1])
+        _check_pub_file(rep, c, pcode, fpath, compiled_date, refs, reg_idx, vm.group(1) if vm else None)
     c["summary"] = f"{checked_pubs} publications checked ({checked_refs} source standard references verified)"
 
 

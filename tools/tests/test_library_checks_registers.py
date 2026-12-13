@@ -140,11 +140,46 @@ class PubManifestTests(RegisterFixture):
         self.assertEqual(self.pubs(), [
             "pub-manifest.internal-std-extra:PUB-01:B01", "pub-manifest.no-date:PUB-01", "pub-manifest.no-precedence:PUB-01"])
 
+    def test_stale_compile_date_and_colophon_are_reported(self) -> None:
+        pub = self.lib / "04_Publications/PUB-01_Guide.md"
+        pub.write_text(PUB.replace("Compiled 2026-12-13.", "Compiled 2026-12-13. This is compiled on `2026-12-07`.")
+                       + "\n`PUB-01` · `v0.9.0` · Compiled `2026-12-06`\n", encoding="utf-8")
+        self.write_index(pub_manifest="`B02 (v2.0.1)`, `Library-Index.md (v1.0.0)`")
+        self.assertEqual(self.pubs(), ["pub-manifest.colophon:PUB-01", "pub-manifest.compile-date:PUB-01"])
+
+    def test_matching_colophon_has_no_findings(self) -> None:
+        pub = self.lib / "04_Publications/PUB-01_Guide.md"
+        pub.write_text(PUB + "\n`PUB-01` · `v1.0.0` · Compiled `2026-12-13`\n", encoding="utf-8")
+        self.assertEqual(self.pubs(), [])
+
     def test_planned_publications_and_missing_files_are_skipped(self) -> None:
         self.write_index(pub_status="Planned", pub_manifest="`B02 (v1.0.0)`")
         self.assertEqual(self.pubs(), [])
         self.write_index(pub_path="04_Publications/missing.md")
         self.assertEqual(self.pubs(), [])
+
+
+class RecordStatusTests(unittest.TestCase):
+    def status_findings(self, header: str, reg: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = Path(tmp) / "REC-A04-001_X.md"
+            rec.write_text(header, encoding="utf-8")
+            rep = lc.Report([])
+            c = rep.check("register-sync", "t", [])
+            lc._compare_record_status(rep, c, "REC-A04-001", reg, rec)
+            return [f["id"] for f in c["findings"]]
+
+    def test_matching_status_passes_and_mismatch_fails(self) -> None:
+        head = "# R\n\n| Field | Value |\n| :--- | :--- |\n| **Status** | `Closed` |\n"
+        self.assertEqual(self.status_findings(head, "Closed"), [])
+        self.assertEqual(self.status_findings(head, "Open"), ["register-sync.record-status:REC-A04-001"])
+
+    def test_only_the_first_status_row_counts(self) -> None:
+        head = "| **Status** | Approved |\n\n| **Status** | Active (later table) |\n"
+        self.assertEqual(self.status_findings(head, "Approved"), [])
+
+    def test_missing_status_row_is_reported(self) -> None:
+        self.assertEqual(self.status_findings("# R\n", "Open"), ["register-sync.record-status:REC-A04-001"])
 
 
 if __name__ == "__main__":
