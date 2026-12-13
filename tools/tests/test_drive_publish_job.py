@@ -26,7 +26,10 @@ class PublicationDrive(FakeDrive):
 
     def meta(self, fid: str) -> dict:
         info = super().meta(fid)
-        return {**info, "ownedByMe": True, "owners": [{"permissionId": "owner"}], "shared": self.files[fid].get("shared", False)}
+        # The real mirror is shared with a read-only service account and every child inherits it, so `shared` is always true.
+        grants = self.files[fid].get("permissions", [("o", "owner"), ("sa", "reader")])
+        return {**info, "ownedByMe": True, "owners": [{"permissionId": "owner"}], "shared": True,
+                "permissions": [{"id": pid, "type": "user", "role": role} for pid, role in grants]}
 
     def route(self, req: urllib.request.Request) -> Resp:
         url = urllib.parse.urlsplit(req.full_url)
@@ -174,9 +177,34 @@ class PublicationTest(Fixture):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
 
+    def test_folder_that_inherits_the_mirrors_read_only_sharing_is_accepted(self) -> None:
+        self.assertTrue(self.drive.meta("journal-parent")["shared"])
+        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
+
+    def test_extra_sharing_on_the_folder_or_the_journal_refuses_before_writes(self) -> None:
+        self.drive.new(job.JOURNAL_NAME, "text/plain", ["journal-parent"], b'{"event":"started"}\n{"event":"plan-verified"}\n')
+        journal = next(fid for fid, f in self.drive.files.items() if f["name"] == job.JOURNAL_NAME)
+        for target in ("journal-parent", journal):
+            with self.subTest(target=target):
+                self.drive.files[target]["permissions"] = [("o", "owner"), ("sa", "reader"), ("x", "writer")]
+                with self.assertRaisesRegex(job.PublishJobError, "sharing differs"):
+                    job.run(self.env, self.opener, self.repo, self.journal_path)
+                del self.drive.files[target]["permissions"]
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_public_or_domain_sharing_of_the_mirror_refuses(self) -> None:
+        def public(kind: str):
+            return mock.patch.object(PublicationDrive, "meta", lambda d, fid: {
+                **FakeDrive.meta(d, fid), "ownedByMe": True, "permissions": [{"id": "p", "type": kind, "role": "reader"}]})
+
+        for kind in ("anyone", "domain", "group"):
+            with self.subTest(kind=kind), public(kind), self.assertRaisesRegex(job.PublishJobError, "user-only"):
+                job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
     def test_shared_journal_destination_refuses_before_writes(self) -> None:
-        self.drive.files["journal-parent"]["shared"] = True
-        with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
+        self.drive.files["journal-parent"]["permissions"] = [("o", "owner")]
+        with self.assertRaisesRegex(job.PublishJobError, "sharing differs"):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
 
@@ -210,7 +238,6 @@ class PublicationTest(Fixture):
         self.assertEqual(first.get_method(), "POST")  # the folder is made before the plan is captured
         folder = next(fid for fid, file in self.drive.files.items() if file["name"] == job.JOURNAL_FOLDER)
         self.assertEqual(self.drive.meta(folder)["parents"], ["mirror"])
-        self.assertFalse(self.drive.meta(folder)["shared"])
         self.assertEqual(self.names(folder), {job.JOURNAL_NAME, job.receipt_name(self.env, result)})
 
     def test_production_write_stops_if_durable_journal_cannot_be_updated(self) -> None:

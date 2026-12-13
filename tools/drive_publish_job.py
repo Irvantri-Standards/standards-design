@@ -74,7 +74,7 @@ def journal_state(entries: list) -> str:
 
 
 class PrivateDriveJournal:
-    """Persist the pending journal in the unshared `97_Journals` folder directly inside the pinned mirror root.
+    """Persist the pending journal in the `97_Journals` folder directly inside the pinned mirror root, adding no sharing beyond the mirror's.
 
     With inspect=True a blocked journal is classified (state, data) instead of refused; nothing is written."""
 
@@ -162,13 +162,25 @@ class PrivateDriveJournal:
         info = self._backend.metadata(parent, "id,name,mimeType,trashed,shared,ownedByMe,parents")
         if (info.get("id") != parent or info.get("name") != JOURNAL_FOLDER
                 or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
-                or info.get("shared") is not False or info.get("ownedByMe") is not True
-                or info.get("parents") != [self._root]):
-            raise PublishJobError("journal destination must be a private folder directly in the pinned mirror root")
+                or info.get("ownedByMe") is not True or info.get("parents") != [self._root]):
+            raise PublishJobError("journal destination must be an owned folder directly in the pinned mirror root")
+        # Inside the mirror the folder inherits the mirror's sharing, so "unshared" cannot hold; it must add nothing to it.
+        folder = self._permissions(parent)
+        if folder != self._permissions(self._root):
+            raise PublishJobError("the journal folder's sharing differs from the mirror's")
         if self._file is not None:
-            info = self._backend.metadata(self._file, "id,shared,ownedByMe")
-            if info.get("id") != self._file or info.get("shared") is not False or info.get("ownedByMe") is not True:
-                raise PublishJobError("journal must remain private and owned by the OAuth user")
+            info = self._backend.metadata(self._file, "id,ownedByMe")
+            if info.get("id") != self._file or info.get("ownedByMe") is not True:
+                raise PublishJobError("journal must remain owned by the OAuth user")
+            if self._permissions(self._file) != folder:
+                raise PublishJobError("the journal's sharing differs from its folder's")
+
+    def _permissions(self, file_id: str) -> frozenset[tuple[str, str, str]]:
+        rows = self._backend.metadata(file_id, "id,permissions(id,type,role)").get("permissions")
+        found = frozenset((row.get("id"), row.get("type"), row.get("role")) for row in rows) if isinstance(rows, list) else None
+        if not found or any(not all(isinstance(part, str) and part for part in row) or row[1] != "user" for row in found):
+            raise PublishJobError("journal sharing could not be verified as user-only")
+        return found
 
     def ensure_folder(self) -> None:
         """Create the excluded journal folder before any plan is captured, so the observed mirror root cannot change later."""
