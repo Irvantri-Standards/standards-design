@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.28` |
+| **Version** | `v2.5.29` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-13` |
@@ -310,6 +310,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.29` | `2026-12-13` | Errata | Corrected the journal folder sharing rule recorded in REC-A04-072 (issue #208). | Hary Irfantri |
 | `v2.5.28` | `2026-12-13` | Errata | Registered REC-A04-072 for the move of the publication journals into 97_Journals inside the mirror (issue #206). | Hary Irfantri |
 | `v2.5.27` | `2026-12-13` | Errata | Closed REC-A04-066, -068, -070 and -071 on the Approver's instruction and corrected REC-A04-019 and REC-A04-023 (issue #200). | Hary Irfantri |
 | `v2.5.26` | `2026-12-13` | Errata | Registered REC-A04-071 for the automatic Drive publication (issue #192). | Hary Irfantri |
