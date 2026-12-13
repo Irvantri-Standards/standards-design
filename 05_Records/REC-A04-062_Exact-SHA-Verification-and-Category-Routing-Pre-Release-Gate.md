@@ -87,7 +87,7 @@ Due dates count 15 weekdays from 2026-12-12 with no holiday allowance. Closure n
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `Pass` (Approver, 2026-12-13 10:42 UTC; see the decision below).
 * **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`48953327357`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48953327357) on commit `4333ceb` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
@@ -109,3 +109,5 @@ Prepared by `Claude (Code / Web)`. It sets out objective evidence and a proposal
 **Approver decision (`A04 (v1.3.0) §5.2.3`), `2026-12-13` 10:33 UTC.** The Approver, Hary Irfantri, inspected the dossier above and answered, in the `Claude (Code / Web)` session, for `NC-01` to `NC-05` in order: "Closed, Closed, Closed, Closed, Closed". Entered by `Claude (Code / Web)`. Each finding is `Closed` in Section 5, on the objective closure evidence in the row of the dossier above (decisions recorded and practice since for `NC-01` and `NC-02`; the superseded clause and closed waivers for `NC-03`; the unmerged `#150` for `NC-04`; `#155` and run `48956174761` for `NC-05`). The proposals in the dossier were the author's; the dispositions are the Approver's.
 
 The Approver stated no `Gate Verdict` for this record, so Section 6 stays `Pending` and the record `Status` stays `Open`. The `NC-03` sentence in Section 5 about further authoring by this platform no longer applies, because `NC-03` is `Closed` and `G01 (v4.1.0) §5.2.3` applies.
+
+**Gate Verdict decision, `2026-12-13` 10:42 UTC.** Asked for the verdicts of `REC-A04-062` and `REC-A04-064` (proposal: `Pass` for both), the Approver, Hary Irfantri, answered "Pass. Merge." in the `Claude (Code / Web)` session. Entered by `Claude (Code / Web)` as `Pass` for this record. All five findings are `Closed` (decision above). The Approver stated no change to the record `Status`, so it stays `Open`.
