@@ -99,7 +99,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `tools/`, `Makefile`, `package.json`, `package-lock.json`, `Library-Index.md`, `06_Dependencies/`
 
 ### Pinned third-party tools and skills
-- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response).
+- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response); `archify` and `archify-pr` are vendored third-party skills pinned below, unmodified, and not edited here (re-vendor from the pinned archive instead).
 - **Global skills (`H02 §5.6.1`; source → Pin):**
 
 | Tool | Source | Pin | Used for |
@@ -110,8 +110,8 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 | `diagram-design` (`v2.6`) | `github.com/cathrynlavery/diagram-design` | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | `diagram-design` |
 | `vercel-labs/skills` | `github.com/vercel-labs/skills` | `71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862` | `find-skills` |
 | `security-audit-skill` | `github.com/cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `security-audit` |
-| `archify` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:7607f794df9cb33f8faef513d64c3542f26d67fcc014aec9241ae7d7bb919fa4` | `archify` |
-| `archify-pr` (`3.3.4`) | `archify.si` (`.well-known/agent-skills`) | `sha256:49fb45625f6feee8fefcb6956930a847d13e3e9483debd1bff935bc8ba80d607` | `archify-pr` |
+| `archify` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify/` | `sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877` | `archify` |
+| `archify-pr` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify-pr/` | `sha256:f3217ea7b1e1e46b5a12bc0439a25482a22b9e952e90a52ef85593fe6d3f5a3f` | `archify-pr` |
 
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |

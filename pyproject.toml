@@ -4,7 +4,7 @@
 [tool.ruff]
 target-version = "py312"
 src = ["tools"]
-extend-exclude = ["06_Dependencies"]
+extend-exclude = ["06_Dependencies", ".agents/skills/archify", ".agents/skills/archify-pr", ".claude/skills/archify", ".claude/skills/archify-pr"]
 
 [tool.ruff.lint]
 # Ruff's default rule set; line length (E501) is not enforced.
