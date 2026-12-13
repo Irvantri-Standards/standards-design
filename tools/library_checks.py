@@ -224,6 +224,43 @@ def check_register(rep: Report):
     c["summary"] = f"{n_std} standard headers compared; {n_paths} registered paths resolved"
 
 
+def _palette_text(p: Path) -> str:
+    text = p.read_text(encoding="utf-8", errors="replace")
+    if p.suffix == ".md":
+        text = re.split(r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)", text, flags=re.MULTILINE)[0]
+    return text
+
+
+def _palette_hex_findings(rep: Report, c: dict, p: Path, ln: int, line: str, colors: dict, counts: dict[str, int]) -> None:
+    for m in HEX_RE.finditer(line):
+        raw = "#" + m.group(1)
+        # skip URL fragments / anchors such as (#main) or href="#abc"
+        before = line[max(0, m.start() - 12):m.start()]
+        if re.search(r"(href=[\"']|\]\(|url\(|[\w/.-])$", before):
+            continue
+        if len(m.group(1)) == 3:
+            if p.suffix in (".svg", ".html", ".css", ".json"):
+                rep.fail(c, f"palette.short-hex:{lib_rel(p)}:{raw}",
+                         f"Short hex `{raw}` in `{lib_rel(p)}` line {ln}; B02 §5.1.2 requires `#RRGGBB`.", file=lib_rel(p), line=ln)
+            continue
+        up = raw.upper()
+        counts[up] = counts.get(up, 0) + 1
+        if up not in colors:
+            rep.fail(c, f"palette.off-palette:{lib_rel(p)}:{up}",
+                     f"`{raw}` in `{lib_rel(p)}` line {ln} is not a B02 palette value (B02 §5.4.3).", file=lib_rel(p), line=ln)
+        elif raw != up:
+            rep.fail(c, f"palette.lowercase:{lib_rel(p)}:{up}",
+                     f"`{raw}` in `{lib_rel(p)}` line {ln} is not uppercase (B02 §5.1.2).", file=lib_rel(p), line=ln)
+
+
+def _palette_rgb_findings(rep: Report, c: dict, p: Path, ln: int, line: str, rgb_set: dict) -> None:
+    for m in RGB_FN_RE.finditer(line):
+        t = tuple(int(x) for x in m.groups()[:3])
+        if t not in rgb_set:
+            rep.fail(c, f"palette.off-palette-rgb:{lib_rel(p)}:{t}",
+                     f"`{m.group(0)}` in `{lib_rel(p)}` line {ln} is not a B02 palette value.", file=lib_rel(p), line=ln)
+
+
 def check_palette(rep: Report, pal: dict):
     c = rep.check("palette", "Hex and rgb() values are on the B02 palette and uppercase",
                   ["B02-C1", "B02-C2", "D01-C2"])
@@ -237,35 +274,10 @@ def check_palette(rep: Report, pal: dict):
         if "06_Dependencies" in p.parts or "05_Records" in p.parts:
             continue
         n_files += 1
-        text = p.read_text(encoding="utf-8", errors="replace")
-        if p.suffix == ".md":
-            text = re.split(r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)", text, flags=re.MULTILINE)[0]
-        for ln, line in enumerate(text.splitlines(), 1):
-            for m in HEX_RE.finditer(line):
-                raw = "#" + m.group(1)
-                # skip URL fragments / anchors such as (#main) or href="#abc"
-                before = line[max(0, m.start() - 12):m.start()]
-                if re.search(r"(href=[\"']|\]\(|url\(|[\w/.-])$", before):
-                    continue
-                if len(m.group(1)) == 3:
-                    if p.suffix in (".svg", ".html", ".css", ".json"):
-                        rep.fail(c, f"palette.short-hex:{lib_rel(p)}:{raw}",
-                                 f"Short hex `{raw}` in `{lib_rel(p)}` line {ln}; B02 §5.1.2 requires `#RRGGBB`.", file=lib_rel(p), line=ln)
-                    continue
-                up = raw.upper()
-                counts[up] = counts.get(up, 0) + 1
-                if up not in colors:
-                    rep.fail(c, f"palette.off-palette:{lib_rel(p)}:{up}",
-                             f"`{raw}` in `{lib_rel(p)}` line {ln} is not a B02 palette value (B02 §5.4.3).", file=lib_rel(p), line=ln)
-                elif raw != up:
-                    rep.fail(c, f"palette.lowercase:{lib_rel(p)}:{up}",
-                             f"`{raw}` in `{lib_rel(p)}` line {ln} is not uppercase (B02 §5.1.2).", file=lib_rel(p), line=ln)
+        for ln, line in enumerate(_palette_text(p).splitlines(), 1):
+            _palette_hex_findings(rep, c, p, ln, line, colors, counts)
             if p.suffix in (".svg", ".html", ".css"):
-                for m in RGB_FN_RE.finditer(line):
-                    t = tuple(int(x) for x in m.groups()[:3])
-                    if t not in rgb_set:
-                        rep.fail(c, f"palette.off-palette-rgb:{lib_rel(p)}:{t}",
-                                 f"`{m.group(0)}` in `{lib_rel(p)}` line {ln} is not a B02 palette value.", file=lib_rel(p), line=ln)
+                _palette_rgb_findings(rep, c, p, ln, line, rgb_set)
     rep.measure(c, files_scanned=n_files, palette_size=len(colors), occurrences=dict(sorted(counts.items())))
     c["summary"] = f"{n_files} files scanned, {sum(counts.values())} hex values against {len(colors)} palette entries"
 
@@ -1186,14 +1198,8 @@ def check_readme_sync(rep: Report):
     c["summary"] = f"README.md checked against Library-Index.md ({stats['version']})"
 
 
-def check_pin_sync(rep: Report):
-    c = rep.check("pin-sync", "AST-/TPL- pins match governing standard MAJOR version and Section 7",
-                  ["A01 §5.5.3", "A01 §5.7.4", "A02 §5.7.2"])
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
-    stds = _load_standards_from_index()
-    sec5 = idx.split("## 5.", 1)[1].split("## 6.", 1)[0]
-
-    # Parse Section 7 tables from governing standards once
+def _sec7_pin_tables(stds: dict[str, dict]) -> dict[str, dict[str, tuple[str, str]]]:
+    """Section 7 Linked Artifacts of each governing standard: code -> (pin, status)."""
     sec7_cache: dict[str, dict[str, tuple[str, str]]] = {}
     for scode, info in stds.items():
         p = LIB / info["path"]
@@ -1208,7 +1214,46 @@ def check_pin_sync(rep: Report):
             if len(r) >= 5 and re.fullmatch(r"(?:AST|TPL)-[A-H]\d{2}-\d{2}", ticks(r[0])):
                 rows_map[ticks(r[0])] = (ticks(r[3]), ticks(r[4]))
         sec7_cache[scode] = rows_map
+    return sec7_cache
 
+
+def _check_one_pin(rep: Report, c: dict, code: str, gov: str, pin: str, status: str, stds: dict[str, dict],
+                   sec7_cache: dict[str, dict[str, tuple[str, str]]]) -> None:
+    std = stds.get(gov)
+    if not std:
+        rep.fail(c, f"pin-sync.unknown-std:{code}", f"{code} references unknown governing standard `{gov}`.")
+        return
+    pm = re.fullmatch(r"([A-H]\d{2})\s*\(v(\d+)\.(\d+)\)", pin)
+    sm = re.fullmatch(r"v(\d+)\.(\d+)\.\d+", std["version"])
+    if not pm or pm.group(1) != gov:
+        rep.fail(c, f"pin-sync.format:{code}", f"{code} pin `{pin}` does not match `{gov} (vMAJOR.MINOR)` (A01 §5.7.4).")
+        return
+    if not sm:
+        rep.fail(c, f"pin-sync.std-version:{code}", f"{code}: governing standard `{gov}` has malformed version `{std['version']}` (A01 §5.5).")
+        return
+    p_maj, p_min = int(pm.group(2)), int(pm.group(3))
+    s_maj, s_min = int(sm.group(1)), int(sm.group(2))
+    rep.measure(c, code=code, governing=gov, pin=pin, std_version=std["version"], status=status)
+    if (p_maj, p_min) > (s_maj, s_min):
+        rep.fail(c, f"pin-sync.ahead:{code}", f"{code} pin `{pin}` is ahead of {gov} `{std['version']}`.")
+    elif p_maj < s_maj and status != "Sync Required":
+        rep.fail(c, f"pin-sync.major-drift:{code}",
+                 f"{code} is pinned to `{pin}` but {gov} is `{std['version']}`; status must be `Sync Required` (A01 §5.5.3).")
+    sec7_entry = sec7_cache.get(gov, {}).get(code)
+    if sec7_entry is None:
+        rep.fail(c, f"pin-sync.missing-sec7:{code}", f"{code} is not listed in {gov} Section 7 Linked Artifacts (A01 §5.7.4).")
+    elif sec7_entry != (pin, status):
+        rep.fail(c, f"pin-sync.sec7-mismatch:{code}",
+                 f"{code} in Library-Index.md (`{pin}`, `{status}`) differs from {gov} Section 7 (`{sec7_entry[0]}`, `{sec7_entry[1]}`).")
+
+
+def check_pin_sync(rep: Report):
+    c = rep.check("pin-sync", "AST-/TPL- pins match governing standard MAJOR version and Section 7",
+                  ["A01 §5.5.3", "A01 §5.7.4", "A02 §5.7.2"])
+    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    stds = _load_standards_from_index()
+    sec5 = idx.split("## 5.", 1)[1].split("## 6.", 1)[0]
+    sec7_cache = _sec7_pin_tables(stds)
     checked = 0
     for cells in table_rows(sec5):
         if len(cells) < 6:
@@ -1220,32 +1265,7 @@ def check_pin_sync(rep: Report):
         if status in ("Planned", "Deprecated"):
             continue
         checked += 1
-        std = stds.get(gov)
-        if not std:
-            rep.fail(c, f"pin-sync.unknown-std:{code}", f"{code} references unknown governing standard `{gov}`.")
-            continue
-        pm = re.fullmatch(r"([A-H]\d{2})\s*\(v(\d+)\.(\d+)\)", pin)
-        sm = re.fullmatch(r"v(\d+)\.(\d+)\.\d+", std["version"])
-        if not pm or pm.group(1) != gov:
-            rep.fail(c, f"pin-sync.format:{code}", f"{code} pin `{pin}` does not match `{gov} (vMAJOR.MINOR)` (A01 §5.7.4).")
-            continue
-        if not sm:
-            rep.fail(c, f"pin-sync.std-version:{code}", f"{code}: governing standard `{gov}` has malformed version `{std['version']}` (A01 §5.5).")
-            continue
-        p_maj, p_min = int(pm.group(2)), int(pm.group(3))
-        s_maj, s_min = int(sm.group(1)), int(sm.group(2))
-        rep.measure(c, code=code, governing=gov, pin=pin, std_version=std["version"], status=status)
-        if (p_maj, p_min) > (s_maj, s_min):
-            rep.fail(c, f"pin-sync.ahead:{code}", f"{code} pin `{pin}` is ahead of {gov} `{std['version']}`.")
-        elif p_maj < s_maj and status != "Sync Required":
-            rep.fail(c, f"pin-sync.major-drift:{code}",
-                     f"{code} is pinned to `{pin}` but {gov} is `{std['version']}`; status must be `Sync Required` (A01 §5.5.3).")
-        sec7_entry = sec7_cache.get(gov, {}).get(code)
-        if sec7_entry is None:
-            rep.fail(c, f"pin-sync.missing-sec7:{code}", f"{code} is not listed in {gov} Section 7 Linked Artifacts (A01 §5.7.4).")
-        elif sec7_entry != (pin, status):
-            rep.fail(c, f"pin-sync.sec7-mismatch:{code}",
-                     f"{code} in Library-Index.md (`{pin}`, `{status}`) differs from {gov} Section 7 (`{sec7_entry[0]}`, `{sec7_entry[1]}`).")
+        _check_one_pin(rep, c, code, gov, pin, status, stds, sec7_cache)
     c["summary"] = f"{checked} active AST-/TPL- pins verified against governing standards and Section 7"
 
 
@@ -1288,6 +1308,54 @@ def _extract_pub_internal_manifest(text: str, suffix: str) -> tuple[dict[str, st
     return stds, idx_ver
 
 
+def _check_internal_manifest(rep: Report, c: dict, pcode: str, parsed: tuple[dict[str, str], str | None],
+                             refs: list[tuple[str, str]], reg_idx: str | None) -> None:
+    internal_stds, internal_idx = parsed
+    reg_stds = dict(refs)
+    for sc, sv in reg_stds.items():
+        if internal_stds.get(sc) != sv:
+            rep.fail(
+                c,
+                f"pub-manifest.internal-std-mismatch:{pcode}:{sc}",
+                f"{pcode} internal manifest cites `{sc} ({internal_stds.get(sc)})`, whereas Library-Index.md lists `{sc} ({sv})` (A01 §5.7.5).",
+            )
+    for sc, sv in internal_stds.items():
+        if sc not in reg_stds:
+            rep.fail(
+                c,
+                f"pub-manifest.internal-std-extra:{pcode}:{sc}",
+                f"{pcode} internal manifest cites `{sc} ({sv})`, which is absent from Library-Index.md (A01 §5.7.5).",
+            )
+    if reg_idx != internal_idx:
+        rep.fail(
+            c,
+            f"pub-manifest.index-mismatch:{pcode}",
+            f"{pcode} internal manifest cites `Library-Index.md ({internal_idx})`, whereas Library-Index.md lists `{reg_idx}` (A01 §5.7.5).",
+        )
+
+
+def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date: str,
+                    refs: list[tuple[str, str]], reg_idx: str | None) -> None:
+    p = LIB / fpath
+    if not p.exists():
+        return
+    text = p.read_text(encoding="utf-8", errors="replace")
+    has_notice = bool(re.search(r"prevail", text, re.IGNORECASE))
+    has_date = compiled_date in text
+    parsed = _extract_pub_internal_manifest(text, p.suffix)
+    rep.measure(c, code=pcode, refs=len(refs), compiled_date=compiled_date,
+                index_ref=reg_idx, internal_manifest_checked=(parsed is not None),
+                precedence_notice=has_notice, date_present=has_date)
+    if not has_notice:
+        rep.fail(c, f"pub-manifest.no-precedence:{pcode}",
+                 f"{pcode} (`{fpath}`) is missing a visible precedence notice (A01 §5.7.5).")
+    if not has_date:
+        rep.fail(c, f"pub-manifest.no-date:{pcode}",
+                 f"{pcode} (`{fpath}`) does not contain its registered compile date `{compiled_date}` (A01 §5.7.5).")
+    if parsed is not None:
+        _check_internal_manifest(rep, c, pcode, parsed, refs, reg_idx)
+
+
 def check_pub_manifests(rep: Report):
     c = rep.check("pub-manifest", "Compiled publication manifests cite current source standards and precedence notice",
                   ["A01-C10", "A01 §5.7.5"])
@@ -1318,44 +1386,7 @@ def check_pub_manifests(rep: Report):
         if reg_idx and live_index_ver and _ver_tuple(reg_idx) > _ver_tuple(live_index_ver):
             rep.fail(c, f"pub-manifest.index-ahead:{pcode}",
                      f"{pcode} Source Manifest cites `Library-Index.md ({reg_idx})`, ahead of live `{live_index_ver}`.")
-        p = LIB / fpath
-        if p.exists():
-            text = p.read_text(encoding="utf-8", errors="replace")
-            has_notice = bool(re.search(r"prevail", text, re.IGNORECASE))
-            has_date = compiled_date in text
-            parsed = _extract_pub_internal_manifest(text, p.suffix)
-            rep.measure(c, code=pcode, refs=len(refs), compiled_date=compiled_date,
-                        index_ref=reg_idx, internal_manifest_checked=(parsed is not None),
-                        precedence_notice=has_notice, date_present=has_date)
-            if not has_notice:
-                rep.fail(c, f"pub-manifest.no-precedence:{pcode}",
-                         f"{pcode} (`{fpath}`) is missing a visible precedence notice (A01 §5.7.5).")
-            if not has_date:
-                rep.fail(c, f"pub-manifest.no-date:{pcode}",
-                         f"{pcode} (`{fpath}`) does not contain its registered compile date `{compiled_date}` (A01 §5.7.5).")
-            if parsed is not None:
-                internal_stds, internal_idx = parsed
-                reg_stds = dict(refs)
-                for sc, sv in reg_stds.items():
-                    if internal_stds.get(sc) != sv:
-                        rep.fail(
-                            c,
-                            f"pub-manifest.internal-std-mismatch:{pcode}:{sc}",
-                            f"{pcode} internal manifest cites `{sc} ({internal_stds.get(sc)})`, whereas Library-Index.md lists `{sc} ({sv})` (A01 §5.7.5).",
-                        )
-                for sc, sv in internal_stds.items():
-                    if sc not in reg_stds:
-                        rep.fail(
-                            c,
-                            f"pub-manifest.internal-std-extra:{pcode}:{sc}",
-                            f"{pcode} internal manifest cites `{sc} ({sv})`, which is absent from Library-Index.md (A01 §5.7.5).",
-                        )
-                if reg_idx != internal_idx:
-                    rep.fail(
-                        c,
-                        f"pub-manifest.index-mismatch:{pcode}",
-                        f"{pcode} internal manifest cites `Library-Index.md ({internal_idx})`, whereas Library-Index.md lists `{reg_idx}` (A01 §5.7.5).",
-                    )
+        _check_pub_file(rep, c, pcode, fpath, compiled_date, refs, reg_idx)
     c["summary"] = f"{checked_pubs} publications checked ({checked_refs} source standard references verified)"
 
 
