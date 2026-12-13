@@ -60,7 +60,9 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | Wording alignment | #192 | Pass | Searched the repository for "held" and `publish_drive.py` mentions; the files listed in Section 1 were updated, and `REC-A04-070` is left as written because this record supersedes only its hold |
 | Zero drift (job log) | #192 | Pass | The job log of run `49067000345` (`f43d99b`) reads "Production mirror verified at zero drift." |
 | Branch protection | #192 | Pass | Read through the GitHub API as described in Section 1 |
-| Not verified | #192 | Not verified | Receipt contents (until the receipt is printed to the job log, issue #194), the private journal, secrets, deployment branch limit, and the independent byte comparison of Drive with `main` |
+| Receipt (job log) | #194, #195 | Pass | PR #195 (`32869a3`) made the job print the receipt. Run `49068778586` logged `verified: true`, `halted: false`, `remaining_actions: 0`, `identities_verified`, `archive_inventory_verified` and `appended_bytes_verified` all true, source and final source commit `32869a3`, one `UPDATE` outcome (archive `not-required`, active `verified`), and `receipt_sha256` `a903bfba…` |
+| Independent drift check | #196 | Pass | The read-only `drive-drift.yml` workflow (separate workload-identity read-only credential and `tools/drive_readonly.py`, not the publisher's OAuth path) ran as `49069349729` on `32869a3` (dispatched through the reviewing agent's GitHub access) and reported "no drift detected by prototype". The plan compares each controlled file's size and Drive `md5Checksum` with Git |
+| Not verified | #196 | Not verified | The private journal contents, secrets, the deployment branch limit on `drive_publication`, and a direct byte-for-byte download comparison (the independent check relies on Drive's `md5Checksum`) |
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)
 
@@ -69,6 +71,6 @@ None.
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49068108397`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49068108397) on commit `224db82` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49069597437`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49069597437) on commit `74ed0d1` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
