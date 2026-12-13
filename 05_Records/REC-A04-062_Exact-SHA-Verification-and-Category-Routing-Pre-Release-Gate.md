@@ -74,12 +74,12 @@ Neither change grants a platform any capability, permission or authority. Issues
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `NC-01` | `#151`, `#152` merged with no Decision Record | `G01 §5.7.1`, `§5.3.3` | Major | Hary Irfantri | `2027-01-01` | Open |
-| `NC-02` | `#151` merged before the Owner Authorization was recorded on it | `H02 §5.8.3` | Major | Hary Irfantri | `2027-01-01` | Open |
-| `NC-03` | `#151`, `#152` and this record authored by a platform without `verified` assurance | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Open |
-| `NC-04` | `#150` prepared by `ChatGPT (Web)` outside its accepted scope (closed unmerged) | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Open |
+| `NC-01` | `#151`, `#152` merged with no Decision Record | `G01 §5.7.1`, `§5.3.3` | Major | Hary Irfantri | `2027-01-01` | Closed |
+| `NC-02` | `#151` merged before the Owner Authorization was recorded on it | `H02 §5.8.3` | Major | Hary Irfantri | `2027-01-01` | Closed |
+| `NC-03` | `#151`, `#152` and this record authored by a platform without `verified` assurance | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Closed |
+| `NC-04` | `#150` prepared by `ChatGPT (Web)` outside its accepted scope (closed unmerged) | `G01 §5.2.3` | Major | Hary Irfantri | `2027-01-01` | Closed |
 
-| `NC-05` | `verify-full.yml` as merged in `#151` could record the wrong commit, took its verification tools from the subject and suppressed a verification failure; Decision 1 in §1 overstated it. Never dispatched; corrected by the change in `REC-A04-064` | `G01 §5.2.9` | Major | Hary Irfantri | `2027-01-01` | Open |
+| `NC-05` | `verify-full.yml` as merged in `#151` could record the wrong commit, took its verification tools from the subject and suppressed a verification failure; Decision 1 in §1 overstated it. Never dispatched; corrected by the change in `REC-A04-064` | `G01 §5.2.9` | Major | Hary Irfantri | `2027-01-01` | Closed |
 
 `NC-02` detail: the authorization was given before the merge at 2026-12-12 08:32:07 UTC, but the comment meant to record it failed on shell quoting and the merge command ran anyway. It was posted [afterwards and marked late](https://github.com/Irvantri-Standards/standards-design/pull/151#issuecomment-7648310468). The record for `#152` was posted before its merge.
 
@@ -105,3 +105,7 @@ Prepared by `Claude (Code / Web)`. It sets out objective evidence and a proposal
 | `NC-05` | The defects were corrected by [`#155`](https://github.com/Irvantri-Standards/standards-design/pull/155) (`REC-A04-064`). `verify-full.yml` run [`48956174761`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48956174761) on `7ca8740` completed with `admit`, `check` and `evidence` all `success`, recorded as `assisted`. Behaviour tests replaced the text-matching guards. | One run only; the run is `assisted`, not an independent delegated pass. | `Closed` on the run and the tests, or `Open` until a second run or independent review. |
 
 **Gate Verdict.** Proposed: `Pass` once the five rows above are decided and each `Closed` or `Waived` row is recorded, since every automated check passes and the `CI` runs cited in Sections 4 and 6 succeeded. `Fail` would apply only if the Approver keeps a finding `Open` past `2027-01-01`. `Pending` stays until the Approver states the verdict.
+
+**Approver decision (`A04 (v1.3.0) §5.2.3`), `2026-12-13` 10:33 UTC.** The Approver, Hary Irfantri, inspected the dossier above and answered, in the `Claude (Code / Web)` session, for `NC-01` to `NC-05` in order: "Closed, Closed, Closed, Closed, Closed". Entered by `Claude (Code / Web)`. Each finding is `Closed` in Section 5, on the objective closure evidence in the row of the dossier above (decisions recorded and practice since for `NC-01` and `NC-02`; the superseded clause and closed waivers for `NC-03`; the unmerged `#150` for `NC-04`; `#155` and run `48956174761` for `NC-05`). The proposals in the dossier were the author's; the dispositions are the Approver's.
+
+The Approver stated no `Gate Verdict` for this record, so Section 6 stays `Pending` and the record `Status` stays `Open`. The `NC-03` sentence in Section 5 about further authoring by this platform no longer applies, because `NC-03` is `Closed` and `G01 (v4.1.0) §5.2.3` applies.

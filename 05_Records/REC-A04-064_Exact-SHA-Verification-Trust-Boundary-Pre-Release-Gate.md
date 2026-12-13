@@ -65,3 +65,5 @@ Prepared by `Claude (Code / Web)`. No `Gate Verdict` or record `Status` has been
 | Open items in Section 4 | Delegated `CAP-EXEC-02`, manifest expiry, fixture digest and the `full` mode claim of `library-checks` remain open by design. | They are follow-ups for `#146`, not conditions of this gate. |
 
 **Gate Verdict.** Proposed: `Pass` for the corrected workflow as released, with the Section 4 items carried as open follow-ups; or `Pending` while the Approver wants an independent review. The Approver decides. The record `Status` can move to `Closed` when its verdict and the findings it relies on (`REC-A04-062`) are decided.
+
+**Update `2026-12-13`.** The Approver closed `NC-05`, the finding this change corrects, in `REC-A04-062` (decision recorded there, 10:33 UTC). The Approver stated no `Gate Verdict` for this record, so Section 6 stays `Pending`.
