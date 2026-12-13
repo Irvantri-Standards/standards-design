@@ -34,7 +34,12 @@ def good_plan() -> dict:
 
 SHIM = """#!/bin/bash
 if [ "$1" = "tools/drive_readonly.py" ]; then
-  while [ $# -gt 0 ]; do [ "$1" = "--portable-plan" ] && out="$2"; shift; done
+  while [ $# -gt 0 ]; do
+    [ "$1" = "--portable-plan" ] && out="$2"
+    [ "$1" = "--archive-date" ] && date_arg="$2"
+    shift
+  done
+  [ "${date_arg:-}" = "${ARCHIVE_DATE:-}" ] || exit 91
   printf "%s\\n" "$FAKE_LOG"
   [ -n "$FAKE_PLAN" ] && printf '%s' "$FAKE_PLAN" > "$out"
   exit "$FAKE_STATUS"
@@ -60,7 +65,7 @@ class StepTests(unittest.TestCase):
         env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "REAL_PY": sys.executable, "RUNNER_TEMP": str(tmp / "runner"),
                "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_SHA": "a" * 40, "FAKE_STATUS": str(status),
                "FAKE_LOG": log if log is not None else f"traceback {SECRET}", "FAKE_PLAN": "" if plan is None else (plan if isinstance(plan, str) else json.dumps(plan)),
-               "PYTHONPATH": str(ROOT / "tools"), "DRIVE_ACCESS_TOKEN": "t", **(extra or {})}
+               "PYTHONPATH": str(ROOT / "tools"), "DRIVE_ACCESS_TOKEN": "t", "ARCHIVE_DATE": "", **(extra or {})}
         proc = subprocess.run(["bash", "-eo", "pipefail", "-c", step_script()], check=False, cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
         text = summary.read_text() if summary.exists() else ""
         self.assertEqual(list((tmp / "runner").iterdir()), [], "plan and log must be removed on every outcome")
@@ -94,6 +99,11 @@ class StepTests(unittest.TestCase):
 
 
 class PlanReportTests(StepTests):
+    def test_dated_plan_binds_the_input_and_reports_it(self) -> None:
+        proc, _, text = self.run_step(0, good_plan(), extra={"ARCHIVE_DATE": "2026-12-13"})
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("Archive date: 2026-12-13", text)
+
     def test_report_is_opt_in_and_goes_to_the_summary(self) -> None:
         extra = {"FAKE_REPORT": "REPORT-BODY"}
         proc, _, text = self.run_step(0, good_plan(), extra=extra)

@@ -134,6 +134,14 @@ A plan is recoverable only as a private file the Owner keeps; the manual workflo
 
 Owner decision: the recoverable plan form is public-safe and lives in the repository and issue record, not in private storage or Drive. With `plan_report` set (it needs `portable_plan`; default `false`), the manual workflow also runs `tools/portable_plan_review.py --verify-source --current-main` on the runner's plan and appends its Markdown report to the job summary: repository paths, action kinds, before/after SHA-256 values, the source commit and the digest. Drive IDs, tokens, file contents and raw diagnostics are never printed; the plan file is still discarded on every outcome. The Owner or agent copies the report to issue #167 as retrievable review evidence. If validation or source verification fails the step prints a fixed message and exits 10. The report lists which mirror files differ by path and hash, which is visible on this public repository, and it is not an Owner Authorization. The target digest binds Drive IDs, so a later apply must re-read Drive, rebuild the plan and refuse to proceed unless the digest equals the one the Owner authorized.
 
+#### Dated production mirror preview
+
+In **Drive drift (read-only)**, set `portable_plan` and `plan_report` to true and supply `archive_date` in `YYYY-MM-DD` format. The existing WIF identity generates a read-only plan against **Irvantri Group / Irvantri Standards / Standards Design**. The review report includes the source commit, the plan and target snapshot digests, and the planned actions. The plan digest changes if the archive date changes.
+
+`tools/drive_mirror.py` can also preview locally from a clean checkout of current main with a short-lived `DRIVE_ACCESS_TOKEN`. Run `python3 tools/drive_mirror.py --archive-date YYYY-MM-DD --report`.
+
+The candidate production apply function reuses the guarded executor and adds a check of the pinned folder hierarchy and a private, append-only journal. The journal records the verified plan before mutation, a pending marker before each Drive request that may change state, and the final receipt and identity evidence. A run that ends without a final receipt requires reconciliation. A future production caller needs a reviewed protected job in `drive_publication`, the write-capable user OAuth credential, persistent private journal storage, and the approved archive-date and authorization policies. The CLI and WIF workflow only preview.
+
 ### 11.5 Guarded write backend
 
 `tools/drive_rest_write.py` is a `DriveBackend` that can write through the Drive REST API, and the sandbox workflows in 11.12 and 11.13 are its only live callers. It implements the transport. An executor apply requires an Owner Authorization bound to the exact source commit, plan digest and target snapshot digest.

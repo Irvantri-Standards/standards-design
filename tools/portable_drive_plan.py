@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -25,10 +26,20 @@ REMOTE = "https://github.com/Irvantri-Standards/standards-design.git"
 SCHEMA = "1.0.0"
 MAX_ARCHIVE_DEPTH = 4
 MAX_ARCHIVE_ENTRIES = 5000
+MIRROR_LABEL = "standards-design-mirror"
 
 
 class PortablePlanError(RuntimeError):
     """Unsafe or unverifiable input; no publication is possible."""
+
+
+def dated_mirror_label(archive_date: str) -> str:
+    try:
+        if date.fromisoformat(archive_date).isoformat() == archive_date:
+            return f"{MIRROR_LABEL}:{archive_date}"
+    except ValueError:
+        pass
+    raise PortablePlanError("an explicit YYYY-MM-DD archive date is required")
 
 
 def canonical(value: Any) -> bytes:
@@ -249,7 +260,7 @@ class Capture:
 
 def export_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
                 verify_root: Callable[[], None] | None = None, *,
-                target_label: str = "standards-design-mirror") -> dict[str, Any]:
+                target_label: str = MIRROR_LABEL) -> dict[str, Any]:
     with capture_plan(backend, root_id, repo_root, verify_root, target_label=target_label) as cap:
         return cap.envelope
 
@@ -257,7 +268,7 @@ def export_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
 @contextlib.contextmanager
 def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
                  verify_root: Callable[[], None] | None = None, *,
-                 target_label: str = "standards-design-mirror") -> Iterator[Capture]:
+                 target_label: str = MIRROR_LABEL) -> Iterator[Capture]:
     """`verify_root` re-proves root access and the known-file anchor; it runs just before and after the Drive capture.
     The scratch files (source bytes, Drive bytes) exist only while the context is open."""
     with tempfile.TemporaryDirectory() as scratch:

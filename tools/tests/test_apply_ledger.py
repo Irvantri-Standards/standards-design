@@ -110,11 +110,11 @@ class LedgerTests(unittest.TestCase):
 
 
 class EntryPointTests(unittest.TestCase):
-    def test_only_the_sandbox_runner_imports_the_ledger(self) -> None:
+    def test_only_the_publication_runners_import_the_ledger(self) -> None:
         from pathlib import Path
         root = Path(__file__).resolve().parents[2]
         for path in [*(root / "tools").glob("*.py"), *(root / ".github").rglob("*.yml")]:
-            if path.name not in {"apply_ledger.py", "sandbox_executor_rehearsal.py"}:
+            if path.name not in {"apply_ledger.py", "sandbox_executor_rehearsal.py", "drive_mirror.py"}:
                 self.assertNotIn("apply_ledger", path.read_text(encoding="utf-8"), path.name)
 
 
