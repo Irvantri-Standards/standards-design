@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.26` |
+| **Version** | `v2.5.27` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-13` |
@@ -270,13 +270,13 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-060` | Drive Publication Research and Read-Only Prototype Pre-Release Gate | `05_Records/REC-A04-060_Drive-Publication-Research-and-Read-Only-Prototype-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `H02` | `Closed` | `None` | Pre-Release Gate for the platform-independent Drive publication research, decision proposal and read-only prototype (issue #124); no decision made. |
 | `REC-A04-061` | ChatGPT (Web) Platform Registration Pre-Release Gate | `05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `None` | Pre-Release Gate for ChatGPT (Web) Platform Registration Pre-Release Gate |
 | `REC-A04-062` | Exact SHA Verification and Category Routing Pre-Release Gate | `05_Records/REC-A04-062_Exact-SHA-Verification-and-Category-Routing-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Retrospective decision record for #151 and #152 (issues #146, #147); non-conformities open |
-| `REC-A04-066` | Progressive Capability Revision Pre-Release Gate | `05_Records/REC-A04-066_Progressive-Capability-Revision-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Open` | `None` | G01 v4.0.0 platform-neutral tasks and progressive capability checks (issue #157) |
+| `REC-A04-066` | Progressive Capability Revision Pre-Release Gate | `05_Records/REC-A04-066_Progressive-Capability-Revision-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01` | `Closed` | `None` | G01 v4.0.0 platform-neutral tasks and progressive capability checks (issue #157) |
 | `REC-A04-067` | Claude Authoring Eligibility Waiver for Issue 157 | `05_Records/REC-A04-067_Claude-Authoring-Eligibility-Waiver-Issue-157.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `2026-12-31` | Waiver of `G01 §5.2.3` for one pull request (issue #157) |
 | `REC-A04-063` | Claude Authoring Eligibility Waiver for Issues 146 and 147 | `05_Records/REC-A04-063_Claude-Authoring-Eligibility-Waiver-Issues-146-147.md` | `2026-12-12` | `A04`, `G01` | `Closed` | `2026-12-31` | Waiver of `G01 §5.2.3` for two pull requests (issues #146, #147) |
 | `REC-A04-064` | Exact SHA Verification Trust Boundary Pre-Release Gate | `05_Records/REC-A04-064_Exact-SHA-Verification-Trust-Boundary-Pre-Release-Gate.md` | `2026-12-12` | `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Correction of the exact-SHA verification runner (issue #146) |
-| `REC-A04-068` | Repository-First Delivery Pre-Release Gate | `05_Records/REC-A04-068_Repository-First-Delivery-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H02` | `Open` | `None` | Issue #163. Repository-first delivery and checkpoint recovery. Approval and publication pending. |
-| `REC-A04-070` | Read-Only Drive Drift Workflow Pre-Release Gate | `05_Records/REC-A04-070_Read-Only-Drive-Drift-Workflow-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Issue #167. Manual read-only Drive drift workflow using keyless Workload Identity Federation; no write path, no publication change. Approval and first run pending. |
-| `REC-A04-071` | Automatic Drive Publication Activation Pre-Release Gate | `05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Open` | `None` | Issue #192: automatic Drive publication from protected main (PR #191), removal of required environment reviewers, the DRIVE_MIRROR_ENABLED kill switch, reconcile-after-failure, and retirement of the held-publication wording. |
+| `REC-A04-068` | Repository-First Delivery Pre-Release Gate | `05_Records/REC-A04-068_Repository-First-Delivery-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H02` | `Closed` | `None` | Issue #163. Repository-first delivery and checkpoint recovery. Approval and publication pending. |
+| `REC-A04-070` | Read-Only Drive Drift Workflow Pre-Release Gate | `05_Records/REC-A04-070_Read-Only-Drive-Drift-Workflow-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Issue #167. Manual read-only Drive drift workflow using keyless Workload Identity Federation; no write path, no publication change. Approval and first run pending. |
+| `REC-A04-071` | Automatic Drive Publication Activation Pre-Release Gate | `05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Issue #192: automatic Drive publication from protected main (PR #191), removal of required environment reviewers, the DRIVE_MIRROR_ENABLED kill switch, reconcile-after-failure, and retirement of the held-publication wording. |
 
 ---
 
@@ -309,6 +309,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.27` | `2026-12-13` | Errata | Closed REC-A04-066, -068, -070 and -071 on the Approver's instruction and corrected REC-A04-019 and REC-A04-023 (issue #200). | Hary Irfantri |
 | `v2.5.26` | `2026-12-13` | Errata | Registered REC-A04-071 for the automatic Drive publication (issue #192). | Hary Irfantri |
 | `v2.5.25` | `2026-12-12` | Errata | Registered REC-A04-070 for the read-only Drive drift workflow (issue #167). | Hary Irfantri |
 | `v2.5.24` | `2026-12-12` | Errata | Synced `G01` (`v4.1.0`, `MINOR`): Establish repository-first delivery and retrievable checkpoints (5.5.11, G01-C5). | Hary Irfantri |
