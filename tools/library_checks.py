@@ -29,8 +29,9 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 from urllib.parse import unquote
 
 REPO = Path(__file__).resolve().parent.parent
@@ -315,20 +316,19 @@ def overlay_theme(base_tokens: dict, master: dict, theme_name: str) -> dict:
     return toks
 
 
-def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
-    c = rep.check("token-parity", "Master tokens match B02; embedded copies match the master",
-                  ["D01-C2", "D01-C3", "B02-C1"])
-    master_path = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
-    master = json.loads(master_path.read_text(encoding="utf-8"))
-    toks = dict(flatten_tokens(master))
-    colors = pal["colors"]
+def _is_color_value(t: dict, v: Any) -> bool:
+    return t.get("$type") == "color" or (isinstance(v, str) and v.startswith("#"))
+
+
+def _check_token_palette(rep: Report, c: dict, toks: dict, colors: dict) -> int:
+    """Every token resolves, is on the B02 palette and carries B02's RGB and CMYK. Returns the colour token count."""
     n_color = 0
     for name, t in toks.items():
         v = resolve(toks, t["$value"])
         if v is None:
             rep.fail(c, f"token-parity.unresolved:{name}", f"Token `{name}` references `{t['$value']}`, which does not resolve.")
             continue
-        if t.get("$type") == "color" or (isinstance(v, str) and v.startswith("#")):
+        if _is_color_value(t, v):
             n_color += 1
             if v not in colors:
                 rep.fail(c, f"token-parity.off-palette:{name}", f"Token `{name}` = `{v}` is not in B02.")
@@ -338,8 +338,11 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
                 rep.fail(c, f"token-parity.rgb:{name}", f"Token `{name}` rgb `{ext['rgb']}` ≠ B02 `{colors[v]['rgb']}`.")
             if "cmykIsoCoatedV2" in ext and ext["cmykIsoCoatedV2"] != colors[v].get("cmyk"):
                 rep.fail(c, f"token-parity.cmyk:{name}", f"Token `{name}` CMYK `{ext['cmykIsoCoatedV2']}` ≠ B02 `{colors[v].get('cmyk')}`.")
+    return n_color
 
-    # Validate dark theme overrides against B02 as well
+
+def _check_theme_tokens(rep: Report, c: dict, toks: dict, master: dict, colors: dict) -> dict[str, dict]:
+    """Validate dark theme overrides against B02 as well. Returns the resolved token map of every theme."""
     theme_maps: dict[str, dict] = {"light": toks}
     for tname, troot in (master.get("themes") or {}).items():
         if not isinstance(troot, dict):
@@ -351,20 +354,21 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
             if v is None:
                 rep.fail(c, f"token-parity.unresolved-theme:{tname}:{name}",
                          f"Theme `{tname}` token `{name}` references `{override['$value']}`, which does not resolve.")
-            elif (override.get("$type") == "color" or (isinstance(v, str) and v.startswith("#"))) and v not in colors:
+            elif _is_color_value(override, v) and v not in colors:
                 rep.fail(c, f"token-parity.off-palette-theme:{tname}:{name}",
                          f"Theme `{tname}` token `{name}` = `{v}` is not in B02.")
+    return theme_maps
 
-    # Every B02 colour is represented by a primitive token
+
+def _check_primitive_coverage(rep: Report, c: dict, toks: dict, colors: dict) -> None:
+    """Every B02 colour is represented by a primitive token."""
     prim_vals = {resolve(toks, t["$value"]) for n, t in toks.items() if n.startswith("primitive.color")}
     for h, info in colors.items():
         if h not in prim_vals:
             rep.fail(c, f"token-parity.missing-primitive:{h}", f"B02 colour {info['name']} `{h}` has no primitive token in AST-D01-01.")
-    rep.measure(c, master=lib_rel(master_path), tokens=len(toks), color_tokens=n_color,
-                themes=sorted(theme_maps.keys()),
-                sha256=hashlib.sha256(master_path.read_bytes()).hexdigest())
 
-    # Embedded copies: GENERATED_JSON in HTML publications/templates must equal the master
+
+def _expected_css_vars(theme_maps: dict[str, dict]) -> dict[str, set[str]]:
     css_expected: dict[str, set[str]] = {}
     for ttoks in theme_maps.values():
         for name, t in ttoks.items():
@@ -373,27 +377,49 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
                 val = resolve(ttoks, t["$value"])
                 if isinstance(val, str) and val.startswith("#"):
                     css_expected.setdefault("--is-" + "-".join(rest), set()).add(val.upper())
+    return css_expected
+
+
+def _check_embedded_copy(rep: Report, c: dict, p: Path, master: dict, toks: dict, css_expected: dict[str, set[str]]) -> None:
+    """GENERATED_JSON and `--is-*` colour variables in one HTML file must equal the master."""
+    text = p.read_text(encoding="utf-8")
+    m = re.search(r'GENERATED_JSON\s*=\s*("(?:[^"\\]|\\.)*")', text)
+    if m:
+        embedded = json.loads(json.loads(m.group(1)))
+        same = embedded == master
+        rep.measure(c, embedded_json=lib_rel(p), identical_to_master=same)
+        if not same:
+            diff = sorted(k for k in set(dict(flatten_tokens(embedded))) ^ set(toks))[:10]
+            rep.fail(c, f"token-parity.embedded-json:{lib_rel(p)}",
+                     f"Token JSON embedded in `{lib_rel(p)}` differs from AST-D01-01" + (f" (keys: {diff})" if diff else " (values differ)") + ".")
+    n_vars = 0
+    for vm in re.finditer(r"(--is-[a-z0-9-]+)\s*:\s*([^;\\]+?)\s*(?:;|\\n)", text):
+        var, val = vm.group(1), vm.group(2).strip()
+        if var in css_expected and val.startswith("#"):
+            n_vars += 1
+            if val.upper() not in css_expected[var]:
+                rep.fail(c, f"token-parity.css-var:{lib_rel(p)}:{var}",
+                         f"`{var}: {val}` in `{lib_rel(p)}` ≠ approved token value(s) `{sorted(css_expected[var])}`.")
+    if n_vars:
+        rep.measure(c, css_custom_properties=lib_rel(p), color_vars_compared=n_vars)
+
+
+def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
+    c = rep.check("token-parity", "Master tokens match B02; embedded copies match the master",
+                  ["D01-C2", "D01-C3", "B02-C1"])
+    master_path = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
+    master = json.loads(master_path.read_text(encoding="utf-8"))
+    toks = dict(flatten_tokens(master))
+    colors = pal["colors"]
+    n_color = _check_token_palette(rep, c, toks, colors)
+    theme_maps = _check_theme_tokens(rep, c, toks, master, colors)
+    _check_primitive_coverage(rep, c, toks, colors)
+    rep.measure(c, master=lib_rel(master_path), tokens=len(toks), color_tokens=n_color,
+                themes=sorted(theme_maps.keys()),
+                sha256=hashlib.sha256(master_path.read_bytes()).hexdigest())
+    css_expected = _expected_css_vars(theme_maps)
     for p in active_files(".html"):
-        text = p.read_text(encoding="utf-8")
-        m = re.search(r'GENERATED_JSON\s*=\s*("(?:[^"\\]|\\.)*")', text)
-        if m:
-            embedded = json.loads(json.loads(m.group(1)))
-            same = embedded == master
-            rep.measure(c, embedded_json=lib_rel(p), identical_to_master=same)
-            if not same:
-                diff = sorted(k for k in set(dict(flatten_tokens(embedded))) ^ set(toks))[:10]
-                rep.fail(c, f"token-parity.embedded-json:{lib_rel(p)}",
-                         f"Token JSON embedded in `{lib_rel(p)}` differs from AST-D01-01" + (f" (keys: {diff})" if diff else " (values differ)") + ".")
-        n_vars = 0
-        for vm in re.finditer(r"(--is-[a-z0-9-]+)\s*:\s*([^;\\]+?)\s*(?:;|\\n)", text):
-            var, val = vm.group(1), vm.group(2).strip()
-            if var in css_expected and val.startswith("#"):
-                n_vars += 1
-                if val.upper() not in css_expected[var]:
-                    rep.fail(c, f"token-parity.css-var:{lib_rel(p)}:{var}",
-                             f"`{var}: {val}` in `{lib_rel(p)}` ≠ approved token value(s) `{sorted(css_expected[var])}`.")
-        if n_vars:
-            rep.measure(c, css_custom_properties=lib_rel(p), color_vars_compared=n_vars)
+        _check_embedded_copy(rep, c, p, master, toks, css_expected)
     c["summary"] = f"{len(toks)} tokens ({n_color} colour, {len(theme_maps)} themes) compared with B02; embedded copies compared with master"
     return toks, theme_maps
 
@@ -492,13 +518,208 @@ def check_links(rep: Report):
     c["summary"] = f"{n} relative references resolved"
 
 
+class PdfScan:
+    """What one pass over a PDF's pages found: fonts, colour operators and ink coverage."""
+
+    def __init__(self) -> None:
+        self.fonts: set[str] = set()
+        self.unembedded: set[str] = set()
+        self.undefined: set[str] = set()
+        self.other_cs: set[str] = set()
+        self.cmyk_used: dict[tuple[int, ...], int] = {}
+        self.rgb_used: dict[tuple[int, ...], int] = {}
+        self.max_tac = 0.0
+
+
+def _scan_page_fonts(res: Any, scan: PdfScan) -> Any:
+    """Record the page's fonts; return its font resource dictionary."""
+    font_res = res.get("/Font", {})
+    font_res = font_res.get_object() if font_res else {}
+    for fname, fref in font_res.items():
+        fo = fref.get_object()
+        base = str(fo.get("/BaseFont", fname))
+        scan.fonts.add(base)
+        if fo.get("/Subtype") == "/Type3":
+            continue
+        fd = fo.get("/FontDescriptor")
+        if fd is None and "/DescendantFonts" in fo:
+            fd = fo["/DescendantFonts"][0].get_object().get("/FontDescriptor")
+        fd = fd.get_object() if fd is not None else {}
+        if not any(k in fd for k in ("/FontFile", "/FontFile2", "/FontFile3")):
+            scan.unembedded.add(base)
+    return font_res
+
+
+def _scan_page_images(res: Any, pi: int, is_print: bool, scan: PdfScan, F: Callable[..., None]) -> None:
+    for cs in (res.get("/ColorSpace", {}) or {}).values():
+        scan.other_cs.add(str(cs.get_object()))
+    xobj = res.get("/XObject", {})
+    for xn, xo in (xobj.get_object() if xobj else {}).items():
+        xo = xo.get_object()
+        if xo.get("/Subtype") == "/Image":
+            cs = str(xo.get("/ColorSpace"))
+            if is_print and "RGB" in cs:
+                F(f"rgb-image-{xn}", f"image {xn} on page {pi + 1} uses {cs}; print requires CMYK (E03 §5.3.1).")
+
+
+def _scan_page_content(page: Any, reader: Any, font_res: Any, is_print: bool, scan: PdfScan,
+                       F: Callable[..., None], content_stream: Any) -> None:
+    content = page.get_contents()
+    if content is None:
+        return
+    for operands, raw_op in content_stream(content, reader).operations:
+        op = raw_op.decode("latin-1") if isinstance(raw_op, bytes) else raw_op
+        if op == "Tf":
+            fn = str(operands[0])
+            if fn not in font_res:
+                scan.undefined.add(fn)
+        elif op in ("k", "K"):
+            vals = tuple(round(float(x) * 100) for x in operands)
+            scan.cmyk_used[vals] = scan.cmyk_used.get(vals, 0) + 1
+            scan.max_tac = max(scan.max_tac, sum(float(x) for x in operands) * 100)
+        elif op in ("rg", "RG"):
+            vals = tuple(round(float(x) * 255) for x in operands)
+            scan.rgb_used[vals] = scan.rgb_used.get(vals, 0) + 1
+        elif op in ("cs", "CS", "sc", "SC", "scn", "SCN", "g", "G"):
+            if op in ("cs", "CS"):
+                scan.other_cs.add(str(operands[0]))
+            elif op in ("g", "G") and is_print and float(operands[0]) not in (0.0, 1.0):
+                F("devicegray", "uses DeviceGray tints; use K-only CMYK (E03 §5.3.2).")
+
+
+def _scan_pdf(reader: Any, is_print: bool, F: Callable[..., None], content_stream: Any) -> PdfScan:
+    scan = PdfScan()
+    for pi, page in enumerate(reader.pages):
+        res = page.get("/Resources", {})
+        res = res.get_object() if res else {}
+        font_res = _scan_page_fonts(res, scan)
+        _scan_page_images(res, pi, is_print, scan, F)
+        _scan_page_content(page, reader, font_res, is_print, scan, F, content_stream)
+    return scan
+
+
+def _check_print_output_intent(root: Any, info: Any, m: dict[str, Any], F: Callable[..., None]) -> None:
+    ois = [o.get_object() for o in (root.get("/OutputIntents") or [])]
+    x = [o for o in ois if o.get("/S") == "/GTS_PDFX"]
+    if len(x) != 1:
+        F("output-intent", f"{len(x)} GTS_PDFX OutputIntents; exactly one is required.")
+        return
+    o = x[0]
+    ident = str(o.get("/OutputConditionIdentifier"))
+    prof = o.get("/DestOutputProfile")
+    prof_bytes = prof.get_object().get_data() if prof is not None else b""
+    m.update(output_condition=ident, icc_bytes=len(prof_bytes),
+             icc_colorspace=prof_bytes[16:20].decode("latin-1") if prof_bytes else None)
+    if "FOGRA39" not in ident:
+        F("output-condition", f"OutputConditionIdentifier `{ident}` is not FOGRA39 (E03 §5.3.1).")
+    if not prof_bytes or prof_bytes[16:20] != b"CMYK":
+        F("output-profile", "DestOutputProfile missing or not a CMYK ICC profile.")
+
+
+def _check_print_page_geometry(reader: Any, m: dict[str, Any], F: Callable[..., None]) -> None:
+    for pi, page in enumerate(reader.pages):
+        trim = [float(v) for v in page.get("/TrimBox", page.mediabox)]
+        bleed = [float(v) for v in page.get("/BleedBox", page.get("/TrimBox", page.mediabox))]
+        media = [float(v) for v in page.mediabox]
+        tw, th = (trim[2] - trim[0]) / MM, (trim[3] - trim[1]) / MM
+        bl = [(trim[0] - bleed[0]) / MM, (trim[1] - bleed[1]) / MM, (bleed[2] - trim[2]) / MM, (bleed[3] - trim[3]) / MM]
+        m.setdefault("geometry", []).append({"page": pi + 1, "trim_mm": [round(tw, 2), round(th, 2)],
+                                             "bleed_mm": [round(b, 2) for b in bl]})
+        if "/TrimBox" not in page:
+            F(f"no-trimbox-p{pi + 1}", f"page {pi + 1} has no TrimBox.")
+        if abs(tw - 210) > 0.5 or abs(th - 297) > 0.5:
+            F(f"trim-p{pi + 1}", f"page {pi + 1} trim is {tw:.2f} × {th:.2f} mm, not A4 (E03 §5.1.1).")
+        if any(abs(b - 3) > 0.1 for b in bl):
+            F(f"bleed-p{pi + 1}", f"page {pi + 1} bleed is {[round(b, 2) for b in bl]} mm, expected 3 mm each side (E03 §5.1.4).")
+        if bleed[0] < media[0] - 0.01 or bleed[1] < media[1] - 0.01 or bleed[2] > media[2] + 0.01 or bleed[3] > media[3] + 0.01:
+            F(f"bleed-outside-media-p{pi + 1}", f"page {pi + 1} BleedBox extends past MediaBox.")
+
+
+def _check_print_pdf(reader: Any, root: Any, info: Any, m: dict[str, Any], scan: PdfScan,
+                     cmyk_ok: dict[tuple[int, ...], str], F: Callable[..., None]) -> None:
+    if info.get("/GTS_PDFXVersion") != "PDF/X-4":
+        F("pdfx-version", f"Info GTS_PDFXVersion is `{info.get('/GTS_PDFXVersion')}`, expected `PDF/X-4` (E03 §5.4.1).")
+    meta = root.get("/Metadata")
+    xmp = meta.get_object().get_data() if meta is not None else b""
+    if b"PDF/X-4" not in xmp:
+        F("pdfx-xmp", "XMP metadata does not declare pdfxid:GTS_PDFXVersion PDF/X-4 (required by ISO 15930-7).")
+    if str(info.get("/Trapped")) not in ("/True", "/False"):
+        F("trapped", f"Trapped key is `{info.get('/Trapped')}`; PDF/X-4 requires True or False.")
+    if float(reader.pdf_header.split("-")[1]) < 1.6:
+        F("pdf-version", f"header {reader.pdf_header}; PDF/X-4 requires PDF 1.6 or later.")
+    _check_print_output_intent(root, info, m, F)
+    _check_print_page_geometry(reader, m, F)
+    if scan.rgb_used:
+        F("rgb-operators", f"uses DeviceRGB colour operators {sorted(scan.rgb_used)} in a print file (E03 §5.3.1).")
+    if scan.max_tac > 300.5:
+        F("tac", f"total ink coverage reaches {scan.max_tac:.0f}%, above 300% (E03 §5.3.5).")
+    off = sorted(v for v in scan.cmyk_used if v not in cmyk_ok)
+    m["cmyk_not_in_b02"] = [str(v) for v in off]
+    if off:
+        F("cmyk-off-palette", f"{len(off)} CMYK values are not B02 §5.1.1 or §5.6.1 builds, paper white or 100% K: "
+          + ", ".join(str(v) for v in off) + " (E03 §5.3.1, B02 §5.1.3, §5.6.1).")
+
+
+def _check_digital_pdf(reader: Any, m: dict[str, Any], scan: PdfScan,
+                       rgb_ok: dict[tuple[int, ...], str], F: Callable[..., None]) -> None:
+    for pi, page in enumerate(reader.pages):
+        media = [float(v) for v in page.mediabox]
+        w, h = media[2] - media[0], media[3] - media[1]
+        m.setdefault("geometry", []).append({"page": pi + 1, "media_mm": [round(w / MM, 2), round(h / MM, 2)]})
+        if abs(w - A4_PT[0]) > 0.5 or abs(h - A4_PT[1]) > 0.5:
+            F(f"a4-p{pi + 1}", f"page {pi + 1} is {w / MM:.2f} × {h / MM:.2f} mm, not exact A4 (E01 §5.4.1).")
+        for box in ("/TrimBox", "/BleedBox"):
+            if box in page and [round(float(v), 2) for v in page[box]] != [round(v, 2) for v in media]:
+                F(f"bleed-p{pi + 1}", f"page {pi + 1} {box} differs from MediaBox; digital PDFs carry no bleed (E01 §5.4.1).")
+    if scan.cmyk_used:
+        F("cmyk-operators", "digital PDF uses CMYK operators; E01 §5.4.2 requires sRGB palette values.")
+    off = sorted(v for v in scan.rgb_used if not any(max(abs(a - b) for a, b in zip(v, k)) <= 1 for k in rgb_ok))
+    m["rgb_not_in_b02"] = [str(v) for v in off]
+    if off:
+        F("rgb-off-palette", f"{len(off)} RGB values are not B02 palette values: "
+          + ", ".join(str(v) for v in off) + " (E01 §5.4.2).")
+
+
+def _preflight_pdf(rep: Report, c: dict, p: Path, is_print: bool, pypdf: Any, content_stream: Any,
+                   cmyk_ok: dict[tuple[int, ...], str], rgb_ok: dict[tuple[int, ...], str]) -> None:
+    name = lib_rel(p) if p.is_relative_to(LIB) else p.name
+    code = p.name.split("_")[0]
+    r = pypdf.PdfReader(str(p))
+    root = r.trailer["/Root"]
+    info: Any = r.metadata or {}
+    m: dict[str, Any] = {"file": name, "kind": "print" if is_print else "digital", "pdf_version": r.pdf_header,
+                         "pages": len(r.pages), "producer": info.get("/Producer")}
+
+    def F(key, msg):
+        rep.fail(c, f"pdf-preflight.{key}:{code}", f"{code}: {msg}")
+
+    if r.is_encrypted:
+        F("encrypted", "file is encrypted.")
+    if not info.get("/Title"):
+        F("no-title", "document information has no Title.")
+    scan = _scan_pdf(r, is_print, F, content_stream)
+    m.update(fonts=sorted(scan.fonts), cmyk_values=sorted(f"{v}" for v in scan.cmyk_used),
+             rgb_values=sorted(f"{v}" for v in scan.rgb_used), max_total_ink_pct=round(scan.max_tac, 1))
+    for f in sorted(scan.unembedded):
+        F(f"font-not-embedded-{f}", f"font {f} is not embedded (E03 §5.4.1 / E01 §5.4.3).")
+    for fn in sorted(scan.undefined):
+        F(f"undefined-font-{fn.strip('/')}", f"content stream selects font `{fn}`, which is not in the page resources (preflight error).")
+    if not any("Noto" in f for f in scan.fonts):
+        F("no-brand-font", "no B03 Noto font found.")
+    if is_print:
+        _check_print_pdf(r, root, info, m, scan, cmyk_ok, F)
+    else:
+        _check_digital_pdf(r, m, scan, rgb_ok, F)
+    rep.measure(c, **m)
+
+
 def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = None):
     """Preflight the registered template PDFs, or the given (path, is_print) pairs."""
     c = rep.check("pdf-preflight", "Structural PDF preflight (print PDF/X-4 and digital A4)",
                   ["E03-C1", "E03-C3", "E03-C4", "E01-C4"])
     try:
         import pypdf
-        from pypdf.generic import ArrayObject, ContentStream, DictionaryObject
+        from pypdf.generic import ContentStream
     except ImportError:
         rep.fail(c, "pdf-preflight.pypdf-missing", "pypdf is not installed; run `make setup` (pinned pip and hashed `tools/requirements.txt`).")
         return
@@ -506,160 +727,11 @@ def pdf_checks(rep: Report, pal: dict, files: list[tuple[Path, bool]] | None = N
     cmyk_ok = {tuple(int(x) for x in v["cmyk"].split(", ")): h for h, v in colors.items() if "cmyk" in v}
     cmyk_ok[(0, 0, 0, 0)] = "paper white"
     cmyk_ok[(0, 0, 0, 100)] = "100% K (E03 §5.3.2)"
-    rgb_ok = {}
-    for h in colors:
-        rgb_ok[tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))] = h
-
+    rgb_ok = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)): h for h in colors}
     if files is None:
         files = [(p, "-Print" in p.stem) for p in sorted((LIB / "03_Templates").glob("*.pdf"))]
     for p, is_print in files:
-        p = Path(p).resolve()
-        name = lib_rel(p) if p.is_relative_to(LIB) else p.name
-        code = p.name.split("_")[0]
-        r = pypdf.PdfReader(str(p))
-        root = cast(DictionaryObject, r.trailer["/Root"])
-        info: Any = r.metadata or {}
-        m: dict[str, Any] = {"file": name, "kind": "print" if is_print else "digital", "pdf_version": r.pdf_header,
-             "pages": len(r.pages), "producer": info.get("/Producer")}
-
-        def F(key, msg, code=code):
-            rep.fail(c, f"pdf-preflight.{key}:{code}", f"{code}: {msg}")
-
-        if r.is_encrypted:
-            F("encrypted", "file is encrypted.")
-        if not info.get("/Title"):
-            F("no-title", "document information has no Title.")
-
-        # Fonts, colour operators, ink coverage, undefined resources
-        fonts, unembedded, undefined, other_cs = set(), set(), set(), set()
-        cmyk_used: dict[tuple[int, ...], int] = {}
-        rgb_used: dict[tuple[int, ...], int] = {}
-        max_tac = 0.0
-        for pi, page in enumerate(r.pages):
-            res = page.get("/Resources", {})
-            res = res.get_object() if res else {}
-            font_res = res.get("/Font", {})
-            font_res = font_res.get_object() if font_res else {}
-            for fname, fref in font_res.items():
-                fo = fref.get_object()
-                base = str(fo.get("/BaseFont", fname))
-                fonts.add(base)
-                if fo.get("/Subtype") == "/Type3":
-                    continue
-                fd = fo.get("/FontDescriptor")
-                if fd is None and "/DescendantFonts" in fo:
-                    fd = fo["/DescendantFonts"][0].get_object().get("/FontDescriptor")
-                fd = fd.get_object() if fd is not None else {}
-                if not any(k in fd for k in ("/FontFile", "/FontFile2", "/FontFile3")):
-                    unembedded.add(base)
-            for cs in (res.get("/ColorSpace", {}) or {}).values():
-                other_cs.add(str(cs.get_object()))
-            xobj = res.get("/XObject", {})
-            for xn, xo in (xobj.get_object() if xobj else {}).items():
-                xo = xo.get_object()
-                if xo.get("/Subtype") == "/Image":
-                    cs = str(xo.get("/ColorSpace"))
-                    if is_print and "RGB" in cs:
-                        F(f"rgb-image-{xn}", f"image {xn} on page {pi + 1} uses {cs}; print requires CMYK (E03 §5.3.1).")
-            content = page.get_contents()
-            if content is None:
-                continue
-            for operands, raw_op in ContentStream(content, r).operations:
-                op = raw_op.decode("latin-1") if isinstance(raw_op, bytes) else raw_op
-                if op == "Tf":
-                    fn = str(operands[0])
-                    if fn not in font_res:
-                        undefined.add(fn)
-                elif op in ("k", "K"):
-                    vals = tuple(round(float(x) * 100) for x in operands)
-                    cmyk_used[vals] = cmyk_used.get(vals, 0) + 1
-                    max_tac = max(max_tac, sum(float(x) for x in operands) * 100)
-                elif op in ("rg", "RG"):
-                    vals = tuple(round(float(x) * 255) for x in operands)
-                    rgb_used[vals] = rgb_used.get(vals, 0) + 1
-                elif op in ("cs", "CS", "sc", "SC", "scn", "SCN", "g", "G"):
-                    if op in ("cs", "CS"):
-                        other_cs.add(str(operands[0]))
-                    elif op in ("g", "G") and is_print and float(operands[0]) not in (0.0, 1.0):
-                        F("devicegray", "uses DeviceGray tints; use K-only CMYK (E03 §5.3.2).")
-        m.update(fonts=sorted(fonts), cmyk_values=sorted(f"{v}" for v in cmyk_used), rgb_values=sorted(f"{v}" for v in rgb_used),
-                 max_total_ink_pct=round(max_tac, 1))
-        for f in sorted(unembedded):
-            F(f"font-not-embedded-{f}", f"font {f} is not embedded (E03 §5.4.1 / E01 §5.4.3).")
-        for fn in sorted(undefined):
-            F(f"undefined-font-{fn.strip('/')}", f"content stream selects font `{fn}`, which is not in the page resources (preflight error).")
-        if not any("Noto" in f for f in fonts):
-            F("no-brand-font", "no B03 Noto font found.")
-
-        if is_print:
-            if info.get("/GTS_PDFXVersion") != "PDF/X-4":
-                F("pdfx-version", f"Info GTS_PDFXVersion is `{info.get('/GTS_PDFXVersion')}`, expected `PDF/X-4` (E03 §5.4.1).")
-            meta = root.get("/Metadata")
-            xmp = meta.get_object().get_data() if meta is not None else b""
-            if b"PDF/X-4" not in xmp:
-                F("pdfx-xmp", "XMP metadata does not declare pdfxid:GTS_PDFXVersion PDF/X-4 (required by ISO 15930-7).")
-            if str(info.get("/Trapped")) not in ("/True", "/False"):
-                F("trapped", f"Trapped key is `{info.get('/Trapped')}`; PDF/X-4 requires True or False.")
-            if float(r.pdf_header.split("-")[1]) < 1.6:
-                F("pdf-version", f"header {r.pdf_header}; PDF/X-4 requires PDF 1.6 or later.")
-            ois = [o.get_object() for o in (root.get("/OutputIntents") or [])]
-            x = [o for o in ois if o.get("/S") == "/GTS_PDFX"]
-            if len(x) != 1:
-                F("output-intent", f"{len(x)} GTS_PDFX OutputIntents; exactly one is required.")
-            else:
-                o = x[0]
-                ident = str(o.get("/OutputConditionIdentifier"))
-                prof = o.get("/DestOutputProfile")
-                prof_bytes = prof.get_object().get_data() if prof is not None else b""
-                m.update(output_condition=ident, icc_bytes=len(prof_bytes),
-                         icc_colorspace=prof_bytes[16:20].decode("latin-1") if prof_bytes else None)
-                if "FOGRA39" not in ident:
-                    F("output-condition", f"OutputConditionIdentifier `{ident}` is not FOGRA39 (E03 §5.3.1).")
-                if not prof_bytes or prof_bytes[16:20] != b"CMYK":
-                    F("output-profile", "DestOutputProfile missing or not a CMYK ICC profile.")
-            for pi, page in enumerate(r.pages):
-                trim = [float(v) for v in page.get("/TrimBox", page.mediabox)]
-                bleed = [float(v) for v in page.get("/BleedBox", page.get("/TrimBox", page.mediabox))]
-                media = [float(v) for v in page.mediabox]
-                tw, th = (trim[2] - trim[0]) / MM, (trim[3] - trim[1]) / MM
-                bl = [(trim[0] - bleed[0]) / MM, (trim[1] - bleed[1]) / MM, (bleed[2] - trim[2]) / MM, (bleed[3] - trim[3]) / MM]
-                m.setdefault("geometry", []).append({"page": pi + 1, "trim_mm": [round(tw, 2), round(th, 2)],
-                                                     "bleed_mm": [round(b, 2) for b in bl]})
-                if "/TrimBox" not in page:
-                    F(f"no-trimbox-p{pi + 1}", f"page {pi + 1} has no TrimBox.")
-                if abs(tw - 210) > 0.5 or abs(th - 297) > 0.5:
-                    F(f"trim-p{pi + 1}", f"page {pi + 1} trim is {tw:.2f} × {th:.2f} mm, not A4 (E03 §5.1.1).")
-                if any(abs(b - 3) > 0.1 for b in bl):
-                    F(f"bleed-p{pi + 1}", f"page {pi + 1} bleed is {[round(b, 2) for b in bl]} mm, expected 3 mm each side (E03 §5.1.4).")
-                if bleed[0] < media[0] - 0.01 or bleed[1] < media[1] - 0.01 or bleed[2] > media[2] + 0.01 or bleed[3] > media[3] + 0.01:
-                    F(f"bleed-outside-media-p{pi + 1}", f"page {pi + 1} BleedBox extends past MediaBox.")
-            if rgb_used:
-                F("rgb-operators", f"uses DeviceRGB colour operators {sorted(rgb_used)} in a print file (E03 §5.3.1).")
-            if max_tac > 300.5:
-                F("tac", f"total ink coverage reaches {max_tac:.0f}%, above 300% (E03 §5.3.5).")
-            off = sorted(v for v in cmyk_used if v not in cmyk_ok)
-            m["cmyk_not_in_b02"] = [str(v) for v in off]
-            if off:
-                F("cmyk-off-palette", f"{len(off)} CMYK values are not B02 §5.1.1 or §5.6.1 builds, paper white or 100% K: "
-                  + ", ".join(str(v) for v in off) + " (E03 §5.3.1, B02 §5.1.3, §5.6.1).")
-        else:
-            for pi, page in enumerate(r.pages):
-                media = [float(v) for v in page.mediabox]
-                w, h = media[2] - media[0], media[3] - media[1]
-                m.setdefault("geometry", []).append({"page": pi + 1, "media_mm": [round(w / MM, 2), round(h / MM, 2)]})
-                if abs(w - A4_PT[0]) > 0.5 or abs(h - A4_PT[1]) > 0.5:
-                    F(f"a4-p{pi + 1}", f"page {pi + 1} is {w / MM:.2f} × {h / MM:.2f} mm, not exact A4 (E01 §5.4.1).")
-                for box in ("/TrimBox", "/BleedBox"):
-                    if box in page and [round(float(v), 2) for v in cast(ArrayObject, page[box])] != [round(v, 2) for v in media]:
-                        F(f"bleed-p{pi + 1}", f"page {pi + 1} {box} differs from MediaBox; digital PDFs carry no bleed (E01 §5.4.1).")
-            if cmyk_used:
-                F("cmyk-operators", "digital PDF uses CMYK operators; E01 §5.4.2 requires sRGB palette values.")
-            off = sorted(v for v in rgb_used if not any(max(abs(a - b) for a, b in zip(v, k)) <= 1 for k in rgb_ok))
-            m["rgb_not_in_b02"] = [str(v) for v in off]
-            if off:
-                F("rgb-off-palette", f"{len(off)} RGB values are not B02 palette values: "
-                  + ", ".join(str(v) for v in off) + " (E01 §5.4.2).")
-        rep.measure(c, **m)
+        _preflight_pdf(rep, c, Path(p).resolve(), is_print, pypdf, ContentStream, cmyk_ok, rgb_ok)
     c["summary"] = "structural preflight only; not a certified PDF/X validation"
 
 
