@@ -49,10 +49,40 @@ def check_dispatch(env: Mapping[str, str], *, verify: bool = False) -> str:
     return run_id
 
 
-class PrivateDriveJournal:
-    """Persist the pending journal in a private folder owned by the OAuth user."""
+REFUSALS = {
+    "malformed": "the existing publication journal is malformed",
+    "malformed-receipt": "the existing publication receipt is malformed",
+    "uncertain": "the previous automatic publication has an unverified write",
+    "interrupted": "the previous automatic publication requires reconciliation",
+}
+RETIRABLE = ("interrupted", "uncertain")
 
-    def __init__(self, token: str, opener: sandbox.Opener) -> None:
+
+def journal_state(entries: list) -> str:
+    """Classify a journal: finished, resumable (stopped before any write), or a refusal key of REFUSALS."""
+    if not entries or not isinstance(entries[0], dict) or entries[0].get("event") != "started":
+        return "malformed"
+    last = entries[-1] if isinstance(entries[-1], dict) else {}
+    if last.get("event") == "finished":
+        receipt = last.get("receipt")
+        if not isinstance(receipt, dict) or not isinstance(receipt.get("outcomes"), list):
+            return "malformed-receipt"
+        if any("uncertain" in (out.get("archive_status"), out.get("active_status")) for out in receipt["outcomes"]):
+            return "uncertain"
+        return "finished"
+    if [entry.get("event") if isinstance(entry, dict) else None for entry in entries] == ["started", "plan-verified"]:
+        return "resumable"
+    return "interrupted"
+
+
+class PrivateDriveJournal:
+    """Persist the pending journal in a private folder owned by the OAuth user.
+
+    With inspect=True a blocked journal is classified (state, data) instead of refused; nothing is written."""
+
+    def __init__(self, token: str, opener: sandbox.Opener, *, inspect: bool = False) -> None:
+        self.state: str | None = None
+        self.data: bytes | None = None
         self._parent: str | None = None
         self._backend = drive.WriteRestBackend(token, opener, before_write=self._verify_parent)
         self._file: str | None = None
@@ -94,18 +124,39 @@ class PrivateDriveJournal:
             path = Path(scratch) / "journal.jsonl"
             self._backend.download(self._file, path)
             data = path.read_bytes()
-        entries = [json.loads(line) for line in data.splitlines()]
-        if not entries or entries[0].get("event") != "started":
-            raise PublishJobError("the existing publication journal is malformed")
-        if entries[-1].get("event") == "finished":
-            receipt = entries[-1].get("receipt")
-            if not isinstance(receipt, dict) or not isinstance(receipt.get("outcomes"), list):
-                raise PublishJobError("the existing publication receipt is malformed")
-            if any("uncertain" in (out.get("archive_status"), out.get("active_status")) for out in receipt["outcomes"]):
-                raise PublishJobError("the previous automatic publication has an unverified write")
-        elif [entry.get("event") for entry in entries] != ["started", "plan-verified"]:
-            raise PublishJobError("the previous automatic publication requires reconciliation")
+        try:
+            entries = [json.loads(line) for line in data.splitlines()]
+        except ValueError:
+            if not inspect:
+                raise
+            entries = []
+        self.state, self.data = journal_state(entries), data
+        if self.state in REFUSALS and not inspect:
+            raise PublishJobError(REFUSALS[self.state])
         self._md5 = drive.md5_bytes(data)
+
+    def retire(self, name: str, expected_sha256: str) -> None:
+        """Keep a verified copy of a blocked journal under `name`, then trash the original; never resumes a write."""
+        if self._file is None or self._parent is None or self.data is None or self.state not in RETIRABLE:
+            raise PublishJobError("there is no blocked journal that may be retired")
+        if drive.sha256_bytes(self.data) != expected_sha256:
+            raise PublishJobError("the journal differs from the digest the Owner supplied")
+        self._verify_parent(self._parent)
+        existing = [item for item in self._backend.list(self._parent) if item.get("name") == name]
+        if len(existing) > 1 or (existing and not isinstance(existing[0].get("id"), str)):
+            raise PublishJobError("the retired journal name is ambiguous")
+        if existing:
+            with tempfile.TemporaryDirectory() as scratch:
+                path = Path(scratch) / "copy"
+                self._backend.download(existing[0]["id"], path)
+                if path.read_bytes() != self.data:
+                    raise PublishJobError("a different file already uses the retired journal name")
+        else:
+            self._backend.upload_bytes(self.data, self._parent, name)
+        self._verify_parent(self._parent)
+        assert self._md5 is not None
+        self._backend.expect(self._file, self._md5, self._parent, JOURNAL_NAME)
+        self._backend.trash(self._file)
 
     def save_receipt(self, name: str, data: bytes) -> bool:
         """Store one immutable receipt file in the private folder; return False if it already exists."""
