@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import unittest
 import urllib.parse
 import urllib.request
@@ -132,7 +133,10 @@ class PublicationTest(Fixture):
 
     def advance_main(self) -> None:
         """Move canonical main (the bare remote) one commit past the checkout, as a later merge would."""
-        tip = job.portable.git(self.bare, "commit-tree", "main^{tree}", "-p", "main", "-m", "later merge").decode().strip()
+        identity = {f"GIT_{role}_{field}": value for role in ("AUTHOR", "COMMITTER")
+                    for field, value in (("NAME", "Test"), ("EMAIL", "test@example.invalid"))}
+        with mock.patch.dict(os.environ, identity):
+            tip = job.portable.git(self.bare, "commit-tree", "main^{tree}", "-p", "main", "-m", "later merge").decode().strip()
         job.portable.git(self.bare, "update-ref", "refs/heads/main", tip)
 
     def test_a_run_behind_a_newer_main_is_superseded_and_writes_nothing(self) -> None:
