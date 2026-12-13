@@ -455,7 +455,11 @@ def check_contrast(rep: Report, pal: dict, toks: dict, theme_maps: dict | None =
                      f"[{theme}] {pair['use']}: `{fg}` on `{bg}` = {ratio:.3f}:1, below {pair['min']}:1 ({pair['clause']}).")
     for pair in cfg.get("informative", []):
         theme = pair.get("theme", "light")
-        fg, bg = col(pair["fg"], theme), col(pair["bg"], theme)
+        try:
+            fg, bg = col(pair["fg"], theme), col(pair["bg"], theme)
+        except KeyError as e:
+            rep.fail(c, f"contrast.unknown-token:{e}", f"Informative contrast pair refers to unknown token {e}.")
+            continue
         rep.measure(c, theme=theme, fg=pair["fg"], fg_hex=fg, bg=pair["bg"], bg_hex=bg, ratio=round(contrast(fg, bg), 2),
                     use=pair["use"], result="informative (no rule applies)")
 
@@ -768,16 +772,18 @@ def check_press_export(rep: Report):
             rep.fail(c, f"press-export.{f['id'].split('.', 1)[1]}", f"press export of {rel(src)}: {f['message']}")
 
 
-def check_dependencies(rep: Report):
-    c = rep.check("dependencies", "Font, ICC and script checksums match the Dependencies Manifest; licence text present",
-                  ["B03-C2", "A02-C10", "E03-C4"])
-    man = LIB / "06_Dependencies/Dependencies-Manifest.md"
-    rows = table_rows(man.read_text(encoding="utf-8"))
-    listed = set()
-    for cells in rows:
-        path = next((ticks(x) for x in cells if re.fullmatch(r"`06_Dependencies/[^`]+\.(ttf|otf|icc|js)`", x.strip())), None)
-        sha = next((ticks(x) for x in cells if re.fullmatch(r"`[0-9a-f]{64}`", x.strip())), None)
-        size = next((int(ticks(x).replace(",", "")) for x in cells if re.fullmatch(r"`[\d,]+`", x.strip())), None)
+def _manifest_columns(cells: list[str]) -> tuple[str | None, str | None, int | None]:
+    path = next((ticks(x) for x in cells if re.fullmatch(r"`06_Dependencies/[^`]+\.(ttf|otf|icc|js)`", x.strip())), None)
+    sha = next((ticks(x) for x in cells if re.fullmatch(r"`[0-9a-f]{64}`", x.strip())), None)
+    size = next((int(ticks(x).replace(",", "")) for x in cells if re.fullmatch(r"`[\d,]+`", x.strip())), None)
+    return path, sha, size
+
+
+def _check_listed_dependencies(rep: Report, c: dict, man: Path) -> set[str]:
+    """Every file the manifest lists exists and matches its SHA-256 and size. Returns the listed paths."""
+    listed: set[str] = set()
+    for cells in table_rows(man.read_text(encoding="utf-8")):
+        path, sha, size = _manifest_columns(cells)
         if not path or not sha:
             continue
         listed.add(path)
@@ -793,9 +799,16 @@ def check_dependencies(rep: Report):
             rep.fail(c, f"dependencies.sha256:{path}", f"`{path}` SHA-256 is `{got}`, manifest says `{sha}`.")
         if size is not None and size != len(data):
             rep.fail(c, f"dependencies.size:{path}", f"`{path}` is {len(data):,} bytes, manifest says {size:,}.")
+    return listed
+
+
+def _check_unlisted_dependencies(rep: Report, c: dict, listed: set[str]) -> None:
     for p in sorted((LIB / "06_Dependencies").rglob("*")):
         if p.is_file() and p.suffix.lower() in (".ttf", ".otf", ".icc", ".js") and lib_rel(p) not in listed:
             rep.fail(c, f"dependencies.unlisted:{lib_rel(p)}", f"`{lib_rel(p)}` is not listed with a checksum in the manifest.")
+
+
+def _check_font_licences(rep: Report, c: dict) -> None:
     for d in sorted((LIB / "06_Dependencies/Fonts").iterdir()):
         if not d.is_dir():
             continue
@@ -812,6 +825,10 @@ def check_dependencies(rep: Report):
             rep.fail(c, f"dependencies.ofl-incomplete:{d.name}", f"`{lib_rel(ofl)}` is missing OFL-1.1 sections {missing}.")
         if not has_copyright:
             rep.fail(c, f"dependencies.ofl-copyright:{d.name}", f"`{lib_rel(ofl)}` has no upstream copyright line before the licence text.")
+
+
+def _check_script_licences(rep: Report, c: dict) -> None:
+    """Applies only when script libraries are vendored again under `06_Dependencies/Scripts/` (none are today)."""
     scripts = LIB / "06_Dependencies/Scripts"
     for d in sorted(scripts.iterdir()) if scripts.is_dir() else []:
         if not d.is_dir():
@@ -825,6 +842,15 @@ def check_dependencies(rep: Report):
         rep.measure(c, licence=lib_rel(lic), bytes=len(t.encode()), mit_text=mit)
         if not mit:
             rep.fail(c, f"dependencies.licence-incomplete:{d.name}", f"`{lib_rel(lic)}` does not carry the MIT permission notice and copyright line.")
+
+
+def check_dependencies(rep: Report):
+    c = rep.check("dependencies", "Font, ICC and script checksums match the Dependencies Manifest; licence text present",
+                  ["B03-C2", "A02-C10", "E03-C4"])
+    listed = _check_listed_dependencies(rep, c, LIB / "06_Dependencies/Dependencies-Manifest.md")
+    _check_unlisted_dependencies(rep, c, listed)
+    _check_font_licences(rep, c)
+    _check_script_licences(rep, c)
     c["summary"] = f"{len(listed)} checksummed files compared"
 
 
@@ -852,12 +878,13 @@ def html_master_pins() -> list[tuple[str, Path, str, bool]]:
     return out
 
 
-def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
-    """Static measurements for E01 §5.5.3, §5.5.4, §5.5.6–§5.5.9. Behaviour (overflow, keyboard) needs a browser."""
-    import base64
+def _style_text(text: str) -> str:
     styles = "\n".join(re.findall(r"<style\b[^>]*>(.*?)</style>", text, flags=re.DOTALL | re.IGNORECASE)
                        + re.findall(r"<script\b[^>]*\bdata-stylesheet\b[^>]*>(.*?)</script>", text, flags=re.DOTALL | re.IGNORECASE))
-    styles = re.sub(r"/\*.*?\*/", "", styles, flags=re.DOTALL)
+    return re.sub(r"/\*.*?\*/", "", styles, flags=re.DOTALL)
+
+
+def _literal_colors(text: str, styles: str) -> list[str]:
     literal = []
     for m in re.finditer(r"(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)", styles):
         prop, val = m.group(1), m.group(2)
@@ -868,7 +895,11 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
     for m in re.finditer(r"""\bstyle\s*=\s*["']([^"']*)["']""", text):
         if HEX_RE.search(m.group(1)) or RGB_FN_RE.search(m.group(1)):
             literal.append(f"style=\"{m.group(1)[:40]}\"")
-    remote = sorted({m.group(0)[:80] for m in REMOTE_RE.finditer(text)})
+    return literal
+
+
+def _embedded_fonts(styles: str, manifest_sha: set[str]) -> tuple[list[dict], list[str]]:
+    import base64
     fonts, font_fail = [], []
     for m in re.finditer(r"@font-face\s*{(.*?)}", styles, flags=re.DOTALL):
         src = re.search(r"""url\(\s*["']?([^"')]+)""", m.group(1))
@@ -881,6 +912,11 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
         else:
             fonts.append({"embedded": False, "ref": ref[:80]})
             font_fail.append(f"font not embedded: {ref[:60]}")
+    return fonts, font_fail
+
+
+def _embedded_scripts(text: str, manifest_sha: set[str]) -> tuple[list[dict], list[str]]:
+    import base64
     scripts, script_fail = [], []
     for m in re.finditer(r"""<script\b[^>]*\bsrc\s*=\s*["']data:[^;,"']*;base64,([A-Za-z0-9+/=]+)["'][^>]*>""", text):
         sha = hashlib.sha256(base64.b64decode(m.group(1))).hexdigest()
@@ -888,9 +924,24 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
         scripts.append({"dependency": dep.group(1) if dep else None, "sha256": sha, "in_manifest": sha in manifest_sha})
         if sha not in manifest_sha:
             script_fail.append(f"embedded script {dep.group(1) if dep else sha[:12]} is not byte-identical to a 06_Dependencies file")
+    return scripts, script_fail
+
+
+def _form_fields(text: str) -> tuple[list[str], list[str]]:
     fields = [f.group(0) for f in FIELD_RE.finditer(text)
               if not re.search(r"""type\s*=\s*["']?(?:button|submit|reset|checkbox|radio|hidden|file|color|range|date)""", f.group(0), re.IGNORECASE)]
     unlimited = [f[:60] for f in fields if not re.search(r"\b(?:maxlength|data-max(?:length|chars)?)\s*=", f, re.IGNORECASE)]
+    return fields, unlimited
+
+
+def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
+    """Static measurements for E01 §5.5.3, §5.5.4, §5.5.6–§5.5.9. Behaviour (overflow, keyboard) needs a browser."""
+    styles = _style_text(text)
+    literal = _literal_colors(text, styles)
+    remote = sorted({m.group(0)[:80] for m in REMOTE_RE.finditer(text)})
+    fonts, font_fail = _embedded_fonts(styles, manifest_sha)
+    scripts, script_fail = _embedded_scripts(text, manifest_sha)
+    fields, unlimited = _form_fields(text)
     words = re.sub(r"<[^>]+>", " ", text)
     press = bool(re.search(r"Export press PDF", words))
     return {
@@ -953,18 +1004,8 @@ def git(*args: str) -> str:
         return ""
 
 
-def write_reports(rep: Report, out: Path, pal: dict) -> int:
-    out.mkdir(parents=True, exist_ok=True)
-    failing = sum(1 for c in rep.checks for f in c["findings"] if f["status"] == "fail")
-    known = sum(1 for c in rep.checks for f in c["findings"] if f["status"] == "known")
-    stale = sorted(set(rep.known) - rep.used_known)
-    run_url = None
-    if os.environ.get("GITHUB_RUN_ID"):
-        run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-    for c in rep.checks:
-        st = {f["status"] for f in c["findings"]}
-        c["result"] = "fail" if "fail" in st else ("pass with known issues" if "known" in st else "pass")
-    meta = {
+def _report_meta(rep: Report, pal: dict, failing: int, known: int, stale: list[str], run_url: str | None) -> dict:
+    return {
         "tool": "tools/library_checks.py",
         "generated_utc": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "commit": os.environ.get("GITHUB_SHA") or git("rev-parse", "HEAD"),
@@ -977,8 +1018,36 @@ def write_reports(rep: Report, out: Path, pal: dict) -> int:
         "known_issue_findings": known,
         "stale_known_issues": stale,
     }
-    (out / "check-report.json").write_text(json.dumps({"meta": meta, "checks": rep.checks}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
+
+def _report_findings_lines(rep: Report) -> list[str]:
+    lines: list[str] = []
+    for c in rep.checks:
+        if not c["findings"]:
+            continue
+        lines += [f"## {c['id']}", ""]
+        for f in c["findings"]:
+            tag = "FAIL" if f["status"] == "fail" else "KNOWN"
+            extra = f" (see {f['known_issue']['reference']})" if f["status"] == "known" else ""
+            lines.append(f"- **{tag}** `{f['id']}`: {f['message']}{extra}")
+        lines.append("")
+    return lines
+
+
+def _report_contrast_lines(rep: Report) -> list[str]:
+    contrast_c = next((c for c in rep.checks if c["id"] == "contrast"), None)
+    if not contrast_c:
+        return []
+    lines = ["## Measured contrast ratios", "", "| Foreground | Background | Ratio | Minimum | Use | Clause |", "| :--- | :--- | ---: | ---: | :--- | :--- |"]
+    for m in contrast_c["measurements"]:
+        if "bg_hex" in m:
+            lines.append(f"| `{m['fg_hex']}` | `{m['bg_hex']}` | {m['ratio']:.2f}:1 | {m.get('min', '—')!s} | {m['use']} | {m.get('clause', 'informative')} |")
+    lines.append("")
+    return lines
+
+
+def _report_markdown(rep: Report, meta: dict, stale: list[str], run_url: str | None) -> list[str]:
+    failing, known = meta["failing_findings"], meta["known_issue_findings"]
     L = ["# Library Check Report", ""]
     L += [f"- **Commit:** `{meta['commit']}` ({meta['ref']})", f"- **Generated (UTC):** {meta['generated_utc']}",
           f"- **Register:** `Library-Index.md` `{meta['register_version']}`"]
@@ -989,25 +1058,28 @@ def write_reports(rep: Report, out: Path, pal: dict) -> int:
     for c in rep.checks:
         L.append(f"| `{c['id']}` {c['title']} | {', '.join('`' + x + '`' for x in c['cites'])} | {c['result']} | {c.get('summary', '')} |")
     L.append("")
-    for c in rep.checks:
-        if not c["findings"]:
-            continue
-        L += [f"## {c['id']}", ""]
-        for f in c["findings"]:
-            tag = "FAIL" if f["status"] == "fail" else "KNOWN"
-            extra = f" (see {f['known_issue']['reference']})" if f["status"] == "known" else ""
-            L.append(f"- **{tag}** `{f['id']}`: {f['message']}{extra}")
-        L.append("")
-    contrast_c = next((c for c in rep.checks if c["id"] == "contrast"), None)
-    if contrast_c:
-        L += ["## Measured contrast ratios", "", "| Foreground | Background | Ratio | Minimum | Use | Clause |", "| :--- | :--- | ---: | ---: | :--- | :--- |"]
-        for m in contrast_c["measurements"]:
-            if "bg_hex" in m:
-                L.append(f"| `{m['fg_hex']}` | `{m['bg_hex']}` | {m['ratio']:.2f}:1 | {m.get('min', '—')!s} | {m['use']} | {m.get('clause', 'informative')} |")
-        L.append("")
+    L += _report_findings_lines(rep)
+    L += _report_contrast_lines(rep)
     if stale:
         L += ["## Known-issue entries no longer triggered", "", *[f"- `{s}`: remove from `tools/known-issues.json`" for s in stale], ""]
     L.append("Full measurements are in `check-report.json`. The PDF check is a structural preflight, not a certified PDF/X validation.")
+    return L
+
+
+def write_reports(rep: Report, out: Path, pal: dict) -> int:
+    out.mkdir(parents=True, exist_ok=True)
+    failing = sum(1 for c in rep.checks for f in c["findings"] if f["status"] == "fail")
+    known = sum(1 for c in rep.checks for f in c["findings"] if f["status"] == "known")
+    stale = sorted(set(rep.known) - rep.used_known)
+    run_url = None
+    if os.environ.get("GITHUB_RUN_ID"):
+        run_url = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    for c in rep.checks:
+        st = {f["status"] for f in c["findings"]}
+        c["result"] = "fail" if "fail" in st else ("pass with known issues" if "known" in st else "pass")
+    meta = _report_meta(rep, pal, failing, known, stale, run_url)
+    (out / "check-report.json").write_text(json.dumps({"meta": meta, "checks": rep.checks}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    L = _report_markdown(rep, meta, stale, run_url)
     (out / "check-report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
     return 1 if failing else 0
