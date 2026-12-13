@@ -6,7 +6,7 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.11.2` |
+| **Version** | `v2.11.3` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
@@ -15,7 +15,7 @@
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-07` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-13` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -142,7 +142,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ### 5.1 Source Manifest (`A01 §5.7.5`)
 
-**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-08`)
+**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-13`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
@@ -162,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.11.3` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v2.11.2` | `2026-12-13` | Errata | Synchronized the source manifest to `A02 (v4.1.0)`: the layout tree no longer lists Scripts/ (REC-A04-075, issue 224). | Hary Irfantri |
 | `v2.11.1` | `2026-12-13` | Errata | Synchronized governing standards and Table 6 build manifest to `A01 (v3.0.1)`, `E01 (v2.7.2)` and `E04 (v2.4.2)` (repository path errata, issue #212). | Hary Irfantri |
 | `v2.11.0` | `2026-12-12` | Minor | Synchronized `G01 (v4.1.0)` for repository-first delivery and retrievable checkpoints (issue `#163`). | Hary Irfantri |
@@ -202,4 +203,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.5.0` · Compiled `2026-12-08` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.11.3` · Compiled `2026-12-13` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

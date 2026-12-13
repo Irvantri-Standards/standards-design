@@ -6,7 +6,7 @@
 | **Title** | Formal Document Master Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.3.4` |
+| **Version** | `v1.3.5` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
@@ -15,7 +15,7 @@
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-08` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-13` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -77,6 +77,7 @@ Table: Common export blocks and their fixes
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.5` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v1.3.4` | `2026-12-13` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E01 (v2.7.2)` and `E04 (v2.4.2)`, and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.3.3` | `2026-12-08` | Errata | Synchronized Section 5.1 source manifest to `Library-Index.md (v2.5.2)` (issue #94); no change to governing standards or authoring guidance. | Hary Irfantri |
 | `v1.3.2` | `2026-12-06` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
