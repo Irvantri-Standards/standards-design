@@ -86,8 +86,12 @@ class PublicationTest(Fixture):
         self.assertEqual(self.drive.files["idx"]["data"], b"index\n")
         self.assertTrue(self.drive.files["gone"]["trashed"])
         self.assertIn(f"gone_{result.archive_date}.md", self.names("arch"))
-        files = [f for f in self.drive.files.values() if f["parents"] == ["journal-parent"]]
+        in_folder = [f for f in self.drive.files.values() if f["parents"] == ["journal-parent"]]
+        files = [f for f in in_folder if f["name"] == job.JOURNAL_NAME]
         self.assertEqual(len(files), 1)
+        receipts = [f for f in in_folder if f["name"].startswith("receipt-")]
+        self.assertEqual([f["name"] for f in receipts], [job.receipt_name(self.env, result)])
+        self.assertEqual(json.loads(receipts[0]["data"]), job.executor.publication_receipt(result))
         self.assertEqual(files[0]["data"], self.journal_path.read_bytes())
         events = [json.loads(line) for line in files[0]["data"].splitlines()]
         self.assertEqual(events[1]["event"], "plan-verified")
@@ -107,6 +111,26 @@ class PublicationTest(Fixture):
         self.assertTrue(expected["verified"])
         self.assertNotIn("tok", logged)
         self.assertFalse({"mirror", "journal-parent"} & {value for value in json.loads(logged).values() if isinstance(value, str)})
+
+    def test_receipt_file_is_stored_once_per_run_attempt(self) -> None:
+        result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        name = job.receipt_name(self.env, result)
+        self.assertRegex(name, rf"^receipt-{result.archive_date}-[0-9a-f]{{7}}-1234-1\.json$")
+        journal = job.PrivateDriveJournal("tok", self.opener)
+        self.assertFalse(journal.save_receipt(name, b"{}"))
+        self.assertEqual(sum(1 for n in self.names("journal-parent") if n == name), 1)
+        self.assertTrue(job.receipt_name(self.env | {"GITHUB_RUN_ATTEMPT": "2"}, result).endswith("-1234-2.json"))
+        self.assertTrue(job.receipt_name(self.env | {"GITHUB_RUN_ATTEMPT": "x/../y"}, result).endswith("-1234-1.json"))
+
+    def test_failure_to_store_the_receipt_does_not_change_the_result(self) -> None:
+        failing = mock.patch.object(job.PrivateDriveJournal, "save_receipt", side_effect=RuntimeError("drive-secret-id"))
+        with failing, mock.patch("builtins.print") as output:
+            result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertTrue(result.verified)
+        printed = " ".join(str(call.args[0]) for call in output.call_args_list)
+        self.assertIn("::warning::", printed)
+        self.assertNotIn("drive-secret-id", printed)
+        self.assertEqual({n for n in self.names("journal-parent") if n.startswith("receipt-")}, set())
 
     def test_refuses_pull_requests_unprotected_refs_and_other_workflows(self) -> None:
         for override in (
@@ -134,16 +158,19 @@ class PublicationTest(Fixture):
 
     def test_verified_run_can_sync_again_without_duplicating_files(self) -> None:
         first = job.run(self.env, self.opener, self.repo, self.journal_path)
-        second = job.run(self.env | {"GITHUB_RUN_ID": "1235"}, self.opener, self.repo, self.journal_path.with_name("next.jsonl"))
+        env2 = self.env | {"GITHUB_RUN_ID": "1235"}
+        second = job.run(env2, self.opener, self.repo, self.journal_path.with_name("next.jsonl"))
         self.assertTrue(first.verified and second.verified)
         self.assertEqual(second.outcomes, [])
-        self.assertEqual(self.names("journal-parent"), {job.JOURNAL_NAME})
+        self.assertEqual(self.names("journal-parent"),
+                         {job.JOURNAL_NAME, job.receipt_name(self.env, first), job.receipt_name(env2, second)})
 
     def test_journal_that_stopped_before_any_write_can_resume(self) -> None:
         self.drive.new(job.JOURNAL_NAME, "text/plain", ["journal-parent"],
                        b'{"event":"started"}\n{"event":"plan-verified"}\n')
-        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
-        self.assertEqual(self.names("journal-parent"), {job.JOURNAL_NAME})
+        result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertTrue(result.verified)
+        self.assertEqual(self.names("journal-parent"), {job.JOURNAL_NAME, job.receipt_name(self.env, result)})
 
     def test_incomplete_journal_prevents_automatic_replay(self) -> None:
         self.drive.new(job.JOURNAL_NAME, "text/plain", ["journal-parent"],
@@ -168,11 +195,12 @@ class PublicationTest(Fixture):
         del self.drive.files["journal-parent"]
         self.assertTrue(job.verify_readiness(self.verify_env, self.opener, self.repo))
         self.assertEqual(self.drive.writes(), [])
-        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
+        result = job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertTrue(result.verified)
         folder = next(fid for fid, file in self.drive.files.items() if file["name"] == job.JOURNAL_FOLDER)
         self.assertEqual(self.drive.meta(folder)["parents"], ["my-drive"])
         self.assertFalse(self.drive.meta(folder)["shared"])
-        self.assertEqual(self.names(folder), {job.JOURNAL_NAME})
+        self.assertEqual(self.names(folder), {job.JOURNAL_NAME, job.receipt_name(self.env, result)})
 
     def test_production_write_stops_if_durable_journal_cannot_be_updated(self) -> None:
         save = job.PrivateDriveJournal.__call__
