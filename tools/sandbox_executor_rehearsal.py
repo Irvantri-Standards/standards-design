@@ -32,6 +32,7 @@ HISTORY = "rehearsal-history.txt"
 MODES = {"fixture", "preview", "apply"}
 AUTHORIZATION_REFUSALS = {
     "the comment is not by the Repository Owner",
+    "the comment does not match the pinned Owner account",
     "the comment is not in this repository",
     "the comment address does not match its id",
     "comment timestamps are missing",
@@ -169,12 +170,13 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path, *
     progress.stage = "PR authorization validation"
     now = owner.utc_now()
     if mode == "apply":
-        authorization = owner.authorization_from_comment(comment, now=now)
+        authorization = owner.authorization_from_comment(comment, now=now, sandbox_account_check=True)
         if authorization.source_commit != source:
             raise RehearsalError("authorization is for another source")
     else:
         expected = f"Owner Authorization: {mode} sandbox executor rehearsal\nSource commit: {source}"
-        if owner.owner_comment_text(comment, now=now).replace("\r\n", "\n").strip() != expected:
+        body = owner.owner_comment_text(comment, now=now, sandbox_account_check=True)
+        if body.replace("\r\n", "\n").strip() != expected:
             raise RehearsalError("authorization is for another operation or source")
     progress.stage = "archive date validation"
     archive_date = env.get("REHEARSAL_ARCHIVE_DATE", "")
@@ -227,7 +229,7 @@ def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path, *
     def consume(plan: dict[str, Any]) -> None:
         check_rehearsal_plan(plan)
         fresh = get_approval(opener, env)
-        if owner.authorization_from_comment(fresh, now=owner.utc_now()) != authorization:
+        if owner.authorization_from_comment(fresh, now=owner.utc_now(), sandbox_account_check=True) != authorization:
             raise RehearsalError("authorization changed during planning")
         ledger.consume_authorization(send, comment["id"], source)
 
