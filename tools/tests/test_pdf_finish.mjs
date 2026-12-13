@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Unit tests for tools/document-master/pdf-finish.js (E05 §5.9.2).
+ * Unit tests for tools/pdf-finish/pdf-finish.js (E05 §5.9.2).
  *
  * Exercises:
- *   1. Real Chromium fixture (tools/fixtures/TPL-E01-06_press-layout.pdf)
+ *   1. Real Chromium fixture (tools/fixtures/document_press-layout.pdf)
  *   2. Classic ASCII xref PDF with hierarchical H1–H3 + Appendix outlines and non-ASCII UTF-16BE title/author
  *   3. PDF 1.5+ /XRef stream with /FlateDecode + PNG Up predictor + /ObjStm compressed catalog
  *   4. Re-finishing an already incrementally updated PDF (chained /Prev)
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
 const require = createRequire(import.meta.url);
-const { finishPdf, encodePdfString } = require(path.join(REPO, "tools/document-master/pdf-finish.js"));
+const { finishPdf, encodePdfString } = require(path.join(REPO, "tools/pdf-finish/pdf-finish.js"));
 
 function buildClassicPdf(pageCount, { extraCatalog = "", encrypted = false } = {}) {
   const parts = ["%PDF-1.4\n"];
@@ -159,9 +159,9 @@ console.log("PASS 1/6: PDF string encoding (ASCII + UTF-16BE)");
   console.log("PASS 2/6: Classic xref incremental update, nested outlines, and chained /Prev");
 }
 
-// Test 3: Real Chromium PDF fixture (tools/fixtures/TPL-E01-06_press-layout.pdf)
+// Test 3: Real Chromium PDF fixture (tools/fixtures/document_press-layout.pdf)
 {
-  const fixturePath = path.join(REPO, "tools/fixtures/TPL-E01-06_press-layout.pdf");
+  const fixturePath = path.join(REPO, "tools/fixtures/document_press-layout.pdf");
   const fixture = fs.readFileSync(fixturePath);
   const res = await finishPdf(fixture, {
     title: "Document Master Element Reference",

@@ -29,7 +29,7 @@ def flatten_outline_titles(outline) -> list[str]:
 
 @unittest.skipUnless(HAS_PYPDF, "pypdf is required for PDF outline integration tests")
 class PdfOutlineTests(unittest.TestCase):
-    FIXTURE = TOOLS / "fixtures/TPL-E01-06_press-layout.pdf"
+    FIXTURE = TOOLS / "fixtures/document_press-layout.pdf"
 
     def test_display_outline_extracts_h1_h2_h3_and_appendices(self):
         reader = pypdf.PdfReader(str(self.FIXTURE))
