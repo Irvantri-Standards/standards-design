@@ -1,4 +1,4 @@
-"""Run an Owner-approved production mirror plan in the protected publication workflow."""
+"""Publish protected main automatically, or verify production readiness without writes."""
 from __future__ import annotations
 
 import argparse
@@ -7,12 +7,10 @@ import os
 import re
 import sys
 import tempfile
-import urllib.request
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
-import apply_ledger as ledger
 import drive_mirror as mirror
 import drive_readonly as readonly
 import drive_rest_write as drive
@@ -20,74 +18,39 @@ import owner_authorization as owner
 import portable_apply as executor
 import portable_drive_plan as portable
 import publish_drive as publication
-import sandbox_executor_rehearsal as rehearsal
 import sandbox_mutation_test as sandbox
 
-REPO_API = f"https://api.github.com/repos/{portable.REPOSITORY}"
-AUTH_REFS = "refs/tags/drive-apply-authorization-*"
-LOCK_REF = "refs/tags/drive-apply-lock"
+AUTO_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-mirror.yml@{portable.MAIN}"
+VERIFY_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-sandbox-executor-rehearsal.yml@{portable.MAIN}"
+JOURNAL_NAME = "Standards Design automatic publication journal.jsonl"
 
 
 class PublishJobError(RuntimeError):
     """Production publication refused a precondition."""
 
 
-def check_dispatch(env: Mapping[str, str]) -> str:
+def check_dispatch(env: Mapping[str, str], *, verify: bool = False) -> str:
     required = {
-        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": portable.REPOSITORY,
-        "GITHUB_REF": portable.MAIN, "GITHUB_ACTOR": owner.OWNER_LOGIN,
-        "GITHUB_TRIGGERING_ACTOR": owner.OWNER_LOGIN, "GITHUB_RUN_ATTEMPT": "1",
-        "GITHUB_WORKFLOW_REF": f"{portable.REPOSITORY}/.github/workflows/drive-sandbox-executor-rehearsal.yml@{portable.MAIN}",
+        "GITHUB_REPOSITORY": portable.REPOSITORY,
+        "GITHUB_REF": portable.MAIN,
+        "GITHUB_REF_PROTECTED": "true",
+        "GITHUB_EVENT_NAME": "workflow_dispatch" if verify else "push",
+        "GITHUB_WORKFLOW_REF": VERIFY_WORKFLOW if verify else AUTO_WORKFLOW,
     }
+    if verify:
+        required.update(GITHUB_ACTOR=owner.OWNER_LOGIN, GITHUB_TRIGGERING_ACTOR=owner.OWNER_LOGIN, GITHUB_RUN_ATTEMPT="1")
     run_id = env.get("GITHUB_RUN_ID", "")
     if any(env.get(key) != value for key, value in required.items()) or not re.fullmatch(r"[1-9][0-9]{0,18}", run_id):
-        raise PublishJobError("unexpected production dispatch context")
+        raise PublishJobError("unexpected publication workflow context")
     return run_id
-
-
-def verify_tag_protection(opener: sandbox.Opener) -> None:
-    """Check the active rulesets for the reserved ledger and writer-lock tags."""
-    def get(path: str) -> Any:
-        req = urllib.request.Request(REPO_API + path, headers={
-            "Accept": "application/vnd.github+json", "User-Agent": "standards-design-drive-publication",
-        })
-        with opener(req) as response:
-            return json.loads(response.read(262145))
-
-    rulesets = get("/rulesets?includes_parents=true&targets=tag&per_page=100")
-    if not isinstance(rulesets, list) or len(rulesets) >= 100:
-        raise PublishJobError("production tag rules could not be verified")
-    by_ref: dict[str, list[set[str]]] = {AUTH_REFS: [], LOCK_REF: []}
-    for ruleset in rulesets:
-        if ruleset.get("target") != "tag" or ruleset.get("enforcement") != "active" or type(ruleset.get("id")) is not int:
-            continue
-        detail = get(f"/rulesets/{ruleset['id']}")
-        refs = detail.get("conditions", {}).get("ref_name", {})
-        if detail.get("target") != "tag" or detail.get("enforcement") != "active" or refs.get("exclude") != []:
-            continue
-        types = {rule.get("type") for rule in detail.get("rules", [])}
-        for ref in by_ref.keys() & set(refs.get("include", [])):
-            by_ref[ref].append(types)
-
-    # The creation rule can exempt the publisher. A separate rule must still
-    # prevent it from rewriting or removing an existing authorization receipt.
-    authorization_rules = by_ref[AUTH_REFS]
-    lock_rules = by_ref[LOCK_REF]
-    if (
-        not any("creation" in rules for rules in authorization_rules)
-        or not any({"deletion", "update"} <= rules and "creation" not in rules for rules in authorization_rules)
-        or not {"creation", "update", "deletion"} <= set().union(*lock_rules)
-    ):
-        raise PublishJobError("production tag rules are missing or do not separate creation from immutability")
 
 
 class PrivateDriveJournal:
     """Persist the pending journal in the OAuth user's private My Drive sandbox."""
 
-    def __init__(self, token: str, opener: sandbox.Opener, run_id: str) -> None:
+    def __init__(self, token: str, opener: sandbox.Opener) -> None:
         self._parent = sandbox.find_sandbox(opener, token)
         self._backend = drive.WriteRestBackend(token, opener, before_write=self._verify_parent)
-        self._name = f"Standards Design publication journal - {run_id}.jsonl"
         self._file: str | None = None
         self._md5: str | None = None
         root = self._backend.metadata("root").get("id")
@@ -95,6 +58,29 @@ class PrivateDriveJournal:
             raise PublishJobError("private journal root could not be verified")
         self._root = root
         self._verify_parent(self._parent)
+        matches = [item for item in self._backend.list(self._parent) if item.get("name") == JOURNAL_NAME]
+        if not matches:
+            return
+        if len(matches) != 1 or not isinstance(matches[0].get("id"), str):
+            raise PublishJobError("the automatic publication journal is ambiguous")
+        self._file = matches[0]["id"]
+        self._verify_parent(self._parent)
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "journal.jsonl"
+            self._backend.download(self._file, path)
+            data = path.read_bytes()
+        entries = [json.loads(line) for line in data.splitlines()]
+        if not entries or entries[0].get("event") != "started":
+            raise PublishJobError("the existing publication journal is malformed")
+        if entries[-1].get("event") == "finished":
+            receipt = entries[-1].get("receipt")
+            if not isinstance(receipt, dict) or not isinstance(receipt.get("outcomes"), list):
+                raise PublishJobError("the existing publication receipt is malformed")
+            if any("uncertain" in (out.get("archive_status"), out.get("active_status")) for out in receipt["outcomes"]):
+                raise PublishJobError("the previous automatic publication has an unverified write")
+        elif [entry.get("event") for entry in entries] != ["started", "plan-verified"]:
+            raise PublishJobError("the previous automatic publication requires reconciliation")
+        self._md5 = drive.md5_bytes(data)
 
     def _verify_parent(self, parent: str) -> None:
         if parent != self._parent:
@@ -120,11 +106,11 @@ class PrivateDriveJournal:
 
     def __call__(self, data: bytes) -> None:
         if self._file is None:
-            self._file = self._backend.upload_bytes(data, self._parent, self._name)
+            self._file = self._backend.upload_bytes(data, self._parent, JOURNAL_NAME)
             self._verify_parent(self._parent)
         else:
             assert self._md5 is not None
-            self._backend.expect(self._file, self._md5, self._parent, self._name)
+            self._backend.expect(self._file, self._md5, self._parent, JOURNAL_NAME)
             self._backend.update_bytes(self._file, data)
         self._md5 = drive.md5_bytes(data)
 
@@ -152,7 +138,7 @@ def check_mirror_access(token: str, opener: sandbox.Opener) -> None:
 
 
 def verify_readiness(env: Mapping[str, str], opener: sandbox.Opener, repo: Path) -> bool:
-    run_id = check_dispatch(env)
+    check_dispatch(env, verify=True)
     if portable.check_main(repo) != env.get("GITHUB_SHA"):
         raise PublishJobError("dispatch source is stale")
 
@@ -161,8 +147,7 @@ def verify_readiness(env: Mapping[str, str], opener: sandbox.Opener, repo: Path)
     print("OAuth credential exchange: passed")
     checks = (
         ("Production mirror and archive capability metadata", lambda: check_mirror_access(token, opener)),
-        ("Private Drive journal location", lambda: PrivateDriveJournal(token, opener, run_id)),
-        ("GitHub tag rule structure", lambda: verify_tag_protection(opener)),
+        ("Private Drive journal location and prior publication state", lambda: PrivateDriveJournal(token, opener)),
     )
     for name, check in checks:
         try:
@@ -179,26 +164,19 @@ def verify_readiness(env: Mapping[str, str], opener: sandbox.Opener, repo: Path)
 
 def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path: Path) -> executor.ApplyResult:
     run_id = check_dispatch(env)
-    archive_date = env.get("PUBLICATION_ARCHIVE_DATE", "")
-    portable.dated_mirror_label(archive_date)
     source = portable.check_main(repo)
     if source != env.get("GITHUB_SHA"):
-        raise PublishJobError("dispatch source is stale")
-
-    def fetch() -> dict[str, Any]:
-        return rehearsal.fetch_pr_comment(opener, env.get("PUBLICATION_COMMENT", ""))
-
-    approval = owner.authorization_from_comment(fetch(), now=owner.utc_now(), sandbox_account_check=True)
-    if approval.source_commit != source:
-        raise PublishJobError("authorization is for another commit")
-    verify_tag_protection(opener)
+        raise PublishJobError("the triggering commit is stale")
+    commit_time = portable.git(repo, "show", "-s", "--format=%cI", source).decode("ascii").strip()
+    archive_date = datetime.fromisoformat(commit_time).astimezone(UTC).date().isoformat()
 
     token = sandbox.exchange_token(opener, env)
     check_mirror_access(token, opener)
-    journal = PrivateDriveJournal(token, opener, run_id)
+    journal = PrivateDriveJournal(token, opener)
     return mirror.apply_mirror(
-        token=token, opener=opener, github=ledger.github_transport(env["PUBLICATION_GITHUB_TOKEN"]),
-        fetch_comment=fetch, archive_date=archive_date, repo=repo, journal_path=journal_path, persist_journal=journal,
+        token=token, opener=opener, source_commit=source,
+        run_url=f"https://github.com/{portable.REPOSITORY}/actions/runs/{run_id}",
+        archive_date=archive_date, repo=repo, journal_path=journal_path, persist_journal=journal,
     )
 
 
@@ -216,8 +194,8 @@ def main() -> int:
         receipt = json.dumps(executor.publication_receipt(result), indent=2)
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
             summary.write(f"## Standards Design Drive publication receipt\n\n```json\n{receipt}\n```\n")
-    except (PublishJobError, owner.OwnerAuthorizationError):
-        print("Publication refused. Check the protected dispatch, Owner Authorization and tag/journal preconditions.")
+    except PublishJobError as exc:
+        print(f"Publication refused: {exc}.")
         return 1
     except Exception:  # noqa: BLE001 - do not print credentials, payloads, URLs or private Drive identities
         if args.verify:

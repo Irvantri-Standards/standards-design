@@ -1,16 +1,14 @@
-"""Test the production runner with a local repository and in-memory Drive and ledger."""
+"""Test the production runner with a local repository and in-memory Drive."""
 from __future__ import annotations
 
 import json
 import unittest
-from datetime import timedelta
 from unittest import mock
 
-from test_portable_apply import AUTH_URL, Fixture
+from test_portable_apply import Fixture
 
 import drive_mirror as mirror
 import drive_readonly as read
-import owner_authorization as owner
 import portable_apply as executor
 import portable_drive_plan as portable
 import publish_drive as publication
@@ -31,30 +29,12 @@ class MirrorTests(Fixture):
         }
         items[mirror.GROUP_ID] = {"name": "Irvantri Group", "parents": [], "mime": publication.FOLDER_MIME, "caps": True}
         self.journal = self.repo.parent / "receipt.jsonl"
-        self.calls: list[tuple[str, str, bytes | None]] = []
 
-    def comment(self) -> dict:
-        plan = mirror.preview(read.ReadOnlyRestBackend("tok", self.drive), self.repo, ARCHIVE_DATE)
-        stamp = (owner.utc_now() - timedelta(seconds=1)).isoformat()
-        return {
-            "user": {"login": owner.OWNER_LOGIN, "id": owner.OWNER_ACCOUNT_ID},
-            "id": 1, "html_url": AUTH_URL.replace("/issues/167", "/pull/167"),
-            "created_at": stamp, "updated_at": stamp,
-            "body": (
-                f"{owner.HEADER}\nSource commit: {plan['source']['commit']}\n"
-                f"Plan SHA-256: {plan['plan_sha256']}\n"
-                f"Target snapshot SHA-256: {plan['target']['snapshot_sha256']}"
-            ),
-        }
-
-    def send(self, method: str, url: str, body: bytes | None) -> int:
-        self.calls.append((method, url, body))
-        return 201 if method == "POST" else 204
-
-    def apply(self, comment: dict, archive_date: str = ARCHIVE_DATE) -> executor.ApplyResult:
+    def apply(self, source_commit: str | None = None) -> executor.ApplyResult:
         return mirror.apply_mirror(
-            token="tok", opener=self.drive, github=self.send, fetch_comment=lambda: comment,
-            archive_date=archive_date, repo=self.repo, journal_path=self.journal,
+            token="tok", opener=self.drive, source_commit=source_commit or portable.check_main(self.repo),
+            run_url="https://github.com/Irvantri-Standards/standards-design/actions/runs/1",
+            archive_date=ARCHIVE_DATE, repo=self.repo, journal_path=self.journal, persist_journal=lambda _: None,
         )
 
     def test_preview_is_read_only_and_binds_archive_date(self) -> None:
@@ -66,8 +46,8 @@ class MirrorTests(Fixture):
         self.assertNotEqual(first["plan_sha256"], next_day["plan_sha256"])
         self.assertEqual(self.drive.writes(), [])
 
-    def test_authorized_apply_verifies_archive_identity_and_zero_drift(self) -> None:
-        result = self.apply(self.comment())
+    def test_automatic_apply_verifies_archive_identity_and_zero_drift(self) -> None:
+        result = self.apply()
         self.assertTrue(result.verified)
         self.assertEqual(self.drive.files["idx"]["data"], b"index\n")
         self.assertIn("gone_2026-12-13.md", self.names("arch"))
@@ -77,22 +57,17 @@ class MirrorTests(Fixture):
                          ["started", "plan-verified", *(["write-pending"] * len(self.drive.writes())), "finished"])
         self.assertTrue(entries[-1]["receipt"]["verified"])
         self.assertEqual(self.journal.stat().st_mode & 0o777, 0o600)
-        self.assertEqual([method for method, _, _ in self.calls], ["POST", "POST", "DELETE"])
-        self.assertIn(b"drive-apply-authorization-1", self.calls[1][2] or b"")
 
-    def test_refuses_a_changed_archive_date(self) -> None:
-        with self.assertRaisesRegex(executor.ApplyError, "authorized digests"):
-            self.apply(self.comment(), "2026-12-14")
+    def test_refuses_a_stale_trigger_commit(self) -> None:
+        with self.assertRaisesRegex(executor.ApplyError, "another commit"):
+            self.apply("0" * 40)
         self.assertEqual(self.drive.writes(), [])
-        self.assertEqual([method for method, _, _ in self.calls], ["POST", "DELETE"])
 
     def test_refuses_a_moved_mirror(self) -> None:
-        comment = self.comment()
         self.drive.files["root"]["parents"] = [mirror.GROUP_ID]
         with self.assertRaisesRegex(mirror.MirrorError, "location"):
-            self.apply(comment)
+            self.apply()
         self.assertEqual(self.drive.writes(), [])
-        self.assertEqual([method for method, _, _ in self.calls], ["POST", "DELETE"])
 
     def test_cli_exposes_only_the_read_only_preview(self) -> None:
         with mock.patch.object(mirror, "apply_mirror", side_effect=AssertionError("apply reached")), self.assertRaises(SystemExit) as error:
@@ -102,13 +77,11 @@ class MirrorTests(Fixture):
     def test_existing_journal_prevents_apply(self) -> None:
         self.journal.write_text("existing receipt")
         with self.assertRaisesRegex(portable.PortablePlanError, "already exists"):
-            self.apply(self.comment())
+            self.apply()
         self.assertEqual(self.journal.read_text(), "existing receipt")
-        self.assertEqual(self.calls, [])
         self.assertEqual(self.drive.writes(), [])
 
     def test_failed_journal_flush_prevents_the_write(self) -> None:
-        comment = self.comment()
         record = mirror._record
 
         def fail_before_write(stream, event, **data):
@@ -117,7 +90,7 @@ class MirrorTests(Fixture):
             record(stream, event, **data)
 
         with mock.patch.object(mirror, "_record", side_effect=fail_before_write):
-            result = self.apply(comment)
+            result = self.apply()
         self.assertFalse(result.verified)
         self.assertEqual(self.drive.writes(), [])
 

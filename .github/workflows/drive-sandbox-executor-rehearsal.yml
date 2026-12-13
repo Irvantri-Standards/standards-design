@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Sandbox rehearsal or production publication
+        description: Sandbox rehearsal or read-only production readiness
         type: choice
-        options: [fixture, preview, apply, verify, publish]
+        options: [fixture, preview, apply, verify]
         required: true
       authorization_comment:
         description: Numeric ID of the Owner Authorization comment (required except for verify)
@@ -90,32 +90,3 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python3 tools/sandbox_executor_rehearsal.py
-
-  publish:
-    if: >-
-      github.repository == 'Irvantri-Standards/standards-design' &&
-      github.ref == 'refs/heads/main' && github.actor == 'haryirfantri' &&
-      github.triggering_actor == 'haryirfantri' && github.run_attempt == '1' &&
-      inputs.operation == 'publish'
-    environment: drive_publication
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
-      - name: Publish the authorized digest to the production mirror
-        env:
-          PUBLICATION_COMMENT: ${{ inputs.authorization_comment }}
-          PUBLICATION_ARCHIVE_DATE: ${{ inputs.archive_date }}
-          PUBLICATION_GITHUB_TOKEN: ${{ github.token }}
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-        run: python3 tools/drive_publish_job.py
