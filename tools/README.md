@@ -70,7 +70,7 @@ python3 tools/pdf_finish.py "REF-001 Title v1.0.0.pdf"
 
 ## Publishing one-way to Google Drive (`A01 §5.9.3`)
 
-Google Drive (`Standards Design/`, folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) mirrors this repository's `main` one-way and hosts the append-only `99_Archive/` Cold Archive. `publish_drive.py` is now preview-only: `--apply` is retired and refused before any Drive access (issue #167), and production publication stays held (`REC-A04-070`). Previews use the signed-in `gdrive` CLI (agent or local Owner session), so no long-lived Drive credentials are stored in GitHub Secrets:
+Google Drive (`Standards Design/`, folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) mirrors this repository's `main` one-way and hosts the append-only `99_Archive/` Cold Archive. Merges to protected `main` publish automatically through `.github/workflows/drive-mirror.yml` (`tools/drive_publish_job.py`; `REC-A04-071`, see `tools/drive-publication/README.md` §11.14). `publish_drive.py` is preview-only and also supplies the planning code the automatic job reuses: `--apply` is retired and refused before any Drive access (issue #167). Local previews use the signed-in `gdrive` CLI (agent or local Owner session):
 
 ```sh
 python3 tools/publish_drive.py --dry-run                 # preview planned changes

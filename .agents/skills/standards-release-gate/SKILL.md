@@ -5,7 +5,7 @@ description: >-
   standards-design: bump.py version increments, PUB-01..PUB-04 manifest
   sync, build_readme.py / build_tokens_css.py rebuilds, make check,
   REC-A04 Pre-Release Gate scaffolding, PR CI citation (--cite-ci),
-  squash-merge, and one-way Google Drive publish (publish_drive.py).
+  squash-merge, and the automatic one-way Google Drive publish (drive-mirror.yml).
 ---
 
 # Standards Design Controlled Release Gate (`A01` / `A04`)
@@ -52,13 +52,12 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
 3. Run the bot's `--cite-ci` command from the PR comment to record the CI run URL and commit SHA in `REC-A04-0xx`, re-verify `make check`, commit, and push.
 4. Once updated CI passes, squash-merge the PR (`gh pr merge <N> --squash --delete-branch`).
 
-## 5. Mandatory Post-Merge Google Drive Publish (`A01 §5.9.3`)
+## 5. Post-Merge Google Drive Publish (`A01 §5.9.3`, `REC-A04-071`)
 
-Run from `main` immediately after merge (never from a feature branch):
+The squash-merge to protected `main` triggers `.github/workflows/drive-mirror.yml`; nothing is run by hand. After merge:
 ```bash
-git checkout main && git pull --ff-only
-python3 tools/publish_drive.py --dry-run
-python3 tools/publish_drive.py --dry-run --fail-on-drift
+gh api "repos/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml/runs?per_page=1" \
+  --jq '.workflow_runs[0]|[.id,.head_sha[0:7],.status,.conclusion]|@tsv'
 ```
 
-`--apply` is retired and production publication stays held (`REC-A04-070`), so report the planned actions instead of expecting `Planned actions: 0`. If `gdrive` is unavailable in the session, notify the Owner clearly and record the pending Drive publish in a `TPL-G01-05` Handoff Note comment on the PR/issue.
+Report the run's conclusion and whether its job-summary receipt shows zero drift (the run page is the source if the API path is not permitted). If the run failed, was skipped, or the receipt shows an unverified write, stop: do not rerun or dispatch it, because later runs refuse to write until the Owner reconciles the private journal. Record the state in a `TPL-G01-05` Handoff Note comment on the PR/issue. `python3 tools/publish_drive.py --dry-run` remains an optional local preview (it needs a signed-in `gdrive`); `--apply` is retired.

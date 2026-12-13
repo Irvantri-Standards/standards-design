@@ -17,7 +17,7 @@ The authoritative standards library and design system of **Irvantri Standards** 
 ---
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.5.25` · **Last updated:** 2026-12-12
+> **Status:** Approved · **Register:** `v2.5.26` · **Last updated:** 2026-12-13
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -46,7 +46,7 @@ Counts and register metadata below are synchronized directly from [Library-Index
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 68 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`070`, `REC-G03-001`) |
+| Governance records | 69 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`071`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 ---
@@ -100,7 +100,7 @@ Per [A01 §5.9](01_Standards/A_Governance/A01_Document-Control.md), **Standards 
 </p>
 
 - **GitHub (`main`) — Authoring Repository of Record (`A01 §5.9.1`–`§5.9.2`):** All revisions are authored on feature branches, validated by `library-checks.yml`, and squash-merged to protected `main`. Annotated release tags (`register-vX.Y.Z`) are created automatically by [tag-release.yml](.github/workflows/tag-release.yml).
-- **Google Drive (folder `Standards Design`) — Distribution Mirror & Cold Archive (`A01 §5.9.3`):** Published strictly one-way from `main` via `tools/publish_drive.py`. Active files update in place to preserve file IDs and shared links; outgoing `MAJOR`/`MINOR` snapshots and retired files are preserved immutably in `99_Archive/`, which exists only on Drive, never in this working tree.
+- **Google Drive (folder `Standards Design`) — Distribution Mirror & Cold Archive (`A01 §5.9.3`):** Published strictly one-way from protected `main` by the automatic `drive-mirror.yml` workflow (`REC-A04-071`); `tools/publish_drive.py` provides the planning logic and a preview-only dry run. Active files update in place to preserve file IDs and shared links; outgoing `MAJOR`/`MINOR` snapshots and retired files are preserved immutably in `99_Archive/`, which exists only on Drive, never in this working tree.
 - **Measured Pre-Release Gates (`A04 §5.1.5`–`§5.1.7`):** Controlled releases record objective, reproducible measurements and cite the verifying CI run in `05_Records/REC-A04-0xx`.
 
 ---
@@ -118,7 +118,7 @@ Generated artifacts (`AST-D01-02_Design-Tokens.css` and the status/count blocks 
 | `python3 tools/governance_watch.py` | Check upcoming standard reviews, Scheduled Consistency Review (`Audit`) cadence, `tools/product-inspections.json` inspection cadences, and waiver/known-issue expiries |
 | `make build` / `make build-check` | Regenerate or drift-check `AST-D01-02`, `PUB-01` embedded tokens, and `README.md` stats |
 | `make build-dist` | Build downstream `@irvantri/design-system` bundle (`tokens.css`, `components.css`, `tokens.ts`, Tailwind v3/v4) in `dist/` |
-| `make publish-dry` / `make publish` | Preview or execute one-way publish from `main` to the Google Drive Distribution Mirror |
+| `make publish-dry` | Preview planned one-way changes to the Google Drive Distribution Mirror (`make publish` is retired; merges to `main` publish automatically) |
 | `node tools/e2e/verify_component_gallery.mjs` | Run Chromium E2E, `320`/`768`/`1280 px` reflow, and `axe-core` WCAG 2.2 AA verification on `AST-D03-02` |
 | `python3 tools/press_export.py <file.pdf>` / `tools/pdf_finish.py <file.pdf>` | Convert press layout exports to `PDF/X-4` (`FOGRA39`) or finalize digital A4 PDF bookmarks/metadata |
 

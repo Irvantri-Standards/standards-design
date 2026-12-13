@@ -31,7 +31,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Edit repo skills only in `.agents/skills/` and mirror by copy to `.claude/skills/` (`tools/sync_skills.py`) | Windows checkouts break symlinks (`G01 §5.8.7`) | `test_agent_shims.py`; `make build-check` |
 | Keep `CLAUDE.md` and `GEMINI.md` as thin `@AGENTS.md` shims | Single source of truth across platforms (`G01 §5.8.6`) | `test_agent_shims.py` |
 | Gate controlled releases with `tools/bump.py`, `make check`, `tools/new_rec.py --register`, and `--cite-ci` | Measured gate evidence & CI traceability (`A04 §5.1.5`–`§5.1.7`) | `library-checks` (`revision-history`, `pin-sync`) |
-| Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `publish_drive.py --dry-run --fail-on-drift` |
+| Publish one-way from `main` to Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`); keep `99_Archive/` immutable | Stable Drive IDs and cold archive (`A01 §5.9.3`) | `drive-mirror.yml` (automatic); `drive-drift.yml` (read-only) |
 | Write every PR body with a canonical `Platform:`, a Status (Done / Not done and why / Next), and a recorded self-re-review | Lets the Owner read every PR the same way (`G01 §5.5.8`–`§5.5.10`) | `tools/pr_body_check.py` (`pr-body-check` workflow) |
 | Name the ChatGPT surface you work on: `ChatGPT (Web)`, `ChatGPT (Codex)` or `ChatGPT (Work)`. `Codex` and `Codex (Multica)` are retired for pull requests opened from 2026-12-11, and `ChatGPT (Codex / Work / Web)` from 2026-12-19 UTC; exactly one `Platform:` field (history is unchanged) | Owner decisions (issues `#116`, `#120`, `REC-A04-051`): one registered form per surface; no capability is inferred from another surface | `tools/pr_body_check.py` (`pr-body-check` workflow) |
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
@@ -41,13 +41,13 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 ## 4. Release & Drive Publish
 1. Preview and bump with `python3 tools/bump.py <CODE|INDEX> <major|minor|errata> --note "..."` (`--dry-run` first), then refresh any affected `PUB-` manifests and pins (`A01 §5.7.4`–`§5.7.5`).
 2. Run `make check`, scaffold `python3 tools/new_rec.py --title "<Title> Pre-Release Gate" --standards A01,A04,... --report check-report/check-report.json --register`, re-run `make check`, open PR, then run `--cite-ci` from the CI bot comment.
-3. After squash-merge on `main`, run `python3 tools/publish_drive.py --dry-run` and `--dry-run --fail-on-drift` and report the result (`--apply` is retired and production publication stays held, `REC-A04-070`; report if `gdrive` is not signed in).
+3. A squash-merge to `main` triggers `drive-mirror.yml` automatically (`REC-A04-071`). Report that run's conclusion and its job-summary receipt (zero drift verified or not). On failure or an unverified write, stop: do not rerun or dispatch; report to the Repository Owner, as later runs refuse to write until the journal is reconciled. `publish_drive.py` is preview-only (`--apply` is retired).
 
 ## 5. Project Profile (`G01 §5.8.4`)
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions, Google Drive mirror
 - **Package managers (`H01 §5.4.2`):** Python = `pip@26.3` (exact version and hashes in `tools/requirements-pip.txt`), hashed lockfile `tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected and these versions kept in step with the pins by `tools/tests/test_lockfiles.py`
 - **Vendored paths (`H01`):** `06_Dependencies/`
-- **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 tools/sync_skills.py` · drive = `python3 tools/publish_drive.py --dry-run`
+- **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 tools/sync_skills.py` · drive = `drive-mirror.yml` (automatic) · preview = `python3 tools/publish_drive.py --dry-run`
 - **Required checks (`H01`):** verify = `library-checks` · e2e = `e2e` (early-exit when no browser asset changes)
 - **Type check / lint (`H01 §5.4.3`):** `ruff` (lint) and `mypy` (type check) over `tools/`, configured in `pyproject.toml`, pinned in `tools/requirements.txt`; run by `make lint` (part of `make check`) and `library-checks`
 - **Bundle budget (`H01`):** `N/A — library repository outside the Deployed-App Profile`
