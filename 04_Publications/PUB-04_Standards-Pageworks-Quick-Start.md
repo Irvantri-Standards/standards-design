@@ -1,12 +1,12 @@
-# PUB-04 — Formal Document Master Quick-Start
+# PUB-04 — Standards Pageworks Quick-Start
 
 | Field | Value |
 | :--- | :--- |
 | **Code** | `PUB-04` |
-| **Title** | Formal Document Master Quick-Start |
+| **Title** | Standards Pageworks Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.3.5` |
+| **Version** | `v1.4.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
@@ -77,6 +77,7 @@ Table: Common export blocks and their fixes
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.0` | `2026-12-13` | Minor | Retitled to "Standards Pageworks Quick-Start" and renamed the file to `PUB-04_Standards-Pageworks-Quick-Start.md`, so the title matches the content (issue 232). | Hary Irfantri |
 | `v1.3.5` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v1.3.4` | `2026-12-13` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E01 (v2.7.2)` and `E04 (v2.4.2)`, and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.3.3` | `2026-12-08` | Errata | Synchronized Section 5.1 source manifest to `Library-Index.md (v2.5.2)` (issue #94); no change to governing standards or authoring guidance. | Hary Irfantri |

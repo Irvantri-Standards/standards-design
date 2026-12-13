@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-050` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-11` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A04 (v1.3.0)`, `G01 (v2.3.0)`, `Library-Index.md (v2.5.10)` |

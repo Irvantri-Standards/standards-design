@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-051` |
 | **Record Type** | Decision Record |
 | **Date** | `2026-12-12` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `G01 (v2.3.0)`, `Library-Index.md (v2.5.11)` |
@@ -82,6 +82,6 @@ Revisit this decision when any of the following occurs:
 | Role | Name | Date | Decision |
 | :--- | :--- | :--- | :--- |
 | **Owner** | Hary Irfantri | `2026-12-12` | Program approved (issue `#120`); cutoff `2026-12-19` confirmed in the working session |
-| **Approver** | Hary Irfantri | — | Pending |
+| **Approver** | Hary Irfantri | `2026-12-13` | Closed on the Approver's instruction of 2026-12-13 ("Do these"), recorded by Claude (Code / Web) |
 
 Merging the pull request that adds this record records Approver sign-off (`A01 §5.9.2`).
