@@ -16,6 +16,7 @@ from pathlib import Path
 import drive_mirror as mirror
 import drive_readonly as readonly
 import drive_rest_write as drive
+import drive_retry as retry
 import owner_authorization as owner
 import portable_apply as executor
 import portable_drive_plan as portable
@@ -106,6 +107,17 @@ class PrivateDriveJournal:
             raise PublishJobError("the previous automatic publication requires reconciliation")
         self._md5 = drive.md5_bytes(data)
 
+    def save_receipt(self, name: str, data: bytes) -> bool:
+        """Store one immutable receipt file in the private folder; return False if it already exists."""
+        if self._parent is None:
+            raise PublishJobError("the private journal folder is not available")
+        self._verify_parent(self._parent)
+        if any(item.get("name") == name for item in self._backend.list(self._parent)):
+            return False
+        self._backend.upload_bytes(data, self._parent, name)
+        self._verify_parent(self._parent)
+        return True
+
     def _verify_parent(self, parent: str) -> None:
         if self._parent is None and parent == self._root:
             _check_destination(self._backend, self._root)
@@ -184,6 +196,22 @@ def verify_readiness(env: Mapping[str, str], opener: sandbox.Opener, repo: Path)
     return all(results)
 
 
+def receipt_name(env: Mapping[str, str], result: executor.ApplyResult) -> str:
+    attempt = env.get("GITHUB_RUN_ATTEMPT", "1")
+    if not re.fullmatch(r"[1-9][0-9]{0,3}", attempt):
+        attempt = "1"
+    return f"receipt-{result.archive_date}-{result.source_commit[:7]}-{env['GITHUB_RUN_ID']}-{attempt}.json"
+
+
+def store_receipt(journal: PrivateDriveJournal, env: Mapping[str, str], result: executor.ApplyResult) -> None:
+    """Keep a durable copy of the public-safe receipt; the run's outcome never depends on it."""
+    try:
+        data = (json.dumps(executor.publication_receipt(result), indent=2) + "\n").encode("utf-8")
+        journal.save_receipt(receipt_name(env, result), data)
+    except Exception:  # noqa: BLE001 - never print Drive identities or provider details
+        print("::warning::The receipt file was not stored in the private journal folder; the receipt is in this job log.")
+
+
 def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path: Path) -> executor.ApplyResult:
     run_id = check_dispatch(env)
     source = portable.check_main(repo)
@@ -195,11 +223,13 @@ def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path
     token = sandbox.exchange_token(opener, env)
     check_mirror_access(token, opener)
     journal = PrivateDriveJournal(token, opener)
-    return mirror.apply_mirror(
+    result = mirror.apply_mirror(
         token=token, opener=opener, source_commit=source,
         run_url=f"https://github.com/{portable.REPOSITORY}/actions/runs/{run_id}",
         archive_date=archive_date, repo=repo, journal_path=journal_path, persist_journal=journal,
     )
+    store_receipt(journal, env, result)
+    return result
 
 
 def emit_receipt(result: executor.ApplyResult, summary_path: Path) -> None:
@@ -214,7 +244,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", action="store_true", help="read-only production readiness check")
     args = parser.parse_args()
-    opener = sandbox.default_opener()
+    opener = retry.with_retries(sandbox.default_opener())
     repo = Path(__file__).resolve().parents[1]
     try:
         if args.verify:
