@@ -50,13 +50,17 @@ jobs:
         run: python3 tools/build_tokens_css.py --check
 
       - name: Build package bundle
+        env:
+          PACKAGE_SCOPE: ${{ inputs.scope }}
+          PACKAGE_MODE: ${{ inputs.mode }}
+          PACKAGE_VERSION: ${{ inputs.version }}
         run: |
-          args=(--out-dir dist --scope "${{ inputs.scope }}")
-          if [ "${{ inputs.mode }}" = "github-packages" ]; then
+          args=(--out-dir dist --scope "$PACKAGE_SCOPE")
+          if [ "$PACKAGE_MODE" = "github-packages" ]; then
             args+=(--registry "https://npm.pkg.github.com")
           fi
-          if [ -n "${{ inputs.version }}" ]; then
-            args+=(--version "${{ inputs.version }}")
+          if [ -n "$PACKAGE_VERSION" ]; then
+            args+=(--version "$PACKAGE_VERSION")
           fi
           python3 tools/build_tokens_exports.py "${args[@]}"
 
