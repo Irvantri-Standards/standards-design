@@ -54,3 +54,14 @@ The defects this change corrects are recorded as `NC-05` in `REC-A04-062`. This 
 * **Gate Verdict:** `Pending` (no independent review; one successful run of the workflow is cited in Section 4).
 * **Automated Check:** the `library-checks` run [`48955036116`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48955036116) on commit `cab0e6b` completed with `success` (`A04 §5.1.7`).
 * **Approver:** Hary Irfantri
+
+### Closure dossier (prepared `2026-12-13` for Approver inspection, issue `#220`; not an Approver decision)
+
+Prepared by `Claude (Code / Web)`. No `Gate Verdict` or record `Status` has been changed by it.
+
+| Item | Objective evidence | Limit |
+| :--- | :--- | :--- |
+| Correction of `verify-full.yml` (`NC-05` in `REC-A04-062`) | [`#155`](https://github.com/Irvantri-Standards/standards-design/pull/155) merged `2026-12-12` at 09:09 UTC; `library-checks` run [`48955036116`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48955036116) passed; `verify-full.yml` run [`48956174761`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48956174761) passed with `admit`, `check` and `evidence` all `success`. | One run, `assisted`; no independent review (the Section 4 open items still stand). |
+| Open items in Section 4 | Delegated `CAP-EXEC-02`, manifest expiry, fixture digest and the `full` mode claim of `library-checks` remain open by design. | They are follow-ups for `#146`, not conditions of this gate. |
+
+**Gate Verdict.** Proposed: `Pass` for the corrected workflow as released, with the Section 4 items carried as open follow-ups; or `Pending` while the Approver wants an independent review. The Approver decides. The record `Status` can move to `Closed` when its verdict and the findings it relies on (`REC-A04-062`) are decided.
