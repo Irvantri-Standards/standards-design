@@ -169,7 +169,10 @@ class FrozenDrive(pd.DriveBackend):
                     raise PortablePlanError("duplicate name in root")
                 raise PortablePlanError("duplicate name in active folder")
             names.add(name)
-            items.append(dict(item))
+            row = dict(item)
+            if where == "root" and name == pd.JOURNAL_DIR:
+                row.pop("modifiedTime", None)  # journal writes change it during a run; the folder is never read or planned
+            items.append(row)
         # Deterministic order by name and then by Drive identity, so equal observations hash equally.
         return sorted(items, key=lambda row: (row["name"], row["id"]))
 
@@ -203,7 +206,7 @@ class FrozenDrive(pd.DriveBackend):
                     raise PortablePlanError("unexpected mirror root entry type")
             if mime == pd.FOLDER_MIME:
                 self.dirs[rel] = fid
-                if rel != "98_Drafts":
+                if rel not in {"98_Drafts", pd.JOURNAL_DIR}:
                     self._walk(fid, rel)
                 continue
             if mime.startswith("application/vnd.google-apps."):

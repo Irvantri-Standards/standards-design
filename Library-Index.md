@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.5.27` |
+| **Version** | `v2.5.28` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-13` |
@@ -277,6 +277,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-068` | Repository-First Delivery Pre-Release Gate | `05_Records/REC-A04-068_Repository-First-Delivery-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H02` | `Closed` | `None` | Issue #163. Repository-first delivery and checkpoint recovery. Approval and publication pending. |
 | `REC-A04-070` | Read-Only Drive Drift Workflow Pre-Release Gate | `05_Records/REC-A04-070_Read-Only-Drive-Drift-Workflow-Pre-Release-Gate.md` | `2026-12-12` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Issue #167. Manual read-only Drive drift workflow using keyless Workload Identity Federation; no write path, no publication change. Approval and first run pending. |
 | `REC-A04-071` | Automatic Drive Publication Activation Pre-Release Gate | `05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Issue #192: automatic Drive publication from protected main (PR #191), removal of required environment reviewers, the DRIVE_MIRROR_ENABLED kill switch, reconcile-after-failure, and retirement of the held-publication wording. |
+| `REC-A04-072` | Journal Folder Inside The Mirror Pre-Release Gate | `05_Records/REC-A04-072_Journal-Folder-Inside-The-Mirror-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04`, `G01`, `H01`, `H02` | `Closed` | `None` | Pre-Release Gate for Journal Folder Inside The Mirror Pre-Release Gate |
 
 ---
 
@@ -309,6 +310,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.5.28` | `2026-12-13` | Errata | Registered REC-A04-072 for the move of the publication journals into 97_Journals inside the mirror (issue #206). | Hary Irfantri |
 | `v2.5.27` | `2026-12-13` | Errata | Closed REC-A04-066, -068, -070 and -071 on the Approver's instruction and corrected REC-A04-019 and REC-A04-023 (issue #200). | Hary Irfantri |
 | `v2.5.26` | `2026-12-13` | Errata | Registered REC-A04-071 for the automatic Drive publication (issue #192). | Hary Irfantri |
 | `v2.5.25` | `2026-12-12` | Errata | Registered REC-A04-070 for the read-only Drive drift workflow (issue #167). | Hary Irfantri |

@@ -7,8 +7,6 @@ import os
 import re
 import sys
 import tempfile
-import urllib.parse
-import urllib.request
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,7 +23,7 @@ import sandbox_mutation_test as sandbox
 
 AUTO_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-mirror.yml@{portable.MAIN}"
 VERIFY_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-sandbox-executor-rehearsal.yml@{portable.MAIN}"
-JOURNAL_FOLDER = "Standards Design publication journals"
+JOURNAL_FOLDER = publication.JOURNAL_DIR
 JOURNAL_NAME = "Standards Design automatic publication journal.jsonl"
 
 
@@ -76,7 +74,7 @@ def journal_state(entries: list) -> str:
 
 
 class PrivateDriveJournal:
-    """Persist the pending journal in a private folder owned by the OAuth user.
+    """Persist the pending journal in the unshared `97_Journals` folder directly inside the pinned mirror root.
 
     With inspect=True a blocked journal is classified (state, data) instead of refused; nothing is written."""
 
@@ -87,30 +85,16 @@ class PrivateDriveJournal:
         self._backend = drive.WriteRestBackend(token, opener, before_write=self._verify_parent)
         self._file: str | None = None
         self._md5: str | None = None
-        root = self._backend.metadata("root").get("id")
-        if not isinstance(root, str) or not root or root == mirror.MIRROR_ID:
-            raise PublishJobError("private journal root could not be verified")
-        self._root = root
-        query = urllib.parse.urlencode({
-            "q": f"name = '{JOURNAL_FOLDER}' and trashed = false",
-            "corpora": "user",
-            "spaces": "drive",
-            "fields": "nextPageToken,incompleteSearch,files(id)",
-            "pageSize": "2",
-        })
-        request = urllib.request.Request(f"{readonly.API}?{query}", headers={"Authorization": f"Bearer {token}"})
-        with opener(request) as response:
-            listing = json.load(response)
-        folders = listing.get("files")
-        if (listing.get("nextPageToken") or listing.get("incompleteSearch", False) is not False
-                or not isinstance(folders, list) or len(folders) > 1):
-            raise PublishJobError("the private journal folder lookup was incomplete or ambiguous")
+        self._root = mirror.MIRROR_ID
+        folders = [item for item in self._backend.list(self._root) if item.get("name") == JOURNAL_FOLDER]
+        if len(folders) > 1:
+            raise PublishJobError("the journal folder lookup was ambiguous")
         if not folders:
             _check_destination(self._backend, self._root)
             return
         parent = folders[0].get("id")
-        if not isinstance(parent, str) or parent in (self._root, mirror.MIRROR_ID):
-            raise PublishJobError("private journal folder identity could not be verified")
+        if not isinstance(parent, str) or parent == self._root:
+            raise PublishJobError("journal folder identity could not be verified")
         self._parent = parent
         self._verify_parent(parent)
         matches = [item for item in self._backend.list(self._parent) if item.get("name") == JOURNAL_NAME]
@@ -180,16 +164,21 @@ class PrivateDriveJournal:
                 or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
                 or info.get("shared") is not False or info.get("ownedByMe") is not True
                 or info.get("parents") != [self._root]):
-            raise PublishJobError("journal destination must be a private folder directly in the OAuth user's My Drive")
+            raise PublishJobError("journal destination must be a private folder directly in the pinned mirror root")
         if self._file is not None:
             info = self._backend.metadata(self._file, "id,shared,ownedByMe")
             if info.get("id") != self._file or info.get("shared") is not False or info.get("ownedByMe") is not True:
                 raise PublishJobError("journal must remain private and owned by the OAuth user")
 
-    def __call__(self, data: bytes) -> None:
+    def ensure_folder(self) -> None:
+        """Create the excluded journal folder before any plan is captured, so the observed mirror root cannot change later."""
         if self._parent is None:
             self._parent = self._backend.mkdir(JOURNAL_FOLDER, self._root)
             self._verify_parent(self._parent)
+
+    def __call__(self, data: bytes) -> None:
+        if self._parent is None:
+            raise PublishJobError("the private journal folder is not available")
         if self._file is None:
             self._file = self._backend.upload_bytes(data, self._parent, JOURNAL_NAME)
             self._verify_parent(self._parent)
@@ -274,6 +263,7 @@ def run(env: Mapping[str, str], opener: sandbox.Opener, repo: Path, journal_path
     token = sandbox.exchange_token(opener, env)
     check_mirror_access(token, opener)
     journal = PrivateDriveJournal(token, opener)
+    journal.ensure_folder()
     result = mirror.apply_mirror(
         token=token, opener=opener, source_commit=source,
         run_url=f"https://github.com/{portable.REPOSITORY}/actions/runs/{run_id}",
