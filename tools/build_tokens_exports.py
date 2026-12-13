@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build downstream developer exports from AST-D01-01, AST-D01-02, AST-D03-01, and AST-B01-*.
 
-Emits a ready-to-consume `@irvantri/design-system` (or `@haryirfantri/design-system`) bundle into `dist/`:
+Emits a ready-to-consume `@irvantri/design-system` (or `@irvantri-standards/design-system` for GitHub Packages) bundle into `dist/`:
   * `tokens.css`           copy of generated `AST-D01-02_Design-Tokens.css`
   * `components.css`       copy of `AST-D03-01_Component-Kit.css`
   * `tokens.ts`            typed TypeScript ESM token & CSS variable maps
@@ -17,7 +17,7 @@ Emits a ready-to-consume `@irvantri/design-system` (or `@haryirfantri/design-sys
 
 Usage (from the repository root):
     python3 tools/build_tokens_exports.py
-    python3 tools/build_tokens_exports.py --out-dir dist --scope @haryirfantri --registry https://npm.pkg.github.com
+    python3 tools/build_tokens_exports.py --out-dir dist --scope @irvantri-standards --registry https://npm.pkg.github.com
 """
 from __future__ import annotations
 
@@ -484,7 +484,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tokens-css", type=Path, default=DEFAULT_CSS)
     ap.add_argument("--kit-css", type=Path, default=DEFAULT_KIT)
     ap.add_argument("--assets-dir", type=Path, default=DEFAULT_ASSETS)
-    ap.add_argument("--scope", default="@irvantri", help="npm scope (default: @irvantri; use @haryirfantri for GitHub Packages)")
+    ap.add_argument("--scope", default="@irvantri", help="npm scope (default: @irvantri; use @irvantri-standards for GitHub Packages, whose scope must equal the owning organization)")
     ap.add_argument("--registry", default=None, help="Optional publishConfig.registry URL (removes private:true)")
     ap.add_argument("--version", default=None, help="Optional explicit SemVer override (default: D01 version from AST-D01-01)")
     args = ap.parse_args(argv)

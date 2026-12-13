@@ -17,7 +17,7 @@ on:
       scope:
         description: "Package scope (must match GitHub owner/org for GitHub Packages)"
         type: string
-        default: "@haryirfantri"
+        default: "@irvantri-standards"
       version:
         description: "Optional explicit SemVer override (leave empty to use D01 version)"
         type: string

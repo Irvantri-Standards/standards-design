@@ -65,7 +65,8 @@ Neither change grants a platform any capability, permission or authority. Issues
 | :--- | :--- | :--- | :--- |
 | `#151` pull request checks | `library-checks` | Pass | run [`48952280813`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48952280813), head `9dfe548`, 15 checks, 0 failing |
 | `#152` pull request checks | `library-checks` | Pass | run [`48952783684`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48952783684), head `2758052` (after updating from `main`) |
-| Full verification runner | `verify-full.yml` dispatch | Not run | no measured result; the workflow is unproven |
+| Full verification runner | `verify-full.yml` dispatch | Not run when written | no measured result when this record was written; see the next row |
+| Full verification runner (update `2026-12-13`, issue `#214`) | `verify-full.yml` dispatch | Pass (`assisted`) | run [`48956174761`](https://github.com/Irvantri-Standards/standards-design/actions/runs/48956174761), subject `7ca8740` (the merge of `#155`), jobs `admit`, `check` and `evidence` all `success`. Evidence for the Owner's inspection; it does not close `NC-01`–`NC-05` or change the Gate Verdict. |
 | Change Reviewer | `G01 §5.1.4` | Pass | Owner Authorization to merge, recorded on `#151` and `#152`; no GitHub review was submitted |
 | Author eligibility | `G01 §5.2.3` | Fail | every `Claude (Code / Web)` operation in `registry.json` is `unverified` (`claimed`) |
 
