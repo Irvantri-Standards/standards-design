@@ -32,11 +32,6 @@ class PublicationDrive(FakeDrive):
         url = urllib.parse.urlsplit(req.full_url)
         if url.path == "/drive/v3/files/root":
             return Resp(json.dumps(self.meta("my-drive")).encode())
-        query = urllib.parse.parse_qs(url.query).get("q", [""])[0]
-        if query.startswith("name = "):
-            rows = [self.meta(fid) for fid, file in self.files.items()
-                    if file["name"] == job.JOURNAL_FOLDER and not file.get("trashed")]
-            return Resp(json.dumps({"files": rows}).encode())
         return super().route(req)
 
 
@@ -56,7 +51,7 @@ class PublicationTest(Fixture):
             (job.mirror.STANDARDS_ID, "Irvantri Standards", [job.mirror.GROUP_ID]),
             (job.mirror.GROUP_ID, "Irvantri Group", ["my-drive"]),
             ("my-drive", "My Drive", []),
-            ("journal-parent", job.JOURNAL_FOLDER, ["my-drive"]),
+            ("journal-parent", job.JOURNAL_FOLDER, ["mirror"]),
         ):
             files[fid] = {"name": name, "mime": job.publication.FOLDER_MIME, "parents": parents, "data": b"", "caps": True}
         self.journal_path = self.repo.parent / "journal.jsonl"
@@ -185,11 +180,25 @@ class PublicationTest(Fixture):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
 
-    def test_moved_journal_folder_refuses_before_writes(self) -> None:
-        self.drive.files["journal-parent"]["parents"] = [job.mirror.GROUP_ID]
-        with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
+    def test_two_journal_folders_refuse_before_writes(self) -> None:
+        self.drive.new(job.JOURNAL_FOLDER, job.publication.FOLDER_MIME, ["mirror"], b"")
+        with self.assertRaisesRegex(job.PublishJobError, "ambiguous"):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
+
+    def test_foreign_owned_journal_folder_refuses_before_writes(self) -> None:
+        foreign = mock.patch.object(PublicationDrive, "meta", lambda d, fid: {
+            **FakeDrive.meta(d, fid), "ownedByMe": fid != "journal-parent", "shared": False})
+        with foreign, self.assertRaisesRegex(job.PublishJobError, "journal destination"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_journals_live_in_the_excluded_folder_and_are_never_planned(self) -> None:
+        job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.files["journal-parent"]["parents"], ["mirror"])
+        self.assertEqual(job.JOURNAL_FOLDER, "97_Journals")
+        self.assertFalse(job.mirror.preview(readonly.ReadOnlyRestBackend("tok", self.drive), self.repo, DATE)["actions"])
+        self.assertIn(job.JOURNAL_NAME, self.names("journal-parent"))
 
     def test_first_automatic_run_creates_its_own_private_journal_folder(self) -> None:
         del self.drive.files["journal-parent"]
@@ -197,8 +206,10 @@ class PublicationTest(Fixture):
         self.assertEqual(self.drive.writes(), [])
         result = job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertTrue(result.verified)
+        first = self.drive.writes()[0]
+        self.assertEqual(first.get_method(), "POST")  # the folder is made before the plan is captured
         folder = next(fid for fid, file in self.drive.files.items() if file["name"] == job.JOURNAL_FOLDER)
-        self.assertEqual(self.drive.meta(folder)["parents"], ["my-drive"])
+        self.assertEqual(self.drive.meta(folder)["parents"], ["mirror"])
         self.assertFalse(self.drive.meta(folder)["shared"])
         self.assertEqual(self.names(folder), {job.JOURNAL_NAME, job.receipt_name(self.env, result)})
 
