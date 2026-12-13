@@ -43,7 +43,7 @@ def preview(backend: read.ReadOnlyRestBackend, repo: Path, archive_date: str) ->
     )
 
 
-def _verify_location(backend: drive.WriteRestBackend) -> None:
+def verify_location(backend: drive.WriteRestBackend) -> None:
     for folder_id, name, parent in (
         (MIRROR_ID, "Standards Design", STANDARDS_ID),
         (STANDARDS_ID, "Irvantri Standards", GROUP_ID),
@@ -69,7 +69,7 @@ def _verify_write_parent(backend: drive.WriteRestBackend, folder_id: str) -> Non
                 or len(parents) != 1 or not isinstance(parents[0], str)):
             raise MirrorError("the write destination is outside the pinned mirror")
         folder_id = parents[0]
-    _verify_location(backend)
+    verify_location(backend)
 
 
 @contextmanager
@@ -138,7 +138,7 @@ def apply_mirror(
         result = executor.apply_authorized(
             drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, authorization,
             writer_lock=ledger.WriterLock(github, authorization.source_commit),
-            today=archive_date, verify_root=lambda: _verify_location(observation),
+            today=archive_date, verify_root=lambda: verify_location(observation),
             target_label=target_label, before_apply=consume,
         )
         _record(journal, "finished", receipt=executor.publication_receipt(result), evidence=result.private_evidence)

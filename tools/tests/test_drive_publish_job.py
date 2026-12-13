@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 from test_drive_rest_write import FakeDrive, Resp
@@ -59,11 +60,13 @@ class PublicationTest(Fixture):
         self.journal_path = self.repo.parent / "journal.jsonl"
         self.refs: set[str] = set()
         self.enterContext(mock.patch.object(job.ledger, "github_transport", return_value=self.ledger))
-        self.rules = {
+        self.rules: dict[int, dict[str, Any]] = {
             1: {"target": "tag", "enforcement": "active", "conditions": {"ref_name": {"include": [job.AUTH_REFS], "exclude": []}},
-                "rules": [{"type": op} for op in ("creation", "update", "deletion")]},
+                "rules": [{"type": "creation"}]},
             2: {"target": "tag", "enforcement": "active", "conditions": {"ref_name": {"include": [job.LOCK_REF], "exclude": []}},
-                "rules": [{"type": op} for op in ("creation", "update")]},
+                "rules": [{"type": op} for op in ("creation", "update", "deletion")]},
+            3: {"target": "tag", "enforcement": "active", "conditions": {"ref_name": {"include": [job.AUTH_REFS], "exclude": []}},
+                "rules": [{"type": op} for op in ("update", "deletion")]},
         }
         plan = job.mirror.preview(readonly.ReadOnlyRestBackend("tok", self.drive), self.repo, DATE)
         stamp = (job.owner.utc_now() - timedelta(seconds=1)).isoformat()
@@ -141,6 +144,40 @@ class PublicationTest(Fixture):
         self.assertEqual(self.drive.writes(), [])
         self.assertEqual(self.refs, set())
 
+    def test_a_creation_rule_does_not_double_as_the_receipt_immutability_rule(self) -> None:
+        self.rules[1]["rules"].extend(self.rules.pop(3)["rules"])
+        with self.assertRaisesRegex(job.PublishJobError, "tag rules"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+
+    def test_production_readiness_only_reads(self) -> None:
+        with mock.patch("builtins.print") as output:
+            self.assertTrue(job.verify_readiness(self.env, self.opener, self.repo))
+        self.assertEqual(self.drive.writes(), [])
+        self.assertEqual(self.refs, set())
+        self.assertFalse(self.journal_path.exists())
+        output.assert_any_call("Drive mutations: none")
+
+    def test_production_readiness_reports_multiple_failures_without_writes(self) -> None:
+        del self.rules[1]
+        self.drive.files["arch"]["caps"] = False
+        with mock.patch("builtins.print") as output:
+            self.assertFalse(job.verify_readiness(self.env, self.opener, self.repo))
+        output.assert_any_call("Production mirror and archive capability metadata: failed")
+        output.assert_any_call("Private Drive journal location: passed")
+        output.assert_any_call("GitHub tag rule structure: failed")
+        with self.assertRaisesRegex(job.PublishJobError, "tag rules"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+        self.assertEqual(self.refs, set())
+
+    def test_archive_without_write_capability_refuses_before_acquiring_lock(self) -> None:
+        self.drive.files["arch"]["caps"] = False
+        with self.assertRaisesRegex(job.PublishJobError, "OAuth user cannot list and add files"):
+            job.run(self.env, self.opener, self.repo, self.journal_path)
+        self.assertEqual(self.drive.writes(), [])
+        self.assertEqual(self.refs, set())
+
     def test_shared_journal_destination_refuses_before_writes(self) -> None:
         self.drive.files["journal-parent"]["shared"] = True
         with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
@@ -178,7 +215,11 @@ class WorkflowTest(unittest.TestCase):
         for file in workflows.glob("*.yml"):
             if file != path:
                 self.assertNotIn("drive_publish_job.py", file.read_text())
-        _, publish = path.read_text().split("\n  publish:\n", 1)
+        prepare, publish = path.read_text().split("\n  publish:\n", 1)
+        prepare = prepare.split("\n  apply:\n", 1)[0]
+        self.assertIn("run: python3 tools/drive_publish_job.py --verify", prepare)
+        self.assertIn("inputs.operation == 'verify'", prepare)
+        self.assertNotIn("contents: write", prepare)
         for guard in ("inputs.operation == 'publish'", "github.ref == 'refs/heads/main'", "github.actor == 'haryirfantri'",
                       "github.triggering_actor == 'haryirfantri'", "github.run_attempt == '1'", "environment: drive_publication"):
             self.assertIn(guard, publish)

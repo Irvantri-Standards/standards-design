@@ -219,7 +219,17 @@ If the main commit, the fixture or the date changes, review a fresh preview befo
 
 The existing manual workflow now offers a separate **publish** operation. It uses the existing `drive_publication` environment and user OAuth secrets for the write, and shares the concurrency group with both sandbox writing jobs. It requires current main, an Owner dispatch, a first run attempt and a fresh, exact §11.9 authorization on the reviewed PR. Supply the numeric comment ID and the same ISO archive date used by the dated WIF plan. The archive date controls the name of any unversioned archive copy and is bound by the plan that the Owner approves.
 
-The job verifies active tag rules for `refs/tags/drive-apply-authorization-*` (creation, update and deletion) and `refs/tags/drive-apply-lock` (creation and update), with no exclusions in the matching rules. Before activation, verify the job can create the required refs and release the writer lock, while ordinary writes cannot alter the ledger. These are repository settings for the Owner. The protected environment supplies the separate deployment approval.
+Run **verify** first from main. It needs the normal environment approval and no authorization-comment input. It exchanges the Owner OAuth credential, reads the mirror anchor, verifies list and add-children capabilities on the mirror and cold archive, checks the private journal destination and reports the tag rules separately. It sends no Drive mutations. A capability pass is a metadata check. The live sandbox apply verifies actual writes.
+
+Configure active GitHub tag rulesets for these reserved patterns:
+
+| Target | Restrictions | Publisher access |
+| --- | --- | --- |
+| `refs/tags/drive-apply-authorization-*` | Creation | Allow the protected workflow to create an authorization receipt |
+| `refs/tags/drive-apply-authorization-*` | Update and deletion in a separate ruleset | The publisher must be subject to both restrictions |
+| `refs/tags/drive-apply-lock` | Creation, update and deletion | Allow the protected workflow to acquire the lock and release it after a run |
+
+Use exact target patterns with no exclusions. Run the readiness check after configuration to verify the active rule structure. Separately confirm the publisher identity can create both refs, can release only the lock, and cannot update or delete recorded authorizations. The API used by the readiness check does not establish effective bypass privileges. These are repository settings for the Owner. The protected environment supplies the separate deployment approval.
 
 On a matching plan, the job stores one private journal per run directly inside the existing Owner sandbox. It verifies the sandbox is private, owned by the OAuth user and outside the mirror. It writes and reads back the plan before mirror writes, then persists each pending marker before sending the corresponding mirror mutation. The job summary only carries the public receipt. If the private journal ends before the receipt, inspect the Drive state and resolve any unfinished operation before approving a new plan. A run never reuses an earlier authorization.
 
