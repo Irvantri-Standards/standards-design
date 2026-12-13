@@ -6,12 +6,12 @@
 | **Title** | Formal Document Master Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.3.3` |
+| **Version** | `v1.3.4` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-08` |
+| **Effective Date** | `2026-12-13` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.1)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.1)`, `E05 (v2.2.2)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
 
 ---
 
@@ -21,13 +21,13 @@
 
 ## 1. What Standards Pageworks Is
 
-**Standards Pageworks** (`REC-A03-001`, `haryirfantri/standards-pageworks`) is the dedicated offline-capable Progressive Web Application (`PWA`) that makes every formal document, formal cover, and `16:9` presentation (`E01 §5.5.12`, `E04 §5.4.6`). It supersedes the retired single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`, archived in `99_Archive/` per `REC-A04-027`). The cover geometry, running header and footer, typography, and colors are locked to canonical `Standards Design` tokens and marks, so every deliverable matches the brand without design work.
+**Standards Pageworks** (`REC-A03-001`, `Irvantri-Standards/standards-pageworks`) is the dedicated offline-capable Progressive Web Application (`PWA`) that makes every formal document, formal cover, and `16:9` presentation (`E01 §5.5.12`, `E04 §5.4.6`). It supersedes the retired single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`, archived in `99_Archive/` per `REC-A04-027`). The cover geometry, running header and footer, typography, and colors are locked to canonical `Standards Design` tokens and marks, so every deliverable matches the brand without design work.
 
 ## 2. Make a Formal Document in Six Steps
 
 A formal document is a list of **sections**: the cover, distribution list, contents, opening, numbered chapters, lettered appendices, glossary, references, revision history and back page. The **outline** lists them in that order; chapters and appendices are numbered for you. On a phone (under `840 px`) each task has its own screen (outline, section, preview, export). On a wider screen the outline, one writing column and the paged **Pages** preview sit side by side, and **Search or run a command** (`Ctrl K` / `⌘ K`) reaches every section, heading, action and check.
 
-1. Open **Standards Pageworks** (`haryirfantri/standards-pageworks`). From Workspace Home, choose **New Formal Document** (or **Load Sample** to inspect every rendered element), or drop a legacy Filled Copy `.html` from retired `TPL-E01-03`, `TPL-E01-06`, or `TPL-E04-02`, or a single-body `.pageworks.json`, to migrate it losslessly into sections in your local workspace.
+1. Open **Standards Pageworks** (`Irvantri-Standards/standards-pageworks`). From Workspace Home, choose **New Formal Document** (or **Load Sample** to inspect every rendered element), or drop a legacy Filled Copy `.html` from retired `TPL-E01-03`, `TPL-E01-06`, or `TPL-E04-02`, or a single-body `.pageworks.json`, to migrate it losslessly into sections in your local workspace.
 2. Open **Cover** in the outline and fill it. **Document title**, **Identifier**, **Version**, **Issue date**, **Owner** and **Approver** are required. A new document starts as `Draft` at `v0.1.0` (`E02 §5.1.4`). The distribution list and revision history are rows in their own sections; the newest revision row goes first.
 3. Write each chapter in its own section, in Markdown, or paste from Word or Google Docs. Pasting keeps headings, lists, tables and images and drops fonts and colors (`E05 §5.1.4`); pasted level-1 headings can be split into new chapters with **Split here**. Type `/` at the start of a line (or press **+**) to insert a heading, list, requirement clause, callout, informative note, example, table, landscape table, figure, sign-off, page break, link, cross-reference or footnote; the items that need details open a short form. Add, rename, reorder (drag, the row menu, or `Alt ↑` / `Alt ↓`) and delete sections in the outline; a delete can be undone. Add images under **Document settings and images**.
 4. Read the checks. Each section shows its own checks under its text, and the outline shows a count beside each section; **Export** lists every check grouped by section. Each blocking item states what to change; press **Show** or **Fix** to select the line or field it refers to.
@@ -66,10 +66,10 @@ Table: Common export blocks and their fixes
 | :--- | :--- |
 | `C03` | `v1.0.1` |
 | `C04` | `v1.0.2` |
-| `E01` | `v2.7.1` |
+| `E01` | `v2.7.2` |
 | `E02` | `v1.1.1` |
 | `E03` | `v1.1.1` |
-| `E04` | `v2.4.1` |
+| `E04` | `v2.4.2` |
 | `E05` | `v2.2.2` |
 | `Library-Index.md` | `v2.5.2` |
 
@@ -77,6 +77,7 @@ Table: Common export blocks and their fixes
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.4` | `2026-12-13` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E01 (v2.7.2)` and `E04 (v2.4.2)`, and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |
 | `v1.3.3` | `2026-12-08` | Errata | Synchronized Section 5.1 source manifest to `Library-Index.md (v2.5.2)` (issue #94); no change to governing standards or authoring guidance. | Hary Irfantri |
 | `v1.3.2` | `2026-12-06` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E05 (v2.2.2)` (aligned formal document part title from `Contents` to `Table of Contents`). | Hary Irfantri |
 | `v1.3.1` | `2026-12-03` | Errata | Updated **Standards Pageworks** repository location to `haryirfantri/standards-pageworks` in Sections 1 and 2 and synced Section 5.1 source manifest to `E01 (v2.7.1)`, `E04 (v2.4.1)`, and `Library-Index.md (v2.1.1)` (`REC-A04-033`). | Hary Irfantri |

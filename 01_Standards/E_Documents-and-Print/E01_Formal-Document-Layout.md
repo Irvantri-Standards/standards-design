@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E01` |
-| **Version** | `v2.7.1` |
+| **Version** | `v2.7.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-13` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -64,7 +64,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 * **Press Preview:** An on-screen view of a press export showing the A4 trim, the `3 mm` Bleed, and the crop marks.
 * **Running Footer:** The recurring bottom margin region displaying document title, version, attribution, and page numbering across pages.
 * **Running Header:** The recurring top margin region displaying brand lockup and document or status context across pages.
-* **Standards Pageworks:** The dedicated internal `Tier 3` Endorsed Sub-Brand web authoring application (`REC-A03-001`, `haryirfantri/standards-pageworks`) implementing the `HTML` Authoring Master Profile (`5.5`) for formal documents, formal covers, and `16:9` presentations.
+* **Standards Pageworks:** The dedicated internal `Tier 3` Endorsed Sub-Brand web authoring application (`REC-A03-001`, `Irvantri-Standards/standards-pageworks`) implementing the `HTML` Authoring Master Profile (`5.5`) for formal documents, formal covers, and `16:9` presentations.
 
 ## 5. Requirements
 
@@ -91,7 +91,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 
 **5.3.4** An `HTML` authoring master (`5.3.3`) MAY serve as both the Print and Digital edition required by Clause `5.3.2` when it provides a press export from the same layout geometry. The press export SHALL add a `3 mm` Bleed and `3 mm`-offset crop marks (`E03 §5.1.4`). The press export SHALL replace each `sRGB` fill with its fixed `B02 §5.1.1` or `§5.6.1` `CMYK` build without automated conversion (`E03 §5.3.1`). The press export SHALL deliver `PDF/X-4` with embedded `B03` fonts (`E03 §5.4.1`). A color without a fixed `B02` `CMYK` build SHALL stop the press export.
 
-> **Informative Note:** `TPL-E01-03` provides the press export in two steps. Its "Export press PDF" control saves a `230 mm × 317 mm` sheet in `sRGB`. Running `tools/press_export.py` on that sheet writes the `PDF/X-4` file and runs the library-checks preflight.
+> **Informative Note:** A press layout sheet exported from an `HTML` authoring master (as the retired `TPL-E01-03` did with its "Export press PDF" control) is a `230 mm × 317 mm` sheet in `sRGB`. Running `tools/press_export.py` on that sheet writes the `PDF/X-4` file and runs the library-checks preflight.
 
 ### 5.4 Digital Distribution PDF Profile
 **5.4.1** Formal documents and compiled publications (`PUB-`) distributed digitally as `PDF` files SHALL use exact A4 (`210 mm × 297 mm`) trim dimensions (`C04 §5.3.2`). Digital `PDF` files SHALL omit print bleed extensions, slug areas, and crop marks.
@@ -131,7 +131,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 
 **5.5.11** A page-based `TPL-E01` master that accepts free body content SHALL render that content to `E05`. It SHALL apply the running header and footer (`5.2`) to every page after the cover except the back page. This includes pages that hold a rotated landscape table (`E05 §5.4.8`) and intentionally blank pages (`E05 §5.8.7`).
 
-**5.5.12** **Standards Pageworks** (`REC-A03-001`, `haryirfantri/standards-pageworks`) is the authoritative interactive authoring environment for formal documents and formal covers governed by `E01` and `E05`. **Standards Pageworks** SHALL meet Clauses `5.5.3`–`5.5.7`, `5.5.9`, and `5.5.11`, operate offline as a Progressive Web Application (`PWA`) consuming canonical `AST-D01-01`/`02` tokens, `AST-D03-01` styles, `AST-B01` marks, and licensed `B03` Noto fonts without external runtime requests, and preserve backwards-compatible Filled Copy import from retired `TPL-E01-03` and `TPL-E01-06` files. Standalone single-file `TPL-E01` `HTML` Authoring Masters (`5.5.1`–`5.5.8`) remain governed by Section `5.5` where registered.
+**5.5.12** **Standards Pageworks** (`REC-A03-001`, `Irvantri-Standards/standards-pageworks`) is the authoritative interactive authoring environment for formal documents and formal covers governed by `E01` and `E05`. **Standards Pageworks** SHALL meet Clauses `5.5.3`–`5.5.7`, `5.5.9`, and `5.5.11`, operate offline as a Progressive Web Application (`PWA`) consuming canonical `AST-D01-01`/`02` tokens, `AST-D03-01` styles, `AST-B01` marks, and licensed `B03` Noto fonts without external runtime requests, and preserve backwards-compatible Filled Copy import from retired `TPL-E01-03` and `TPL-E01-06` files. Standalone single-file `TPL-E01` `HTML` Authoring Masters (`5.5.1`–`5.5.8`) remain governed by Section `5.5` where registered.
 
 ## 6. Conformance & Verification
 
@@ -161,6 +161,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.7.2` | `2026-12-13` | Errata | Corrected the Standards Pageworks repository path to Irvantri-Standards/standards-pageworks in Section 4 and 5.5.12, and restated the retired TPL-E01-03 press export note in the past tense (issue #212). | Hary Irfantri |
 | `v2.7.1` | `2026-12-03` | Errata | Updated Standards Pageworks repository location to haryirfantri/standards-pageworks in Section 4 and §5.5.12. | Hary Irfantri |
 | `v2.7.0` | `2026-11-29` | Minor | Designated Standards Pageworks (REC-A03-001) as authoritative interactive authoring environment (5.5.12), extended E01-C5, updated Governs to None, and deprecated TPL-E01-03 and TPL-E01-06 to 99_Archive/ per REC-A04-027. | Hary Irfantri |
 | `v2.6.2` | `2026-11-28` | Errata | Updated Section 7 TPL-E01-06 notes for built-in browser Finish digital PDF (E05 v2.1) and aligned Next Review to Series E Wave 5 (2027-05-23) per A01 §5.5.7, §5.6.2, and REC-A04-020. | Hary Irfantri |

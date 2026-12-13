@@ -4,7 +4,7 @@ description: >-
   Authoritative upstream-first workflow for editing Standards Design tokens in
   AST-D01-01_Design-Tokens.json, regenerating AST-D01-02_Design-Tokens.css and
   PUB-01 embedded tokens, verifying WCAG 2.2 AA contrast & Browser E2E parity,
-  and coordinating downstream sync into haryirfantri/standards-pageworks
+  and coordinating downstream sync into Irvantri-Standards/standards-pageworks
   (REC-A04-031).
 ---
 
@@ -37,4 +37,4 @@ Confirm zero drift on `build_tokens_css.py --check`, `sync_pub01.py --check`, an
 
 ## 4. Downstream Sync Reminder (`standards-pageworks`)
 
-After merging to `standards-design` `main`, sync the vendored token file in `haryirfantri/standards-pageworks` using its `sync-standards-tokens` skill (`npm run sync:tokens` + `npm run check` via PR) so `token-drift.yml` stays green.
+After merging to `standards-design` `main`, sync the vendored token file in `Irvantri-Standards/standards-pageworks` using its `sync-standards-tokens` skill (`npm run sync:tokens` + `npm run check` via PR) so `token-drift.yml` stays green.
