@@ -32,7 +32,9 @@ class PublicationDrive(FakeDrive):
             return Resp(json.dumps(self.meta("my-drive")).encode())
         query = urllib.parse.parse_qs(url.query).get("q", [""])[0]
         if query.startswith("name = "):
-            return Resp(json.dumps({"files": [self.meta("journal-parent")], "incompleteSearch": False}).encode())
+            rows = [self.meta(fid) for fid, file in self.files.items()
+                    if file["name"] == job.JOURNAL_FOLDER and not file.get("trashed")]
+            return Resp(json.dumps({"files": rows, "incompleteSearch": False}).encode())
         return super().route(req)
 
 
@@ -52,7 +54,7 @@ class PublicationTest(Fixture):
             (job.mirror.STANDARDS_ID, "Irvantri Standards", [job.mirror.GROUP_ID]),
             (job.mirror.GROUP_ID, "Irvantri Group", ["my-drive"]),
             ("my-drive", "My Drive", []),
-            ("journal-parent", job.sandbox.SANDBOX_NAME, ["my-drive"]),
+            ("journal-parent", job.JOURNAL_FOLDER, ["my-drive"]),
         ):
             files[fid] = {"name": name, "mime": job.publication.FOLDER_MIME, "parents": parents, "data": b"", "caps": True}
         self.journal_path = self.repo.parent / "journal.jsonl"
@@ -141,12 +143,21 @@ class PublicationTest(Fixture):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
 
-    def test_shared_journal_ancestor_refuses_before_writes(self) -> None:
+    def test_moved_journal_folder_refuses_before_writes(self) -> None:
         self.drive.files["journal-parent"]["parents"] = [job.mirror.GROUP_ID]
-        self.drive.files[job.mirror.GROUP_ID]["shared"] = True
         with self.assertRaisesRegex(job.PublishJobError, "journal destination"):
             job.run(self.env, self.opener, self.repo, self.journal_path)
         self.assertEqual(self.drive.writes(), [])
+
+    def test_first_automatic_run_creates_its_own_private_journal_folder(self) -> None:
+        del self.drive.files["journal-parent"]
+        self.assertTrue(job.verify_readiness(self.verify_env, self.opener, self.repo))
+        self.assertEqual(self.drive.writes(), [])
+        self.assertTrue(job.run(self.env, self.opener, self.repo, self.journal_path).verified)
+        folder = next(fid for fid, file in self.drive.files.items() if file["name"] == job.JOURNAL_FOLDER)
+        self.assertEqual(self.drive.meta(folder)["parents"], ["my-drive"])
+        self.assertFalse(self.drive.meta(folder)["shared"])
+        self.assertEqual(self.names(folder), {job.JOURNAL_NAME})
 
     def test_production_write_stops_if_durable_journal_cannot_be_updated(self) -> None:
         save = job.PrivateDriveJournal.__call__
@@ -171,7 +182,7 @@ class WorkflowTest(unittest.TestCase):
             if file.name not in {"drive-mirror.yml", "drive-sandbox-executor-rehearsal.yml"}:
                 self.assertNotIn("drive_publish_job.py", file.read_text())
         for guard in ("push:\n    branches: [main]", "github.ref_protected", "vars.DRIVE_MIRROR_ENABLED",
-                      "cancel-in-progress: false", "environment: drive_mirror_automation", "contents: read"):
+                      "cancel-in-progress: false", "environment: drive_publication", "contents: read"):
             self.assertIn(guard, publish)
         self.assertNotIn("workflow_dispatch", publish)
         self.assertNotIn("contents: write", publish)

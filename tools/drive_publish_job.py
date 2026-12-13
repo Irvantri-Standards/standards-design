@@ -7,6 +7,8 @@ import os
 import re
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -22,6 +24,7 @@ import sandbox_mutation_test as sandbox
 
 AUTO_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-mirror.yml@{portable.MAIN}"
 VERIFY_WORKFLOW = f"{portable.REPOSITORY}/.github/workflows/drive-sandbox-executor-rehearsal.yml@{portable.MAIN}"
+JOURNAL_FOLDER = "Standards Design publication journals"
 JOURNAL_NAME = "Standards Design automatic publication journal.jsonl"
 
 
@@ -46,18 +49,39 @@ def check_dispatch(env: Mapping[str, str], *, verify: bool = False) -> str:
 
 
 class PrivateDriveJournal:
-    """Persist the pending journal in the OAuth user's private My Drive sandbox."""
+    """Persist the pending journal in a private folder owned by the OAuth user."""
 
     def __init__(self, token: str, opener: sandbox.Opener) -> None:
-        self._parent = sandbox.find_sandbox(opener, token)
+        self._parent: str | None = None
         self._backend = drive.WriteRestBackend(token, opener, before_write=self._verify_parent)
         self._file: str | None = None
         self._md5: str | None = None
         root = self._backend.metadata("root").get("id")
-        if not isinstance(root, str) or not root or root == self._parent:
+        if not isinstance(root, str) or not root or root == mirror.MIRROR_ID:
             raise PublishJobError("private journal root could not be verified")
         self._root = root
-        self._verify_parent(self._parent)
+        query = urllib.parse.urlencode({
+            "q": f"name = '{JOURNAL_FOLDER}' and trashed = false",
+            "corpora": "user",
+            "spaces": "drive",
+            "fields": "nextPageToken,incompleteSearch,files(id)",
+            "pageSize": "2",
+        })
+        request = urllib.request.Request(f"{readonly.API}?{query}", headers={"Authorization": f"Bearer {token}"})
+        with opener(request) as response:
+            listing = json.load(response)
+        folders = listing.get("files")
+        if (listing.get("nextPageToken") or listing.get("incompleteSearch") is not False
+                or not isinstance(folders, list) or len(folders) > 1):
+            raise PublishJobError("the private journal folder lookup was incomplete or ambiguous")
+        if not folders:
+            _check_destination(self._backend, self._root)
+            return
+        parent = folders[0].get("id")
+        if not isinstance(parent, str) or parent in (self._root, mirror.MIRROR_ID):
+            raise PublishJobError("private journal folder identity could not be verified")
+        self._parent = parent
+        self._verify_parent(parent)
         matches = [item for item in self._backend.list(self._parent) if item.get("name") == JOURNAL_NAME]
         if not matches:
             return
@@ -83,28 +107,26 @@ class PrivateDriveJournal:
         self._md5 = drive.md5_bytes(data)
 
     def _verify_parent(self, parent: str) -> None:
+        if self._parent is None and parent == self._root:
+            _check_destination(self._backend, self._root)
+            return
         if parent != self._parent:
             raise PublishJobError("unexpected journal destination")
-        current = parent
-        seen: set[str] = set()
-        while current != self._root:
-            if current == mirror.MIRROR_ID or current in seen or len(seen) >= sandbox.MAX_DEPTH:
-                raise PublishJobError("journal destination is not outside the production mirror")
-            seen.add(current)
-            info = self._backend.metadata(current, "id,name,mimeType,trashed,shared,ownedByMe,parents")
-            parents = info.get("parents")
-            if (info.get("id") != current or info.get("mimeType") != publication.FOLDER_MIME
-                    or info.get("trashed") is not False or info.get("shared") is not False or info.get("ownedByMe") is not True
-                    or (current == parent and info.get("name") != sandbox.SANDBOX_NAME)
-                    or not isinstance(parents, list) or len(parents) != 1 or not isinstance(parents[0], str)):
-                raise PublishJobError("journal destination must be private and owned by the OAuth user")
-            current = parents[0]
+        info = self._backend.metadata(parent, "id,name,mimeType,trashed,shared,ownedByMe,parents")
+        if (info.get("id") != parent or info.get("name") != JOURNAL_FOLDER
+                or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
+                or info.get("shared") is not False or info.get("ownedByMe") is not True
+                or info.get("parents") != [self._root]):
+            raise PublishJobError("journal destination must be a private folder directly in the OAuth user's My Drive")
         if self._file is not None:
             info = self._backend.metadata(self._file, "id,shared,ownedByMe")
             if info.get("id") != self._file or info.get("shared") is not False or info.get("ownedByMe") is not True:
                 raise PublishJobError("journal must remain private and owned by the OAuth user")
 
     def __call__(self, data: bytes) -> None:
+        if self._parent is None:
+            self._parent = self._backend.mkdir(JOURNAL_FOLDER, self._root)
+            self._verify_parent(self._parent)
         if self._file is None:
             self._file = self._backend.upload_bytes(data, self._parent, JOURNAL_NAME)
             self._verify_parent(self._parent)

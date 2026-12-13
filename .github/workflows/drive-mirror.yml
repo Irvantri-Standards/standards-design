@@ -16,7 +16,7 @@ jobs:
       github.repository == 'Irvantri-Standards/standards-design' &&
       github.ref == 'refs/heads/main' && github.ref_protected &&
       vars.DRIVE_MIRROR_ENABLED == 'true'
-    environment: drive_mirror_automation
+    environment: drive_publication
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
