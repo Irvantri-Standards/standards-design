@@ -38,20 +38,22 @@ def _table_rows(text: str) -> list[list[str]]:
     return rows
 
 
-def parse_index_stats(index_text: str) -> dict:
-    """Extract live version, dates, counts, and code ranges from Library-Index.md."""
+def _index_header(index_text: str) -> dict[str, str]:
     header: dict[str, str] = {}
     for line in index_text.splitlines()[:30]:
         m = re.match(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*(.*?)\s*\|\s*$", line)
         if m:
             header[m.group(1).strip()] = m.group(2).strip().strip("`").strip()
+    return header
 
-    sec4 = index_text.split("## 4.", 1)[1].split("## 5.", 1)[0]
-    sec5 = index_text.split("## 5.", 1)[1].split("## 6.", 1)[0]
-    sec6 = index_text.split("## 6.", 1)[1].split("## 7.", 1)[0]
-    sec7 = index_text.split("## 7.", 1)[1].split("## 8.", 1)[0]
 
-    stds = []
+def _section(index_text: str, n: int) -> str:
+    return index_text.split(f"## {n}.", 1)[1].split(f"## {n + 1}.", 1)[0]
+
+
+def _standards(sec4: str) -> tuple[list[str], list[tuple[str, str]]]:
+    """Approved standards, and the others that are neither Approved nor Deprecated."""
+    stds: list[str] = []
     stds_nonbinding: list[tuple[str, str]] = []
     for r in _table_rows(sec4):
         if len(r) >= 5 and re.fullmatch(r"[A-H]\d{2}", _ticks(r[0])):
@@ -60,9 +62,14 @@ def parse_index_stats(index_text: str) -> dict:
                 stds.append(code)
             elif st != "Deprecated":
                 stds_nonbinding.append((code, st))
+    return stds, stds_nonbinding
 
-    assets_active = []
-    tpls_active, tpls_planned = [], []
+
+def _assets_and_templates(sec5: str) -> tuple[list[str], list[str], list[str]]:
+    """Active assets, active templates and planned templates."""
+    assets_active: list[str] = []
+    tpls_active: list[str] = []
+    tpls_planned: list[str] = []
     for r in _table_rows(sec5):
         if len(r) < 6:
             continue
@@ -74,17 +81,29 @@ def parse_index_stats(index_text: str) -> dict:
                 tpls_planned.append(code)
             elif status != "Deprecated":
                 tpls_active.append(code)
+    return assets_active, tpls_active, tpls_planned
 
-    pubs = []
-    for r in _table_rows(sec6):
-        if len(r) >= 6 and re.fullmatch(r"PUB-\d{2}", _ticks(r[0])) and _ticks(r[5]) != "Deprecated":
-            pubs.append(_ticks(r[0]))
 
-    recs = []
-    for r in _table_rows(sec7):
-        if len(r) >= 6 and re.fullmatch(r"REC-[A-H]\d{2}-\d{3}", _ticks(r[0])):
-            recs.append(_ticks(r[0]))
+def _codes(section: str, pattern: str, status_col: int | None = None) -> list[str]:
+    """Codes in column 0 matching `pattern`, skipping Deprecated rows when `status_col` is given."""
+    return [
+        _ticks(r[0]) for r in _table_rows(section)
+        if len(r) >= 6 and re.fullmatch(pattern, _ticks(r[0]))
+        and (status_col is None or _ticks(r[status_col]) != "Deprecated")
+    ]
 
+
+def _span(items: list[str], fmt: str = "{}") -> str:
+    if len(items) > 1:
+        return f"{fmt.format(items[0])}–{fmt.format(items[-1])}"
+    return fmt.format(items[0]) if items else ""
+
+
+def parse_index_stats(index_text: str) -> dict:
+    """Extract live version, dates, counts, and code ranges from Library-Index.md."""
+    header = _index_header(index_text)
+    stds, stds_nonbinding = _standards(_section(index_text, 4))
+    assets_active, tpls_active, tpls_planned = _assets_and_templates(_section(index_text, 5))
     series = sorted({c[0] for c in stds})
     return {
         "version": header.get("Version", ""),
@@ -92,13 +111,13 @@ def parse_index_stats(index_text: str) -> dict:
         "last_updated": header.get("Last Updated", ""),
         "stds": stds,
         "stds_nonbinding": stds_nonbinding,
-        "series_range": f"{series[0]}–{series[-1]}" if len(series) > 1 else (series[0] if series else ""),
-        "std_range": f"`{stds[0]}`–`{stds[-1]}`" if len(stds) > 1 else (f"`{stds[0]}`" if stds else ""),
+        "series_range": _span(series),
+        "std_range": _span(stds, "`{}`"),
         "assets": assets_active,
         "tpls_active": tpls_active,
         "tpls_planned": tpls_planned,
-        "pubs": pubs,
-        "recs": recs,
+        "pubs": _codes(_section(index_text, 6), r"PUB-\d{2}", status_col=5),
+        "recs": _codes(_section(index_text, 7), r"REC-[A-H]\d{2}-\d{3}"),
     }
 
 

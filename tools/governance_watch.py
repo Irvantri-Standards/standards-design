@@ -58,23 +58,8 @@ def _add_months(d: dt.date, months: int) -> dt.date:
     return dt.date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
 
 
-def analyze(
-    index_path: Path = DEFAULT_INDEX,
-    known_path: Path = DEFAULT_KNOWN,
-    *,
-    inspections_path: Path | None = DEFAULT_INSPECTIONS,
-    today: dt.date | None = None,
-    review_window: int = 60,
-    waiver_window: int = 30,
-) -> dict:
-    today = today or dt.date.today()
-    idx = index_path.read_text(encoding="utf-8")
-
-    # Effective date of library (for Year 1 vs subsequent years consistency cadence)
-    eff_m = re.search(r"^\|\s*\*\*Effective Date\*\*\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", idx, re.MULTILINE)
-    lib_start = dt.date.fromisoformat(eff_m.group(1)) if eff_m else today
-
-    # 1. Standard Next Review dates
+def _reviews_due(idx: str, today: dt.date, review_window: int) -> list[dict]:
+    """1. Standard Next Review dates."""
     sec4 = idx.split("## 4.", 1)[1].split("## 5.", 1)[0]
     reviews_due: list[dict] = []
     for r in _table_rows(sec4):
@@ -88,8 +73,11 @@ def analyze(
         if days <= review_window:
             severity = "overdue (>30d)" if days < -30 else ("past due" if days < 0 else "upcoming")
             reviews_due.append({"code": code, "title": title, "due": raw_due, "days": days, "severity": severity})
+    return reviews_due
 
-    # 2. Active waivers & last Consistency Review
+
+def _records_due(idx: str, today: dt.date, waiver_window: int) -> tuple[list[dict], list[tuple[dt.date, str]]]:
+    """2. Active waivers & last Consistency Review."""
     sec7 = idx.split("## 7.", 1)[1].split("## 8.", 1)[0]
     waivers_due: list[dict] = []
     review_dates: list[tuple[dt.date, str]] = []
@@ -116,8 +104,11 @@ def analyze(
                     "days": days,
                     "severity": "expired" if days < 0 else "expiring",
                 })
+    return waivers_due, review_dates
 
-    # 3. Known-issues review_by dates
+
+def _known_due(known_path: Path, today: dt.date, waiver_window: int) -> list[dict]:
+    """3. Known-issues review_by dates."""
     known_due: list[dict] = []
     if known_path.exists():
         for item in json.loads(known_path.read_text(encoding="utf-8")).get("issues", []):
@@ -133,8 +124,12 @@ def analyze(
                         "reference": item.get("reference", ""),
                         "severity": "expired" if days < 0 else "expiring",
                     })
+    return known_due
 
-    # 4. Next Scheduled Consistency Review (A04 §5.1.2)
+
+def _consistency_due(review_dates: list[tuple[dt.date, str]], lib_start: dt.date, today: dt.date,
+                     review_window: int) -> dict | None:
+    """4. Next Scheduled Consistency Review (A04 §5.1.2)."""
     consistency: dict | None = None
     if review_dates:
         last_date, last_code = max(review_dates)
@@ -149,8 +144,11 @@ def analyze(
                 "days": days,
                 "severity": "overdue" if days < 0 else "upcoming",
             }
+    return consistency
 
-    # 5. Product & library inspection cadences (G03 §5.2.3)
+
+def _inspections_due(inspections_path: Path | None, today: dt.date, review_window: int) -> list[dict]:
+    """5. Product & library inspection cadences (G03 §5.2.3)."""
     inspections_due: list[dict] = []
     if inspections_path is not None and inspections_path.exists():
         for item in json.loads(inspections_path.read_text(encoding="utf-8")).get("products", []):
@@ -197,6 +195,30 @@ def analyze(
                     "days": days,
                     "severity": "overdue" if days < 0 else "upcoming",
                 })
+    return inspections_due
+
+
+def analyze(
+    index_path: Path = DEFAULT_INDEX,
+    known_path: Path = DEFAULT_KNOWN,
+    *,
+    inspections_path: Path | None = DEFAULT_INSPECTIONS,
+    today: dt.date | None = None,
+    review_window: int = 60,
+    waiver_window: int = 30,
+) -> dict:
+    today = today or dt.date.today()
+    idx = index_path.read_text(encoding="utf-8")
+
+    # Effective date of library (for Year 1 vs subsequent years consistency cadence)
+    eff_m = re.search(r"^\|\s*\*\*Effective Date\*\*\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", idx, re.MULTILINE)
+    lib_start = dt.date.fromisoformat(eff_m.group(1)) if eff_m else today
+
+    reviews_due = _reviews_due(idx, today, review_window)
+    waivers_due, review_dates = _records_due(idx, today, waiver_window)
+    known_due = _known_due(known_path, today, waiver_window)
+    consistency = _consistency_due(review_dates, lib_start, today, review_window)
+    inspections_due = _inspections_due(inspections_path, today, review_window)
 
     action_needed = bool(reviews_due or waivers_due or known_due or consistency or inspections_due)
     return {
