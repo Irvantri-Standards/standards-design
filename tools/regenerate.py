@@ -31,7 +31,7 @@ TIMEOUT = 300
 GENERATORS: list[tuple[str, list[str], list[str]]] = [
     ("tokens-css", ["tools/build_tokens_css.py"], ["02_Assets/AST-D01-02_Design-Tokens.css"]),
     ("readme", ["tools/build_readme.py"], ["README.md"]),
-    ("pub01", ["tools/sync_pub01.py"], ["04_Publications/PUB-01_*.md"]),
+    ("pub01", ["tools/sync_pub01.py"], ["04_Publications/PUB-01_*.html"]),
     ("skills", ["tools/sync_skills.py"], [".claude/skills/*", ".claude/skills/**"]),
 ]
 Gen = list[tuple[str, list[str], list[str]]]
