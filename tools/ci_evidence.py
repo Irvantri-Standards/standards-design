@@ -106,15 +106,13 @@ def _verify_dispatched(r: dict[str, Any], res: dict[str, Any]) -> list[str]:
     return f
 
 
-def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, expect_run_id: str | None,
-           now: dt.date | None = None, artifact_expires: dt.date | None = None,
-           expect_artifact_name: str | None = None) -> list[str]:
+def _verify_subject_and_run(m: dict[str, Any], s: dict[str, Any], r: dict[str, Any],
+                            expect_sha: str | None, expect_run_id: str | None) -> list[str]:
     f: list[str] = []
     if m.get("schema_version") != SCHEMA_VERSION:
         f.append(f"schema_version must be {SCHEMA_VERSION}")
     if m.get("mode") not in MODES:
         f.append(f"mode must be one of {MODES}")
-    s, r = m.get("subject") or {}, m.get("run") or {}
     if not SHA_RE.match(str(s.get("commit_sha", ""))):
         f.append("subject.commit_sha must be a full 40-character SHA")
     if "pr_head_sha" in s and not SHA_RE.match(str(s["pr_head_sha"])):
@@ -134,14 +132,17 @@ def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, e
         f.append("run.run_id differs from the expected run")
     if not (m.get("toolchain") or {}).get("python"):
         f.append("toolchain.python is required")
-    cmds = m.get("commands")
+    return f
+
+
+def _verify_commands_and_results(cmds: Any, res: dict[str, Any], s: dict[str, Any]) -> list[str]:
+    f: list[str] = []
     if not isinstance(cmds, list) or not cmds:
         f.append("commands must list what was run with exit codes")
     else:
         for c in cmds:
             if not str(c.get("command", "")).strip() or not isinstance(c.get("exit_code"), int):
                 f.append("each command needs text and an integer exit_code")
-    res = m.get("results") or {}
     if res.get("verdict") not in ("pass", "fail"):
         f.append("results.verdict must be pass or fail (unknown is not evidence)")
     if res.get("verdict") == "pass" and (res.get("failing_findings") not in (0,) or any(isinstance(c, dict) and c.get("exit_code") != 0 for c in cmds or [])):
@@ -150,36 +151,55 @@ def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, e
         f.append("results.report_commit is required")
     elif res.get("report_commit") != s.get("commit_sha"):
         f.append("results.report_commit differs from subject.commit_sha")
+    return f
+
+
+def _verify_report_files(arts: list[Any], report_dir: Path) -> list[str]:
+    f: list[str] = []
+    listed = {e["path"]: e for a in arts for e in a.get("files", []) if isinstance(e, dict) and "path" in e}
+    for path, e in listed.items():
+        p = report_dir / path
+        if not p.is_file():
+            f.append(f"file {path!r}: missing from the report directory")
+        elif sha256_file(p) != e.get("sha256"):
+            f.append(f"file {path!r}: digest mismatch (tampered or wrong run)")
+    for extra in file_entries(report_dir, {MANIFEST_NAME}):
+        if extra["path"] not in listed:
+            f.append(f"file {extra['path']!r}: present but not listed in the manifest")
+    return f
+
+
+def _verify_artifacts(arts: Any, report_dir: Path | None, expect_artifact_name: str | None) -> list[str]:
+    if not isinstance(arts, list) or not arts:
+        return ["artifacts must name at least one artifact with file digests"]
+    f: list[str] = []
+    if expect_artifact_name and [a.get("name") for a in arts] != [expect_artifact_name]:
+        f.append("artifact name differs from the uploaded artifact")
+    for a in arts:
+        if not str(a.get("name", "")).strip() or not a.get("files"):
+            f.append("each artifact needs a name and files")
+        for e in a.get("files", []):
+            if not DIGEST_RE.match(str(e.get("sha256", ""))):
+                f.append(f"file {e.get('path')!r}: sha256 must be 64 hex characters")
+            if ".." in str(e.get("path", "")).split("/") or str(e.get("path", "")).startswith("/"):
+                f.append(f"file {e.get('path')!r}: unsafe path")
+    if report_dir is not None:
+        f += _verify_report_files(arts, report_dir)
+    return f
+
+
+def verify(m: dict[str, Any], report_dir: Path | None, expect_sha: str | None, expect_run_id: str | None,
+           now: dt.date | None = None, artifact_expires: dt.date | None = None,
+           expect_artifact_name: str | None = None) -> list[str]:
+    s, r = m.get("subject") or {}, m.get("run") or {}
+    res = m.get("results") or {}
+    f = _verify_subject_and_run(m, s, r, expect_sha, expect_run_id)
+    f += _verify_commands_and_results(m.get("commands"), res, s)
     if "dispatch" in r or "workflow_sha" in s:
         f += _verify_dispatched(r, res)
-    ret = m.get("retention") or {}
-    if ret.get("guarantee") != "none":
+    if (m.get("retention") or {}).get("guarantee") != "none":
         f.append("retention.guarantee must be 'none': artifact retention is not guaranteed")
-    arts = m.get("artifacts")
-    if not isinstance(arts, list) or not arts:
-        f.append("artifacts must name at least one artifact with file digests")
-    else:
-        if expect_artifact_name and [a.get("name") for a in arts] != [expect_artifact_name]:
-            f.append("artifact name differs from the uploaded artifact")
-        for a in arts:
-            if not str(a.get("name", "")).strip() or not a.get("files"):
-                f.append("each artifact needs a name and files")
-            for e in a.get("files", []):
-                if not DIGEST_RE.match(str(e.get("sha256", ""))):
-                    f.append(f"file {e.get('path')!r}: sha256 must be 64 hex characters")
-                if ".." in str(e.get("path", "")).split("/") or str(e.get("path", "")).startswith("/"):
-                    f.append(f"file {e.get('path')!r}: unsafe path")
-        if report_dir is not None:
-            listed = {e["path"]: e for a in arts for e in a.get("files", []) if isinstance(e, dict) and "path" in e}
-            for path, e in listed.items():
-                p = report_dir / path
-                if not p.is_file():
-                    f.append(f"file {path!r}: missing from the report directory")
-                elif sha256_file(p) != e.get("sha256"):
-                    f.append(f"file {path!r}: digest mismatch (tampered or wrong run)")
-            for extra in file_entries(report_dir, {MANIFEST_NAME}):
-                if extra["path"] not in listed:
-                    f.append(f"file {extra['path']!r}: present but not listed in the manifest")
+    f += _verify_artifacts(m.get("artifacts"), report_dir, expect_artifact_name)
     if now is not None and artifact_expires is not None and artifact_expires < now:
         f.append(f"artifact expired on {artifact_expires.isoformat()}; cite the governance record, not the artifact")
     return f

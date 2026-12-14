@@ -45,7 +45,7 @@ def _fingerprint(value: Any, *, required: bool) -> dict[str, Any] | None:
     return value
 
 
-def validate(plan: Any) -> dict[str, Any]:
+def validate(plan: Any) -> dict[str, Any]:  # noqa: C901
     """Full structural validation; returns the plan. Raises PortablePlanError without echoing content."""
     pp.summary_line(plan)  # schema, digest and action kinds
     source, target = plan.get("source"), plan.get("target")

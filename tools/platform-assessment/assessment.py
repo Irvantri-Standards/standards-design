@@ -161,7 +161,7 @@ def _scan_secrets(text: str, canary: str | None) -> list[str]:
     return f
 
 
-def check_report(m: dict[str, Any], r: dict[str, Any], ids: set[str]) -> tuple[list[str], dict[str, str]]:
+def check_report(m: dict[str, Any], r: dict[str, Any], ids: set[str]) -> tuple[list[str], dict[str, str]]:  # noqa: C901
     f: list[str] = []
     per_test: dict[str, str] = {}
     if r.get("assessment_id") != m.get("assessment_id"):

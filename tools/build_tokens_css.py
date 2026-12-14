@@ -79,23 +79,18 @@ def resolve_theme_tokens(master: dict, theme_name: str | None = None) -> dict[st
     return toks
 
 
-def build(master: dict, date: str) -> str:
-    toks = resolve_theme_tokens(master)
-    meta = master["meta"]
-    out = [
-        "/*",
-        " * Standards Design (Irvantri Standards Design System) — Generated CSS Custom Properties",
-        f" * Single Source: {meta['file']} | Pinned: {meta['pinnedVersion']}",
-        f" * Compiled: {date} | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)",
-        " */",
-        ":root {",
-        "  color-scheme: light;",
-    ]
-    seen = set()
+TIERS = ("semantic", "component")
+TIER_LABELS = {"semantic": "Semantic Tier", "component": "Component Tier"}
+
+
+def _light_vars(toks: dict) -> tuple[list[str], dict[str, str], list[tuple[str, str, str]]]:
+    """Return the light `:root` lines, each var's light value, and (tier, token, var) in output order."""
+    lines: list[str] = []
+    seen: set[str] = set()
     light_values: dict[str, str] = {}
     ordered_vars: list[tuple[str, str, str]] = []
-    for tier, label in (("semantic", "Semantic Tier"), ("component", "Component Tier")):
-        out.append(f"  /* {label} */")
+    for tier in TIERS:
+        lines.append(f"  /* {TIER_LABELS[tier]} */")
         for name, t in toks.items():
             if not name.startswith(tier + "."):
                 continue
@@ -108,73 +103,101 @@ def build(master: dict, date: str) -> str:
             val = resolve(toks, t["$value"])
             light_values[var] = val
             ordered_vars.append((tier, name, var))
-            out.append(f"  {var}: {val};")
-    out.append("}")
+            lines.append(f"  {var}: {val};")
+    return lines, light_values, ordered_vars
 
-    if isinstance(master.get("themes", {}).get("dark"), dict):
-        dark_toks = resolve_theme_tokens(master, "dark")
-        dark_lines: list[str] = []
-        for tier, label in (("semantic", "Semantic Tier (Dark)"), ("component", "Component Tier (Dark)")):
-            tier_lines = []
-            for t_tier, name, var in ordered_vars:
-                if t_tier != tier:
-                    continue
-                dval = resolve(dark_toks, dark_toks[name]["$value"])
-                if dval != light_values[var]:
-                    tier_lines.append(f"  {var}: {dval};")
-            if tier_lines:
-                dark_lines.append(f"  /* {label} */")
-                dark_lines.extend(tier_lines)
-        if dark_lines:
-            out.append("")
-            out.append("/* Approved Dark Theme (D01 §5.2.3, B02 §5.7) */")
-            out.append('[data-theme="dark"] {')
-            out.append("  color-scheme: dark;")
-            out.extend(dark_lines)
-            out.append("}")
-            out.append("")
-            out.append("@media (prefers-color-scheme: dark) {")
-            out.append('  :root:not([data-theme="light"]):not([data-theme="irvantri"]) {')
-            out.append("    color-scheme: dark;")
-            out.extend("  " + ln for ln in dark_lines)
-            out.append("  }")
-            out.append("}")
 
-    if isinstance(master.get("themes", {}).get("irvantri"), dict):
-        irv_toks = resolve_theme_tokens(master, "irvantri")
-        irv_lines: list[str] = []
-        for tier, label in (("semantic", "Semantic Tier (Irvantri)"), ("component", "Component Tier (Irvantri)")):
-            tier_lines = []
-            for t_tier, name, var in ordered_vars:
-                if t_tier != tier:
-                    continue
-                ival = resolve(irv_toks, irv_toks[name]["$value"])
-                if ival != light_values[var]:
-                    tier_lines.append(f"  {var}: {ival};")
-            if tier_lines:
-                irv_lines.append(f"  /* {label} */")
-                irv_lines.extend(tier_lines)
-        if irv_lines:
-            out.append("")
-            out.append("/* Approved Irvantri Brand Theme (D01 §5.2.3, B02 §5.8) */")
-            out.append('[data-theme="irvantri"] {')
-            out.append("  color-scheme: light;")
-            out.extend(irv_lines)
-            out.append("}")
+def _theme_override_lines(master: dict, theme: str, label: str, ordered_vars: list[tuple[str, str, str]],
+                          light_values: dict[str, str]) -> list[str]:
+    """Lines for the vars whose value in `theme` differs from light, grouped by tier; [] if none."""
+    if not isinstance(master.get("themes", {}).get(theme), dict):
+        return []
+    theme_toks = resolve_theme_tokens(master, theme)
+    lines: list[str] = []
+    for tier in TIERS:
+        tier_lines = []
+        for t_tier, name, var in ordered_vars:
+            if t_tier != tier:
+                continue
+            val = resolve(theme_toks, theme_toks[name]["$value"])
+            if val != light_values[var]:
+                tier_lines.append(f"  {var}: {val};")
+        if tier_lines:
+            lines.append(f"  /* {TIER_LABELS[tier]} ({label}) */")
+            lines.extend(tier_lines)
+    return lines
 
+
+def _dark_block(dark_lines: list[str]) -> list[str]:
+    if not dark_lines:
+        return []
+    return [
+        "",
+        "/* Approved Dark Theme (D01 §5.2.3, B02 §5.7) */",
+        '[data-theme="dark"] {',
+        "  color-scheme: dark;",
+        *dark_lines,
+        "}",
+        "",
+        "@media (prefers-color-scheme: dark) {",
+        '  :root:not([data-theme="light"]):not([data-theme="irvantri"]) {',
+        "    color-scheme: dark;",
+        *("  " + ln for ln in dark_lines),
+        "  }",
+        "}",
+    ]
+
+
+def _irvantri_block(irv_lines: list[str]) -> list[str]:
+    if not irv_lines:
+        return []
+    return [
+        "",
+        "/* Approved Irvantri Brand Theme (D01 §5.2.3, B02 §5.8) */",
+        '[data-theme="irvantri"] {',
+        "  color-scheme: light;",
+        *irv_lines,
+        "}",
+    ]
+
+
+def _reduced_motion_block(toks: dict, ordered_vars: list[tuple[str, str, str]]) -> list[str]:
     reduced: list[str] = []
-    for tier, name, var in ordered_vars:
+    for _, name, var in ordered_vars:
         rm = toks[name].get("$extensions", {}).get("reducedMotion")
         if rm is not None:
             reduced.append(f"    {var}: {resolve(toks, rm)};")
-    if reduced:
-        out.append("")
-        out.append("/* Reduced Motion (D01 §5.2.4, B05 §5.4.2) */")
-        out.append("@media (prefers-reduced-motion: reduce) {")
-        out.append("  :root {")
-        out.extend(reduced)
-        out.append("  }")
-        out.append("}")
+    if not reduced:
+        return []
+    return [
+        "",
+        "/* Reduced Motion (D01 §5.2.4, B05 §5.4.2) */",
+        "@media (prefers-reduced-motion: reduce) {",
+        "  :root {",
+        *reduced,
+        "  }",
+        "}",
+    ]
+
+
+def build(master: dict, date: str) -> str:
+    toks = resolve_theme_tokens(master)
+    meta = master["meta"]
+    light_lines, light_values, ordered_vars = _light_vars(toks)
+    out = [
+        "/*",
+        " * Standards Design (Irvantri Standards Design System) — Generated CSS Custom Properties",
+        f" * Single Source: {meta['file']} | Pinned: {meta['pinnedVersion']}",
+        f" * Compiled: {date} | Generated programmatically by tools/build_tokens_css.py; do not edit manually (D01 §5.3.1)",
+        " */",
+        ":root {",
+        "  color-scheme: light;",
+        *light_lines,
+        "}",
+    ]
+    out += _dark_block(_theme_override_lines(master, "dark", "Dark", ordered_vars, light_values))
+    out += _irvantri_block(_theme_override_lines(master, "irvantri", "Irvantri", ordered_vars, light_values))
+    out += _reduced_motion_block(toks, ordered_vars)
     return "\n".join(out)
 
 

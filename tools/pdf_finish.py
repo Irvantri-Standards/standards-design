@@ -59,7 +59,7 @@ def _normalize_title(raw: str) -> str:
 FRONT_SKIP = {"Contents", "List of Tables", "List of Figures", "Distribution List"}
 
 
-def display_outline(reader: PdfReader) -> list[tuple[int, str, int]]:
+def display_outline(reader: PdfReader) -> list[tuple[int, str, int]]:  # noqa: C901
     """Extract (level, text, page_index) for H1-H3 and appendices from Noto Sans Display headings (E05 §5.2.2, §5.9.2)."""
     entries: list[tuple[int, str, int]] = []
     for idx, page in enumerate(reader.pages[1:], start=1):

@@ -1,6 +1,6 @@
 # Standards Design Tools & Library Checks
 
-`library_checks.py` measures the real controlled files and writes a report that governance records can cite as evidence for the Section 6 checks listed below. It reads its rules from the live library where they are written as data: the palette from `B02` Section 5, versions and statuses from `Library-Index.md`, and checksums from `06_Dependencies/Dependencies-Manifest.md`.
+`library_checks.py` measures the real controlled files and writes a report that governance records can cite as evidence for the Section 6 checks listed below. It reads its rules from the live library where they are written as data: the palette from `B02` Section 5, versions and statuses from `Library-Index.md`, and checksums from `06_Dependencies/Dependencies-Manifest.md`. The structural PDF preflight (`pdf-preflight`) lives in `library_checks_pdf.py`, which `library_checks.py` imports.
 
 ## Run checks
 

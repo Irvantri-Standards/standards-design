@@ -39,8 +39,8 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import library_checks as lc
 import pdf_finish
+from library_checks_pdf import MM
 
-MM = lc.MM
 SHEET_MM = (230.0, 317.0)   # A4 trim plus 10 mm on every side
 SLUG_MM = 10.0              # trim edge to sheet edge
 BLEED_MM = 3.0              # E03 §5.1.4
