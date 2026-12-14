@@ -25,4 +25,4 @@ Variants: an answer adds sources and unknowns; an acknowledgement restates the s
 
 Tables, charts, diagrams, or an interactive view are optional extras. Keep the Verdict, Evidence, and Decision needed in plain text, repeat every charted figure in text, and never treat a button or form as an Owner Authorization (`H02 §5.8`).
 
-Pull request bodies are checked by `tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.
+Pull request bodies are checked by `08_Tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.

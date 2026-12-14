@@ -34,7 +34,7 @@ jobs:
         id: watch
         run: |
           set +e
-          python3 tools/governance_watch.py --summary watch.md --fail-on-action
+          python3 08_Tools/governance_watch.py --summary watch.md --fail-on-action
           rc=$?
           set -e
           cat watch.md >> "$GITHUB_STEP_SUMMARY"

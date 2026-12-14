@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.6.0` |
+| **Version** | `v2.6.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-14` |
@@ -24,6 +24,7 @@ This register is the authoritative directory of **Standards Design** (authored i
 * **Compiled Publications (`PUB-`):** Human-facing handbooks or portals synthesized from normative standards.
 * **Governance Records (`REC-`):** Dated consistency reviews, audit logs, and approved exception waivers.
 * **Third-Party Dependencies (`06_Dependencies/`):** Unmodified externally licensed packages and binaries (typeface suites and International Color Consortium (`ICC`) profiles) tracked in `06_Dependencies/Dependencies-Manifest.md` per `A02 §5.5.4`.
+* **Documentation & Tooling Layers (`07_Documentation/`, `08_Tools/`):** Uncoded layer hubs registered in Section 8 per `A02 §5.5.6`–`§5.5.7` and backed up one-way (Git-tracked files only) per `A01 §5.9.3`.
 
 ### Out of Scope
 * Statutory regulations, external standards, and client contracts (sit above this library in precedence).
@@ -285,10 +286,20 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-077` | Record Closure and PUB-04 Retitle Pre-Release Gate | `05_Records/REC-A04-077_Record-Closure-and-PUB-04-Retitle-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04` | `Closed` | `None` | Pre-Release Gate for Record Closure and PUB-04 Retitle Pre-Release Gate |
 | `REC-A04-078` | Documentation and Tools Controlled Layers Decision | `05_Records/REC-A04-078_Documentation-and-Tools-Controlled-Layers-Decision.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Approved` | `None` | Defines layers 07 and 08 and stages the cutover through issue #247. |
 | `REC-A04-079` | Controlled Documentation and Tools Layers Pre-Release Gate | `05_Records/REC-A04-079_Controlled-Documentation-and-Tools-Layers-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for `A01 (v4.0.0)`, `A02 (v5.0.0)`, `PUB-01`/`PUB-02`/`PUB-03`/`PUB-05` refreshes, `REC-A04-078`, and `Library-Index.md (v2.6.0)` (issue `#246`) |
+| `REC-A04-080` | Controlled Documentation and Tools Layers Migration Pre-Release Gate | `05_Records/REC-A04-080_Controlled-Documentation-and-Tools-Layers-Migration-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for `07_Documentation/`, `08_Tools/`, eight-layer Drive mirror cutover, `layer-readmes` enforcement, and `Library-Index.md (v2.6.1)` (issue `#247`) |
 
 ---
 
-## 8. Third-Party Dependencies Reference
+## 8. Controlled Layers & Third-Party Dependencies Reference
+
+### Controlled Layer Hubs (`A02 §5.5.6`–`§5.5.7`)
+
+| Layer | Hub | Path | Status | Governing Standard | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `07_Documentation` | Documentation Hub | `07_Documentation/README.md` | `Approved` | `A02` | Contributor documentation hub, `contributor-handbook.html`, ordered `NN_Title-Words/` chapters, and separate `99_Plans/` (`REC-A04-078`) |
+| `08_Tools` | Tools & Library Checks Hub | `08_Tools/README.md` | `Approved` | `A02` | Verification, build, release, and Drive-mirror scripts (`snake_case.py`) and lowercase `kebab-case/` domain guides (`REC-A04-078`) |
+
+### Third-Party Dependencies (`A02 §5.5.4`)
 
 *Authoritative package inventory, rights holders, licenses, and checksums reside in `06_Dependencies/Dependencies-Manifest.md` (`v3.0.0`, `Approved`, governed by `A02 §5.5.4` and `A03 §5.6.2`).*
 
@@ -316,6 +327,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.6.1` | `2026-12-14` | Errata | Register 07_Documentation and 08_Tools layer hubs and cut over controlled layers (REC-A04-078, issue #247) | Hary Irfantri |
 | `v2.6.0` | `2026-12-14` | Minor | Register the controlled documentation and tooling layer decision and A01/A02 major revisions (issue #246). | Hary Irfantri |
 | `v2.5.34` | `2026-12-13` | Errata | Closed REC-A04-048, REC-A04-050 and REC-A04-051 on the Approver's instruction; retitled PUB-04 to Standards Pageworks Quick-Start (v1.4.0) and renamed its file. Gate: REC-A04-077 (issue 232). | Hary Irfantri |
 | `v2.5.33` | `2026-12-13` | Errata | Corrected the Section 7 Status of REC-A04-062 and REC-A04-064 to Closed and removed their stale summary text; PUB-01 to PUB-05 errata (v2.2.15, v2.11.3, v1.6.4, v1.3.5, v1.9.3) correct stale compile dates and colophons; also records the earlier Dependencies Manifest v3.0.0 and A02 v4.1.0 release (REC-A04-075). Gate: REC-A04-076 (issue 230). | Hary Irfantri |

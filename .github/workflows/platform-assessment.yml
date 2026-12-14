@@ -55,7 +55,7 @@ jobs:
         run: |
           [[ "$ASSESSMENT_ID" =~ ^PA-[0-9]{8}-[0-9]{3}$ ]] || { echo "bad assessment_id"; exit 2; }
           [[ "$PR_NUMBER" =~ ^[0-9]{1,7}$ ]] || { echo "bad pr_number"; exit 2; }
-          test -f "tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" || { echo "no approved manifest on main"; exit 2; }
+          test -f "08_Tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" || { echo "no approved manifest on main"; exit 2; }
 
       - name: Fetch candidate data (read-only, not executed)
         run: |
@@ -70,12 +70,12 @@ jobs:
           HEAD_SHA=$(python3 -c 'import json;print(json.load(open("out/pr.json"))["head_sha"])')
           echo "HEAD_SHA=${HEAD_SHA}" >> "$GITHUB_ENV"
           gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files" --jq '.[] | .filename, (.previous_filename // empty)' > out/changed.txt
-          gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/tools/platform-assessment/fixtures/${ASSESSMENT_ID}/report.json?ref=${HEAD_SHA}" > out/report.json || echo '{}' > out/report.json
+          gh api -H "Accept: application/vnd.github.raw" "repos/${REPO}/contents/08_Tools/platform-assessment/fixtures/${ASSESSMENT_ID}/report.json?ref=${HEAD_SHA}" > out/report.json || echo '{}' > out/report.json
 
       - name: Evaluate (trusted code from main)
         run: |
-          python3 tools/platform-assessment/assessment.py evaluate \
-            --manifest "tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" \
+          python3 08_Tools/platform-assessment/assessment.py evaluate \
+            --manifest "08_Tools/platform-assessment/assessments/${ASSESSMENT_ID}.json" \
             --changed-files out/changed.txt --report out/report.json --out out/result.json || true
           python3 - <<'PY'
           import json, os

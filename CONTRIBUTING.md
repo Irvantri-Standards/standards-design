@@ -6,13 +6,15 @@
   </picture>
 </p>
 
+[Standards Design](README.md) / Contributing
+
 # Contributing to Standards Design
 
 Start with a small, verifiable change. A useful first task is to repair a broken link in the [README](README.md) and confirm that it opens the intended file.
 
-**[Contributor Handbook](docs/contributor-handbook.html)** · [Repository rules](AGENTS.md) · [Tooling reference](tools/README.md)
+**[Contributor Handbook](07_Documentation/contributor-handbook.html)** · [Documentation hub](07_Documentation/README.md) · [Repository rules](AGENTS.md) · [Tooling reference](08_Tools/README.md)
 
-GitHub shows the handbook's HTML source. Choose **Download raw file** and open the saved file in a browser, or open `docs/contributor-handbook.html` from your checkout. The chapters, diagrams and examples work offline. Source links open GitHub.
+GitHub shows the handbook's HTML source. Choose **Download raw file** and open the saved file in a browser, or open `07_Documentation/contributor-handbook.html` from your checkout. The chapters, diagrams and examples work offline. Source links open GitHub.
 
 ## 1. Set up the repository
 
@@ -47,7 +49,7 @@ Read [AGENTS.md](AGENTS.md), the issue, any linked records and any existing PR o
 | `risk:R1` | Ordinary code changes outside high-risk areas |
 | `risk:R2` | [CODEOWNERS paths](.github/CODEOWNERS), dependency changes, parsing, authentication or CI |
 
-Check [G01 §5.3](01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md) first. A typo in `tools/README.md` is R2 because the entire tools directory is covered. R2 requires Repository Owner review.
+Check [G01 §5.3](01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md) first. A typo in `08_Tools/README.md` is R2 because the entire tools directory is covered. R2 requires Repository Owner review.
 
 From a clean checkout, replace the example number and slug with your issue and task.
 

@@ -10,7 +10,7 @@ description: >-
 
 # Standards Design Controlled Release Gate (`A01` / `A04`)
 
-Use this playbook whenever modifying controlled library files (`Library-Index.md`, `01_Standards/`-`06_Dependencies/`).
+Use this playbook whenever modifying controlled library files (`Library-Index.md`, `01_Standards/`-`08_Tools/`).
 
 ## 1. Branch & Edit Discipline (`A01 §5.9`)
 
@@ -22,15 +22,15 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
 
 1. Preview bumps first:
    ```bash
-   python3 tools/bump.py <CODE> <major|minor|errata> --note "..." --dry-run
+   python3 08_Tools/bump.py <CODE> <major|minor|errata> --note "..." --dry-run
    ```
 2. Apply bumps. When bumping multiple standards in one release, pass `--no-index-bump` on each standard and bump `INDEX` once at the end so `Library-Index.md` increments cleanly once.
 3. Refresh every `PUB-` build manifest listed by `bump.py` (`PUB-01`–`PUB-04`), including header Version/Date, Precedence Notice, build manifest tables, Revision History rows, colophons, and `Library-Index.md` Section 6.
 4. Rebuild generated files (never hand-edit):
    ```bash
-   python3 tools/build_tokens_css.py   # if AST-D01-01 changed
-   python3 tools/sync_pub01.py         # if AST-D01-01/02 changed
-   python3 tools/build_readme.py       # whenever Library-Index.md changes
+   python3 08_Tools/build_tokens_css.py   # if AST-D01-01 changed
+   python3 08_Tools/sync_pub01.py         # if AST-D01-01/02 changed
+   python3 08_Tools/build_readme.py       # whenever Library-Index.md changes
    ```
 
 ## 3. Measure & Scaffold `REC-A04` Pre-Release Gate (`A04 §5.1.5`)
@@ -41,7 +41,7 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
    ```
 2. Scaffold and register the Pre-Release Gate record:
    ```bash
-   python3 tools/new_rec.py --title "<Title> Pre-Release Gate" --standards A01,A04,... --report check-report/check-report.json --register
+   python3 08_Tools/new_rec.py --title "<Title> Pre-Release Gate" --standards A01,A04,... --report check-report/check-report.json --register
    ```
 3. Fill in Sections 1, 2, and 4 of the generated `REC-A04-0xx_*.md` (note the exact allocated code and ensure `PUB-` / `Library-Index.md` citations match it), rebuild `README.md`, and re-run `make check` until 0 findings fail. Remove untracked `check-report/` before committing.
 
@@ -60,4 +60,4 @@ gh api "repos/Irvantri-Standards/standards-design/actions/workflows/drive-mirror
   --jq '.workflow_runs[0]|[.id,.head_sha[0:7],.status,.conclusion]|@tsv'
 ```
 
-Report the run's conclusion and whether its receipt shows zero drift (the job log prints the receipt; read it with `gh api repos/Irvantri-Standards/standards-design/actions/jobs/<job_id>/logs`, or use the run page). If the run failed, was skipped, or the receipt shows an unverified write, stop: do not rerun or dispatch it, because later runs refuse to write until the Owner reconciles the private journal. Record the state in a `TPL-G01-05` Handoff Note comment on the PR/issue. `python3 tools/publish_drive.py --dry-run` remains an optional local preview (it needs a signed-in `gdrive`); `--apply` is retired.
+Report the run's conclusion and whether its receipt shows zero drift (the job log prints the receipt; read it with `gh api repos/Irvantri-Standards/standards-design/actions/jobs/<job_id>/logs`, or use the run page). If the run failed, was skipped, or the receipt shows an unverified write, stop: do not rerun or dispatch it, because later runs refuse to write until the Owner reconciles the private journal. Record the state in a `TPL-G01-05` Handoff Note comment on the PR/issue. `python3 08_Tools/publish_drive.py --dry-run` remains an optional local preview (it needs a signed-in `gdrive`); `--apply` is retired.

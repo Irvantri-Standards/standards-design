@@ -1,7 +1,7 @@
 name: Library checks
 
 # Measures Standards Design on every pull request and every change
-# to main. A failing finding that is not listed in tools/known-issues.json turns
+# to main. A failing finding that is not listed in 08_Tools/known-issues.json turns
 # the run red. The report is kept as a run artifact so governance records can cite it.
 
 on:
@@ -30,8 +30,8 @@ jobs:
 
       - name: Install pinned pip and locked dependencies (H01 §5.4.2)
         run: |
-          python -m pip install --require-hashes -r tools/requirements-pip.txt
-          python -m pip install --require-hashes -r tools/requirements.txt
+          python -m pip install --require-hashes -r 08_Tools/requirements-pip.txt
+          python -m pip install --require-hashes -r 08_Tools/requirements.txt
 
       - name: Lint and type check tools (H01 §5.4.3)
         id: lint
@@ -42,20 +42,20 @@ jobs:
       - name: Test tools
         id: tools-tests
         run: |
-          python3 -m unittest discover -s tools/tests -v
-          node tools/tests/test_pdf_finish.mjs
+          python3 -m unittest discover -s 08_Tools/tests -v
+          node 08_Tools/tests/test_pdf_finish.mjs
 
       - name: Run library checks
         id: library-checks
-        run: python3 tools/library_checks.py --report-dir check-report
+        run: python3 08_Tools/library_checks.py --report-dir check-report
 
       - name: Verify generated artifacts are drift-free
         id: build-check
         run: |
-          python3 tools/build_tokens_css.py --check
-          python3 tools/build_readme.py --check
-          python3 tools/sync_pub01.py --check
-          python3 tools/sync_skills.py --check
+          python3 08_Tools/build_tokens_css.py --check
+          python3 08_Tools/build_readme.py --check
+          python3 08_Tools/sync_pub01.py --check
+          python3 08_Tools/sync_skills.py --check
 
       - name: Publish summary
         if: always()
@@ -74,13 +74,13 @@ jobs:
           CHECKS_OUTCOME: ${{ steps.library-checks.outcome }}
         run: |
           code() { [ "$1" = "success" ] && echo 0 || echo 1; }
-          python3 tools/ci_evidence.py build --report-dir check-report --mode full \
+          python3 08_Tools/ci_evidence.py build --report-dir check-report --mode full \
             --command "python3 -m ruff check && python3 -m mypy=$(code "$LINT_OUTCOME")" \
-            --command "python3 -m unittest discover -s tools/tests && node tools/tests/test_pdf_finish.mjs=$(code "$TEST_OUTCOME")" \
-            --command "python3 tools/build_tokens_css.py --check && python3 tools/build_readme.py --check && python3 tools/sync_pub01.py --check && python3 tools/sync_skills.py --check=$(code "$BUILD_CHECK_OUTCOME")" \
-            --command "python3 tools/library_checks.py --report-dir check-report=$(code "$CHECKS_OUTCOME")" \
+            --command "python3 -m unittest discover -s 08_Tools/tests && node 08_Tools/tests/test_pdf_finish.mjs=$(code "$TEST_OUTCOME")" \
+            --command "python3 08_Tools/build_tokens_css.py --check && python3 08_Tools/build_readme.py --check && python3 08_Tools/sync_pub01.py --check && python3 08_Tools/sync_skills.py --check=$(code "$BUILD_CHECK_OUTCOME")" \
+            --command "python3 08_Tools/library_checks.py --report-dir check-report=$(code "$CHECKS_OUTCOME")" \
             --out check-report/evidence-manifest.json
-          python3 tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json --report-dir check-report \
+          python3 08_Tools/ci_evidence.py verify --manifest check-report/evidence-manifest.json --report-dir check-report \
             --expect-sha "$GITHUB_SHA" --expect-run-id "$GITHUB_RUN_ID"
 
       - name: Comment A04 §5.1.7 citation on PR
@@ -114,7 +114,7 @@ jobs:
           print()
           print("Cite in `REC-A04-0xx` (`A04 §5.1.7`):")
           print("```sh")
-          print(f'python3 tools/new_rec.py --cite-ci "05_Records/REC-A04-0xx_....md" --ci-run "{run_url}" --commit "{short}"')
+          print(f'python3 08_Tools/new_rec.py --cite-ci "05_Records/REC-A04-0xx_....md" --ci-run "{run_url}" --commit "{short}"')
           print("```")
           PY
           CID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUM}/comments" --jq '.[] | select(.body | contains("<!-- library-checks-citation -->")) | .id' | head -n1)
@@ -125,7 +125,7 @@ jobs:
           fi
 
       - name: Build @irvantri/design-system dist bundle
-        run: python3 tools/build_tokens_exports.py --out-dir dist
+        run: python3 08_Tools/build_tokens_exports.py --out-dir dist
 
       - name: Keep report
         if: always()
@@ -134,7 +134,7 @@ jobs:
           name: library-check-report-${{ github.sha }}
           path: check-report/
           # GitHub expired these after 90 days although 400 was requested (issue #122,
-          # tools/ci-evidence/README.md); no longer-lived retention is claimed. The
+          # 08_Tools/ci-evidence/README.md); no longer-lived retention is claimed. The
           # governance record in git is the durable evidence (A04 §5.1.7).
           retention-days: 90
 

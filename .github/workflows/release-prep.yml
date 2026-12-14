@@ -7,7 +7,7 @@ name: Release record preparation (patch only)
 # pull request, and cites the CI run; the Owner reviews and merges; tag-release.yml remains the
 # only thing that tags the register.
 #
-# Dispatch only, from `main`. The trusted driver (tools/release_prep.py) comes from `main`; the
+# Dispatch only, from `main`. The trusted driver (08_Tools/release_prep.py) comes from `main`; the
 # measurement and record tools come from the named commit, so the job holds a read-only token,
 # no secrets and no persisted credentials.
 
@@ -79,15 +79,15 @@ jobs:
 
       - name: Install pinned pip and locked dependencies (H01 §5.4.2)
         run: |
-          python -m pip install --require-hashes -r trusted/tools/requirements-pip.txt
-          python -m pip install --require-hashes -r trusted/tools/requirements.txt
+          python -m pip install --require-hashes -r trusted/08_Tools/requirements-pip.txt
+          python -m pip install --require-hashes -r trusted/08_Tools/requirements.txt
 
       - name: Measure and propose (trusted driver, subject tools)
-        run: python3 trusted/tools/release_prep.py propose --root subject --expect-sha "$REVIEWED_SHA" --title "$TITLE" --summary "$SUMMARY" --standards "$STANDARDS" --date "$DATE" --out-dir out
+        run: python3 trusted/08_Tools/release_prep.py propose --root subject --expect-sha "$REVIEWED_SHA" --title "$TITLE" --summary "$SUMMARY" --standards "$STANDARDS" --date "$DATE" --out-dir out
         continue-on-error: true
 
       - name: Check the patch before upload
-        run: python3 trusted/tools/release_prep.py check-patch --manifest out/release-manifest.json --patch out/release.patch
+        run: python3 trusted/08_Tools/release_prep.py check-patch --manifest out/release-manifest.json --patch out/release.patch
 
       - name: Summary
         run: |

@@ -15,15 +15,15 @@ description: >-
 ## 1. Edit Canonical Source & Standards
 
 1. Update the governing standard(s) (`B02`, `B03`, `B04`, `D01`, `D03`, `D04`) if any normative rule, palette value, or contrast pairing changes.
-2. Update `02_Assets/AST-D01-01_Design-Tokens.json` and `tools/contrast-pairs.json` (if new color pairings are introduced).
+2. Update `02_Assets/AST-D01-01_Design-Tokens.json` and `08_Tools/contrast-pairs.json` (if new color pairings are introduced).
 3. **Never** hand-edit `AST-D01-02_Design-Tokens.css`.
 
 ## 2. Rebuild Derived Artifacts & Verify Drift
 
 ```bash
-python3 tools/build_tokens_css.py
-python3 tools/sync_pub01.py
-python3 tools/build_tokens_exports.py --out-dir dist
+python3 08_Tools/build_tokens_css.py
+python3 08_Tools/sync_pub01.py
+python3 08_Tools/build_tokens_exports.py --out-dir dist
 make build-check
 ```
 

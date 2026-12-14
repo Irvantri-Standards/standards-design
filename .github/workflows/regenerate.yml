@@ -5,7 +5,7 @@ name: Regenerate generated files (patch only)
 # publishes: a human or an authorized agent reviews the patch and applies it through a normal
 # pull request, where the required checks run on the result.
 #
-# - Dispatch only, from `main`. The trusted driver (tools/regenerate.py) comes from `main`;
+# - Dispatch only, from `main`. The trusted driver (08_Tools/regenerate.py) comes from `main`;
 #   the generators themselves come from the named commit, which is why the job holds a
 #   read-only token, no secrets, and no persisted credentials.
 # - `sha` must be a full commit SHA of this repository; the driver refuses a checkout that
@@ -57,15 +57,15 @@ jobs:
 
       - name: Install pinned pip and locked dependencies (H01 §5.4.2)
         run: |
-          python -m pip install --require-hashes -r trusted/tools/requirements-pip.txt
-          python -m pip install --require-hashes -r trusted/tools/requirements.txt
+          python -m pip install --require-hashes -r trusted/08_Tools/requirements-pip.txt
+          python -m pip install --require-hashes -r trusted/08_Tools/requirements.txt
 
       - name: Regenerate (trusted driver, subject generators)
-        run: python3 trusted/tools/regenerate.py run --root subject --expect-sha "$REVIEWED_SHA" --out-dir out
+        run: python3 trusted/08_Tools/regenerate.py run --root subject --expect-sha "$REVIEWED_SHA" --out-dir out
         continue-on-error: true
 
       - name: Check the patch before upload
-        run: python3 trusted/tools/regenerate.py check-patch --manifest out/regen-manifest.json --patch out/regen.patch
+        run: python3 trusted/08_Tools/regenerate.py check-patch --manifest out/regen-manifest.json --patch out/regen.patch
 
       - name: Summary
         run: |

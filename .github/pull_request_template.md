@@ -13,7 +13,7 @@
 - **Platform:** exact canonical Platform table name; optional model/harness context in parentheses
 - **Other contributing platforms and their work:** none
 - **Every deleted line or block is intended:** yes / n/a
-- **Dependencies changed:** no / yes — `tools/requirements.txt` (hashed), `package-lock.json`, or `06_Dependencies/` updated
+- **Dependencies changed:** no / yes — `08_Tools/requirements.txt` (hashed), `package-lock.json`, or `06_Dependencies/` updated
 - **Governance Record (`REC-`):** none / `REC-A04-0xx`
 
 ## Governance checklist (`A01` / `A04`)
