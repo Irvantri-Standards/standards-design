@@ -1,25 +1,62 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../02_Assets/AST-B01-04_Parent-Lockup-White.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../../02_Assets/AST-B01-03_Parent-Lockup.svg" />
+    <img src="../../02_Assets/AST-B01-03_Parent-Lockup.svg" alt="Irvantri Standards — A member of Irvantri Group" width="320" />
+  </picture>
+</p>
+
+[Standards Design](../../README.md) / [Tools](../README.md) / Release record preparation (patch only)
+
 # Release record preparation (patch only)
 
-Issue [#126](https://github.com/Irvantri-Standards/standards-design/issues/126). Prepares the mechanical part of a controlled release without a local toolchain. It builds on `tools/regenerate.py` (#123), `tools/ci_evidence.py` (#122) and the existing `new_rec.py --register` and `--cite-ci` steps.
+Use the [release preparation workflow](../../.github/workflows/release-prep.yml) to generate a proposed gate record when you cannot run the release toolchain locally. The output is a patch for review. The workflow cannot approve a release, commit, push, open a PR, merge, tag or publish to Drive.
 
-**What it does.** `.github/workflows/release-prep.yml` (dispatch only, from `main`, read-only, no secrets) checks out the trusted driver from `main` and the named commit separately, runs `library_checks.py` on that commit, and only if the measurement passes and its report names that exact commit runs `new_rec.py --register` and `bump.py INDEX errata`. It uploads `release.patch`, `release-manifest.json` and the measured `check-report.json` (90 days requested; GitHub gives no retention guarantee).
+**Before you start** — identify the reviewed commit and the issue that covers the release. The register is an [R2 path](../../.github/CODEOWNERS). Follow [the release checklist](../../AGENTS.md) for approval and evidence.
 
-**What it never does.** Commit, push, open a pull request, tag, release, publish to Drive, merge, or accept a release. The record it proposes is declared `record_complete: false`: Sections 1, 2 and 4 and the decision are written by the author, the pull request is opened by the normal path, and the CI run is cited with `new_rec.py --cite-ci`. `tag-release.yml` stays the only workflow that tags the register, after the Owner merges.
+## Prepare the proposal
 
-**Evidence is bound to the commit.** The manifest records `base_sha`, the report's own `commit` (must equal `base_sha`), the report SHA-256, the verdict, and the patch SHA-256. A failing measurement or a report for another commit produces `rejected` and no record. Measurements are never typed in by hand.
+From `main`, an authorized operator supplies the full 40-character SHA, record title, one-line index summary, related standard codes and UTC date. The read-only job loads the [driver](../release_prep.py) from `main` and measures the named commit separately.
 
-**Commits after citation.** `python3 tools/release_prep.py verify-citation --rec 05_Records/REC-....md` compares the commit the record cites with `HEAD`:
+A passing report must identify that exact commit. Only then does the driver run `new_rec.py --register` and `bump.py INDEX errata`. A rejected measurement cannot support a record. When successful, the workflow requests 90 days of retention for three files.
+
+| Artifact file | What to check |
+| --- | --- |
+| `release-manifest.json` | Verify `base_sha`, measurement commit, report and patch digests, `proposed` verdict and `record_complete: false`. |
+| `check-report/check-report.json` | Compare the measured findings to the proposed record. |
+| `release.patch` | Expect one record and only allowed changes to the index and README. |
+
+## Check and apply the patch
+
+Extract the artifact outside the checkout. From the repository root, set `OUT` to its directory and compare the branch's HEAD with the manifest and the reviewed SHA. Stop if they differ or the working tree is dirty.
+
+```sh
+git status --short
+git rev-parse HEAD
+python3 tools/release_prep.py check-patch --manifest "${OUT:?}/release-manifest.json" --patch "$OUT/release.patch"
+git apply --check "$OUT/release.patch"
+```
+
+The validator checks the patch digest, proposal metadata, file list and path restrictions. It rejects renames, deletions, mode changes and new symlinks. Review the actual diff before applying it. A matching digest alone cannot establish the origin of a download.
+
+On the matching branch, use `git apply "$OUT/release.patch"`. Finish Sections 1, 2 and 4 and the decision. Check the new record as well as tracked changes. Run `make check`, open the PR and use the CI bot’s citation command after a passing run.
+
+## Check the citation
+
+Set `REC` to the record’s repository-relative path. Run this after committing the citation and after subsequent commits.
+
+```sh
+python3 tools/release_prep.py verify-citation --rec "${REC:?}"
+```
 
 | Status | Meaning | Action |
 | :--- | :--- | :--- |
 | `uncited` | No CI citation yet | Cite after checks pass |
 | `current` | Record cites `HEAD` | None |
-| `citation-only` | Only the record's own citation line changed since the cited commit | Expected; the CI run on the new head verifies it |
-| `stale` | Anything else changed after the cited commit | Re-run checks on the head and re-cite |
+| `citation-only` | Only the record's own citation line changed since the cited commit | Confirm the new head passes CI |
+| `stale` | Anything else changed after the cited commit | Run checks on the head and update the citation |
 | `unrelated` / `unknown-commit` | Cited commit is not an ancestor of, or not in, this checkout | Re-measure and re-cite |
 
-`check-patch` re-validates a downloaded patch against its manifest: digest, allowed paths (`05_Records/REC-*.md`, `Library-Index.md`, `README.md` only), exactly one record, no modes, renames or symlinks.
+For artifact expiry and SHA selection, see [CI evidence](../ci-evidence/README.md). After an authorized merge, [verify the Drive receipt](../drive-publication/README.md).
 
-**Apply.** Download the artifact, run `check-patch`, then `git apply release.patch` on a branch from the same commit, finish the record, and open the pull request. The Owner reviews the record and PR and authorizes any merge by name.
-
-Tests: `python -m unittest tools.tests.test_release_prep`.
+Implementation history · [Issue #126](https://github.com/Irvantri-Standards/standards-design/issues/126) · [Regression tests](../tests/test_release_prep.py)
