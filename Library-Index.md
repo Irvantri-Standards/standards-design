@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.6.1` |
+| **Version** | `v2.6.2` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-14` |
@@ -287,6 +287,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-078` | Documentation and Tools Controlled Layers Decision | `05_Records/REC-A04-078_Documentation-and-Tools-Controlled-Layers-Decision.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Approved` | `None` | Defines layers 07 and 08 and stages the cutover through issue #247. |
 | `REC-A04-079` | Controlled Documentation and Tools Layers Pre-Release Gate | `05_Records/REC-A04-079_Controlled-Documentation-and-Tools-Layers-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for `A01 (v4.0.0)`, `A02 (v5.0.0)`, `PUB-01`/`PUB-02`/`PUB-03`/`PUB-05` refreshes, `REC-A04-078`, and `Library-Index.md (v2.6.0)` (issue `#246`) |
 | `REC-A04-080` | Controlled Documentation and Tools Layers Migration Pre-Release Gate | `05_Records/REC-A04-080_Controlled-Documentation-and-Tools-Layers-Migration-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for `07_Documentation/`, `08_Tools/`, eight-layer Drive mirror cutover, `layer-readmes` enforcement, and `Library-Index.md (v2.6.1)` (issue `#247`) |
+| `REC-A04-081` | Retire HTML Contributor Handbook Pre-Release Gate | `05_Records/REC-A04-081_Retire-HTML-Contributor-Handbook-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for retiring the HTML contributor handbook, consolidating chapters `01_`–`05_`, and `Library-Index.md (v2.6.2)` |
 
 ---
 
@@ -296,7 +297,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Layer | Hub | Path | Status | Governing Standard | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `07_Documentation` | Documentation Hub | `07_Documentation/README.md` | `Approved` | `A02` | Contributor documentation hub, `contributor-handbook.html`, ordered `NN_Title-Words/` chapters, and separate `99_Plans/` (`REC-A04-078`) |
+| `07_Documentation` | Documentation Hub | `07_Documentation/README.md` | `Approved` | `A02` | Contributor documentation hub, ordered `NN_Title-Words/` chapters, and separate `99_Plans/` (`REC-A04-078`) |
 | `08_Tools` | Tools & Library Checks Hub | `08_Tools/README.md` | `Approved` | `A02` | Verification, build, release, and Drive-mirror scripts (`snake_case.py`) and lowercase `kebab-case/` domain guides (`REC-A04-078`) |
 
 ### Third-Party Dependencies (`A02 §5.5.4`)
@@ -327,6 +328,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.6.2` | `2026-12-14` | Errata | Retire the HTML contributor handbook and consolidate contributor guidance into Markdown chapters | Hary Irfantri |
 | `v2.6.1` | `2026-12-14` | Errata | Register 07_Documentation and 08_Tools layer hubs and cut over controlled layers (REC-A04-078, issue #247) | Hary Irfantri |
 | `v2.6.0` | `2026-12-14` | Minor | Register the controlled documentation and tooling layer decision and A01/A02 major revisions (issue #246). | Hary Irfantri |
 | `v2.5.34` | `2026-12-13` | Errata | Closed REC-A04-048, REC-A04-050 and REC-A04-051 on the Approver's instruction; retitled PUB-04 to Standards Pageworks Quick-Start (v1.4.0) and renamed its file. Gate: REC-A04-077 (issue 232). | Hary Irfantri |

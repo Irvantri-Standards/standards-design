@@ -12,9 +12,9 @@
 
 Start with a small, verifiable change. A useful first task is to repair a broken link in the [README](README.md) and confirm that it opens the intended file.
 
-**[Contributor Handbook](07_Documentation/contributor-handbook.html)** · [Documentation hub](07_Documentation/README.md) · [Repository rules](AGENTS.md) · [Tooling reference](08_Tools/README.md)
+**[Documentation hub](07_Documentation/README.md)** · [Getting Started](07_Documentation/01_Getting-Started/README.md) · [Repository rules](AGENTS.md) · [Tooling reference](08_Tools/README.md)
 
-GitHub shows the handbook's HTML source. Choose **Download raw file** and open the saved file in a browser, or open `07_Documentation/contributor-handbook.html` from your checkout. The chapters, diagrams and examples work offline. Source links open GitHub.
+Use this page as the quick-start checklist. For worked examples, risk decision trees, standard revisions, and release procedures, follow the structured Markdown chapters in [07_Documentation](07_Documentation/README.md).
 
 ## 1. Set up the repository
 
@@ -61,7 +61,7 @@ git switch -c docs/123-fix-readme-link origin/main
 ## 3. Edit and verify
 
 - **Documentation** — edit the source paragraph. Leave the generated status and inventory blocks intact.
-- **Standards, assets or publications** — look up the item in the [Library Index](Library-Index.md). Follow handbook chapters 6–10 for affected versions, pins and release evidence.
+- **Standards, assets or publications** — look up the item in the [Library Index](Library-Index.md). Follow [Standards Map](07_Documentation/02_Standards-Map/README.md), [Assets and Tokens](07_Documentation/03_Assets-and-Tokens/README.md), and [Release and Publication](07_Documentation/05_Release-and-Publication/README.md) for affected versions, pins, and release evidence.
 - **Generated output** — change the source and run `make build`. Inspect every resulting file. Record any expanded scope on the issue before pushing.
 
 ```sh
