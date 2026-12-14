@@ -1,15 +1,15 @@
-# Lint and type-check configuration for the Python tooling in tools/
+# Lint and type-check configuration for the Python tooling in 08_Tools/
 # (H01 §5.4.3). Run with `make lint` (part of `make check`) or in CI.
 
 [tool.ruff]
 target-version = "py312"
-src = ["tools"]
+src = ["08_Tools"]
 extend-exclude = ["06_Dependencies", ".agents/skills/archify", ".agents/skills/archify-pr", ".claude/skills/archify", ".claude/skills/archify-pr"]
 
 [tool.ruff.lint]
 # Ruff's default rule set; line length (E501) is not enforced.
 # EXE001 is ignored: it reads file mode bits, which Windows checkouts lack, so
-# local and CI runs would disagree. The scripts run as `python3 tools/<name>.py`.
+# local and CI runs would disagree. The scripts run as `python3 08_Tools/<name>.py`.
 ignore = ["EXE001"]
 # C901 (McCabe complexity) guards against new hard-to-test functions. Functions
 # already above the limit carry `# noqa: C901` until they are split; remove the
@@ -21,9 +21,9 @@ max-complexity = 15
 
 [tool.mypy]
 python_version = "3.12"
-files = ["tools"]
-exclude = ["^tools/e2e/"]
-mypy_path = "tools:tools/tests"
+files = ["08_Tools"]
+exclude = ["^08_Tools/e2e/"]
+mypy_path = "08_Tools:08_Tools/tests"
 explicit_package_bases = true
 ignore_missing_imports = false
 warn_unused_ignores = true

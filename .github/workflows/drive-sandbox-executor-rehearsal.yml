@@ -52,14 +52,14 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-        run: python3 tools/sandbox_executor_rehearsal.py
+        run: python3 08_Tools/sandbox_executor_rehearsal.py
       - name: Verify production readiness without writes
         if: ${{ inputs.operation == 'verify' }}
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-        run: python3 tools/drive_publish_job.py --verify
+        run: python3 08_Tools/drive_publish_job.py --verify
 
   apply:
     if: >-
@@ -89,4 +89,4 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-        run: python3 tools/sandbox_executor_rehearsal.py
+        run: python3 08_Tools/sandbox_executor_rehearsal.py

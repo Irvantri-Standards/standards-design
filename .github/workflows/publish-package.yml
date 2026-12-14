@@ -47,7 +47,7 @@ jobs:
           registry-url: "https://npm.pkg.github.com"
 
       - name: Verify token drift
-        run: python3 tools/build_tokens_css.py --check
+        run: python3 08_Tools/build_tokens_css.py --check
 
       - name: Build package bundle
         env:
@@ -62,7 +62,7 @@ jobs:
           if [ -n "$PACKAGE_VERSION" ]; then
             args+=(--version "$PACKAGE_VERSION")
           fi
-          python3 tools/build_tokens_exports.py "${args[@]}"
+          python3 08_Tools/build_tokens_exports.py "${args[@]}"
 
       - name: Pack tarball
         working-directory: dist

@@ -13,7 +13,7 @@ Use **Irvantri Standards** to write a document, design an interface or check whi
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.6.0` · **Last updated:** 2026-12-14
+> **Status:** Approved · **Register:** `v2.6.1` · **Last updated:** 2026-12-14
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -51,7 +51,7 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 77 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`079`, `REC-G03-001`) |
+| Governance records | 78 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`080`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 </details>
@@ -67,7 +67,7 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
-  <img src=".github/assets/readme/repository-structure.svg" width="398" alt="Repository tree separating the Library Index and folders 01–06 from GitHub-only files such as README.md, contributor guides, tools and workflows." />
+  <img src=".github/assets/readme/repository-structure.svg" width="398" alt="Repository tree separating the Library Index and folders 01–08 from GitHub-only files such as README.md, CONTRIBUTING.md, AGENTS.md, workflows and agent scaffolding." />
 </picture>
 </p>
 
@@ -75,13 +75,13 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 
 ## Repository layout
 
-- **Published to Drive** — [Library Index](Library-Index.md), [standards](01_Standards/), [assets](02_Assets/), [templates](03_Templates/), [publications](04_Publications/), [records](05_Records/) and [dependencies](06_Dependencies/Dependencies-Manifest.md).
-- **GitHub only** — this README, contributor instructions, [tools](tools/) and [workflows](.github/workflows/).
+- **Published to Drive** — [Library Index](Library-Index.md), [standards](01_Standards/), [assets](02_Assets/), [templates](03_Templates/), [publications](04_Publications/), [records](05_Records/), [dependencies](06_Dependencies/Dependencies-Manifest.md), [documentation](07_Documentation/README.md) and [tools](08_Tools/README.md).
+- **GitHub only** — this README, [contributing guide](CONTRIBUTING.md), [repository rules](AGENTS.md), agent shims/scaffolding, [Makefile](Makefile), package manifests and [workflows](.github/workflows/).
 
 ## Contributing
 
-Start with [Contributing to Standards Design](CONTRIBUTING.md) for setup, your first change and the PR checklist.
-For worked examples, risk decisions and release steps, [open the Contributor Handbook](docs/contributor-handbook.html) and choose **Download raw file** to read it in your browser.
+Start with [Contributing to Standards Design](CONTRIBUTING.md) for setup, your first change and the PR checklist, or browse the [Documentation hub](07_Documentation/README.md).
+For worked examples, risk decisions and release steps, [open the Contributor Handbook](07_Documentation/contributor-handbook.html) and choose **Download raw file** to read it in your browser.
 
 ## Authority & precedence
 

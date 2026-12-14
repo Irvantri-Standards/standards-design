@@ -25,4 +25,4 @@ jobs:
           python-version: "3.12"
 
       - name: Check the PR body (G01 5.5.10)
-        run: python3 tools/pr_body_check.py
+        run: python3 08_Tools/pr_body_check.py

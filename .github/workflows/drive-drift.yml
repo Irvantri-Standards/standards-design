@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          python3 tools/drive_readonly.py --fail-on-drift >"$RUNNER_TEMP/drive-drift.log" 2>&1
+          python3 08_Tools/drive_readonly.py --fail-on-drift >"$RUNNER_TEMP/drive-drift.log" 2>&1
           status=$?
           set -e
           rm -f "$RUNNER_TEMP/drive-drift.log"
@@ -89,7 +89,7 @@ jobs:
             options+=(--archive-date "$ARCHIVE_DATE")
           fi
           status=0
-          python3 tools/drive_readonly.py --portable-plan "$work/plan.json" --fail-on-drift "${options[@]}" >"$work/run.log" 2>&1 || status=$?
+          python3 08_Tools/drive_readonly.py --portable-plan "$work/plan.json" --fail-on-drift "${options[@]}" >"$work/run.log" 2>&1 || status=$?
           case "$status" in
             0|2) ;;
             5) echo "Access not verified: configured mirror root is not a readable folder (exit 5)." ; exit 5 ;;
@@ -101,7 +101,7 @@ jobs:
               exit 8 ;;
             *) echo "Portable plan failed (exit $status)." ; exit "$status" ;;
           esac
-          if ! summary="$(python3 tools/portable_plan_summary.py "$work/plan.json" 2>/dev/null)"; then
+          if ! summary="$(python3 08_Tools/portable_plan_summary.py "$work/plan.json" 2>/dev/null)"; then
             echo "Portable plan summary refused: the plan is missing or malformed."
             exit 9
           fi
@@ -115,7 +115,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           echo "$summary"
           if [ "$PLAN_REPORT" = "true" ]; then
-            if ! report="$(python3 tools/portable_plan_review.py "$work/plan.json" --verify-source --current-main 2>/dev/null)"; then
+            if ! report="$(python3 08_Tools/portable_plan_review.py "$work/plan.json" --verify-source --current-main 2>/dev/null)"; then
               echo "Portable plan review refused: the plan failed validation or source verification."
               exit 10
             fi

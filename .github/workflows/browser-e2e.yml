@@ -17,8 +17,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "tools/build_tokens_css.py"
-      - "tools/e2e/verify_component_gallery.mjs"
+      - "08_Tools/build_tokens_css.py"
+      - "08_Tools/e2e/verify_component_gallery.mjs"
       - ".github/workflows/browser-e2e.yml"
       - "package.json"
       - "package-lock.json"
@@ -43,7 +43,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|tools/build_tokens_css\.py$|tools/e2e/verify_component_gallery\.mjs$|02_Assets/AST-D01-|02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
+          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|08_Tools/build_tokens_css\.py$|08_Tools/e2e/verify_component_gallery\.mjs$|02_Assets/AST-D01-|02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -77,7 +77,7 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: |
           set -o pipefail
-          node tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
+          node 08_Tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
 
       - name: Publish E2E summary
         if: always()
