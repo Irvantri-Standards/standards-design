@@ -6,8 +6,7 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.11.4` | `2026-12-14` | Errata | Refreshed the A01 and A02 source references for the controlled documentation and tooling layers (REC-A04-078, issue #246). | Hary Irfantri |
-| `v2.11.3` |
+| **Version** | `v2.11.4` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-14` |
 | **Owner** | Hary Irfantri |
@@ -163,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.11.4` | `2026-12-14` | Errata | Refreshed the `A01 (v4.0.0)` and `A02 (v5.0.0)` source references for the controlled documentation and tooling layers (`REC-A04-078`, issue `#246`). | Hary Irfantri |
 | `v2.11.3` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v2.11.2` | `2026-12-13` | Errata | Synchronized the source manifest to `A02 (v4.1.0)`: the layout tree no longer lists Scripts/ (REC-A04-075, issue 224). | Hary Irfantri |
 | `v2.11.1` | `2026-12-13` | Errata | Synchronized governing standards and Table 6 build manifest to `A01 (v3.0.1)`, `E01 (v2.7.2)` and `E04 (v2.4.2)` (repository path errata, issue #212). | Hary Irfantri |
