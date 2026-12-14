@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -128,9 +129,28 @@ class RepoFactsTests(unittest.TestCase):
 
     def test_every_make_build_generator_is_covered(self) -> None:
         mk = (ROOT / "Makefile").read_text()
-        for tool in ("build_tokens_css.py", "build_readme.py", "sync_skills.py"):
+        for tool in ("build_tokens_css.py", "build_readme.py", "sync_pub01.py", "sync_skills.py"):
             self.assertIn(f"tools/{tool}", mk)
             self.assertTrue(any(tool in a for _, av, _ in rg.GENERATORS for a in av), tool)
+
+    @staticmethod
+    def _recipe(makefile: str, target: str) -> list[str]:
+        block = re.search(rf"(?m)^{target}:.*\n((?:\t.*\n)+)", makefile)
+        assert block, target
+        return [line.strip() for line in block.group(1).splitlines()]
+
+    def test_make_build_runs_every_build_check_generator(self) -> None:
+        """`make build` regenerates everything `make build-check` checks, in the same order."""
+        mk = (ROOT / "Makefile").read_text()
+        checked = [c.removesuffix(" --check") for c in self._recipe(mk, "build-check")]
+        self.assertEqual(self._recipe(mk, "build"), checked)
+
+    def test_generator_globs_match_their_real_outputs(self) -> None:
+        for name, _, globs in rg.GENERATORS:
+            if name == "skills":
+                continue
+            hits = [p for g in globs for p in ROOT.glob(g) if p.is_file()]
+            self.assertTrue(hits, f"{name}: {globs} match no file")
 
     def test_workflow_is_read_only_dispatch_only_without_writes(self) -> None:
         wf = (ROOT / ".github" / "workflows" / "regenerate.yml").read_text()
