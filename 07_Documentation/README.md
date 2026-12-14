@@ -10,16 +10,15 @@
 
 # Standards Design Documentation
 
-This layer holds contributor documentation, offline handbooks, and structured guidance backed up one-way to Google Drive (`A01 §5.9.3`, `A02 §5.5.6`). Normative requirements remain in [01_Standards](../01_Standards/), tracked in the [Library Index](../Library-Index.md).
+This layer holds contributor documentation and structured chapter guides backed up one-way to Google Drive (`A01 §5.9.3`, `A02 §5.5.6`). Normative requirements remain in [01_Standards](../01_Standards/), tracked in the [Library Index](../Library-Index.md).
 
-| Guide / Chapter | Purpose |
+| Chapter | Purpose |
 | --- | --- |
-| [Contributor Handbook](contributor-handbook.html) | Self-contained 12-chapter HTML handbook (download raw file to view offline in a browser) |
-| [01 · Getting Started](01_Getting-Started/README.md) | Environment setup, branch workflow, and first pull request orientation |
-| [02 · Standards Map](02_Standards-Map/README.md) | Series `A`–`H` overview, precedence rules, and compiled publications |
-| [03 · Assets and Tokens](03_Assets-and-Tokens/README.md) | Brand marks, design tokens, CSS builds, and third-party dependencies |
-| [04 · Governance and Records](04_Governance-and-Records/README.md) | Risk classification, consistency audits, waivers, and governance records |
-| [05 · Release and Publication](05_Release-and-Publication/README.md) | Version bumps, Pre-Release Gates, CI citations, and Google Drive mirroring |
+| [01 · Getting Started](01_Getting-Started/README.md) | Clean baseline setup, contribution workflow, verification targets, and troubleshooting |
+| [02 · Standards Map](02_Standards-Map/README.md) | Source-layer guide, Series `A`–`H` overview, precedence rules, and revising a standard |
+| [03 · Assets and Tokens](03_Assets-and-Tokens/README.md) | Design token updates, CSS/PUB-01 builds, templates, publications, and dependencies |
+| [04 · Governance and Records](04_Governance-and-Records/README.md) | Risk classification decision tree, AI assistant collaboration, and governance records |
+| [05 · Release and Publication](05_Release-and-Publication/README.md) | Version bumps, Pre-Release Gates, CI citations, and Google Drive publication checks |
 | [99 · Ephemeral Plans](99_Plans/README.md) | Completed and working contributor-doc planning notes kept separate from active chapters |
 
 ## Related entry points
