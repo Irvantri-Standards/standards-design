@@ -1,4 +1,83 @@
-# Platform-independent Drive publication: research and decision proposal
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../02_Assets/AST-B01-04_Parent-Lockup-White.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="../../02_Assets/AST-B01-03_Parent-Lockup.svg" />
+    <img src="../../02_Assets/AST-B01-03_Parent-Lockup.svg" alt="Irvantri Standards — A member of Irvantri Group" width="320" />
+  </picture>
+</p>
+
+[Standards Design](../../README.md) / [Tools](../README.md) / Google Drive publication
+
+# Google Drive publication
+
+The [automatic mirror](../../.github/workflows/drive-mirror.yml) synchronizes controlled content from protected `main` to Standards Design on Google Drive. The Library Index and folders 01–06 are in scope. Contributor guides and tooling stay on GitHub. See [A01 §5.9](../../01_Standards/A_Governance/A01_Document-Control.md) and [repository rules](../../AGENTS.md).
+
+> **Stop on failure or an unverified write.** Report the merge commit, run link and verification state to the Repository Owner. Preserve the journal. Do not retry the run, dispatch another write or edit Drive by hand.
+
+## Verify a merge
+
+1. Find the merge SHA on `main` and open the matching [mirror run](https://github.com/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml).
+2. Inspect the job summary or log. Report the conclusion and whether the receipt verifies zero drift. Keep private plans, credentials and operational identifiers out of public reports.
+3. A `Superseded` result means this run wrote nothing. Follow the newer main commit’s run. A skipped job or a successful exit without a verified receipt cannot establish zero drift.
+
+Existing files update in place. Under the default versioned policy, the mirror saves the outgoing copy before a major or minor version change or a removal. Errata updates stay in place. The Drive-only `99_Archive/` is append-only.
+
+## Preview from a checkout
+
+From the repository root, use an existing authorized `gdrive` sign-in. The [preview tool](../publish_drive.py) compares local files with Drive. To compare against `main`, first confirm a clean checkout of the intended main commit.
+
+```sh
+python3 tools/publish_drive.py --dry-run --fail-on-drift
+```
+
+Exit code 2 signals planned actions on a completed drift check. Inspect the output for errors. Use `make publish-dry` for a preview without the drift exit code. Both `make publish` and `publish_drive.py --apply` are retired.
+
+## Workflow inventory
+
+| Workflow | Trigger and scope |
+| --- | --- |
+| [Mirror](../../.github/workflows/drive-mirror.yml) | Automatic push to protected main when enabled. Can write the mirror, archive and journals. |
+| [Drift](../../.github/workflows/drive-drift.yml) | Manual read-only observation with a service account. |
+| [OAuth verification](../../.github/workflows/drive-oauth-verify.yml) | Manual read-only check of the user credential. |
+| [Reconciliation](../../.github/workflows/drive-reconcile.yml) | Owner only. Report reads state. Reconcile changes the journal under digest checks. |
+| [Executor rehearsal](../../.github/workflows/drive-sandbox-executor-rehearsal.yml) and [mutation test](../../.github/workflows/drive-sandbox-mutation-test.yml) | Manual sandbox operations. The rehearsal’s verify mode checks production access without writing. |
+
+See [release preparation](../release-prep/README.md) for the earlier patch stage and [CI evidence](../ci-evidence/README.md) for report retention.
+
+## 11.14 Automatic publication after merges
+
+The **Mirror Standards Design to Drive** workflow is triggered by updates to protected `main`, including every merged PR. A run consumes the exact checkout for its triggering SHA and computes a fresh plan from that Git tree and the pinned Drive mirror. The UTC committer date supplies the archive date. There is no per-merge dispatch, deployment review, authorization comment or tag ledger for this path once the repository has approved and enabled automatic publication. The WIF drift workflow remains available for observation.
+
+GitHub Actions serializes production runs and keeps an active run running when a later push arrives. GitHub can coalesce queued runs, and the job rechecks canonical main before any Drive request. When main has moved past the triggering SHA, the run reports `Superseded`, writes nothing and exits successfully, because the newer commit's own run publishes the whole tree; a superseded SHA therefore never overwrites a newer one and never shows as a failure. Every other failed precondition (wrong event, unprotected ref, dirty or different checkout) still refuses and fails the run. The latest run compares the full controlled tree and converges the mirror. This may skip publishing intermediate commits when merges are close together. The workflow needs only GitHub contents-read permission. Existing manual sandbox operations keep their own approval and locking arrangements.
+
+The separate **verify** operation in the protected rehearsal workflow is read-only. It checks the authenticated mirror and archive capabilities and the private journal destination. It does not dispatch or approve production publication.
+
+### Activation reference for the Repository Owner
+
+These settings describe the approved configuration. Changing them requires separate authorization.
+
+1. Use the existing `drive_publication` environment with deployments limited to `main` and no required deployment reviewers. The existing `main` PR and CI rules protect the workflow. GitHub applies the environment setting to the sandbox and verification jobs as well.
+2. The workflow reads the existing environment secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`. The OAuth account must be able to write to the pinned mirror and cold archive and be able to create the dedicated `97_Journals` folder inside the mirror. WIF provides the read-only preview for the existing My Drive mirror.
+3. Once the reviewed workflow, live sandbox verification and activation are approved, set the repository Actions variable `DRIVE_MIRROR_ENABLED` to `true`. The next merge triggers the automatic publisher. Clear the variable to stop future automatic runs. Revoke the automation credential to stop access if needed.
+
+### Journal and recovery
+
+The writer stores the current run's plan, pending mutation markers and result in `Standards Design automatic publication journal.jsonl` inside the dedicated `97_Journals` folder directly inside the pinned `Standards Design` mirror root (issue #206, `REC-A04-072`). The planner, executor and drift check skip that folder like `98_Drafts/`: it is never read, planned or removed, and its folder timestamp is ignored. If the folder is absent, the first authorized automatic run creates it before the plan is captured, so the observed mirror root cannot change during apply. The writer verifies the folder is owned, unique and directly in the mirror root.
+
+The mirror is shared with the read-only service account, which the folder inherits, so the writer compares sharing instead of requiring none: the folder's permission set must equal the mirror's, the journal file's must equal the folder's, and every entry must be a `user` (never `anyone`, `domain` or `group`). Any added or broader sharing refuses the run before a mirror write.
+
+Journals written before issue #206 stay in the old My Drive folder `Standards Design publication journals`; they are neither read nor changed, and the Owner may keep or trash that folder. Each pending marker is written and read back before the mirror mutation. Each completed run records a public-safe receipt in its GitHub job summary. If the journal ends mid-run or records an uncertain write, future runs refuse to write until the Owner reconciles the Drive state. Follow the Owner reconciliation procedure below. A later merge computes a fresh plan.
+
+**Per-run receipts and retries (issue #202).** Because each run overwrites the journal, a verified run also stores its public-safe receipt as `receipt-<archive date>-<source sha7>-<run id>-<attempt>.json` in the same private journal folder. These files are never replaced or removed by the publisher, and a repeat of the same run attempt does not duplicate one. `99_Archive/` is not used for them: it is the Cold Archive of outgoing snapshots (`A01 §5.9.3`), the executor requires its inventory to equal its previous contents plus the run's own copies, and the journal holds private evidence. Failing to store the receipt file prints a warning and does not change the run's result; the receipt is also in the job log. Reads (`GET`) and the OAuth token exchange are retried up to four attempts with capped exponential backoff on HTTP 429, 500, 502, 503, 504 and network errors (`tools/drive_retry.py`). Every write is sent once: an unproven write still halts the run and needs reconciliation.
+
+**Journal report and reconcile (issue #204).** When a run leaves a journal that blocks later runs, the Owner uses the manual workflow `drive-reconcile.yml` (`tools/drive_reconcile.py`), which runs only on protected `main`, for the Owner login, on the first attempt, in the `drive_publication` environment, and shares the mirror's concurrency group. *Report* writes nothing: it prints the journal state (`interrupted`, `uncertain`, `finished`, `resumable` or malformed), the journal's SHA-256, event counts, and whether a fresh read-only plan of current `main` against live Drive builds (with its action count). It prints no Drive identity or path. *Reconcile* needs the report's SHA-256 as input and refuses unless the journal is `interrupted` or `uncertain`, the digest equals the journal's current bytes and the fresh plan builds. It then stores a byte-verified copy as `journal-reconciled-<first 16 hex of the digest>.jsonl` in the private folder and trashes the original, using the same expectation checks as every other write. A repeat after an interruption reuses an identical copy and refuses a different file under that name. Reconcile never applies a plan and never resumes a write: the next merge to `main` publishes from live Drive state. An `uncertain` or `interrupted` state means a Drive write may have happened, so the Owner should read the report and the Drive mirror before reconciling.
+
+## Historical research and pilots
+
+<details>
+<summary>Original proposal and implementation history · issues #124 and #167</summary>
+
+The following sections preserve the assumptions and evidence available at each stage. Earlier commands, authorization proposals and rollback options are historical. Follow the current procedure above for production.
 
 Issue [#124](https://github.com/Irvantri-Standards/standards-design/issues/124). **Research, a decision proposal and a non-mutating prototype only.** No Google Cloud, GitHub or Drive setting, credential, permission, archive or published file was created or changed, and no publication was run. Implementing any option needs a separate Owner-approved scope.
 
@@ -215,38 +294,4 @@ Before the apply operation, verify the repository tag rules protect the consumed
 
 If the main commit, the fixture or the date changes, review a fresh preview before authorizing apply. After a partial or uncertain write, inspect the fixture before authorizing any recovery. A rerun does not reuse an authorization, and the workflow refuses GitHub's rerun action. Drive ancestry checks and writes are separate requests, so keep the fixture free of other writers during rehearsal. The containment check requires the fixture's parent chain to reach the sandbox and the account's My Drive root without crossing the production mirror. The production publication hold remains in force.
 
-### 11.14 Automatic publication after merges
-
-The **Mirror Standards Design to Drive** workflow is triggered by updates to protected `main`, including every merged PR. A run consumes the exact checkout for its triggering SHA and computes a fresh plan from that Git tree and the pinned Drive mirror. The UTC committer date supplies the archive date. There is no per-merge dispatch, deployment review, authorization comment or tag ledger for this path once the repository has approved and enabled automatic publication. The WIF drift workflow remains available for observation.
-
-GitHub Actions serializes production runs and keeps an active run running when a later push arrives. GitHub can coalesce queued runs, and the job rechecks canonical main before any Drive request. When main has moved past the triggering SHA, the run reports `Superseded`, writes nothing and exits successfully, because the newer commit's own run publishes the whole tree; a superseded SHA therefore never overwrites a newer one and never shows as a failure. Every other failed precondition (wrong event, unprotected ref, dirty or different checkout) still refuses and fails the run. The latest run compares the full controlled tree and converges the mirror. This may skip publishing intermediate commits when merges are close together. The workflow needs only GitHub contents-read permission. Existing manual sandbox operations keep their own approval and locking arrangements.
-
-The separate **verify** operation in the protected rehearsal workflow is read-only. It checks the authenticated mirror and archive capabilities and the private journal destination. It does not dispatch or approve production publication.
-
-One-time activation by the Repository Owner under the reviewed change:
-
-1. Use the existing `drive_publication` environment with deployments limited to `main` and no required deployment reviewers. The existing `main` PR and CI rules protect the workflow. GitHub applies the environment setting to the sandbox and verification jobs as well.
-2. The workflow reads the existing environment secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`. The OAuth account must be able to write to the pinned mirror and cold archive and be able to create the unshared `97_Journals` folder inside the mirror. WIF provides the read-only preview for the existing My Drive mirror.
-3. Once the reviewed workflow, live sandbox verification and activation are approved, set the repository Actions variable `DRIVE_MIRROR_ENABLED` to `true`. The next merge triggers the automatic publisher. Clear the variable to stop future automatic runs. Revoke the automation credential to stop access if needed.
-
-The writer stores the current run's plan, pending mutation markers and result in `Standards Design automatic publication journal.jsonl` inside the dedicated `97_Journals` folder directly inside the pinned `Standards Design` mirror root (issue #206, `REC-A04-072`). The planner, executor and drift check skip that folder like `98_Drafts/`: it is never read, planned or removed, and its folder timestamp is ignored. If the folder is absent, the first authorized automatic run creates it before the plan is captured, so the observed mirror root cannot change during apply. The writer verifies the folder is owned, unique and directly in the mirror root. The mirror is shared with the read-only service account, which the folder inherits, so the writer compares sharing instead of requiring none: the folder's permission set must equal the mirror's, the journal file's must equal the folder's, and every entry must be a `user` (never `anyone`, `domain` or `group`). Any added or broader sharing refuses the run before a mirror write. Journals written before issue #206 stay in the old My Drive folder `Standards Design publication journals`; they are neither read nor changed, and the Owner may keep or trash that folder. Each pending marker is written and read back before the mirror mutation. Each completed run records a public-safe receipt in its GitHub job summary. If the journal ends mid-run or records an uncertain write, future runs refuse to write until the Owner reconciles the Drive state. After reconciliation, preserve the old journal under a different name and rerun on the current main commit.
-
-**Per-run receipts and retries (issue #202).** Because each run overwrites the journal, a verified run also stores its public-safe receipt as `receipt-<archive date>-<source sha7>-<run id>-<attempt>.json` in the same private journal folder. These files are never replaced or removed by the publisher, and a repeat of the same run attempt does not duplicate one. `99_Archive/` is not used for them: it is the Cold Archive of outgoing snapshots (`A01 §5.9.3`), the executor requires its inventory to equal its previous contents plus the run's own copies, and the journal holds private evidence. Failing to store the receipt file prints a warning and does not change the run's result; the receipt is also in the job log. Reads (`GET`) and the OAuth token exchange are retried up to four attempts with capped exponential backoff on HTTP 429, 500, 502, 503, 504 and network errors (`tools/drive_retry.py`). Every write is sent once: an unproven write still halts the run and needs reconciliation.
-
-**Journal report and reconcile (issue #204).** When a run leaves a journal that blocks later runs, the Owner uses the manual workflow `drive-reconcile.yml` (`tools/drive_reconcile.py`), which runs only on protected `main`, for the Owner login, on the first attempt, in the `drive_publication` environment, and shares the mirror's concurrency group. *Report* writes nothing: it prints the journal state (`interrupted`, `uncertain`, `finished`, `resumable` or malformed), the journal's SHA-256, event counts, and whether a fresh read-only plan of current `main` against live Drive builds (with its action count). It prints no Drive identity or path. *Reconcile* needs the report's SHA-256 as input and refuses unless the journal is `interrupted` or `uncertain`, the digest equals the journal's current bytes and the fresh plan builds. It then stores a byte-verified copy as `journal-reconciled-<first 16 hex of the digest>.jsonl` in the private folder and trashes the original, using the same expectation checks as every other write. A repeat after an interruption reuses an identical copy and refuses a different file under that name. Reconcile never applies a plan and never resumes a write: the next merge to `main` publishes from live Drive state. An `uncertain` or `interrupted` state means a Drive write may have happened, so the Owner should read the report and the Drive mirror before reconciling.
-
-### 11.15 Workflow inventory
-
-| Workflow | Trigger | Writes to Drive | Guards | Who runs it |
-| :--- | :--- | :--- | :--- | :--- |
-| `drive-mirror.yml` | push to protected `main` | Yes, the mirror, the archive and `97_Journals/` | `drive_publication` environment, `DRIVE_MIRROR_ENABLED`, serialized runs, journal and sharing checks | Automatic after each merge |
-| `drive-drift.yml` | manual | No | read-only service account | Owner or an agent on request |
-| `drive-oauth-verify.yml` | manual | No | `drive_publication` environment | Owner |
-| `drive-reconcile.yml` | manual | Report mode no; reconcile mode only the journal, bound to a digest | `drive_publication` environment, Owner Authorization | Owner |
-| `drive-sandbox-executor-rehearsal.yml`, `drive-sandbox-mutation-test.yml` | manual | Sandbox folders only | `drive_publication` environment, Owner Authorization | Owner |
-| `library-checks.yml`, `browser-e2e.yml`, `pr-body-check.yml` | pull request and push | No | required checks (`library-checks`, `e2e`, `pr-body-check`) | Automatic |
-| `verify-full.yml`, `platform-assessment.yml`, `governance-watch.yml` | manual (`governance-watch` also monthly) | No | read-only | Owner or an agent on request |
-| `regenerate.yml`, `release-prep.yml` | manual | No, patch artifacts only | R2 review | Owner or an agent on request |
-| `tag-release.yml`, `publish-package.yml` | push or manual | No (tags and package only) | R2 review | Automatic or Owner |
-
-Any write error after a request is sent is treated as unproven by design: the backend stops, nothing is retried, and the journal marks the run for reconciliation.
+</details>
