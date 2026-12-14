@@ -6,16 +6,17 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.9.3` |
+| **Version** | `v1.9.4` | `2026-12-14` | Errata | Refreshed the A01 and A02 source references for the controlled documentation and tooling layers (REC-A04-078, issue #246). | Hary Irfantri |
+| `v1.9.3` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-13` |
+| **Effective Date** | `2026-12-14` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Governing Standards** | `G01 (v4.1.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-13` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-14` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -29,8 +30,8 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Source | Version |
 | :--- | :--- |
-| `A01` | `v3.0.1` |
-| `A02` | `v4.1.0` |
+| `A01` | `v4.0.0` |
+| `A02` | `v5.0.0` |
 | `A04` | `v1.3.0` |
 | `C01` | `v1.1.2` |
 | `C02` | `v1.4.0` |
