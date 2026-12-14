@@ -284,6 +284,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-076` | Inspection Findings Errata Pre-Release Gate | `05_Records/REC-A04-076_Inspection-Findings-Errata-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04` | `Closed` | `None` | Pre-Release Gate for Inspection Findings Errata Pre-Release Gate |
 | `REC-A04-077` | Record Closure and PUB-04 Retitle Pre-Release Gate | `05_Records/REC-A04-077_Record-Closure-and-PUB-04-Retitle-Pre-Release-Gate.md` | `2026-12-13` | `A01`, `A04` | `Closed` | `None` | Pre-Release Gate for Record Closure and PUB-04 Retitle Pre-Release Gate |
 | `REC-A04-078` | Documentation and Tools Controlled Layers Decision | `05_Records/REC-A04-078_Documentation-and-Tools-Controlled-Layers-Decision.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Approved` | `None` | Defines layers 07 and 08 and stages the cutover through issue #247. |
+| `REC-A04-079` | Controlled Documentation and Tools Layers Pre-Release Gate | `05_Records/REC-A04-079_Controlled-Documentation-and-Tools-Layers-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Open` | `None` | Pre-Release Gate for Controlled Documentation and Tools Layers Pre-Release Gate |
 
 ---
 
