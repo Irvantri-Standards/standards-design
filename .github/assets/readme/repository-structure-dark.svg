@@ -1,28 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img">
-<title>Standards Design repository layout</title>
-<desc>Two groups. Published to Google Drive: Library-Index.md, 01_Standards/, 02_Assets/, 03_Templates/, 04_Publications/, 05_Records/, 06_Dependencies/. GitHub only: tools/, .github/, .agents/ · .claude/, Makefile, AGENTS.md, CLAUDE.md · GEMINI.md, package.json · pyproject.toml.</desc>
-<style>.t{font-family:'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;}.m{font-family:'Noto Sans Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace;}</style><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3B3C9"/></marker></defs>
-<rect width="720" height="400" rx="12" fill="#0B1120"/>
-<rect x="20" y="20" width="330" height="308" rx="10" fill="#111C2E" stroke="#A3B3C9" stroke-width="1.5"/>
-<path d="M20 64V30a10 10 0 0 1 10-10H340a10 10 0 0 1 10 10V64z" fill="#1A2740" stroke="#A3B3C9" stroke-width="1.5"/>
-<text x="38" y="48" class="t" font-size="16" font-weight="600" fill="#66B2FF">Published to Google Drive</text>
-<text x="38" y="90" class="m" font-size="14" fill="#DCE3F0">Library-Index.md</text>
-<text x="38" y="126" class="m" font-size="14" fill="#DCE3F0">01_Standards/</text>
-<text x="38" y="162" class="m" font-size="14" fill="#DCE3F0">02_Assets/</text>
-<text x="38" y="198" class="m" font-size="14" fill="#DCE3F0">03_Templates/</text>
-<text x="38" y="234" class="m" font-size="14" fill="#DCE3F0">04_Publications/</text>
-<text x="38" y="270" class="m" font-size="14" fill="#DCE3F0">05_Records/</text>
-<text x="38" y="306" class="m" font-size="14" fill="#DCE3F0">06_Dependencies/</text>
-<text x="38" y="358" class="t" font-size="13" fill="#A3B3C9">Mirrored one-way to Google Drive</text>
-<rect x="370" y="20" width="330" height="308" rx="10" fill="#111C2E" stroke="#A3B3C9" stroke-width="1.5"/>
-<path d="M370 64V30a10 10 0 0 1 10-10H690a10 10 0 0 1 10 10V64z" fill="#1A2740" stroke="#A3B3C9" stroke-width="1.5"/>
-<text x="388" y="48" class="t" font-size="16" font-weight="600" fill="#DCE3F0">GitHub only</text>
-<text x="388" y="90" class="m" font-size="14" fill="#DCE3F0">tools/</text>
-<text x="388" y="126" class="m" font-size="14" fill="#DCE3F0">.github/</text>
-<text x="388" y="162" class="m" font-size="14" fill="#DCE3F0">.agents/ · .claude/</text>
-<text x="388" y="198" class="m" font-size="14" fill="#DCE3F0">Makefile</text>
-<text x="388" y="234" class="m" font-size="14" fill="#DCE3F0">AGENTS.md</text>
-<text x="388" y="270" class="m" font-size="14" fill="#DCE3F0">CLAUDE.md · GEMINI.md</text>
-<text x="388" y="306" class="m" font-size="14" fill="#DCE3F0">package.json · pyproject.toml</text>
-<text x="388" y="358" class="t" font-size="13" fill="#A3B3C9">Tooling and rules; never published</text>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="-4 -5 398 474" width="398" height="474">
+<title>Repository layout</title><desc>The Library Index and folders 01 to 06 mirror to Drive. Contributor files stay on GitHub.</desc>
+<style>text{font-family:'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI','Liberation Sans',Arial,sans-serif;fill:#F8FAFC;font-size:15px}.m{font-family:'Noto Sans Mono','Liberation Mono','DejaVu Sans Mono',monospace}.b{font-weight:600}</style>
+<rect width="390" height="464" rx="14" fill="#111C2E"/>
+<path d="M0 58V14Q0 0 14 0H376Q390 0 390 14V58Z" fill="#1A2740"/>
+<rect x="20" y="18" width="4" height="22" fill="#FF4D6D"/>
+<text x="37" y="37" class="b" style="fill:#F8FAFC;font-size:21px">Repository layout</text>
+<text x="338" y="35" class="m" style="fill:#F8FAFC;font-size:16px">02</text>
+<text x="53" y="94" class="b" style="fill:#66B2FF;font-size:17px">Published to Drive</text>
+<path d="M20 79h8l3 4h11v13H20z M20 86h22" fill="none" stroke="#66B2FF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 104V271" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 115h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="120" class="m" style="fill:#F8FAFC;font-size:15px">Library-Index.md</text>
+<path d="M31 141h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="146" class="m" style="fill:#F8FAFC;font-size:15px">01_Standards/</text>
+<path d="M31 167h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="172" class="m" style="fill:#F8FAFC;font-size:15px">02_Assets/</text>
+<path d="M31 193h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="198" class="m" style="fill:#F8FAFC;font-size:15px">03_Templates/</text>
+<path d="M31 219h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="224" class="m" style="fill:#F8FAFC;font-size:15px">04_Publications/</text>
+<path d="M31 245h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="250" class="m" style="fill:#F8FAFC;font-size:15px">05_Records/</text>
+<path d="M31 271h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="276" class="m" style="fill:#F8FAFC;font-size:15px">06_Dependencies/</text>
+<text x="53" y="321" class="b" style="fill:#66B2FF;font-size:17px">GitHub only</text>
+<path d="M20 306h8l3 4h11v13H20z M20 313h22" fill="none" stroke="#66B2FF" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 331V420" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 342h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="347" class="m" style="fill:#F8FAFC;font-size:15px">README.md  ·  AGENTS.md</text>
+<path d="M31 368h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="373" class="m" style="fill:#F8FAFC;font-size:15px">CLAUDE.md  ·  GEMINI.md</text>
+<path d="M31 394h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="399" class="m" style="fill:#F8FAFC;font-size:15px">tools/  ·  .github/  ·  Makefile</text>
+<path d="M31 420h13" fill="none" stroke="#A3B3C9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="425" class="m" style="fill:#F8FAFC;font-size:15px">.agents/  ·  .claude/</text>
 </svg>

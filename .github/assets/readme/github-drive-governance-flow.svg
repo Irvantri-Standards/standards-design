@@ -1,38 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 340" width="660" height="340" role="img">
-<title>How a change reaches Google Drive</title>
-<desc>In order: Feature branch (one issue per branch), then Pull request (Owner review), then library-checks (CI must pass), then main (squash-merge), then drive-mirror.yml (automatic), then Google Drive (Standards Design). A merge that changes the Library Index version also creates the tag register-vX.Y.Z. Before a major or minor revision or a removal replaces a file on Drive, the outgoing copy is kept in 99_Archive/, which exists only on Drive.</desc>
-<style>.t{font-family:'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Liberation Sans', Arial, sans-serif;}.m{font-family:'Noto Sans Mono', 'Liberation Mono', 'DejaVu Sans Mono', monospace;}</style><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5F6C7E"/></marker></defs>
-<rect width="660" height="340" rx="12" fill="#FFFFFF"/>
-<rect x="20" y="20" width="180" height="68" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="110.0" y="50" text-anchor="middle" class="t" font-size="16" font-weight="600" fill="#0F172A">Feature branch</text>
-<text x="110.0" y="72" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">one issue per branch</text>
-<rect x="240" y="20" width="180" height="68" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="330.0" y="50" text-anchor="middle" class="t" font-size="16" font-weight="600" fill="#0F172A">Pull request</text>
-<text x="330.0" y="72" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">Owner review</text>
-<line x1="203" y1="54.0" x2="237" y2="54.0" stroke="#5F6C7E" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="460" y="20" width="180" height="68" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="550.0" y="50" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#0F172A">library-checks</text>
-<text x="550.0" y="72" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">CI must pass</text>
-<line x1="423" y1="54.0" x2="457" y2="54.0" stroke="#5F6C7E" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="20" y="140" width="180" height="68" rx="8" fill="#074C96" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="110.0" y="170" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#FFFFFF">main</text>
-<text x="110.0" y="192" text-anchor="middle" class="t" font-size="13" fill="#FFFFFF">squash-merge</text>
-<rect x="240" y="140" width="180" height="68" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="330.0" y="170" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#0F172A">drive-mirror.yml</text>
-<text x="330.0" y="192" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">automatic</text>
-<line x1="203" y1="174.0" x2="237" y2="174.0" stroke="#5F6C7E" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="460" y="140" width="180" height="68" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="550.0" y="170" text-anchor="middle" class="t" font-size="16" font-weight="600" fill="#0F172A">Google Drive</text>
-<text x="550.0" y="192" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">Standards Design</text>
-<line x1="423" y1="174.0" x2="457" y2="174.0" stroke="#5F6C7E" stroke-width="1.5" marker-end="url(#a)"/>
-<path d="M550.0 88V114.0H110.0V137" fill="none" stroke="#5F6C7E" stroke-width="1.5" marker-end="url(#a)"/>
-<rect x="460" y="212" width="180" height="4" rx="2" fill="#DE0029"/>
-<line x1="110.0" y1="210" x2="110.0" y2="259" stroke="#5F6C7E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
-<rect x="20" y="262" width="180" height="58" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="110.0" y="287" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#0F172A">register-vX.Y.Z</text>
-<text x="110.0" y="307" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">on version change</text>
-<line x1="550.0" y1="220" x2="550.0" y2="259" stroke="#5F6C7E" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a)"/>
-<rect x="460" y="262" width="180" height="58" rx="8" fill="#F8FAFC" stroke="#5F6C7E" stroke-width="1.5"/>
-<text x="550.0" y="287" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#0F172A">99_Archive/</text>
-<text x="550.0" y="307" text-anchor="middle" class="t" font-size="13" fill="#5F6C7E">Drive only, immutable</text>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="-4 -5 398 474" width="398" height="474">
+<title>Publishing flow</title><desc>Review and check a branch before merging to main. Index version changes trigger release tags. Drive keeps an archive of major and minor revisions and removals.</desc>
+<style>text{font-family:'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI','Liberation Sans',Arial,sans-serif;fill:#0F172A;font-size:15px}.m{font-family:'Noto Sans Mono','Liberation Mono','DejaVu Sans Mono',monospace}.b{font-weight:600}</style>
+<rect width="390" height="464" rx="14" fill="#F8FAFC"/>
+<path d="M0 58V14Q0 0 14 0H376Q390 0 390 14V58Z" fill="#092B55"/>
+<rect x="20" y="18" width="4" height="22" fill="#FF4D6D"/>
+<text x="37" y="37" class="b" style="fill:#F8FAFC;font-size:21px">Publishing flow</text>
+<text x="338" y="35" class="m" style="fill:#F8FAFC;font-size:16px">01</text>
+<path d="M32 105V366" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="32" cy="93" r="11" fill="#F8FAFC" stroke="#074C96" stroke-width="2"/><circle cx="32" cy="93" r="4" fill="#074C96"/>
+<text x="57" y="98" class="b" style="fill:#074C96;font-size:17px">Feature branch</text>
+<text x="57" y="122" class="" style="fill:#0F172A;font-size:15px">Start with one issue.</text>
+<path d="M27 142l5 6 5-6" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="32" cy="169" r="11" fill="#F8FAFC" stroke="#074C96" stroke-width="2"/><circle cx="32" cy="169" r="4" fill="#074C96"/>
+<text x="57" y="174" class="b" style="fill:#074C96;font-size:17px">Pull request</text>
+<text x="57" y="198" class="" style="fill:#0F172A;font-size:15px">Review the change and run library-checks.</text>
+<path d="M27 218l5 6 5-6" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="32" cy="245" r="11" fill="#F8FAFC" stroke="#074C96" stroke-width="2"/><circle cx="32" cy="245" r="4" fill="#074C96"/>
+<text x="57" y="250" class="b" style="fill:#074C96;font-size:17px">Squash merge to main</text>
+<text x="57" y="274" class="" style="fill:#0F172A;font-size:15px">Merge after the checks pass.</text>
+<path d="M27 339l5 6 5-6" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="32" cy="369" r="11" fill="#F8FAFC" stroke="#074C96" stroke-width="2"/><circle cx="32" cy="369" r="4" fill="#074C96"/>
+<text x="57" y="374" class="b" style="fill:#074C96;font-size:17px">Google Drive</text>
+<text x="57" y="398" class="" style="fill:#0F172A;font-size:15px">Sync the controlled files.</text>
+<path d="M32 293V301h17" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="57" y="306" class="b" style="fill:#0F172A;font-size:15px">Index version changed?</text>
+<text x="57" y="326" class="" style="fill:#5F6C7E;font-size:15px">Create the register-vX.Y.Z tag.</text>
+<path d="M32 381V423h17" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="57" y="428" class="b" style="fill:#0F172A;font-size:15px">Major or minor update, or removal?</text>
+<text x="57" y="448" class="" style="fill:#5F6C7E;font-size:15px">Keep the prior file in 99_Archive/.</text>
 </svg>

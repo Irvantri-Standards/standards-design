@@ -8,7 +8,7 @@
 
 # Standards Design
 
-The standards library and design system of **Irvantri Standards** (`Irvantri Standards Pte. Ltd.`). It holds the binding standards, brand marks, design tokens, templates and governance records used for every Irvantri document and digital product. Everything is authored and checked here on GitHub, and `main` is the authoritative copy.
+Use **Irvantri Standards** to write a document, design an interface or check which rules apply to your work. The [Library Index](Library-Index.md) lists each controlled item, its current version and its review date.
 
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
@@ -18,16 +18,31 @@ The standards library and design system of **Irvantri Standards** (`Irvantri Sta
 
 ## Start here
 
-| I want to… | Go to |
-| :--- | :--- |
-| **Find a standard, asset or template** | [Library Index](Library-Index.md): every controlled item with its version, status, owner and review date |
-| **Write a formal document, cover or `16:9` deck** | [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) · [Quick-Start Guide (`PUB-04`)](04_Publications/PUB-04_Standards-Pageworks-Quick-Start.md) · [Letterheads](03_Templates/) |
-| **Build a web interface or product** | [Brand & Design System Guide (`PUB-01`)](04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · Tokens [`JSON`](02_Assets/AST-D01-01_Design-Tokens.json) / [`CSS`](02_Assets/AST-D01-02_Design-Tokens.css) · [Component Kit](02_Assets/AST-D03-01_Component-Kit.css) and [Gallery](02_Assets/AST-D03-02_Component-Gallery.html) |
-| **Set up an AI coding assistant** | [AI Design System Context (`PUB-03`)](04_Publications/PUB-03_AI-Design-System-Context.md) · [AI-Assisted Development Adoption Guide (`PUB-05`)](04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md) |
-| **Read about the company** | [Company Overview (`PUB-02`)](04_Publications/PUB-02_Company-Overview.md) |
-| **Change something in the library** | [Contributing](#contributing) |
+| I want to… | Start with |
+| --- | --- |
+| Write a document or build a deck | [Pageworks quick start](04_Publications/PUB-04_Standards-Pageworks-Quick-Start.md) · [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) · [Letterheads](03_Templates/) |
+| Design an interface | [Brand and design guide](04_Publications/PUB-01_Brand-and-Design-System-Guide.html) · [Component gallery](02_Assets/AST-D03-02_Component-Gallery.html) |
+| Implement a design | [Token JSON](02_Assets/AST-D01-01_Design-Tokens.json) · [Token CSS](02_Assets/AST-D01-02_Design-Tokens.css) · [Component kit](02_Assets/AST-D03-01_Component-Kit.css) |
+| Set up an AI assistant | [Design context](04_Publications/PUB-03_AI-Design-System-Context.md) · [Adoption guide](04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md) |
+| Learn about Irvantri | [Company overview](04_Publications/PUB-02_Company-Overview.md) |
+| Propose a change | [Contributing](#contributing) |
 
 ## What's in the library
+
+Choose a series to read its standards. Series F is reserved for systems and engineering.
+
+| Series | Active codes |
+| --- | --- |
+| [A · Governance and traceability](01_Standards/A_Governance/) | `A01`–`A04` |
+| [B · Visual foundations](01_Standards/B_Visual-Foundations/) | `B01`–`B05` |
+| [C · Information and verbal standards](01_Standards/C_Information-and-Verbal/) | `C01`–`C04` |
+| [D · Digital systems](01_Standards/D_Digital-Systems/) | `D01`–`D05` |
+| [E · Documents and print](01_Standards/E_Documents-and-Print/) | `E01`–`E05` |
+| [G · Processes and delivery](01_Standards/G_Processes-and-Delivery/) | `G01`–`G03` |
+| [H · Quality, security and information integrity](01_Standards/H_Quality-Security-and-Integrity/) | `H01`–`H02` |
+
+<details>
+<summary>Library inventory and current counts</summary>
 
 <!-- BEGIN:README-COUNTS -->
 | Resource | Count | Purpose |
@@ -39,55 +54,40 @@ The standards library and design system of **Irvantri Standards** (`Irvantri Sta
 | Governance records | 75 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`077`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
-The standards are grouped into lettered series. Series **F** is reserved; all others are active and binding.
-
-| Series | Domain | Scope | Active codes |
-| :---: | :--- | :--- | :---: |
-| [**A**](01_Standards/A_Governance/) | **Governance & Traceability** | Document control, taxonomy & naming, entity architecture, compliance & exceptions | `A01`–`A04` |
-| [**B**](01_Standards/B_Visual-Foundations/) | **Visual Foundations** | Marks & lockups, color system, typography, grids & graphic devices, iconography | `B01`–`B05` |
-| [**C**](01_Standards/C_Information-and-Verbal/) | **Information & Verbal** | Voice & plain language, terminology, technical & UX writing, data, dates & citations | `C01`–`C04` |
-| [**D**](01_Standards/D_Digital-Systems/) | **Digital Systems** | Design tokens, responsive shells, interface components, accessibility, generated exports | `D01`–`D05` |
-| [**E**](01_Standards/E_Documents-and-Print/) | **Documents & Print** | Formal layout, versioning & draft marking, print specs, correspondence, body elements | `E01`–`E05` |
-| **F** | **Systems & Engineering** | Reserved for future activation | *Reserved* |
-| **G** | **Processes & Delivery** | Development workflow, agent-assisted delivery, quality inspections | `G01`–`G03` |
-| **H** | **Quality, Security & Information Integrity** | Quality gates, security, information integrity | `H01`–`H02` |
+</details>
 
 ## How changes are published
 
+**GitHub `main` is the authoritative copy.** Contributors open a pull request for review and run `library-checks` before merging. A change to the Library Index version creates a `register-vX.Y.Z` release tag.
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/github-drive-governance-flow.svg" />
-    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Flow in order: feature branch, pull request with Owner review, library-checks CI, squash-merge to main, drive-mirror.yml, Google Drive folder Standards Design. A merge that changes the Library Index version also creates a register-vX.Y.Z release tag. Before a major or minor revision or a removal replaces a file on Drive, the outgoing copy is kept in 99_Archive, which exists only on Drive." width="660" />
-  </picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
+  <img src=".github/assets/readme/github-drive-governance-flow.svg" width="398" alt="Publishing flow from feature branch through review and CI to main, then one-way synchronization to Google Drive." />
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
+  <img src=".github/assets/readme/repository-structure.svg" width="398" alt="Repository tree separating the Library Index and folders 01–06 from GitHub-only files such as README.md, contributor guides, tools and workflows." />
+</picture>
 </p>
 
-- **GitHub `main` is the record.** Every change goes through a pull request and the `library-checks` workflow before it is merged ([`A01 §5.9`](01_Standards/A_Governance/A01_Document-Control.md)).
-- **Google Drive is a one-way mirror.** Each merge publishes automatically to the Drive folder **Standards Design**, updating files in place. Before a major or minor revision (or a removal) replaces a file, the outgoing copy is kept in `99_Archive/` on Drive. Where Drive and `main` differ, `main` wins.
+**Google Drive holds a read-only copy.** Merges to `main` trigger a one-way sync to the **Standards Design** folder. Before a major or minor revision or a removal, the mirror saves the outgoing file in the Drive-only `99_Archive/` ([A01 §5.9](01_Standards/A_Governance/A01_Document-Control.md)).
 
 ## Repository layout
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/repository-structure.svg" />
-    <img src=".github/assets/readme/repository-structure.svg" alt="Two groups. Published to Google Drive: Library-Index.md, 01_Standards, 02_Assets, 03_Templates, 04_Publications, 05_Records and 06_Dependencies. GitHub only: tools, .github, .agents and .claude, Makefile, AGENTS.md, CLAUDE.md and GEMINI.md, package.json and pyproject.toml." width="720" />
-  </picture>
-</p>
-
-- **Published to Drive:** the Library Index and folders `01_Standards/` to `06_Dependencies/`. Third-party fonts and profiles in `06_Dependencies/` are listed in the [Dependencies Manifest](06_Dependencies/Dependencies-Manifest.md).
-- **GitHub only:** the tooling, CI and contributor rules. These never leave this repository.
+- **Published to Drive** — [Library Index](Library-Index.md), [standards](01_Standards/), [assets](02_Assets/), [templates](03_Templates/), [publications](04_Publications/), [records](05_Records/) and [dependencies](06_Dependencies/Dependencies-Manifest.md).
+- **GitHub only** — this README, contributor instructions, [tools](tools/) and [workflows](.github/workflows/).
 
 ## Contributing
 
-Read the [contributor rules in `AGENTS.md`](AGENTS.md) before you start: one issue, one branch, one pull request.
-Run `make check` before opening a pull request; [`tools/README.md`](tools/README.md) explains every tool and check.
-Report in the [Agent Response form (`TPL-G01-08`)](03_Templates/TPL-G01-08_Agent-Response.md).
-Never edit generated files by hand: the token CSS and the status and count blocks above are built from source.
+Read [AGENTS.md](AGENTS.md) and start with one issue, one branch and one pull request.
+Run `make check` before opening the pull request. See the [tooling guide](tools/README.md) for individual checks.
+Use the [Agent Response form](03_Templates/TPL-G01-08_Agent-Response.md) for agent reports.
+Run `make build` to refresh the token CSS and the README status and counts.
 
 ## Authority & precedence
 
-Where two items conflict, the higher one wins ([`A01 §5.1.4`](01_Standards/A_Governance/A01_Document-Control.md)):
+If two requirements conflict, follow the higher item in this list ([A01 §5.1.4](01_Standards/A_Governance/A01_Document-Control.md)).
 
 1. Statutory, regulatory and contractual obligations
 2. Series A governance and traceability (`A01`–`A04`)
@@ -99,4 +99,4 @@ Where two items conflict, the higher one wins ([`A01 §5.1.4`](01_Standards/A_Go
 ---
 
 **Irvantri Standards** (`Irvantri Standards Pte. Ltd.`) — *A member of Irvantri Group*  
-Maintained by the Irvantri Standards Owner and Approver. Changes are recorded in the [Library Index](Library-Index.md) and Git history.
+Maintained by the Irvantri Standards Owner and Approver. See [Git history](https://github.com/Irvantri-Standards/standards-design/commits/main/) for changes.
