@@ -161,7 +161,7 @@ def check_rehearsal_plan(plan: dict[str, Any]) -> None:
             raise RehearsalError("plan does not archive the expected synthetic bytes")
 
 
-def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path, *,
+def run(mode: str, env: Mapping[str, str], opener: sandbox.Opener, root: Path, *,  # noqa: C901
         progress: Progress | None = None) -> tuple[str, bool]:
     progress = Progress() if progress is None else progress
     progress.stage = "current main verification"

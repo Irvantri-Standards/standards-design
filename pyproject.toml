@@ -11,6 +11,13 @@ extend-exclude = ["06_Dependencies", ".agents/skills/archify", ".agents/skills/a
 # EXE001 is ignored: it reads file mode bits, which Windows checkouts lack, so
 # local and CI runs would disagree. The scripts run as `python3 tools/<name>.py`.
 ignore = ["EXE001"]
+# C901 (McCabe complexity) guards against new hard-to-test functions. Functions
+# already above the limit carry `# noqa: C901` until they are split; remove the
+# marker when one is refactored below 15.
+extend-select = ["C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
 
 [tool.mypy]
 python_version = "3.12"

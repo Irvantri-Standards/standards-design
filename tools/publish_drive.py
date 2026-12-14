@@ -282,7 +282,7 @@ def local_tree(lib: Path = LIB) -> tuple[list[str], dict[str, Path]]:
     return dirs, files
 
 
-def build_plan(be: DriveBackend, root_id: str, lib: Path, policy: str, scratch: Path,
+def build_plan(be: DriveBackend, root_id: str, lib: Path, policy: str, scratch: Path,  # noqa: C901
                verify_bytes: bool = False, seed_dir: Path | None = None, retire_drafts: bool = False) -> Plan:
     plan = Plan()
     plan.drive_dirs, plan.drive_files = crawl_drive(be, root_id)

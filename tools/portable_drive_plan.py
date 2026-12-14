@@ -176,7 +176,7 @@ class FrozenDrive(pd.DriveBackend):
         # Deterministic order by name and then by Drive identity, so equal observations hash equally.
         return sorted(items, key=lambda row: (row["name"], row["id"]))
 
-    def _walk(self, folder: str, prefix: str) -> None:
+    def _walk(self, folder: str, prefix: str) -> None:  # noqa: C901
         where = self._where(prefix)
         items = self._items(folder, where)
         self.pages[folder] = items

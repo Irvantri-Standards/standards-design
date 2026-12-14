@@ -92,7 +92,7 @@ def effective_assurance(op: dict[str, Any], as_of: dt.date) -> str:
     return a
 
 
-def _check_acceptance(where: str, op: dict[str, Any], test_ids: set[str]) -> list[str]:
+def _check_acceptance(where: str, op: dict[str, Any], test_ids: set[str]) -> list[str]:  # noqa: C901
     f: list[str] = []
     acc = op.get("acceptance")
     if not isinstance(acc, dict):
@@ -193,7 +193,7 @@ def _check_profile(where: str, p: dict[str, Any]) -> list[str]:
     return f
 
 
-def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[str]:
+def validate(reg: dict[str, Any], test_ids: set[str], as_of: dt.date) -> list[str]:  # noqa: C901
     f: list[str] = []
     if reg.get("schema_version") != SCHEMA_VERSION:
         f.append(f"registry: schema_version must be {SCHEMA_VERSION}")
@@ -382,7 +382,7 @@ def _request_errors(need: list[str], modes: list[str], repository: str | None, p
     return e
 
 
-def plan(reg: dict[str, Any], need: list[str], modes: list[str], as_of: dt.date, *, repository: str | None = None,
+def plan(reg: dict[str, Any], need: list[str], modes: list[str], as_of: dt.date, *, repository: str | None = None,  # noqa: C901
          paths: list[str] | None = None, risk: str | None = None, restricted_action: bool = False,
          min_assurance: str | None = None, category: str | None = None, r2_paths: list[str] | None = None) -> dict[str, Any]:
     """Operation-level plan for every active platform (G01 5.2.3, 5.2.15, 5.2.16).
