@@ -80,10 +80,8 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) and start with one issue, one branch and one pull request.
-Run `make check` before opening the pull request. See the [tooling guide](tools/README.md) for individual checks.
-Use the [Agent Response form](03_Templates/TPL-G01-08_Agent-Response.md) for agent reports.
-Run `make build` to refresh the token CSS and the README status and counts.
+Start with [Contributing to Standards Design](CONTRIBUTING.md) for setup, your first change and the PR checklist.
+For worked examples, risk decisions and release steps, [open the Contributor Handbook](docs/contributor-handbook.html) and choose **Download raw file** to read it in your browser.
 
 ## Authority & precedence
 

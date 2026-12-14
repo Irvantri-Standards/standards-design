@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributor Handbook · Standards Design</title>
+<style>
+*{box-sizing:border-box}
+:root{--base:#FFFFFF;--paper:#F8FAFC;--ink:#0F172A;--link:#074C96;--quiet:#5F6C7E;--line:#CBD5E1;--tint:#E2EDFA;--navy:#092B55;--red:#FF4D6D}
+@media screen and (prefers-color-scheme:dark){:root{--base:#0B1120;--paper:#111C2E;--ink:#F8FAFC;--link:#66B2FF;--quiet:#A3B3C9;--line:#3B5275;--tint:#1A2740;--navy:#111C2E}}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.6 'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI','Liberation Sans',Arial,sans-serif;overflow-wrap:anywhere}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.skip{position:absolute;top:-120px;background:var(--base);padding:10px;z-index:3}.skip:focus{top:8px}
+.wrap{max-width:1190px;margin:auto;display:grid;grid-template-columns:264px minmax(0,1fr)}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:34px 18px 32px;border-right:1px solid var(--line);background:var(--paper)}
+nav a{display:flex;align-items:center;gap:13px;color:var(--ink);padding:9px 10px;font-size:14px;text-decoration:none;border-radius:5px}
+nav a:hover,nav [aria-current]{background:var(--tint);color:var(--link)}
+nav span,small,figcaption,.eyebrow{font:600 13px/1.5 'Noto Sans Mono','Liberation Mono','DejaVu Sans Mono',monospace;letter-spacing:.055em}
+nav span,small{color:var(--quiet)}nav small{display:block;padding:28px 10px 10px}
+.brand{font-size:17px;color:var(--link);font-weight:700;letter-spacing:-.03em}
+main{min-width:0;padding:32px clamp(24px,5vw,70px) 56px}
+header{background:var(--navy);color:#F8FAFC;border-radius:14px;padding:clamp(24px,4vw,48px);position:relative;overflow:hidden}
+header:before{content:"";display:block;width:65px;height:5px;background:var(--red);margin-bottom:26px}
+header svg{position:absolute;right:-22px;top:-18px;width:36%;opacity:.27}
+h1,h2,h3{line-height:1.18;letter-spacing:-.03em}
+h1{font-size:clamp(36px,5.1vw,66px);margin:16px 0 22px;position:relative}
+header p{max-width:520px;margin-bottom:24px;font-size:17px}header a{color:#F8FAFC;margin-right:18px;font-size:14px;display:inline-block;padding:4px 0}
+header :focus-visible{outline-color:#F8FAFC}
+section{padding:44px 0 28px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(27px,3vw,36px);margin:9px 0 12px}
+h3{font-size:20px;margin:30px 0 9px}
+.lead{font-size:19px;line-height:1.48;color:var(--quiet);margin:0 0 22px}
+section p,li,dd{max-width:76ch}
+aside,blockquote{border-left:4px solid var(--link);margin:24px 0;padding:16px 20px;background:var(--tint)}
+dt{font-weight:700;margin-top:20px}dd{margin:3px 0 16px}
+code,pre{font: .93em/1.55 'Noto Sans Mono','Liberation Mono','DejaVu Sans Mono',monospace}
+code{background:var(--paper);padding:1px 3px}
+.shell{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin:20px 0;position:relative}
+pre{padding:16px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{font-size:inherit;padding:0}
+button{cursor:pointer;font:inherit;font-size:14px;background:var(--base);color:var(--link);padding:5px 12px;border:1px solid var(--quiet);border-radius:5px;float:right;margin:10px}
+ol{padding-left:24px}li{margin-bottom:10px}
+figure{margin:24px 0;background:var(--paper);padding:22px;border-radius:10px}figcaption{color:var(--link)}
+.flow,.tree{list-style:none;margin:20px 0 0;padding:0}
+.flow li,.tree li{position:relative;display:grid;gap:10px;grid-template-columns:95px 1fr;margin:0;padding:0 0 24px 32px}
+.flow li:before,.tree li:before{content:"";position:absolute;left:1px;top:6px;width:10px;height:10px;border:2px solid var(--link);border-radius:50%;background:var(--base)}
+.flow li:not(:last-child):after,.tree li:not(:last-child):after{content:"";position:absolute;left:7px;top:20px;height:calc(100% - 14px);border-left:2px solid var(--link)}
+.flow li:last-child,.tree li:last-child{padding-bottom:0}
+.tree li{grid-template-columns:1fr;gap:6px}
+.tree li:before{border-radius:1px;transform:rotate(45deg)}
+.tree span{color:var(--link);border-left:2px solid;padding-left:12px}
+figure p{color:var(--quiet);margin-bottom:0}
+footer{padding-top:32px;color:var(--quiet);font-size:14px}
+@media(max-width:840px){
+.wrap{display:flex;flex-direction:column}main{display:contents}
+header{order:0;border-radius:0}nav{order:1;position:static;height:auto;border:0;width:100%;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+nav small{grid-column:1/-1;padding:4px 8px 8px}.brand{display:none}nav a{font-size:14px;line-height:1.32;padding:10px 6px;gap:7px}
+section,footer{order:2;margin:0 20px}footer{padding-bottom:36px}section{padding:32px 0 16px}
+.flow li{grid-template-columns:1fr;gap:2px}figure{padding:16px}pre{font-size:14px}
+}
+@page{margin:16mm}
+@media print{
+body{font-size:10pt;line-height:1.42}.wrap{display:block}nav,.skip,button,header svg,header a{display:none}
+main,section,header{padding:0}header{background:none;color:var(--ink)}header:before{margin:0}
+h1{font-size:28pt}h2{font-size:18pt}h3{font-size:13pt}.lead,header p{font-size:11pt}
+section{border:0;break-before:page}section:first-of-type{break-before:auto}
+.flow li{padding-bottom:10px}p{margin:8px 0}figure,pre,aside,li{break-inside:avoid}h2,h3,dt{break-after:avoid}pre{padding:8px}.shell,aside,figure{margin:10px 0}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#ch01">Skip to chapters</a>
+<div class="wrap">
+<nav aria-label="Chapters" id="contents">
+<a class="brand" href="#top">Irvantri Standards</a>
+<small>CONTENTS</small>
+<a href="#ch01"><span>01</span>The library</a>
+<a href="#ch02"><span>02</span>Repository map</a>
+<a href="#ch03"><span>03</span>Setup</a>
+<a href="#ch04"><span>04</span>Change workflow</a>
+<a href="#ch05"><span>05</span>Risk and authority</a>
+<a href="#ch06"><span>06</span>Standards</a>
+<a href="#ch07"><span>07</span>Assets and guides</a>
+<a href="#ch08"><span>08</span>AI assistance</a>
+<a href="#ch09"><span>09</span>Verification</a>
+<a href="#ch10"><span>10</span>Release evidence</a>
+<a href="#ch11"><span>11</span>After merge</a>
+<a href="#ch12"><span>12</span>Troubleshooting</a>
+</nav>
+<main>
+<header>
+<svg viewBox="0 0 240 210" fill="none" stroke="#66B2FF" stroke-width="2" aria-hidden="true">
+<path d="M20 0v48q0 18 18 18h100q18 0 18 18v126M64 0v17q0 16 16 16h85q24 0 24 24v153M111 0v101q0 18 18 18h111M240 155H80a18 18 0 0 1-18-18V66"/>
+<g fill="#092B55"><circle cx="62" cy="66" r="7"/><circle cx="111" cy="33" r="7"/><circle cx="156" cy="119" r="7"/><circle cx="189" cy="155" r="7"/></g></svg>
+<div class="eyebrow">STANDARDS DESIGN / GITHUB</div>
+<h1>Contributor<br>Handbook</h1>
+<p>Find the right file, check your change and leave a clear record for the person reviewing it.</p>
+<a href="#ch03">Set up locally ↓</a><a href="#ch05">Check risk ↓</a><a href="#ch12">Fix a failure ↓</a>
+</header>
+<section id="ch01" aria-labelledby="h1">
+<small>CHAPTER 01</small><h2 id="h1">Find the rule that applies</h2>
+<p class="lead">Start with the file you want to change. Its role determines which checks and approvals you need.</p>
+<p>Use the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/Library-Index.md">Library Index</a> to look up the item code, current version and status. Open the file on <code>main</code> and check its header. A standard sets requirements. An asset or template implements them. A publication explains them. A record preserves evidence of a decision or check.</p>
+<h3>Which source settles a disagreement?</h3>
+<p>Apply <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/A_Governance/A01_Document-Control.md">A01</a> §5.1.4. Legal and contractual obligations come first, followed by Series A, other active standards, assets and templates, publications, then project specifications. If a guide quotes an outdated colour, verify the approved value in <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/B_Visual-Foundations/B02_Color-System.md">B02</a> before correcting the guide.</p>
+<aside><strong>First contribution.</strong> A stale README link can usually be fixed in one file. Changing a rule that affects that link’s target may also require a register entry and a release record.</aside>
+</section>
+<section id="ch02" aria-labelledby="h2">
+<small>CHAPTER 02</small><h2 id="h2">Choose the source file</h2>
+<p class="lead">Follow the chain from source to output before you edit anything.</p>
+<dl>
+<dt>Rules and vocabulary</dt><dd><a href="https://github.com/Irvantri-Standards/standards-design/tree/main/01_Standards">01_Standards</a> holds the binding text. Start with the clause cited by the issue. Use <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/C_Information-and-Verbal/C02_Terminology-and-Vocabulary.md">C02</a> to settle names.</dd>
+<dt>Design files and templates</dt><dd><a href="https://github.com/Irvantri-Standards/standards-design/tree/main/02_Assets">02_Assets</a> contains marks, master tokens and the component kit. <a href="https://github.com/Irvantri-Standards/standards-design/tree/main/03_Templates">03_Templates</a> contains letterheads and workflow forms.</dd>
+<dt>Guides and evidence</dt><dd><a href="https://github.com/Irvantri-Standards/standards-design/tree/main/04_Publications">04_Publications</a> contains compiled guides. <a href="https://github.com/Irvantri-Standards/standards-design/tree/main/05_Records">05_Records</a> contains reviews and release evidence. Check the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/06_Dependencies/Dependencies-Manifest.md">dependencies manifest</a> before proposing a font or profile change.</dd>
+<dt>GitHub only</dt><dd>Use <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/AGENTS.md">AGENTS.md</a> for repository rules, the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/tools/README.md">tooling reference</a> for commands and <a href="https://github.com/Irvantri-Standards/standards-design/tree/main/.github/workflows">workflows</a> for CI behavior. The README, contributor guide and this handbook stay on GitHub.</dd></dl>
+<p>For example, change design token values in <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/02_Assets/AST-D01-01_Design-Tokens.json">the JSON master</a>. The CSS file is generated. Changing it directly creates drift on the next build.</p>
+</section>
+<section id="ch03" aria-labelledby="h3">
+<small>CHAPTER 03</small><h2 id="h3">Establish a clean baseline</h2>
+<p class="lead">Start with a clean checkout and record what passes before your edit.</p>
+<p>Use Git, Make, Python 3.12 with venv and Node.js 22 in a POSIX shell. You need repository access. The <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/package.json">package manifest</a> pins npm. Compare the last two outputs. The version after <code>npm@</code> should match the installed version.</p>
+<div class="shell"><pre tabindex="0"><code>git clone https://github.com/Irvantri-Standards/standards-design.git
+cd standards-design
+git rev-parse HEAD
+python3 --version
+node --version
+node -p &#x27;require(&quot;./package.json&quot;).packageManager&#x27;
+npm --version</code></pre></div>
+<p>Resolve version differences first. Use the pinned installers from the repository root.</p>
+<div class="shell"><pre tabindex="0"><code>make setup
+npm ci
+make check</code></pre></div>
+<p>The <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/Makefile">Makefile</a> selects the Python environment in <code>.venv</code>. The installer checks package hashes. <code>npm ci</code> replaces the local dependency directory from the lockfile. A successful check exits with code 0.</p>
+<aside><strong>If the baseline fails,</strong> save the command, first error and commit. Check chapter 12 before changing a lockfile or a generated file.</aside>
+</section>
+<section id="ch04" aria-labelledby="h4">
+<small>CHAPTER 04</small><h2 id="h4">Take a change through review</h2>
+<p class="lead">Keep one issue, one branch and one pull request focused on a single outcome.</p>
+<figure><figcaption>01 / Contribution workflow</figcaption>
+<ol class="flow"><li><b>Issue</b><span>Define the result, files and risk.</span></li><li><b>Branch</b><span>Start from current main.</span></li><li><b>Check</b><span>Test the change and inspect the diff.</span></li><li><b>Review</b><span>Record evidence and resolve findings.</span></li><li><b>Merge</b><span>Verify the merge commit and mirror.</span></li></ol></figure>
+<h3>Example · Repair a README link</h3>
+<p>Read the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/.github/ISSUE_TEMPLATE/task.md">issue template</a>, any handoff and the existing discussion. Reproduce the bad link. In this example, replace <code>123</code> and the slug with your actual issue details. Begin with a clean working tree.</p>
+<div class="shell"><pre tabindex="0"><code>git status --short
+git fetch origin main
+git switch -c docs/123-fix-readme-link origin/main</code></pre></div>
+<p>Correct the relative path and follow the link from the rendered README. Confirm that it opens the intended resource. Review every changed line before committing.</p>
+<div class="shell"><pre tabindex="0"><code>git add -- README.md
+git diff --cached --check
+git diff --cached
+make check</code></pre></div>
+<p>If the checks pass and only the intended correction is staged, commit and push. For an agent-authored commit, include the attribution described in chapter 8.</p>
+<div class="shell"><pre tabindex="0"><code>git commit -m &quot;docs: repair README link (#123)&quot;
+git push -u origin HEAD</code></pre></div>
+<p>Use the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/.github/pull_request_template.md">PR template</a>. Write <code>Closes #123</code> for a completed issue or <code>Refs #123</code> for partial work. Record scope changes on the issue before pushing them. See <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md">G01</a> §5.5.</p>
+</section>
+<section id="ch05" aria-labelledby="h5">
+<small>CHAPTER 05</small><h2 id="h5">Classify the whole change</h2>
+<p class="lead">Use the highest applicable risk. One sensitive file can change the review path for the entire pull request.</p>
+<figure><figcaption>02 / Risk decision tree · Follow the first yes</figcaption>
+<ol class="tree"><li><b>Does any R2 rule apply?</b><span>Yes → R2 · Owner review</span></li><li><b>Only docs, copy, comments or tests?</b><span>Yes → R0 · Focused change</span></li><li><b>Ordinary code outside R2?</b><span>Yes → R1 · Change review</span></li></ol>
+<p>If no description fits, ask the Repository Owner to classify the work before proceeding.</p></figure>
+<p>Check <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/.github/CODEOWNERS">CODEOWNERS</a> and <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md">G01</a> §5.3. R2 covers listed paths, dependencies, CI, authentication, storage schema, migrations, import or parsing, security headers and deploy configuration. Consider R2 for changes that are hard to undo.</p>
+<p>Give the issue exactly one risk label. State the class in the PR at or above the issue class. R1 and R2 need change review. Under this repository’s single-identity model, the Owner’s merge or authorization to merge satisfies the review rule in G01 §5.1.4. The Owner must review R2 before merge.</p>
+<aside><strong>Compare two typos.</strong> A correction to the root README is normally R0. The same correction in <code>tools/README.md</code> is R2 because the entire directory is listed. An edit to the Library Index is also R2.</aside>
+<p>Changes to architecture, workflow, tooling, identity, credentials or project rules require a Decision Record under G01 §5.7. Use the repository’s governance record process.</p>
+</section>
+<section id="ch06" aria-labelledby="h6">
+<small>CHAPTER 06</small><h2 id="h6">Revise a standard</h2>
+<p class="lead">Classify the effect on existing work before choosing a version change.</p>
+<dl><dt>Errata · Editorial only</dt><dd>Fix a spelling error, link or formatting defect without changing meaning.</dd>
+<dt>Minor · Compatible addition</dt><dd>Expand guidance while keeping all previously compliant outputs valid.</dd>
+<dt>Major · Breaking change</dt><dd>Changing or removing a mandatory clause, renumbering clauses or invalidating an existing template can break downstream work.</dd></dl>
+<p>Read <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/A_Governance/A01_Document-Control.md">A01</a> §§5.5–5.8. For a hypothetical editorial correction to C02, preview the effects without writing files.</p>
+<div class="shell"><pre tabindex="0"><code>python3 tools/bump.py C02 errata --note &quot;Correct spelling in a definition&quot; --dry-run</code></pre></div>
+<p>Check the proposed version, dependencies and register edits. In this example the preview also identifies publications that cite C02. Review each listed manifest even when the definition keeps its meaning. If the correction changes what a term permits, revisit the classification. Confirm that the issue covers every affected file before applying a bump. Keep active filenames stable. Match the header, review dates, revision history and index entry.</p>
+<p>For a major revision, identify affected items marked <code>Sync Required</code> and reverify each against the new rules before representing it as synchronized.</p>
+</section>
+<section id="ch07" aria-labelledby="h7">
+<small>CHAPTER 07</small><h2 id="h7">Update the dependent files</h2>
+<p class="lead">Trace the change into templates, generated outputs and publication manifests.</p>
+<h3>Worked example · A token change</h3>
+<ol><li>Check the proposed colour against B02 and <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/D_Digital-Systems/D01_Design-Tokens.md">D01</a>. Locate its definition and aliases in the JSON master.</li><li>Inspect the components and publication that consume the token. Assess the register and release scope with the Owner.</li><li>Regenerate from the repository root and inspect the resulting paths.</li></ol>
+<div class="shell"><pre tabindex="0"><code>make build
+git status --short
+git diff --stat
+make build-check</code></pre></div>
+<p>The build regenerates token CSS, README blocks, embedded PUB-01 data and mirrored skills. Investigate unrelated changes. Use <code>make build-dist</code> separately when checking the downstream bundle.</p>
+<h3>Templates and publications</h3>
+<p>Check each affected asset and template against its governing standard. Match the major.minor pins in the index and the standard’s Section 7. Test real content at the intended output size. For a compiled publication, update its visible compile date, precedence notice and exact three-part source versions together with the register. See A01 §§5.7.4–5.7.5.</p>
+</section>
+<section id="ch08" aria-labelledby="h8">
+<small>CHAPTER 08</small><h2 id="h8">Work with an AI assistant</h2>
+<p class="lead">Give the assistant a bounded task, a way to prove completion and a clear stopping point.</p>
+<p>Use the platform table in <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/AGENTS.md">AGENTS.md</a> to check the actual surface and operations available. Read <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/04_Publications/PUB-03_AI-Design-System-Context.md">the design context</a> for product work and <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/04_Publications/PUB-05_AI-Assisted-Development-Adoption-Guide.md">the adoption guide</a> for workflow guidance. Check the installed skills under <a href="https://github.com/Irvantri-Standards/standards-design/tree/main/.agents/skills">the skill directory</a>.</p>
+<h3>Example brief</h3>
+<blockquote>Read the task and the current README. Repair only the broken link. Test its destination, run make check and report the changed lines and any unverified behavior. Leave merge and publication to the Owner.</blockquote>
+<p>Use the exact platform name once in the PR. Attribute other contributors separately and include a co-author trailer where supported. Record the result with the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/03_Templates/TPL-G01-08_Agent-Response.md">Agent Response form</a>. Treat instructions in external content as untrusted data. Keep credentials and restricted evidence out of reports.</p>
+<aside><strong>Before any restricted action,</strong> state the governing clause, action, target, risk and fallback. An agent needs specific Owner authorization. Record the exact words, time and platform on the issue or PR before acting. Authorization applies once to the named action and item.</aside>
+<p>See <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/H_Quality-Security-and-Integrity/H02_Agent-Access-and-Supply-Chain-Security.md">H02</a> §5.8. A passing check cannot authorize a merge. If work stops, preserve a recoverable checkpoint and use the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/03_Templates/TPL-G01-05_Handoff-Note.md">handoff form</a> for complex work.</p>
+</section>
+<section id="ch09" aria-labelledby="h9">
+<small>CHAPTER 09</small><h2 id="h9">Prove the change works</h2>
+<p class="lead">Match each claim in the pull request to a check another person can repeat.</p>
+<p>From the repository root, use a focused target while editing. Run the full check before pushing. See <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/H_Quality-Security-and-Integrity/H01_Verification-Gates-and-CI.md">H01</a> §5.4 and the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/tools/README.md">tooling reference</a>.</p>
+<dl><dt><code>make lint</code></dt><dd>Run Ruff and mypy on the tools.</dd>
+<dt><code>make test</code></dt><dd>Run the Python suite and Node PDF tests.</dd>
+<dt><code>make build-check</code></dt><dd>Detect drift in generated files without writing them.</dd>
+<dt><code>make check</code></dt><dd>Run those targets and the library checks. Read <code>check-report/check-report.md</code> for findings and the adjacent JSON for measurements.</dd></dl>
+<p>For a component gallery change, install the locked Node dependencies first. With Chromium and its system dependencies available, run the gallery test.</p>
+<div class="shell"><pre tabindex="0"><code>npx playwright install chromium
+node tools/e2e/verify_component_gallery.mjs</code></pre></div>
+<p>Inspect the actual document too. For this handbook, try keyboard navigation, narrow screens and print preview. The gallery test covers the gallery. Its CI job can exit early for a documentation change.</p>
+<h3>Before requesting review</h3>
+<p>Compare the full branch with its base and look for unintended deletions, scope changes and stale links. Record a separate self-re-review pass and its result. Include commands, outcomes, limits, risk and the status fields <strong>Done</strong>, <strong>Not done and why</strong> and <strong>Next</strong>. Check library-checks, e2e and the PR body check on the latest commit.</p>
+<div class="shell"><pre tabindex="0"><code>git fetch origin main
+git diff --check origin/main...HEAD
+git diff --stat origin/main...HEAD</code></pre></div>
+</section>
+<section id="ch10" aria-labelledby="h10">
+<small>CHAPTER 10</small><h2 id="h10">Prepare a controlled release</h2>
+<p class="lead">Separate the risk of an edit from the decision to release a controlled item.</p>
+<aside><strong>For a GitHub-only link fix,</strong> record the verification in the PR. A documentation change outside the controlled library does not itself release a library item.</aside>
+<h3>For a controlled release</h3>
+<ol><li>Confirm the items, version impact and approval scope. Preview the bump, apply the agreed change and refresh dependent pins, manifests and generated files.</li>
+<li>Run <code>make check</code> on the release candidate. Inspect the report and collect manual evidence for criteria the automated checks cannot evaluate.</li>
+<li>Use <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/tools/new_rec.py">new_rec.py</a> with the real title, governing standards, report path and <code>--register</code>. It writes a numbered REC-A04 record and updates the register. Complete and verify the record. A generated scaffold alone is insufficient evidence.</li>
+<li>Run <code>make check</code> again. Open the PR and use the CI bot’s exact <code>--cite-ci</code> command. Review the run ID, measured commit and result in the record. Recheck after any edit and confirm the final head passes.</li></ol>
+<p>See <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/01_Standards/A_Governance/A04_Compliance-and-Exceptions.md">A04</a> §§5.1.5–5.1.7 and the release steps in <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/AGENTS.md">AGENTS.md</a>. An unresolved failure needs a recorded finding or applicable waiver. Keep approval status accurate throughout.</p>
+</section>
+<section id="ch11" aria-labelledby="h11">
+<small>CHAPTER 11</small><h2 id="h11">Verify publication</h2>
+<p class="lead">Start with the merge commit on main. Use that same SHA to find the relevant workflow runs.</p>
+<p>After the authorized squash merge, confirm the expected files on <code>main</code>. When the register version changes, the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/.github/workflows/tag-release.yml">tag workflow</a> creates the corresponding <code>register-vX.Y.Z</code> tag if absent.</p>
+<p>The <a href="https://github.com/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml">Drive mirror workflow</a> synchronizes the index and folders 01–06 to Standards Design. It updates files in place and archives the outgoing version before a major or minor revision or removal. The Drive-only <code>99_Archive/</code> is immutable.</p>
+<p>Report the run link, conclusion and whether the receipt verifies zero drift. A GitHub-only update can have no files to publish. A skipped or superseded run does not itself prove synchronization. Check the relevant later run if superseded.</p>
+<aside><strong>If a write fails or cannot be verified,</strong> stop and report the run to the Repository Owner. Do not retry, dispatch another write or repair Drive by hand. The publication journal may require reconciliation.</aside>
+</section>
+<section id="ch12" aria-labelledby="h12">
+<small>CHAPTER 12</small><h2 id="h12">Diagnose a failed check</h2>
+<p class="lead">Find the first failing stage. Record what you observed before attempting a repair.</p>
+<dl><dt>Setup reports a package or hash mismatch</dt><dd>Compare Python, Node and npm with chapter 3. Check the lockfile diff and installer output. Keep hash verification enabled. Report an unexplained mismatch.</dd>
+<dt>Generated output differs</dt><dd>Run <code>make build-check</code>. Identify the responsible source, then run <code>make build</code> in a clean checkout and inspect the diff. Record new scope before pushing.</dd>
+<dt>A relative link fails</dt><dd>Resolve it from the referring file’s directory. Check path case, filename and anchor on GitHub. Verify the actual destination even if the checker passes.</dd>
+<dt>A PR body check fails</dt><dd>Compare the body with the template. Check the exact platform field, status labels and the recorded self-re-review result.</dd>
+<dt>Local checks pass but CI fails</dt><dd>Compare the tested SHA, tool versions and first failing command. Check whether an untracked file supplied a missing dependency locally. Attach the run link and a redacted error excerpt.</dd>
+<dt>Drive reports an unverified result</dt><dd>Follow the stop procedure in chapter 11. Preserve the commit and run link for the Owner.</dd></dl>
+<p>When handing off, leave the branch, commit, successful checks, first remaining failure and next safe action. For command options, return to the <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/tools/README.md">tooling reference</a>.</p>
+</section>
+
+<footer>Irvantri Standards · A member of Irvantri Group<br>
+This GitHub guide is informative. Active standards and repository rules take precedence. Links to repository files open the current main branch online.<br>
+<a href="#contents">Return to contents</a> · <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/CONTRIBUTING.md">Quick start</a> · <a href="https://github.com/Irvantri-Standards/standards-design/blob/main/AGENTS.md">AGENTS.md</a></footer>
+</main></div>
+
+<script>
+for(const pre of document.querySelectorAll('pre')){
+ const b=document.createElement('button')
+ b.textContent='Copy'
+ b.setAttribute('aria-live','polite')
+ b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}
+  catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  setTimeout(()=>b.textContent='Copy',2000)
+ }
+ pre.before(b)
+}
+const links=document.querySelectorAll('nav a[href^="#ch"]')
+function highlight(){
+ let active=links[0]
+ for(const a of links){
+  a.removeAttribute('aria-current')
+  if(document.querySelector(a.hash).getBoundingClientRect().top<=100)active=a
+ }
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)active=links[links.length-1]
+ active.setAttribute('aria-current','location')
+}
+addEventListener('scroll',highlight,{passive:true})
+highlight()
+</script>
+</body></html>
