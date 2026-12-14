@@ -58,7 +58,7 @@ The standards are grouped into lettered series. Series **F** is reserved; all ot
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/github-drive-governance-flow.svg" />
-    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Flow from left to right: feature branch, pull request with Owner review, library-checks CI, squash-merge to main, drive-mirror.yml, Google Drive folder Standards Design. Merging to main also creates a register-vX.Y.Z release tag; Google Drive keeps outgoing versions in 99_Archive, which exists only on Drive." width="900" />
+    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Flow in order: feature branch, pull request with Owner review, library-checks CI, squash-merge to main, drive-mirror.yml, Google Drive folder Standards Design. Merging to main also creates a register-vX.Y.Z release tag; Google Drive keeps outgoing versions in 99_Archive, which exists only on Drive." width="660" />
   </picture>
 </p>
 
@@ -71,7 +71,7 @@ The standards are grouped into lettered series. Series **F** is reserved; all ot
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/repository-structure.svg" />
-    <img src=".github/assets/readme/repository-structure.svg" alt="Two groups. Published to Google Drive: Library-Index.md, 01_Standards, 02_Assets, 03_Templates, 04_Publications, 05_Records and 06_Dependencies. GitHub only: tools, .github, .agents and .claude, Makefile, AGENTS.md, CLAUDE.md and GEMINI.md, package.json and pyproject.toml." width="560" />
+    <img src=".github/assets/readme/repository-structure.svg" alt="Two groups. Published to Google Drive: Library-Index.md, 01_Standards, 02_Assets, 03_Templates, 04_Publications, 05_Records and 06_Dependencies. GitHub only: tools, .github, .agents and .claude, Makefile, AGENTS.md, CLAUDE.md and GEMINI.md, package.json and pyproject.toml." width="720" />
   </picture>
 </p>
 
