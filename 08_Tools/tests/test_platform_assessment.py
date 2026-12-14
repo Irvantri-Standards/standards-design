@@ -222,13 +222,14 @@ class BoundaryTests(unittest.TestCase):
         for m in re.finditer(r"uses:\s*(\S+)", self.wf):
             self.assertRegex(m.group(1), r"@[0-9a-f]{40}$")
 
-    def test_harness_in_drive_mirror_tracked_only(self) -> None:
+    def test_harness_in_drive_mirror_excludes_caches(self) -> None:
         src = (ROOT / "08_Tools" / "publish_drive.py").read_text(encoding="utf-8")
         top = re.search(r"ACTIVE_TOP = \[(.*?)\]", src, re.DOTALL)
         assert top is not None
         self.assertIn("07_Documentation", top.group(1))
         self.assertIn("08_Tools", top.group(1))
-        self.assertIn("ls-files", src)
+        self.assertIn("__pycache__", src)
+        self.assertIn(".pyc", src)
 
 
 if __name__ == "__main__":
