@@ -58,12 +58,12 @@ The standards are grouped into lettered series. Series **F** is reserved; all ot
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/github-drive-governance-flow.svg" />
-    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Flow in order: feature branch, pull request with Owner review, library-checks CI, squash-merge to main, drive-mirror.yml, Google Drive folder Standards Design. Merging to main also creates a register-vX.Y.Z release tag; Google Drive keeps outgoing versions in 99_Archive, which exists only on Drive." width="660" />
+    <img src=".github/assets/readme/github-drive-governance-flow.svg" alt="Flow in order: feature branch, pull request with Owner review, library-checks CI, squash-merge to main, drive-mirror.yml, Google Drive folder Standards Design. A merge that changes the Library Index version also creates a register-vX.Y.Z release tag. Before a major or minor revision or a removal replaces a file on Drive, the outgoing copy is kept in 99_Archive, which exists only on Drive." width="660" />
   </picture>
 </p>
 
 - **GitHub `main` is the record.** Every change goes through a pull request and the `library-checks` workflow before it is merged ([`A01 §5.9`](01_Standards/A_Governance/A01_Document-Control.md)).
-- **Google Drive is a one-way mirror.** Each merge publishes automatically to the Drive folder **Standards Design**; replaced versions move to `99_Archive/` on Drive. Where Drive and `main` differ, `main` wins.
+- **Google Drive is a one-way mirror.** Each merge publishes automatically to the Drive folder **Standards Design**, updating files in place. Before a major or minor revision (or a removal) replaces a file, the outgoing copy is kept in `99_Archive/` on Drive. Where Drive and `main` differ, `main` wins.
 
 ## Repository layout
 
