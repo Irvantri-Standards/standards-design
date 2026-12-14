@@ -19,7 +19,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | :--- | :--- | :--- |
 | `07_Documentation/` | Migrated `docs/` to `07_Documentation/`, moved `superpowers/` to `99_Plans/`, and added root/chapter/plan `README.md` hubs with lockups and breadcrumbs (`A02 §5.5.6`) | `REC-A04-078` (`issue #247`) |
 | `08_Tools/` | Migrated `tools/` to `08_Tools/`, added missing `e2e/`, `pdf-finish/`, and `tests/` `README.md` guides, updated workflow/tool/skill paths, and regenerated `AST-D01-02` / `PUB-01` token CSS (`A02 §5.5.7`) | `REC-A04-078` (`issue #247`) |
-| `publish_drive.py` & `library_checks.py` | Expanded Drive mirror scope `ACTIVE_TOP` to eight Git-tracked controlled layers (`01_Standards/`–`08_Tools/`) and enforced `layer-readmes` plus `07_Documentation`/`08_Tools` checks (`A01 §5.9.3`, `A02 §5.5.6`–`§5.5.7`) | `A01 (v4.0.0)`, `A02 (v5.0.0)` |
+| `publish_drive.py` & `library_checks.py` | Expanded Drive mirror scope `ACTIVE_TOP` to eight controlled layers (`01_Standards/`–`08_Tools/`) with `__pycache__`/`.pyc` exclusion in `local_tree()` and enforced `layer-readmes` plus `07_Documentation`/`08_Tools` checks (`A01 §5.9.3`, `A02 §5.5.6`–`§5.5.7`) | `A01 (v4.0.0)`, `A02 (v5.0.0)` |
 | `Library-Index.md` & `README.md` | Registered `07_Documentation/README.md`, `08_Tools/README.md`, and `REC-A04-080`, synced `README.md`, and updated structure diagrams | `v2.6.1` |
 
 **Trigger.** Issue `#247` executing the staged migration and eight-layer Drive mirror cutover defined by `REC-A04-078`, `A01 (v4.0.0)`, and `A02 (v5.0.0)`.
@@ -55,7 +55,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
 | `07_Documentation/` & `08_Tools/` hubs | `layer-readmes`, `links` | Pass | Verified 18 README/entry files (`07_Documentation/`, `08_Tools/`, `CONTRIBUTING.md`) carry theme-adaptive lockups, breadcrumbs, and compliant naming, and 382 relative links resolve. |
-| Drive mirror 8-layer cutover | `A01 §5.9.3`, `A01-C11` | Pass | Verified `publish_drive.ACTIVE_TOP` covers `01_Standards`–`08_Tools` via `_tracked_local_tree()` (274 files, 35 directories, zero `__pycache__` or `check-report` leaks). |
+| Drive mirror 8-layer cutover | `A01 §5.9.3`, `A01-C11` | Pass | Verified `publish_drive.ACTIVE_TOP` covers `01_Standards`–`08_Tools` and `local_tree()` excludes `__pycache__`/`.pyc` while detecting untracked/ignored files across all 8 layers. |
 | Workflows, skills & docs paths | `A02-C5` | Pass | Verified `.github/`, `Makefile`, `pyproject.toml`, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, and `.agents/`/`.claude/` skill mirrors pass `sync_skills.py --check`, `build_readme.py --check`, and `test_docs_paths.py`. |
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)

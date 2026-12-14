@@ -272,31 +272,7 @@ def crawl_drive(be: DriveBackend, folder_id: str, prefix: str = "") -> tuple[dic
     return dirs, files
 
 
-def _tracked_local_tree(lib: Path) -> tuple[list[str], dict[str, Path]]:
-    raw = subprocess.run(
-        ["git", "-C", str(lib), "ls-files", "-z", "--", *ACTIVE_TOP],
-        check=True, capture_output=True,
-        env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
-    ).stdout
-    dir_set: set[str] = set()
-    files: dict[str, Path] = {}
-    for entry in raw.split(b"\0"):
-        if not entry:
-            continue
-        rel = entry.decode("utf-8")
-        p = lib / rel
-        if not p.is_file():
-            continue
-        files[rel] = p
-        parts = rel.split("/")
-        for i in range(1, len(parts)):
-            dir_set.add("/".join(parts[:i]))
-    return sorted(dir_set), dict(sorted(files.items()))
-
-
 def local_tree(lib: Path = LIB) -> tuple[list[str], dict[str, Path]]:
-    if (lib / ".git").exists():
-        return _tracked_local_tree(lib)
     dirs: list[str] = []
     files: dict[str, Path] = {}
     for top in ACTIVE_TOP:
