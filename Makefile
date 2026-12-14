@@ -25,6 +25,7 @@ check: lint test build-check ## Run lint, type check, unit tests, drift guards, 
 build: ## Regenerate all derived artifacts from source
 	$(PY) tools/build_tokens_css.py
 	$(PY) tools/build_readme.py
+	$(PY) tools/sync_pub01.py
 	$(PY) tools/sync_skills.py
 
 build-check: ## Verify all generated artifacts are drift-free
