@@ -1,3 +1,11 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="02_Assets/AST-B01-04_Parent-Lockup-White.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="02_Assets/AST-B01-03_Parent-Lockup.svg" />
+    <img src="02_Assets/AST-B01-03_Parent-Lockup.svg" alt="Irvantri Standards — A member of Irvantri Group" width="320" />
+  </picture>
+</p>
+
 # Contributing to Standards Design
 
 Start with a small, verifiable change. A useful first task is to repair a broken link in the [README](README.md) and confirm that it opens the intended file.
