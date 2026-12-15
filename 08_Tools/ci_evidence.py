@@ -21,8 +21,9 @@ import json
 import os
 import platform
 import re
+import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 SCHEMA_VERSION = "1.0.0"
@@ -38,14 +39,68 @@ def _is_valid_repository(repo: Any) -> bool:
     return isinstance(repo, str) and bool(REPO_RE.match(repo)) and repo.rsplit("/", 1)[-1] not in (".", "..")
 
 
+def _is_safe_manifest_path(path: Any) -> bool:
+    if not isinstance(path, str) or not path:
+        return False
+    if "\\" in path or "\x00" in path or path.startswith("/"):
+        return False
+    if PureWindowsPath(path).drive:
+        return False
+    return all(part not in ("", ".", "..") for part in path.split("/"))
+
+
+def _safe_report_path(root: Path, rel_path: Any) -> Path | None:
+    if not _is_safe_manifest_path(rel_path):
+        return None
+    current = root
+    for part in rel_path.split("/"):
+        current = current / part
+        if current.is_symlink():
+            return None
+    resolved = current.resolve()
+    if not resolved.is_relative_to(root):
+        return None
+    return resolved
+
+
+def _scan_report_dir(directory: Path, exclude: set[str]) -> tuple[list[tuple[str, Path]], list[str]]:
+    root = directory.resolve()
+    files: list[tuple[str, Path]] = []
+    symlinks: list[str] = []
+
+    def walk(current: Path) -> None:
+        with os.scandir(current) as it:
+            entries = sorted(it, key=lambda e: e.name)
+        for entry in entries:
+            p = Path(entry.path)
+            rel = p.relative_to(root).as_posix()
+            if entry.is_symlink():
+                symlinks.append(rel)
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                walk(p)
+            elif entry.is_file(follow_symlinks=False) and entry.name not in exclude:
+                files.append((rel, p))
+
+    if root.is_dir():
+        walk(root)
+    files.sort(key=lambda item: item[0])
+    symlinks.sort()
+    return files, symlinks
+
+
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def file_entries(directory: Path, exclude: set[str]) -> list[dict[str, Any]]:
+    files, _ = _scan_report_dir(directory, exclude)
     out = []
-    for p in sorted(x for x in directory.rglob("*") if x.is_file() and x.name not in exclude):
-        out.append({"path": p.relative_to(directory).as_posix(), "sha256": sha256_file(p), "bytes": p.stat().st_size})
+    for rel, p in files:
+        st = p.lstat()
+        if not stat.S_ISREG(st.st_mode):
+            continue
+        out.append({"path": rel, "sha256": sha256_file(p), "bytes": st.st_size})
     return out
 
 
@@ -60,7 +115,8 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
     """
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
-    report = json.loads((report_dir / "check-report.json").read_text(encoding="utf-8")) if (report_dir / "check-report.json").exists() else {}
+    report_path = _safe_report_path(report_dir.resolve(), "check-report.json")
+    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path is not None and report_path.is_file() else {}
     meta = report.get("meta", {})
     repo = env.get("GITHUB_REPOSITORY", "")
     run_id = env.get("GITHUB_RUN_ID", "")
@@ -163,16 +219,28 @@ def _verify_commands_and_results(cmds: Any, res: dict[str, Any], s: dict[str, An
 
 def _verify_report_files(arts: list[Any], report_dir: Path) -> list[str]:
     f: list[str] = []
-    listed = {e["path"]: e for a in arts for e in a.get("files", []) if isinstance(e, dict) and "path" in e}
+    root = report_dir.resolve()
+    listed = {e["path"]: e for a in arts for e in a.get("files", []) if isinstance(e, dict) and isinstance(e.get("path"), str)}
+    unsafe_listed: set[str] = set()
     for path, e in listed.items():
-        p = report_dir / path
-        if not p.is_file():
+        if not _is_safe_manifest_path(path):
+            unsafe_listed.add(path)
+            continue
+        p = _safe_report_path(root, path)
+        if p is None:
+            unsafe_listed.add(path)
+            f.append(f"file {path!r}: unsafe path")
+        elif not p.is_file():
             f.append(f"file {path!r}: missing from the report directory")
         elif sha256_file(p) != e.get("sha256"):
             f.append(f"file {path!r}: digest mismatch (tampered or wrong run)")
-    for extra in file_entries(report_dir, {MANIFEST_NAME}):
-        if extra["path"] not in listed:
-            f.append(f"file {extra['path']!r}: present but not listed in the manifest")
+    files, symlinks = _scan_report_dir(report_dir, {MANIFEST_NAME})
+    for rel in symlinks:
+        if rel not in unsafe_listed:
+            f.append(f"file {rel!r}: unsafe path (symlink in report directory)")
+    for rel, _ in files:
+        if rel not in listed:
+            f.append(f"file {rel!r}: present but not listed in the manifest")
     return f
 
 
@@ -188,7 +256,7 @@ def _verify_artifacts(arts: Any, report_dir: Path | None, expect_artifact_name: 
         for e in a.get("files", []):
             if not DIGEST_RE.match(str(e.get("sha256", ""))):
                 f.append(f"file {e.get('path')!r}: sha256 must be 64 hex characters")
-            if ".." in str(e.get("path", "")).split("/") or str(e.get("path", "")).startswith("/"):
+            if not _is_safe_manifest_path(e.get("path")):
                 f.append(f"file {e.get('path')!r}: unsafe path")
     if report_dir is not None:
         f += _verify_report_files(arts, report_dir)
