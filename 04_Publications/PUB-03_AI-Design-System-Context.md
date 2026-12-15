@@ -21,7 +21,7 @@ colors:
   border-subtle: "#E2E8F0"
   border-default: "#CBD5E1"
   on-surface: "#0F172A"
-  on-surface-muted: "#5F6C7E"
+  on-surface-muted: "#475569"
   ink-mono: "#000000"
   info: "#074C96"
   info-bg: "#EFF6FF"
@@ -366,7 +366,7 @@ All digital Hexadecimal (`HEX`) values are written in uppercase with a leading `
 | `{colors.bg-tint-strong}` | **Surface Tint Strong** | `#DBEAFE` | `219, 234, 254` | `--is-color-bg-tint-strong` | Emphasized active tab and selection fill on digital surfaces (`B02 §5.2.3`) |
 | `{colors.border-subtle}` | **Border Subtle** | `#E2E8F0` | `226, 232, 240` | `--is-color-border-subtle` | Hairline dividers and table row separators |
 | `{colors.border-default}` | **Border Default** | `#CBD5E1` | `203, 213, 225` | `--is-color-border-default` | Decorative card borders and table grids |
-| `{colors.on-surface-muted}` | **Text Muted** | `#5F6C7E` | `95, 108, 126` | `--is-color-text-muted` | Secondary copy, captions, metadata labels, input borders, and interactive control outlines (`5.34:1` on white) |
+| `{colors.on-surface-muted}` | **Text Muted** | `#475569` | `71, 85, 105` | `--is-color-text-muted` | Secondary copy, captions, metadata labels, input borders, and interactive control outlines (`7.58:1` on white) |
 | `{colors.on-surface}` | **Text Primary** | `#0F172A` | `15, 23, 42` | `--is-color-text-primary` | Primary body ink (`17.85:1` on white) |
 | `{colors.ink-mono}` | **Pure Black** | `#000000` | `0, 0, 0` | `--is-color-text-mono` | High-contrast monospace identifiers and code |
 
@@ -554,7 +554,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
   --is-color-border-subtle: #E2E8F0;
   --is-color-border-default: #CBD5E1;
   --is-color-text-primary: #0F172A;
-  --is-color-text-muted: #5F6C7E;
+  --is-color-text-muted: #475569;
   --is-color-text-inverse: #FFFFFF;
   --is-color-text-mono: #000000;
   --is-color-status-informative: #074C96;

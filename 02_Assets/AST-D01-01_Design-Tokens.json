@@ -132,11 +132,11 @@
           }
         },
         "text-muted": {
-          "$value": "#5F6C7E",
+          "$value": "#475569",
           "$type": "color",
           "$extensions": {
-            "rgb": "95, 108, 126",
-            "cmykIsoCoatedV2": "40, 20, 0, 60",
+            "rgb": "71, 85, 105",
+            "cmykIsoCoatedV2": "50, 25, 0, 70",
             "source": "B02 \u00a75.2.1, \u00a75.6.1"
           }
         },
