@@ -187,7 +187,10 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
 
     writer = pypdf.PdfWriter(clone_from=reader)
     if reader.outline:
-        pdf_finish.tidy_outline(reader, writer)  # restore heading numbers a browser dropped (E05 §5.9.2)
+        try:
+            pdf_finish.tidy_outline(reader, writer)  # restore heading numbers a browser dropped (E05 §5.9.2)
+        except pdf_finish.FinishError as e:
+            raise PressError(str(e)) from e
     else:
         pdf_finish.build_outline(reader, writer)  # build H1-H3 & appendix bookmarks when browser emits none (E05 §5.9.2)
     writer.pdf_header = b"%PDF-1.6"
