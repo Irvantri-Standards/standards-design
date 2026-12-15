@@ -5,8 +5,11 @@ Run from the repository root:
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -92,6 +95,36 @@ class RetiredLabelTests(unittest.TestCase):
         body = GOOD.replace("Claude (Code / Web)", "Codex")
         self.assertEqual(pbc.check_body(body, PLATFORMS, enforce_retired=False), [])
 
+    def test_retired_message_uses_canonical_name_and_strips_carriage_returns(self):
+        body = GOOD.replace(
+            "Claude (Code / Web)",
+            "Codex (test\r::notice::INERT_WORKFLOW_CMD_MARKER)",
+        )
+        problems = pbc.check_body(body, PLATFORMS)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("`Codex`", problems[0])
+        self.assertIn("ChatGPT (Codex / Work / Web)", problems[0])
+        self.assertNotIn("\r", problems[0])
+        self.assertNotIn("::notice::", problems[0])
+        self.assertNotIn("INERT_WORKFLOW_CMD_MARKER", problems[0])
+
+    def test_crlf_body_passes(self):
+        self.assertEqual(pbc.check_body(GOOD.replace("\n", "\r\n"), PLATFORMS), [])
+        self.assertEqual(pbc.check_body(GOOD.replace("\n", "\r\n"), PLATFORMS, enforce_surfaces=True), [])
+
+
+class WorkflowCommandEscapingTests(unittest.TestCase):
+    def test_escapes_percent_before_cr_and_lf(self):
+        raw = "100% done\r::notice::msg\nnext"
+        self.assertEqual(pbc._escape_workflow_command(raw), "100%25 done%0D::notice::msg%0Anext")
+
+    def test_platform_regexes_exclude_carriage_returns(self):
+        text = "Platform: Codex (test\r::notice::INERT_WORKFLOW_CMD_MARKER)\n"
+        self.assertEqual(pbc.PLATFORM_LINE.findall(text), [])
+        self.assertEqual(pbc.PLATFORM_FIELD.findall(text), [])
+        self.assertEqual(pbc.PLATFORM_LINE.findall("Platform: Codex\r\n"), ["Codex"])
+        self.assertEqual(pbc.PLATFORM_FIELD.findall("Platform: Codex\r\n"), ["Codex"])
+
 
 class EventTests(unittest.TestCase):
     def run_event(self, pr: dict) -> int:
@@ -123,6 +156,57 @@ class EventTests(unittest.TestCase):
     def test_human_pr_with_bad_body_fails_and_good_body_passes(self):
         self.assertEqual(self.run_event({"user": {"login": "x", "type": "User"}, "body": "nothing"}), 1)
         self.assertEqual(self.run_event({"user": {"login": "x", "type": "User"}, "body": GOOD}), 0)
+
+    def test_event_with_cr_workflow_command_injection_does_not_emit_raw_command(self):
+        event_body = (
+            "Platform: Codex (test\r::notice::INERT_WORKFLOW_CMD_MARKER)\n\n"
+            "Self-re-review pass 1 completed.\n\n"
+            "## Status\n- **Done:** test\n- **Not done and why:** none\n- **Next:** review\n"
+        )
+        for created_at in ("2026-12-15T00:00:00Z", "2026-12-20T00:00:00Z"):
+            with self.subTest(created_at=created_at), tempfile.TemporaryDirectory() as d:
+                event_path = Path(d) / "event.json"
+                event_path.write_text(
+                    json.dumps(
+                        {
+                            "pull_request": {
+                                "user": {"login": "external-contributor", "type": "User"},
+                                "created_at": created_at,
+                                "body": event_body,
+                            }
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                stdout = io.StringIO()
+                old = os.environ.get("GITHUB_EVENT_PATH")
+                os.environ["GITHUB_EVENT_PATH"] = str(event_path)
+                old_argv = sys.argv
+                sys.argv = ["pr_body_check.py"]
+                try:
+                    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                        rc = pbc.main()
+                finally:
+                    sys.argv = old_argv
+                    if old is None:
+                        os.environ.pop("GITHUB_EVENT_PATH")
+                    else:
+                        os.environ["GITHUB_EVENT_PATH"] = old
+                self.assertEqual(rc, 1)
+                self.assertNotIn("\r", stdout.getvalue())
+                self.assertNotIn("::notice::", stdout.getvalue())
+                self.assertNotIn("INERT_WORKFLOW_CMD_MARKER", stdout.getvalue())
+
+                proc = subprocess.run(
+                    [sys.executable, str(pbc.ROOT / "08_Tools" / "pr_body_check.py")],
+                    env={**os.environ, "GITHUB_EVENT_PATH": str(event_path)},
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 1)
+                self.assertNotIn(b"\r", proc.stdout)
+                self.assertNotIn(b"::notice::", proc.stdout)
+                self.assertNotIn(b"INERT_WORKFLOW_CMD_MARKER", proc.stdout)
 
 
 if __name__ == "__main__":
