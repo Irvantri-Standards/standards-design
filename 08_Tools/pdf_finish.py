@@ -177,27 +177,59 @@ def build_outline(reader: PdfReader, writer: PdfWriter, entries: list[tuple[int,
     return built
 
 
-def tidy_outline(reader: PdfReader, writer: PdfWriter) -> int:
+MAX_OUTLINE_NODES = 10_000
+
+
+def _deref(obj: object) -> object:
+    return obj.get_object() if hasattr(obj, "get_object") else obj
+
+
+def _outline_node_key(node: object, item: object) -> tuple[int, int] | int:
+    if isinstance(node, IndirectObject):
+        return (node.idnum, node.generation)
+    return id(item)
+
+
+def tidy_outline(reader: PdfReader, writer: PdfWriter, *, max_nodes: int | None = None) -> int:
     """Trim browser bookmark titles and restore heading numbers that a browser dropped, using extracted headings."""
     numbered: dict[str, str] = {}
     for _level, text, _idx in extract_outline(reader):
         m = re.match(r"^((?:\d+|[A-Z])(?:\.\d+)*) (.+)$", text)
         if m:
             numbered.setdefault(m.group(2), text)
-    fixed = 0
     root = writer._root_object.get("/Outlines")
-    stack = [root.get_object().get("/First")] if root is not None else []
+    if root is None:
+        return 0
+    root_obj = _deref(root)
+    if not isinstance(root_obj, dict):
+        return 0
+    limit = MAX_OUTLINE_NODES if max_nodes is None else max_nodes
+    visited: set[tuple[int, int] | int] = {_outline_node_key(root, root_obj)}
+    visited_nodes = 0
+    fixed = 0
+    first = root_obj.get("/First")
+    stack: list[object] = [first] if first is not None else []
     while stack:
         node = stack.pop()
         while node is not None:
-            item = node.get_object()
+            item = _deref(node)
+            if not isinstance(item, dict):
+                break
+            key = _outline_node_key(node, item)
+            if key in visited:
+                raise FinishError("cyclic PDF outline detected")
+            visited_nodes += 1
+            if visited_nodes > limit:
+                raise FinishError(f"PDF outline exceeds maximum of {limit} nodes")
+            visited.add(key)
             title = str(item.get("/Title", ""))
             new = numbered.get(title.strip(), title.strip())
             if new != title:
                 item[NameObject("/Title")] = TextStringObject(new)
                 fixed += 1
-            if "/First" in item:
-                stack.append(item["/First"])
+            child = item.get("/First")
+            if child is not None:
+                stack.append(child)
             node = item.get("/Next")
     return fixed
 
