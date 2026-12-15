@@ -206,6 +206,12 @@ class BuildVerifyTests(Base):
                     self.assertNotIn("digest mismatch", joined)
                     self.assertEqual(sum("unsafe path" in item for item in findings), 1)
 
+    def _symlink_or_skip(self, link: Path, target: Path, *, target_is_directory: bool = False) -> None:
+        try:
+            link.symlink_to(target, target_is_directory=target_is_directory)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"symlinks unavailable in this environment: {exc}")
+
     def test_report_dir_rejects_file_and_dir_symlinks(self) -> None:
         with tempfile.TemporaryDirectory() as work:
             work_dir = Path(work)
@@ -223,7 +229,7 @@ class BuildVerifyTests(Base):
             base_manifest = ce.build(report_dir, "full", ["make check=0"], ENV)
 
             symlink_file = report_dir / "symlink-canary.txt"
-            symlink_file.symlink_to(canary)
+            self._symlink_or_skip(symlink_file, canary)
 
             # build() must not follow or include symlinks
             built_with_symlink = ce.build(report_dir, "full", ["make check=0"], ENV)
@@ -254,7 +260,7 @@ class BuildVerifyTests(Base):
 
             # Directory symlink inside report_dir is rejected without traversing into outside_dir
             symlink_file.unlink()
-            (report_dir / "linkdir").symlink_to(outside_dir)
+            self._symlink_or_skip(report_dir / "linkdir", outside_dir, target_is_directory=True)
             m_dir_symlink = copy.deepcopy(base_manifest)
             m_dir_symlink["artifacts"][0]["files"].append({"path": "linkdir/secret.txt", "sha256": "0" * 64, "bytes": 1})
             dir_findings = ce.verify(m_dir_symlink, report_dir, None, None)
@@ -272,7 +278,7 @@ class BuildVerifyTests(Base):
             (report_dir / "nested" / "detail.txt").write_text("ok\n", encoding="utf-8")
 
             symlink_parent = work_dir / "symlink-parent"
-            symlink_parent.symlink_to(real_parent)
+            self._symlink_or_skip(symlink_parent, real_parent, target_is_directory=True)
             symlinked_report_dir = symlink_parent / "report"
 
             manifest = ce.build(symlinked_report_dir, "full", ["make check=0"], ENV)
