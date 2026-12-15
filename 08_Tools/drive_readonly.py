@@ -39,8 +39,8 @@ import publish_drive as pd
 API = "https://www.googleapis.com/drive/v3/files"
 ID = r"[A-Za-z0-9_-]{1,128}"
 GET_SHAPES = (
-    re.compile(rf"{re.escape(API)}\?[^#]*"),
-    re.compile(rf"{re.escape(API)}/{ID}\?[^#]*"),
+    re.compile(rf"{re.escape(API)}\?[^#\s]*"),
+    re.compile(rf"{re.escape(API)}/{ID}\?[^#\s]*"),
 )
 FIELDS = "nextPageToken,incompleteSearch,files(id,name,mimeType,size,md5Checksum,sha256Checksum,modifiedTime)"
 ROOT_FIELDS = "id,name,mimeType,trashed,capabilities/canListChildren"

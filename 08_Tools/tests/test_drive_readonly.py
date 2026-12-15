@@ -124,6 +124,10 @@ class BackendTests(unittest.TestCase):
             f"{dr.API}/doc#frag",
             f"{dr.API}/doc?x=1#frag",
             f"{dr.API}?x=1#frag",
+            f"{dr.API}?x=1 y=2",
+            f"{dr.API}?x=1\r\nHost: evil.example",
+            f"{dr.API}/doc?x=1\n",
+            f"{dr.API}/doc?x=1\t2",
         ):
             with self.subTest(url=bad_url), self.assertRaises(ValueError):
                 be._get(bad_url)
