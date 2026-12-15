@@ -144,28 +144,23 @@ def _resolve(cap: pp.Capture, today: str) -> tuple[list[_Step], str | None]:
     return steps, archive_id
 
 
-def _check_folder_meta(be: dw.WriteRestBackend, dirs: dict[str, str], current: str, part: str, parent: str) -> str:
-    fid = dirs.get(current)
-    if not fid:
-        raise ApplyError("destination ancestry is unresolved")
-    meta = be.metadata(fid)
-    if meta.get("id") != fid or meta.get("mimeType") != pd.FOLDER_MIME or meta.get("trashed") is not False:
-        raise ApplyError("destination folder identity or state changed")
-    if part and (meta.get("name") != part or meta.get("parents") != [dirs[parent]]):
-        raise ApplyError("destination ancestry changed")
-    return fid
-
-
-def _folder(be: dw.WriteRestBackend, dirs: dict[str, str], path: str, *, check_siblings: bool = True) -> None:
-    """Re-prove the expected relative ancestry, optionally including sibling uniqueness."""
+def _folder(be: dw.WriteRestBackend, dirs: dict[str, str], path: str) -> None:
+    """Re-prove the expected relative ancestry and sibling uniqueness."""
     parts = path.split("/") if path else []
     current = ""
     for part in ["", *parts]:
         parent = current
         if part:
             current = f"{current}/{part}" if current else part
-        fid = _check_folder_meta(be, dirs, current, part, parent)
-        if part and check_siblings:
+        fid = dirs.get(current)
+        if not fid:
+            raise ApplyError("destination ancestry is unresolved")
+        meta = be.metadata(fid)
+        if meta.get("id") != fid or meta.get("mimeType") != pd.FOLDER_MIME or meta.get("trashed") is not False:
+            raise ApplyError("destination folder identity or state changed")
+        if part:
+            if meta.get("name") != part or meta.get("parents") != [dirs[parent]]:
+                raise ApplyError("destination ancestry changed")
             _unique_child(be, dirs[parent], part, fid)
 
 
@@ -202,9 +197,15 @@ def _current(be: dw.WriteRestBackend, cap: pp.Capture, step: _Step, dirs: dict[s
     meta = _verify_live_file_meta(be, step, dirs)
     frozen_path = cap.frozen.bytes_by_id.get(step.file_id)
     live_md5 = meta.get("md5Checksum")
-    if frozen_path is not None and isinstance(live_md5, str) and live_md5:
+    live_sha256 = meta.get("sha256Checksum")
+    live_size = meta.get("size")
+    if (frozen_path is not None and isinstance(live_md5, str) and live_md5
+            and isinstance(live_sha256, str) and live_sha256 and live_size is not None):
         data = frozen_path.read_bytes()
-        if live_md5 != dw.md5_bytes(data) or str(meta.get("size")) != str(len(data)):
+        if (pp.fingerprint(data) != step.action["before"]
+                or live_sha256 != step.action["before"]["sha256"]
+                or live_md5 != dw.md5_bytes(data)
+                or str(live_size) != str(len(data))):
             raise ApplyError("live outgoing bytes changed since authorization")
         return data
     data = _download_bytes(be, step.file_id)
@@ -213,11 +214,30 @@ def _current(be: dw.WriteRestBackend, cap: pp.Capture, step: _Step, dirs: dict[s
     return data
 
 
-def _recheck_current(be: dw.WriteRestBackend, step: _Step, dirs: dict[str, str], expected_md5: str) -> None:
-    """Re-verify target ancestry, sibling uniqueness, and live file metadata after an archive upload."""
-    _folder(be, dirs, step.parent, check_siblings=False)
+def _recheck_current(
+    be: dw.WriteRestBackend,
+    step: _Step,
+    dirs: dict[str, str],
+    expected_md5: str,
+    expected_sha256: str,
+    expected_size: int,
+) -> None:
+    """Re-verify target ancestry, sibling uniqueness, and live file checksums after an archive upload."""
+    assert step.file_id is not None
+    _folder(be, dirs, step.parent)
     meta = _verify_live_file_meta(be, step, dirs)
-    if meta.get("md5Checksum") != expected_md5:
+    live_md5 = meta.get("md5Checksum")
+    live_sha256 = meta.get("sha256Checksum")
+    live_size = meta.get("size")
+    if (isinstance(live_md5, str) and live_md5
+            and isinstance(live_sha256, str) and live_sha256 and live_size is not None):
+        if (live_sha256 != expected_sha256
+                or live_md5 != expected_md5
+                or str(live_size) != str(expected_size)):
+            raise ApplyError("live outgoing bytes changed since authorization")
+        return
+    data = _download_bytes(be, step.file_id)
+    if pp.fingerprint(data) != step.action["before"]:
         raise ApplyError("live outgoing bytes changed since authorization")
 
 
@@ -384,20 +404,19 @@ def _apply(
 def _execute(backend: dw.WriteRestBackend, cap: pp.Capture, steps: list[_Step], archive_id: str | None,
              result: ApplyResult, repo_root: Path) -> None:
     last_main_check = time.monotonic()
-    verified_folders: set[str] = set()
     for index, (step, outcome) in enumerate(zip(steps, result.outcomes, strict=True)):
         try:
             head = pp.git(repo_root, "rev-parse", "HEAD").decode("ascii").strip()
             if head != result.source_commit:
                 raise ApplyError("canonical main changed during execution")
+            if pp.git(repo_root, "status", "--porcelain=v1", "-z", "--untracked-files=all"):
+                raise ApplyError("working tree is not clean")
             now = time.monotonic()
             if index > 0 and (index % MAIN_CHECK_STEP_INTERVAL == 0 or now - last_main_check >= MAIN_CHECK_INTERVAL_SECONDS):
                 if pp.check_main(repo_root) != result.source_commit:
                     raise ApplyError("canonical main changed during execution")
                 last_main_check = time.monotonic()
-            _one(backend, cap, step, outcome, result, archive_id, verified_folders)
-            if step.kind == "MKDIR":
-                verified_folders.clear()
+            _one(backend, cap, step, outcome, result, archive_id)
             outcome.status = "applied"
         except dw.DriveWriteUncertain:
             outcome.status, outcome.reason, result.halted = "failed", "unproven write; reconcile before any retry", True
@@ -411,37 +430,23 @@ def _execute(backend: dw.WriteRestBackend, cap: pp.Capture, steps: list[_Step], 
             return
 
 
-def _verify_step_folder(be: dw.WriteRestBackend, dirs: dict[str, str], step: _Step, verified_folders: set[str]) -> None:
-    if step.parent not in verified_folders:
-        _folder(be, dirs, step.parent)
-        verified_folders.add(step.parent)
-    elif step.archive_name:
-        # Archived steps re-verify full ancestry in _recheck_current after archive upload; check immediate parent here.
-        part = Path(step.parent).name if step.parent else ""
-        parent = _parent(step.parent) if step.parent else ""
-        _check_folder_meta(be, dirs, step.parent, part, parent)
-    else:
-        _folder(be, dirs, step.parent, check_siblings=False)
-
-
 def _one(be: dw.WriteRestBackend, cap: pp.Capture, step: _Step, outcome: Outcome,
-         result: ApplyResult, archive_id: str | None, verified_folders: set[str]) -> None:
+         result: ApplyResult, archive_id: str | None) -> None:
     evidence = result.private_evidence
     dirs: dict[str, str] = evidence["expected_dirs"]
     files: dict[str, str] = evidence["expected_files"]
     name = Path(step.path).name
-    _verify_step_folder(be, dirs, step, verified_folders)
+    _folder(be, dirs, step.parent)
     if step.kind in ("UPDATE", "REMOVE"):
         assert step.file_id is not None
         live = _current(be, cap, step, dirs)
         expected_md5 = dw.md5_bytes(live)
+        expected_fp = pp.fingerprint(live)
         if step.archive_name:
             assert archive_id is not None
-            if "99_Archive" not in verified_folders:
-                _folder(be, dirs, "99_Archive")
-                verified_folders.add("99_Archive")
+            _folder(be, dirs, "99_Archive")
             outcome.archived_as = step.archive_name
-            outcome.archive_sha256 = pp.fingerprint(live)["sha256"]
+            outcome.archive_sha256 = expected_fp["sha256"]
             outcome.archive_status = "uncertain"
             try:
                 archived_id = be.upload_bytes(live, archive_id, step.archive_name)
@@ -451,11 +456,11 @@ def _one(be: dw.WriteRestBackend, cap: pp.Capture, step: _Step, outcome: Outcome
                 outcome.archive_status = "refused"
                 raise
             evidence["archive_added"][archived_id] = {
-                "name": step.archive_name, "parent_id": archive_id, "fingerprint": pp.fingerprint(live),
+                "name": step.archive_name, "parent_id": archive_id, "fingerprint": expected_fp,
             }
             outcome.archive_status = "verified"
-            # Recheck target ancestry, sibling uniqueness, and live file metadata after the archive write.
-            _recheck_current(be, step, dirs, expected_md5)
+            # Recheck target ancestry, sibling uniqueness, and live file checksums after the archive write.
+            _recheck_current(be, step, dirs, expected_md5, expected_fp["sha256"], len(live))
         be.expect(step.file_id, expected_md5, dirs[step.parent], name)
     data = _incoming(cap, step) if step.kind in ("UPLOAD", "UPDATE") else None
     outcome.active_status = "uncertain"

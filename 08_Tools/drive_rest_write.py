@@ -48,7 +48,7 @@ import portable_drive_plan as pp
 import publish_drive as pd
 
 UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files"
-META_FIELDS = "id,name,mimeType,trashed,parents,md5Checksum,size"
+META_FIELDS = "id,name,mimeType,trashed,parents,md5Checksum,sha256Checksum,size"
 DEST_FIELDS = "id,name,mimeType,trashed,capabilities/canAddChildren,capabilities/canListChildren"
 ID = dr.ID
 # (method, URL shape) pairs this backend may send; anything else is refused before a request is built.

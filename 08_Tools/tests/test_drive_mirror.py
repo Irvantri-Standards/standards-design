@@ -94,6 +94,42 @@ class MirrorTests(Fixture):
         self.assertFalse(result.verified)
         self.assertEqual(self.drive.writes(), [])
 
+    def test_mid_run_mirror_root_move_halts_and_never_verifies(self) -> None:
+        base_call = self.drive.__call__
+        moved = False
+        writes_at_move = 0
+
+        def moving_opener(req):
+            nonlocal moved, writes_at_move
+            resp = base_call(req)
+            if not moved and req.method != "GET":
+                moved = True
+                writes_at_move = len(self.drive.writes())
+                self.drive.files["root"]["parents"] = [mirror.GROUP_ID]
+            return resp
+
+        result = mirror.apply_mirror(
+            token="tok", opener=moving_opener, source_commit=portable.check_main(self.repo),
+            run_url="https://github.com/Irvantri-Standards/standards-design/actions/runs/1",
+            archive_date=ARCHIVE_DATE, repo=self.repo, journal_path=self.journal, persist_journal=lambda _: None,
+        )
+        self.assertTrue(moved)
+        self.assertFalse(result.verified)
+        self.assertTrue(result.halted)
+        self.assertEqual(len(self.drive.writes()), writes_at_move, "no further writes after mirror root moved")
+
+    def test_mid_run_mirror_root_rename_before_final_verify_fails_verification(self) -> None:
+        orig_execute = executor._execute
+
+        def rename_after_execute(*args, **kwargs):
+            orig_execute(*args, **kwargs)
+            self.drive.files["root"]["name"] = "Renamed Mirror"
+
+        with mock.patch.object(executor, "_execute", side_effect=rename_after_execute):
+            result = self.apply()
+        self.assertFalse(result.verified)
+        self.assertEqual(result.verification, "unverified")
+
 
 if __name__ == "__main__":
     unittest.main()

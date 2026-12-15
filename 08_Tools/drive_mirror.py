@@ -54,18 +54,10 @@ def verify_location(backend: drive.WriteRestBackend) -> None:
             raise MirrorError("the pinned mirror location could not be verified")
 
 
-def _verify_write_parent(
-    backend: drive.WriteRestBackend,
-    folder_id: str,
-    *,
-    verified_parents: set[str] | None = None,
-    verify_root: Callable[[], None] | None = None,
-) -> None:
-    if verified_parents is not None and folder_id in verified_parents:
-        return
+def _verify_write_parent(backend: drive.WriteRestBackend, folder_id: str) -> None:
     seen: set[str] = set()
     cur = folder_id
-    while cur != MIRROR_ID and (verified_parents is None or cur not in verified_parents):
+    while cur != MIRROR_ID:
         if cur in seen or len(seen) >= 32:
             raise MirrorError("the write destination is outside the pinned mirror")
         seen.add(cur)
@@ -76,13 +68,7 @@ def _verify_write_parent(
                 or len(parents) != 1 or not isinstance(parents[0], str)):
             raise MirrorError("the write destination is outside the pinned mirror")
         cur = parents[0]
-    if verify_root is not None:
-        verify_root()
-    else:
-        verify_location(backend)
-    if verified_parents is not None:
-        verified_parents.add(MIRROR_ID)
-        verified_parents.update(seen)
+    verify_location(backend)
 
 
 @contextmanager
@@ -121,18 +107,10 @@ def apply_mirror(
     with _journal(journal_path, repo) as journal:
         _record(journal, "started", run=run_url, source_commit=source_commit, archive_date=archive_date)
         observation = drive.WriteRestBackend(token, opener)
-        location_verified = False
-        verified_parents: set[str] = set()
         write_pending_persisted = False
 
         def persist() -> None:
             persist_journal(journal_path.read_bytes())
-
-        def verify_root_once() -> None:
-            nonlocal location_verified
-            if not location_verified:
-                verify_location(observation)
-                location_verified = True
 
         def before_write(parent: str) -> None:
             nonlocal write_pending_persisted
@@ -140,9 +118,7 @@ def apply_mirror(
             if not write_pending_persisted:
                 persist()
                 write_pending_persisted = True
-            _verify_write_parent(
-                observation, parent, verified_parents=verified_parents, verify_root=verify_root_once,
-            )
+            _verify_write_parent(observation, parent)
 
         def save_plan(plan: dict[str, Any]) -> None:
             _record(journal, "plan-verified", plan=plan)
@@ -151,7 +127,7 @@ def apply_mirror(
         try:
             result = executor.apply_current_main(
                 drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, source_commit, run_url,
-                today=archive_date, verify_root=verify_root_once,
+                today=archive_date, verify_root=lambda: verify_location(observation),
                 target_label=target_label, before_apply=save_plan,
             )
         except BaseException:
