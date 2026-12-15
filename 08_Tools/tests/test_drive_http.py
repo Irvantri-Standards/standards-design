@@ -1,8 +1,11 @@
-"""Loopback HTTPS tests for 08_Tools/drive_http.py (stdlib connection pooling)."""
+"""Loopback HTTPS and HTTP tests for 08_Tools/drive_http.py (stdlib connection pooling)."""
 from __future__ import annotations
 
+import concurrent.futures
 import http.client
 import http.server
+import shutil
+import socket
 import ssl
 import subprocess
 import sys
@@ -25,11 +28,14 @@ import sandbox_mutation_test as sandbox
 
 
 def _generate_self_signed_cert(directory: Path) -> tuple[Path, Path]:
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        raise unittest.SkipTest("openssl binary is not available on PATH")
     cert = directory / "cert.pem"
     key = directory / "key.pem"
     subprocess.run(
         [
-            "openssl", "req", "-x509", "-newkey", "rsa:2048",
+            openssl, "req", "-x509", "-newkey", "rsa:2048",
             "-keyout", str(key), "-out", str(cert),
             "-days", "1", "-nodes",
             "-subj", "/CN=127.0.0.1",
@@ -42,18 +48,26 @@ def _generate_self_signed_cert(directory: Path) -> tuple[Path, Path]:
     return cert, key
 
 
-class _CountingHTTPSServer(http.server.ThreadingHTTPServer):
+class _CountingHTTPServer(http.server.ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, server_address: tuple[str, int], handler_cls: type[http.server.BaseHTTPRequestHandler], tls_ctx: ssl.SSLContext) -> None:
+    def __init__(
+        self,
+        server_address: tuple[str, int],
+        handler_cls: type[http.server.BaseHTTPRequestHandler],
+        tls_ctx: ssl.SSLContext | None = None,
+    ) -> None:
         super().__init__(server_address, handler_cls)
-        self.socket = tls_ctx.wrap_socket(self.socket, server_side=True)
+        if tls_ctx is not None:
+            self.socket = tls_ctx.wrap_socket(self.socket, server_side=True)
         self._lock = threading.Lock()
         self.connections = 0
         self.requests = 0
         self.redirect_target_hits = 0
         self.reset_hits = 0
+        self.barrier: threading.Barrier | None = None
+        self._accepted_sockets: list[socket.socket] = []
 
     def reset_counters(self) -> None:
         with self._lock:
@@ -61,11 +75,28 @@ class _CountingHTTPSServer(http.server.ThreadingHTTPServer):
             self.requests = 0
             self.redirect_target_hits = 0
             self.reset_hits = 0
+            self.barrier = None
+            self._accepted_sockets.clear()
+
+    def close_accepted_sockets(self) -> None:
+        with self._lock:
+            sockets = list(self._accepted_sockets)
+            self._accepted_sockets.clear()
+        for sock in sockets:
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                sock.close()
+            except OSError:
+                pass
 
     def get_request(self) -> tuple[Any, Any]:
         conn, addr = super().get_request()
         with self._lock:
             self.connections += 1
+            self._accepted_sockets.append(conn)
         return conn, addr
 
     def handle_error(self, request: Any, client_address: Any) -> None:
@@ -80,9 +111,9 @@ class _TestHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:
         return
 
-    def _record_request(self) -> _CountingHTTPSServer:
+    def _record_request(self) -> _CountingHTTPServer:
         srv = self.server
-        assert isinstance(srv, _CountingHTTPSServer)
+        assert isinstance(srv, _CountingHTTPServer)
         with srv._lock:
             srv.requests += 1
         return srv
@@ -107,6 +138,12 @@ class _TestHandler(http.server.BaseHTTPRequestHandler):
         srv = self._record_request()
         if self.path == "/ok":
             self._send_bytes(200, b'{"ok":true}')
+            return
+        if self.path == "/barrier":
+            barrier = srv.barrier
+            if barrier is not None:
+                barrier.wait(timeout=5.0)
+            self._send_bytes(200, b'{"barrier":true}')
             return
         if self.path == "/close":
             self._send_bytes(200, b'{"closed":true}', close=True)
@@ -164,7 +201,7 @@ class _TestHandler(http.server.BaseHTTPRequestHandler):
 
 class DriveHttpTests(unittest.TestCase):
     _tmpdir: tempfile.TemporaryDirectory[str]
-    _server: _CountingHTTPSServer
+    _server: _CountingHTTPServer
     _thread: threading.Thread
     _cert_path: Path
     _key_path: Path
@@ -174,11 +211,15 @@ class DriveHttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls._tmpdir = tempfile.TemporaryDirectory()
-        cls._cert_path, cls._key_path = _generate_self_signed_cert(Path(cls._tmpdir.name))
+        try:
+            cls._cert_path, cls._key_path = _generate_self_signed_cert(Path(cls._tmpdir.name))
+        except BaseException:
+            cls._tmpdir.cleanup()
+            raise
 
         server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         server_ctx.load_cert_chain(certfile=str(cls._cert_path), keyfile=str(cls._key_path))
-        cls._server = _CountingHTTPSServer(("127.0.0.1", 0), _TestHandler, server_ctx)
+        cls._server = _CountingHTTPServer(("127.0.0.1", 0), _TestHandler, server_ctx)
         cls._thread = threading.Thread(target=cls._server.serve_forever, daemon=True)
         cls._thread.start()
 
@@ -195,10 +236,10 @@ class DriveHttpTests(unittest.TestCase):
     def setUp(self) -> None:
         self._server.reset_counters()
 
-    def _opener(self, **kwargs: Any) -> drive_http.Opener:
+    def _opener(self, **kwargs: Any) -> drive_http.PooledOpener:
         kwargs.setdefault("ssl_context", self._client_ctx)
         opener = drive_http.pooled_opener(**kwargs)
-        self.addCleanup(opener.close)  # type: ignore[attr-defined]
+        self.addCleanup(opener.close)
         return opener
 
     def test_200_sequential_gets_reuse_single_tls_connection(self) -> None:
@@ -213,7 +254,7 @@ class DriveHttpTests(unittest.TestCase):
     def test_pool_keys_connections_by_scheme_host_port(self) -> None:
         server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         server_ctx.load_cert_chain(certfile=str(self._cert_path), keyfile=str(self._key_path))
-        second = _CountingHTTPSServer(("127.0.0.1", 0), _TestHandler, server_ctx)
+        second = _CountingHTTPServer(("127.0.0.1", 0), _TestHandler, server_ctx)
         thread = threading.Thread(target=second.serve_forever, daemon=True)
         thread.start()
         try:
@@ -269,7 +310,7 @@ class DriveHttpTests(unittest.TestCase):
     def test_invalid_tls_cert_raises_ssl_cert_verification_error_and_is_not_retried(self) -> None:
         # Default ssl_context=None uses ssl.create_default_context(), which rejects our self-signed cert.
         opener = drive_http.pooled_opener()
-        self.addCleanup(opener.close)  # type: ignore[attr-defined]
+        self.addCleanup(opener.close)
         waits: list[float] = []
         calls = 0
 
@@ -382,9 +423,186 @@ class DriveHttpTests(unittest.TestCase):
             drive_http.pooled_opener(timeout=0)
         with self.assertRaises(ValueError):
             drive_http.pooled_opener(idle_ttl=-1)
+        with self.assertRaises(ValueError):
+            drive_http.pooled_opener(max_idle=0)
         opener = self._opener()
         with self.assertRaises(ValueError):
             opener(urllib.request.Request("ftp://127.0.0.1/file", method="GET"))
+
+    def test_concurrent_workers_retain_and_reuse_all_tls_sockets(self) -> None:
+        opener = self._opener()
+        workers = 8
+
+        def fetch() -> bytes:
+            req = urllib.request.Request(f"{self._base_url}/barrier", method="GET")
+            with opener(req) as resp:
+                return bytes(resp.read())
+
+        # Wave 1: 8 simultaneous TLS requests open 8 sockets and return all 8 to the pool.
+        self._server.barrier = threading.Barrier(workers)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(lambda _: fetch(), range(workers)))
+        self.assertEqual(results, [b'{"barrier":true}'] * workers)
+        self.assertEqual(self._server.connections, workers)
+
+        # Wave 2: 8 simultaneous TLS requests reuse all 8 pooled sockets (0 new handshakes).
+        self._server.barrier = threading.Barrier(workers)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(lambda _: fetch(), range(workers)))
+        self.assertEqual(results, [b'{"barrier":true}'] * workers)
+        self.assertEqual(self._server.connections, workers)
+        self.assertEqual(self._server.requests, workers * 2)
+
+    def test_default_ssl_context_is_cached_once_per_pool(self) -> None:
+        with mock.patch("drive_http.ssl.create_default_context", return_value=self._client_ctx) as mk_ctx:
+            opener = drive_http.pooled_opener()
+            self.addCleanup(opener.close)
+            self._server.barrier = threading.Barrier(4)
+
+            def fetch() -> bytes:
+                with opener(urllib.request.Request(f"{self._base_url}/barrier", method="GET")) as resp:
+                    return bytes(resp.read())
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(lambda _: fetch(), range(4)))
+        self.assertEqual(mk_ctx.call_count, 1)
+        self.assertEqual(self._server.connections, 4)
+
+    def test_stale_idle_tls_socket_recovers_on_get_and_writes_use_fresh_sockets(self) -> None:
+        opener = self._opener()
+        with opener(urllib.request.Request(f"{self._base_url}/ok", method="GET")) as r1:
+            self.assertEqual(r1.read(), b'{"ok":true}')
+        self.assertEqual(self._server.connections, 1)
+
+        # Simulate peer half-closing the idle keep-alive socket before idle_ttl expires.
+        self._server.close_accepted_sockets()
+        time.sleep(0.02)
+
+        # GET detects stale socket (or recovers once on fresh socket) and succeeds.
+        with opener(urllib.request.Request(f"{self._base_url}/ok", method="GET")) as r2:
+            self.assertEqual(r2.read(), b'{"ok":true}')
+        self.assertEqual(self._server.connections, 2)
+
+        # POST and PATCH always open a fresh socket even when an idle socket is half-closed.
+        for method in ("POST", "PATCH"):
+            self._server.close_accepted_sockets()
+            time.sleep(0.02)
+            req = urllib.request.Request(f"{self._base_url}/ok", method=method, data=b'{"w":1}')
+            with opener(req) as resp:
+                self.assertEqual(resp.read(), b'{"w":1}')
+        self.assertEqual(self._server.connections, 4)
+
+
+class DriveHttpPoolTests(unittest.TestCase):
+    """Non-TLS loopback HTTP tests that run on all platforms without requiring `openssl`."""
+
+    _server: _CountingHTTPServer
+    _thread: threading.Thread
+    _base_url: str
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._server = _CountingHTTPServer(("127.0.0.1", 0), _TestHandler, tls_ctx=None)
+        cls._thread = threading.Thread(target=cls._server.serve_forever, daemon=True)
+        cls._thread.start()
+        cls._base_url = f"http://127.0.0.1:{cls._server.server_port}"
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._server.shutdown()
+        cls._server.server_close()
+        cls._thread.join(timeout=5)
+
+    def setUp(self) -> None:
+        self._server.reset_counters()
+
+    def test_concurrent_pool_bounded_by_max_idle_and_thread_safe_close(self) -> None:
+        with drive_http.pooled_opener(max_idle=2) as opener:
+            self._server.barrier = threading.Barrier(4)
+
+            def fetch() -> bytes:
+                with opener(urllib.request.Request(f"{self._base_url}/barrier", method="GET")) as resp:
+                    return bytes(resp.read())
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(lambda _: fetch(), range(4)))
+            self.assertEqual(self._server.connections, 4)
+
+            # Only 2 idle sockets retained; next wave of 4 needs 2 fresh connections.
+            self._server.barrier = threading.Barrier(4)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                list(pool.map(lambda _: fetch(), range(4)))
+            self.assertEqual(self._server.connections, 6)
+
+            # Concurrent close() while releasing/acquiring does not raise.
+            def worker(idx: int) -> None:
+                if idx % 3 == 0:
+                    opener.close()
+                else:
+                    with opener(urllib.request.Request(f"{self._base_url}/ok", method="GET")) as resp:
+                        resp.read()
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                list(pool.map(worker, range(18)))
+
+    def test_mid_race_stale_socket_recovers_for_get_without_retrying_writes(self) -> None:
+        with drive_http.pooled_opener() as opener:
+            with opener(urllib.request.Request(f"{self._base_url}/ok", method="GET")) as r1:
+                self.assertEqual(r1.read(), b'{"ok":true}')
+            self.assertEqual(self._server.connections, 1)
+
+            # Close server side and bypass pre-reuse probe to exercise mid-race reconnect on GET.
+            self._server.close_accepted_sockets()
+            time.sleep(0.02)
+            with mock.patch("drive_http._is_socket_stale", return_value=False), \
+                    opener(urllib.request.Request(f"{self._base_url}/ok", method="GET")) as r2:
+                self.assertEqual(r2.read(), b'{"ok":true}')
+            self.assertEqual(self._server.connections, 2)
+
+            # Non-idempotent writes still never retry on socket reset.
+            for method in ("POST", "PATCH"):
+                self._server.reset_counters()
+                req = urllib.request.Request(f"{self._base_url}/reset", method=method, data=b"x")
+                with self.assertRaises((OSError, http.client.HTTPException)):
+                    opener(req)
+                self.assertEqual(self._server.reset_hits, 1)
+
+    def test_close_and_context_manager_forwarding_for_retry_and_readonly_backend(self) -> None:
+        closed = 0
+
+        class ClosableOpener:
+            def __call__(self, req: urllib.request.Request) -> Any:
+                return req
+
+            def close(self) -> None:
+                nonlocal closed
+                closed += 1
+
+        # drive_retry.with_retries forwards close() and context-manager exit.
+        wrapped = retry.with_retries(ClosableOpener())
+        with wrapped:  # type: ignore[attr-defined]
+            pass
+        self.assertEqual(closed, 1)
+
+        # ReadOnlyRestBackend closes its own pooled opener, but does not close an injected opener.
+        injected = ClosableOpener()
+        with dr.ReadOnlyRestBackend("tok", opener=injected):
+            pass
+        self.assertEqual(closed, 1)
+
+        be = dr.ReadOnlyRestBackend("tok")
+        self.assertIsInstance(be._open, drive_http.PooledOpener)
+        assert isinstance(be._open, drive_http.PooledOpener)
+        with mock.patch.object(be._open, "close", wraps=be._open.close) as spy_close:
+            with be:
+                pass
+            self.assertEqual(spy_close.call_count, 1)
+
+    def test_missing_openssl_skips_gracefully(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir, \
+                mock.patch("shutil.which", return_value=None), \
+                self.assertRaises(unittest.SkipTest):
+            _generate_self_signed_cert(Path(tmpdir))
 
 
 if __name__ == "__main__":

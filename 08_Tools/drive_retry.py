@@ -13,7 +13,8 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 
 Opener = Callable[[urllib.request.Request], Any]
 
@@ -25,6 +26,61 @@ TRANSIENT_HTTP = frozenset({429, 500, 502, 503, 504})
 def is_retryable(req: urllib.request.Request) -> bool:
     method = req.get_method()
     return method == "GET" or (method == "POST" and req.full_url == TOKEN_URL)
+
+
+class _RetryingOpener:
+    """Callable opener wrapper that retries safe requests and forwards close/context cleanup."""
+
+    def __init__(
+        self,
+        opener: Opener,
+        *,
+        attempts: int,
+        base_delay: float,
+        max_delay: float,
+        sleep: Callable[[float], None],
+        jitter: Callable[[], float],
+    ) -> None:
+        self._opener = opener
+        self._attempts = attempts
+        self._base_delay = base_delay
+        self._max_delay = max_delay
+        self._sleep = sleep
+        self._jitter = jitter
+
+    def __call__(self, req: urllib.request.Request) -> Any:
+        if not is_retryable(req):
+            return self._opener(req)
+        for attempt in range(1, self._attempts + 1):
+            try:
+                return self._opener(req)
+            except urllib.error.HTTPError as exc:
+                if exc.code not in TRANSIENT_HTTP or attempt == self._attempts:
+                    raise
+                exc.close()
+            except ssl.SSLCertVerificationError:
+                raise
+            except (OSError, http.client.HTTPException):
+                if attempt == self._attempts:
+                    raise
+            self._sleep(min(self._max_delay, self._base_delay * 2 ** (attempt - 1)) * (0.5 + self._jitter() / 2))
+        raise AssertionError("unreachable")  # pragma: no cover - the loop returns or raises
+
+    def close(self) -> None:
+        closer = getattr(self._opener, "close", None)
+        if callable(closer):
+            closer()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
 
 
 def with_retries(
@@ -39,23 +95,11 @@ def with_retries(
     """Wrap an opener: retry safe requests on transient errors, send everything else once."""
     if attempts < 1:
         raise ValueError("attempts must be at least 1")
-
-    def send(req: urllib.request.Request) -> Any:
-        if not is_retryable(req):
-            return opener(req)
-        for attempt in range(1, attempts + 1):
-            try:
-                return opener(req)
-            except urllib.error.HTTPError as exc:
-                if exc.code not in TRANSIENT_HTTP or attempt == attempts:
-                    raise
-                exc.close()
-            except ssl.SSLCertVerificationError:
-                raise
-            except (OSError, http.client.HTTPException):
-                if attempt == attempts:
-                    raise
-            sleep(min(max_delay, base_delay * 2 ** (attempt - 1)) * (0.5 + jitter() / 2))
-        raise AssertionError("unreachable")  # pragma: no cover - the loop returns or raises
-
-    return send
+    return _RetryingOpener(
+        opener,
+        attempts=attempts,
+        base_delay=base_delay,
+        max_delay=max_delay,
+        sleep=sleep,
+        jitter=jitter,
+    )

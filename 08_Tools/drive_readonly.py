@@ -31,7 +31,8 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 
 import drive_http
 import portable_drive_plan as portable
@@ -70,7 +71,25 @@ class ReadOnlyRestBackend(pd.DriveBackend):
         if not token or any(c.isspace() for c in token):
             raise ValueError("a non-empty access token without whitespace is required")
         self._token = token
+        self._owns_opener = opener is None
         self._open = opener or drive_http.pooled_opener()
+
+    def close(self) -> None:
+        if self._owns_opener:
+            closer = getattr(self._open, "close", None)
+            if callable(closer):
+                closer()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
 
     def _get(self, url: str) -> Any:
         if not isinstance(url, str) or not any(shape.fullmatch(url) for shape in GET_SHAPES):
@@ -166,33 +185,33 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
     if not token:
         print(f"drive_readonly: {a.token_env} is not set; nothing was contacted", file=sys.stderr)
         return 4
-    be = ReadOnlyRestBackend(token, opener)
-    try:
-        target_label = portable.MIRROR_LABEL
-        if a.archive_date is not None:
-            if a.drive_root_id != pd.MIRROR_ID:
-                raise portable.PortablePlanError("dated plans require the pinned mirror")
-            target_label = portable.dated_mirror_label(a.archive_date)
-        if a.portable_plan:
-            # Local preconditions first: nothing is read from Drive for an unusable request.
-            if a.drive_root_id != pd.DEFAULT_DRIVE_ROOT_ID:
-                raise portable.PortablePlanError("portable plan requires the configured mirror")
-            portable.check_output(a.portable_plan, pd.LIB)
-        verify_access(be, a.drive_root_id)
-        if a.portable_plan:
-            envelope = portable.export_plan(be, a.drive_root_id, pd.LIB, lambda: verify_access(be, a.drive_root_id),
-                                            target_label=target_label)
-            portable.write_plan(a.portable_plan, pd.LIB, envelope)
-            print(portable.summary_line(envelope))
-            return 2 if a.fail_on_drift and envelope["actions"] else 0
-        with tempfile.TemporaryDirectory() as scratch:
-            plan = pd.build_plan(be, a.drive_root_id, pd.LIB, "versioned", Path(scratch), verify_bytes=False, seed_dir=None, retire_drafts=False)
-    except portable.PortablePlanError as exc:
-        print(f"Portable plan refused: {exc}", file=sys.stderr)
-        return 8
-    except AccessCheckError as exc:
-        print(f"drive_readonly: access check failed (exit {exc.code}): {exc}", file=sys.stderr)
-        return exc.code
+    with ReadOnlyRestBackend(token, opener) as be:
+        try:
+            target_label = portable.MIRROR_LABEL
+            if a.archive_date is not None:
+                if a.drive_root_id != pd.MIRROR_ID:
+                    raise portable.PortablePlanError("dated plans require the pinned mirror")
+                target_label = portable.dated_mirror_label(a.archive_date)
+            if a.portable_plan:
+                # Local preconditions first: nothing is read from Drive for an unusable request.
+                if a.drive_root_id != pd.DEFAULT_DRIVE_ROOT_ID:
+                    raise portable.PortablePlanError("portable plan requires the configured mirror")
+                portable.check_output(a.portable_plan, pd.LIB)
+            verify_access(be, a.drive_root_id)
+            if a.portable_plan:
+                envelope = portable.export_plan(be, a.drive_root_id, pd.LIB, lambda: verify_access(be, a.drive_root_id),
+                                                target_label=target_label)
+                portable.write_plan(a.portable_plan, pd.LIB, envelope)
+                print(portable.summary_line(envelope))
+                return 2 if a.fail_on_drift and envelope["actions"] else 0
+            with tempfile.TemporaryDirectory() as scratch:
+                plan = pd.build_plan(be, a.drive_root_id, pd.LIB, "versioned", Path(scratch), verify_bytes=False, seed_dir=None, retire_drafts=False)
+        except portable.PortablePlanError as exc:
+            print(f"Portable plan refused: {exc}", file=sys.stderr)
+            return 8
+        except AccessCheckError as exc:
+            print(f"drive_readonly: access check failed (exit {exc.code}): {exc}", file=sys.stderr)
+            return exc.code
     print(f"=== Drive drift check (read-only) === planned actions: {len(plan.actions)}")
     for act in plan.actions:
         print(f"  [{act.kind:13s}] {act.target} - {act.detail}")
