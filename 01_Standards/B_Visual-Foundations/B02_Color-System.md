@@ -84,11 +84,11 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 | **Surface Tint** | `#EFF6FF` | `239, 246, 255` | Interactive hover washes, active navigation fills, and provenance callout surfaces |
 | **Border Subtle** | `#E2E8F0` | `226, 232, 240` | Hairline structural dividers, table row rules, and secondary container borders |
 | **Border Default** | `#CBD5E1` | `203, 213, 225` | Decorative hairline rules, table grids, and card borders |
-| **Text Muted** | `#5F6C7E` | `95, 108, 126` | Secondary metadata, captions, helper text, form input borders, selectable-control outlines, and structural document strokes on light surfaces |
+| **Text Muted** | `#475569` | `71, 85, 105` | Secondary metadata, captions, helper text, form input borders, selectable-control outlines, and structural document strokes on light surfaces |
 | **Text Primary** | `#0F172A` | `15, 23, 42` | Body copy, headings, and primary User Interface (`UI`) labels on light surfaces |
 | **Pure Black** | `#000000` | `0, 0, 0` | Monochrome single-ink print reproduction (`B01 §5.4.1`, `E03`) |
 
-**5.2.2** Input and control boundaries SHALL use **Text Muted** (`#5F6C7E`, `5.34:1` on white) to meet the `3.0:1` non-text contrast minimum (`5.5.1`). **Border Default** (`#CBD5E1`) measures `1.48:1` on white and SHALL NOT serve that purpose.
+**5.2.2** Input and control boundaries SHALL use **Text Muted** (`#475569`, `7.58:1` on white) to meet the `3.0:1` non-text contrast minimum (`5.5.1`). **Border Default** (`#CBD5E1`) measures `1.48:1` on white and SHALL NOT serve that purpose.
 
 **5.2.3** Digital authoring workspaces and multi-pane applications (`D01`) MAY apply the digital-only control and selection surface tokens below for low-brightness UI hierarchy without altering `5.2.1` or `5.6.1` print builds:
 
@@ -140,7 +140,7 @@ For terms shared across the library, refer to `C02` and `B01`. For the purposes 
 | **Surface Tint** | `5.2.1` | `#EFF6FF` | `7, 2, 0, 0` | `1.0` | Also Informative subtle surface |
 | **Border Subtle** | `5.2.1` | `#E2E8F0` | `14, 7, 4, 0` | `0.4` |  |
 | **Border Default** | `5.2.1` | `#CBD5E1` | `24, 12, 8, 0` | `1.1` | Also Neutral border |
-| **Text Muted** | `5.2.1` | `#5F6C7E` | `40, 20, 0, 60` | `1.2` | K-heavy |
+| **Text Muted** | `5.2.1` | `#475569` | `50, 25, 0, 70` | `1.2` | K-heavy |
 | **Text Primary** | `5.2.1` | `#0F172A` | `80, 40, 0, 100` | `7.4` | K-heavy; screen value is darker than press black |
 | **Pure Black** | `5.2.1` | `#000000` | `0, 0, 0, 100` | `n/a` | K-only (`E03 §5.3.2`) |
 | **Success** | `5.3.1` | `#166534` | `85, 10, 95, 50` | `0.0` |  |

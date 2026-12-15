@@ -58,6 +58,20 @@
       "clause": "B02 \u00a75.5.1"
     },
     {
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "Secondary text on strong tint surface",
+      "clause": "B02 \u00a75.2.3, \u00a75.5.1"
+    },
+    {
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "Secondary text on control surface",
+      "clause": "B02 \u00a75.2.3, \u00a75.5.1"
+    },
+    {
       "fg": "semantic.color.brand-primary",
       "bg": "semantic.color.bg-surface",
       "min": 4.5,
@@ -357,6 +371,22 @@
       "bg": "semantic.color.bg-tint",
       "min": 4.5,
       "use": "Dark secondary text on tint surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "Dark secondary text on strong tint surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.7.1"
+    },
+    {
+      "theme": "dark",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "Dark secondary text on control surface",
       "clause": "B02 \u00a75.5.1, \u00a75.7.1"
     },
     {
@@ -763,6 +793,30 @@
       "clause": "B02 \u00a75.5.1, \u00a75.8.1, D01 \u00a75.2.5"
     },
     {
+      "theme": "irvantri",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-tint",
+      "min": 4.5,
+      "use": "Irvantri secondary text on tint surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1"
+    },
+    {
+      "theme": "irvantri",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-tint-strong",
+      "min": 4.5,
+      "use": "Irvantri secondary text on strong tint surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1"
+    },
+    {
+      "theme": "irvantri",
+      "fg": "semantic.color.text-muted",
+      "bg": "semantic.color.bg-control",
+      "min": 4.5,
+      "use": "Irvantri secondary text on control surface",
+      "clause": "B02 \u00a75.5.1, \u00a75.8.1"
+    },
+    {
       "fg": "#FFFFFF",
       "bg": "#073A7A",
       "min": 4.5,
@@ -874,10 +928,10 @@
     },
     {
       "file": "01_Standards/B_Visual-Foundations/B02_Color-System.md",
-      "text": "(`#5F6C7E`, `5.34:1` on white)",
-      "fg": "#5F6C7E",
+      "text": "(`#475569`, `7.58:1` on white)",
+      "fg": "#475569",
       "bg": "#FFFFFF",
-      "stated": 5.34
+      "stated": 7.58
     },
     {
       "file": "01_Standards/B_Visual-Foundations/B02_Color-System.md",
@@ -902,10 +956,10 @@
     },
     {
       "file": "04_Publications/PUB-03_AI-Design-System-Context.md",
-      "text": "(`5.34:1` on white)",
-      "fg": "#5F6C7E",
+      "text": "(`7.58:1` on white)",
+      "fg": "#475569",
       "bg": "#FFFFFF",
-      "stated": 5.34
+      "stated": 7.58
     },
     {
       "file": "05_Records/REC-A04-008_B01-Lockup-and-PNG-Pre-Release-Gate.md",
