@@ -21,6 +21,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+import drive_http
 import drive_readonly as dr
 import drive_rest_write as dw
 import publish_drive as pd
@@ -39,18 +40,8 @@ class SandboxError(RuntimeError):
     """A refusal or failure. Messages are fixed text."""
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_a: object, **_k: object) -> None:
-        return None
-
-
 def default_opener() -> Opener:
-    opener = urllib.request.build_opener(_NoRedirect())
-
-    def send(req: urllib.request.Request) -> Any:
-        return opener.open(req, timeout=60)
-
-    return send
+    return drive_http.pooled_opener()
 
 
 def _json(opener: Opener, req: urllib.request.Request) -> dict[str, Any]:

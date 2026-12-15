@@ -33,6 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import drive_http
 import portable_drive_plan as portable
 import publish_drive as pd
 
@@ -64,16 +65,12 @@ def _validate_id(value: str) -> str:
     return value
 
 
-def _default_opener(req: urllib.request.Request) -> Any:
-    return urllib.request.urlopen(req, timeout=60)
-
-
 class ReadOnlyRestBackend(pd.DriveBackend):
     def __init__(self, token: str, opener: Opener | None = None) -> None:
         if not token or any(c.isspace() for c in token):
             raise ValueError("a non-empty access token without whitespace is required")
         self._token = token
-        self._open = opener or _default_opener
+        self._open = opener or drive_http.pooled_opener()
 
     def _get(self, url: str) -> Any:
         if not isinstance(url, str) or not any(shape.fullmatch(url) for shape in GET_SHAPES):
