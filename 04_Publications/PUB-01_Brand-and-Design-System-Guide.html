@@ -856,6 +856,19 @@ code, pre, .is-mono { font-family: var(--is-font-family-mono); }
   gap: var(--is-space-3);
   border-bottom: 1px solid var(--is-color-brand-primary);
 }
+/* D04 §5.2.4 Focus Indicator on dark toolbar (#102F60): Brand Blue Dark (#66B2FF, 5.87:1 contrast) */
+.is-code-panel__bar :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #66B2FF;
+  outline-offset: 2px;
+}
+/* B02 §5.7.1, §5.7.3 Dark-surface primary button on #102F60: #66B2FF fill (5.87:1), #0B1120 text (8.41:1), #93C5FD hover (7.29:1 / 10.44:1) */
+.is-code-panel__bar .is-btn--primary {
+  background: #66B2FF;
+  color: #0B1120;
+}
+.is-code-panel__bar .is-btn--primary:hover:not(:disabled) {
+  background: #93C5FD;
+}
 .is-code-panel pre {
   margin: 0;
   padding: var(--is-space-6);
