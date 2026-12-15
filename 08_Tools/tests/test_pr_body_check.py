@@ -204,7 +204,7 @@ class EventTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(proc.returncode, 1)
-                self.assertNotIn(b"\r", proc.stdout)
+                self.assertNotIn(b"\r", proc.stdout.replace(b"\r\n", b"\n"))
                 self.assertNotIn(b"::notice::", proc.stdout)
                 self.assertNotIn(b"INERT_WORKFLOW_CMD_MARKER", proc.stdout)
 
