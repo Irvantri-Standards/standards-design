@@ -24,7 +24,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLATFORM_LINE = re.compile(r"^[ \t>*_-]*\*{0,2}Platform:?\*{0,2}:?[ \t]*(.+?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+PLATFORM_LINE = re.compile(
+    r"^[ \t>*_-]*\*{0,2}Platform:?\*{0,2}:?[ \t]*([^\r\n]+?)[ \t]*\r?$", re.IGNORECASE | re.MULTILINE
+)
 RETIRED = re.compile(r"^Codex\b", re.IGNORECASE)  # `Codex` and `Codex (...)`, incl. `Codex (Multica)`
 RETIRED_FROM = "2026-12-11"  # pull requests opened on or after this date may not use a retired label
 REQUIRED_FOR_CODEX = "ChatGPT (Codex / Work / Web)"
@@ -35,7 +37,7 @@ SURFACE_NAMES = ("ChatGPT (Web)", "ChatGPT (Codex)", "ChatGPT (Work)")
 # One Platform field per line: optional quote/bullet prefix, `Platform:`, `**Platform:**` or `**Platform**:`
 # (also with `_`), then the value. The colon is required.
 PLATFORM_FIELD = re.compile(
-    r"^[ \t>]*(?:[-*+][ \t]+)?[*_]{0,2}Platform[*_]{0,2}[ \t]*:[*_]{0,2}[ \t]*(.*?)[ \t]*$",
+    r"^[ \t>]*(?:[-*+][ \t]+)?[*_]{0,2}Platform[*_]{0,2}[ \t]*:[*_]{0,2}[ \t]*([^\r\n]*?)[ \t]*\r?$",
     re.IGNORECASE | re.MULTILINE,
 )
 HIDDEN = re.compile(r"<!--.*?-->|^[ \t]*(```|~~~).*?^[ \t]*\1[^\n]*$", re.DOTALL | re.MULTILINE)
@@ -55,6 +57,23 @@ def canonical_platforms(agents_md: str) -> list[str]:
     return sorted(set(names), key=len, reverse=True)
 
 
+def _escape_workflow_command(value: str) -> str:
+    """Escape characters with special meaning in GitHub Actions workflow commands."""
+    return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _match_platform(value: str, ordered: list[str], *, strict_context: bool) -> str | None:
+    """Return the matched canonical platform name, or None if unmatched."""
+    for p in ordered:
+        if value == p:
+            return p
+        if value.startswith(p + " (") and (
+            not strict_context or (value.endswith(")") and value[len(p) + 2:-1].strip())
+        ):
+            return p
+    return None
+
+
 def check_body(
     body: str, platforms: list[str], enforce_retired: bool = True, *, enforce_surfaces: bool = False,
 ) -> list[str]:
@@ -64,6 +83,8 @@ def check_body(
     surface transition must have exactly one non-retired canonical Platform.
     The surface transition date is independent of the earlier Codex cutoff.
     """
+    body = body.replace("\r\n", "\n").replace("\r", "\n")
+    ordered = sorted(platforms, key=len, reverse=True)
     problems: list[str] = []
     if enforce_surfaces:
         # Comments and fenced code are not part of the visible field list.
@@ -71,11 +92,7 @@ def check_body(
         if len(values) != 1:
             problems.append("Platform: exactly one Platform field is required")
         else:
-            value = values[0]
-            name = next((p for p in sorted(platforms, key=len, reverse=True)
-                         if value == p or (value.startswith(p + " (")
-                                           and value.endswith(")")
-                                           and value[len(p) + 2:-1].strip())), None)
+            name = _match_platform(values[0], ordered, strict_context=True)
             if name is None:
                 problems.append("Platform: missing or not a canonical name from the Platforms table")
             elif RETIRED.match(name) or name == REQUIRED_FOR_CODEX:
@@ -86,8 +103,8 @@ def check_body(
     else:
         # Preserve the existing validation policy for historical PRs.
         values = [v.strip("*_` ") for v in PLATFORM_LINE.findall(body)]
-        named = [v for v in values if any(v == p or v.startswith(p + " (") for p in platforms)]
-        retired = [v for v in named if RETIRED.match(v)] if enforce_retired else []
+        named = [name for v in values if (name := _match_platform(v, ordered, strict_context=False)) is not None]
+        retired = [name for name in named if RETIRED.match(name)] if enforce_retired else []
         if retired and len(retired) == len(named):
             problems.append(
                 f"Platform `{retired[0]}` is retired for new pull requests; use `{REQUIRED_FOR_CODEX}` "
@@ -152,7 +169,7 @@ def main() -> int:
         enforce_retired, enforce_surfaces = policy_for(str(pr.get("created_at") or "9999")[:10])
     problems = check_body(body, platforms, enforce_retired, enforce_surfaces=enforce_surfaces)
     for p in problems:
-        print(f"::error::pr-body-check: {p}")
+        print(f"::error::pr-body-check: {_escape_workflow_command(p)}")
     if problems:
         print("See 03_Templates/TPL-G01-03 and TPL-G01-08; G01 5.5.10.", file=sys.stderr)
         return 1
