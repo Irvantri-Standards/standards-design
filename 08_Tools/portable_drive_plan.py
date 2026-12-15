@@ -9,10 +9,12 @@ import contextlib
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -27,6 +29,10 @@ SCHEMA = "1.0.0"
 MAX_ARCHIVE_DEPTH = 4
 MAX_ARCHIVE_ENTRIES = 5000
 MIRROR_LABEL = "standards-design-mirror"
+DEFAULT_MAX_WORKERS = 8
+_SIZE_RE = re.compile(r"0|[1-9][0-9]*")
+_HEX32_RE = re.compile(r"[0-9a-f]{32}")
+_HEX64_RE = re.compile(r"[0-9a-f]{64}")
 
 
 class PortablePlanError(RuntimeError):
@@ -84,6 +90,43 @@ def check_main(root: Path) -> str:
     return head
 
 
+def _read_blobs(root: Path, oids: list[str]) -> dict[str, bytes]:
+    unique_oids = list(dict.fromkeys(oids))
+    if not unique_oids:
+        return {}
+    payload = ("\n".join(unique_oids) + "\n").encode("ascii")
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "--batch"],
+            input=payload, check=True, capture_output=True,
+            timeout=90, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+    except (OSError, subprocess.SubprocessError):
+        raise PortablePlanError("Git source verification failed") from None
+    buf = proc.stdout
+    pos = 0
+    blobs: dict[str, bytes] = {}
+    for expected_oid in unique_oids:
+        nl = buf.find(b"\n", pos)
+        if nl == -1:
+            raise PortablePlanError("Git source verification failed")
+        try:
+            header = buf[pos:nl].decode("ascii").split()
+            size = int(header[2]) if len(header) == 3 else -1
+        except (UnicodeDecodeError, ValueError):
+            raise PortablePlanError("Git source verification failed") from None
+        pos = nl + 1
+        if len(header) != 3 or header[0] != expected_oid or header[1] != "blob" or size < 0:
+            raise PortablePlanError("Git source verification failed")
+        if pos + size + 1 > len(buf) or buf[pos + size:pos + size + 1] != b"\n":
+            raise PortablePlanError("Git source verification failed")
+        blobs[expected_oid] = buf[pos:pos + size]
+        pos += size + 1
+    if pos != len(buf):
+        raise PortablePlanError("Git source verification failed")
+    return blobs
+
+
 def source_snapshot(root: Path, dest: Path) -> dict[str, Any]:
     head = check_main(root)
     tracked: dict[str, str] = {}
@@ -107,15 +150,22 @@ def source_snapshot(root: Path, dest: Path) -> dict[str, Any]:
     for rel in [*dirs, *files]:
         if (root / rel).is_symlink():
             raise PortablePlanError("symlink in active checkout")
+    ordered = sorted(tracked.items())
+    blobs = _read_blobs(root, [oid for _, oid in ordered])
     entries = []
-    for rel, oid in sorted(tracked.items()):
-        data = git(root, "cat-file", "blob", oid)
+    for rel, oid in ordered:
+        data = blobs[oid]
         if data.startswith(b"version https://git-lfs.github.com/spec/v1\n") or files[rel].read_bytes() != data:
             raise PortablePlanError("checkout bytes differ from Git blob or unresolved LFS pointer")
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
-        entries.append({"path": rel, **fingerprint(data)})
+        entries.append({
+            "path": rel,
+            "size": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "md5": hashlib.md5(data).hexdigest(),
+        })
     if check_main(root) != head:
         raise PortablePlanError("source changed during capture")
     return {"repository": REPOSITORY, "ref": MAIN, "commit": head, "files": entries}
@@ -125,12 +175,36 @@ Rows = list[dict[str, Any]]
 Collisions = dict[str, list[str]]
 
 
+def _parse_size(raw: Any) -> int | None:
+    if isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if raw >= 0 else None
+    if isinstance(raw, str) and _SIZE_RE.fullmatch(raw):
+        return int(raw)
+    return None
+
+
 class FrozenDrive(pd.DriveBackend):
     """Cache one observed tree and raw bytes; the canonical planner reads only this cache."""
 
-    def __init__(self, backend: pd.DriveBackend, root_id: str, scratch: Path) -> None:
+    def __init__(
+        self,
+        backend: pd.DriveBackend,
+        root_id: str,
+        scratch: Path,
+        *,
+        expected_files: dict[str, dict[str, Any]] | None = None,
+        max_workers: int = DEFAULT_MAX_WORKERS,
+    ) -> None:
+        if max_workers < 1:
+            raise ValueError("max_workers must be at least 1")
         self.backend = backend
         self.scratch = scratch
+        self._expected_files = expected_files
+        self._max_workers = max_workers
+        self._items_by_id: dict[str, dict[str, Any]] = {}
+        self._dl_seq = 0
         self.pages: dict[str, list[dict]] = {}
         self.bytes_by_id: dict[str, Path] = {}
         self.files: dict[str, dict[str, Any]] = {}
@@ -176,63 +250,117 @@ class FrozenDrive(pd.DriveBackend):
         # Deterministic order by name and then by Drive identity, so equal observations hash equally.
         return sorted(items, key=lambda row: (row["name"], row["id"]))
 
-    def _walk(self, folder: str, prefix: str) -> None:  # noqa: C901
-        where = self._where(prefix)
-        items = self._items(folder, where)
-        self.pages[folder] = items
-        self.where[folder] = where
-        for item in items:
-            name, fid, mime = item["name"], item["id"], item["mimeType"]
-            rel = f"{prefix}/{name}" if prefix else name
-            if fid in self.seen:
-                raise PortablePlanError("duplicate Drive identity or cycle")
-            self.seen.add(fid)
-            if where == "archive":
-                # Existing archive content is inventoried (identity, type, size, checksums) and never fetched or changed.
-                if mime != pd.FOLDER_MIME and mime.startswith("application/vnd.google-apps."):
-                    raise PortablePlanError("non-raw Drive file in archive")
-                self.archive.append({**item, "path": prefix, "parent_id": folder})
-                if mime == pd.FOLDER_MIME:
-                    if prefix.count("/") >= MAX_ARCHIVE_DEPTH or len(self.archive) > MAX_ARCHIVE_ENTRIES:
-                        raise PortablePlanError("archive inventory is too large or too deep")
-                    self._walk(fid, rel)
-                elif len(self.archive) > MAX_ARCHIVE_ENTRIES:
-                    raise PortablePlanError("archive inventory is too large or too deep")
-                continue
-            if not prefix:
-                if name not in {*pd.ACTIVE_TOP, *pd.SKIP_DIRS}:
-                    raise PortablePlanError("unexpected mirror root entry")
-                if (name == "Library-Index.md") == (mime == pd.FOLDER_MIME):
-                    raise PortablePlanError("unexpected mirror root entry type")
+    def _list_folders(self, folders: list[tuple[str, str]]) -> list[list[dict]]:
+        if self._max_workers == 1 or len(folders) <= 1:
+            return [self._items(folder, where) for folder, where in folders]
+        with ThreadPoolExecutor(max_workers=min(self._max_workers, len(folders))) as pool:
+            futures = [pool.submit(self._items, folder, where) for folder, where in folders]
+            return [fut.result() for fut in futures]
+
+    def _matches_expected(self, rel: str, item: dict[str, Any]) -> dict[str, Any] | None:
+        if self._expected_files is None:
+            return None
+        expected = self._expected_files.get(rel)
+        if expected is None:
+            return None
+        size = _parse_size(item.get("size"))
+        sha256 = item.get("sha256Checksum")
+        md5 = item.get("md5Checksum")
+        if (
+            size is None
+            or not isinstance(sha256, str)
+            or not _HEX64_RE.fullmatch(sha256)
+            or not isinstance(md5, str)
+            or not _HEX32_RE.fullmatch(md5)
+        ):
+            return None
+        if size == expected.get("size") and sha256 == expected.get("sha256") and md5 == expected.get("md5"):
+            return {"size": size, "sha256": sha256}
+        return None
+
+    def _download_and_verify(self, item: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
+        fid = item["id"]
+        p = self.scratch / str(self._dl_seq)
+        self._dl_seq += 1
+        self.backend.download(fid, p)
+        data = p.read_bytes()
+        info = fingerprint(data)
+        if str(item.get("size")) != str(info["size"]):
+            raise PortablePlanError("missing or inconsistent Drive byte size")
+        if item.get("md5Checksum") and item["md5Checksum"] != hashlib.md5(data).hexdigest():
+            raise PortablePlanError("Drive MD5 mismatch")
+        if item.get("sha256Checksum") and item["sha256Checksum"] != info["sha256"]:
+            raise PortablePlanError("Drive SHA-256 mismatch")
+        self.bytes_by_id[fid] = p
+        return p, info
+
+    def _process_item(self, folder: str, prefix: str, where: str, item: dict[str, Any], next_frontier: list[tuple[str, str]]) -> None:
+        name, fid, mime = item["name"], item["id"], item["mimeType"]
+        rel = f"{prefix}/{name}" if prefix else name
+        if fid in self.seen:
+            raise PortablePlanError("duplicate Drive identity or cycle")
+        self.seen.add(fid)
+        if where == "archive":
+            # Existing archive content is inventoried (identity, type, size, checksums) and never fetched or changed.
+            if mime != pd.FOLDER_MIME and mime.startswith("application/vnd.google-apps."):
+                raise PortablePlanError("non-raw Drive file in archive")
+            self.archive.append({**item, "path": prefix, "parent_id": folder})
             if mime == pd.FOLDER_MIME:
-                self.dirs[rel] = fid
-                if rel not in {"98_Drafts", pd.JOURNAL_DIR}:
-                    self._walk(fid, rel)
-                continue
-            if mime.startswith("application/vnd.google-apps."):
-                raise PortablePlanError("non-raw Drive file")
-            p = self.scratch / str(len(self.bytes_by_id))
-            self.backend.download(fid, p)
-            data = p.read_bytes()
-            info = fingerprint(data)
-            if str(item.get("size")) != str(info["size"]):
-                raise PortablePlanError("missing or inconsistent Drive byte size")
-            if item.get("md5Checksum") and item["md5Checksum"] != pd.md5_file(p):
-                raise PortablePlanError("Drive MD5 mismatch")
-            if item.get("sha256Checksum") and item["sha256Checksum"] != info["sha256"]:
-                raise PortablePlanError("Drive SHA-256 mismatch")
-            self.bytes_by_id[fid] = p
-            self.files[rel] = {"id": fid, "mimeType": mime, **info}
+                if prefix.count("/") >= MAX_ARCHIVE_DEPTH or len(self.archive) > MAX_ARCHIVE_ENTRIES:
+                    raise PortablePlanError("archive inventory is too large or too deep")
+                next_frontier.append((fid, rel))
+            elif len(self.archive) > MAX_ARCHIVE_ENTRIES:
+                raise PortablePlanError("archive inventory is too large or too deep")
+            return
+        if not prefix:
+            if name not in {*pd.ACTIVE_TOP, *pd.SKIP_DIRS}:
+                raise PortablePlanError("unexpected mirror root entry")
+            if (name == "Library-Index.md") == (mime == pd.FOLDER_MIME):
+                raise PortablePlanError("unexpected mirror root entry type")
+        if mime == pd.FOLDER_MIME:
+            self.dirs[rel] = fid
+            if rel not in {"98_Drafts", pd.JOURNAL_DIR}:
+                next_frontier.append((fid, rel))
+            return
+        if mime.startswith("application/vnd.google-apps."):
+            raise PortablePlanError("non-raw Drive file")
+        self._items_by_id[fid] = item
+        matched = self._matches_expected(rel, item)
+        if matched is not None:
+            self.files[rel] = {"id": fid, "mimeType": mime, **matched}
+            return
+        _, info = self._download_and_verify(item)
+        self.files[rel] = {"id": fid, "mimeType": mime, **info}
+
+    def _walk(self, folder: str, prefix: str) -> None:
+        frontier: list[tuple[str, str]] = [(folder, prefix)]
+        while frontier:
+            batch = [(fid, self._where(pfx)) for fid, pfx in frontier]
+            listings = self._list_folders(batch)
+            next_frontier: list[tuple[str, str]] = []
+            for (fid, pfx), (_, where), items in zip(frontier, batch, listings, strict=True):
+                self.pages[fid] = items
+                self.where[fid] = where
+                for item in items:
+                    self._process_item(fid, pfx, where, item, next_frontier)
+            frontier = next_frontier
 
     def list(self, folder_id: str) -> list[dict]:
         return [dict(row) for row in self.pages[folder_id]]
 
     def download(self, file_id: str, out: Path) -> None:
+        if file_id not in self.bytes_by_id:
+            item = self._items_by_id.get(file_id)
+            if item is None:
+                raise KeyError(file_id)
+            self._download_and_verify(item)
         shutil.copyfile(self.bytes_by_id[file_id], out)
 
     def validate_observation(self) -> None:
-        for folder, before in self.pages.items():
-            if canonical(self._items(folder, self.where[folder])) != canonical(before):
+        observed = list(self.pages.items())
+        fresh = self._list_folders([(folder, self.where[folder]) for folder, _ in observed])
+        for (_, before), items in zip(observed, fresh, strict=True):
+            if canonical(items) != canonical(before):
                 raise PortablePlanError("Drive metadata or listing changed during capture")
 
     def archive_inventory(self) -> Rows:
@@ -263,15 +391,17 @@ class Capture:
 
 def export_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
                 verify_root: Callable[[], None] | None = None, *,
-                target_label: str = MIRROR_LABEL) -> dict[str, Any]:
-    with capture_plan(backend, root_id, repo_root, verify_root, target_label=target_label) as cap:
+                target_label: str = MIRROR_LABEL,
+                max_workers: int = DEFAULT_MAX_WORKERS) -> dict[str, Any]:
+    with capture_plan(backend, root_id, repo_root, verify_root, target_label=target_label, max_workers=max_workers) as cap:
         return cap.envelope
 
 
 @contextlib.contextmanager
 def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
                  verify_root: Callable[[], None] | None = None, *,
-                 target_label: str = MIRROR_LABEL) -> Iterator[Capture]:
+                 target_label: str = MIRROR_LABEL,
+                 max_workers: int = DEFAULT_MAX_WORKERS) -> Iterator[Capture]:
     """`verify_root` re-proves root access and the known-file anchor; it runs just before and after the Drive capture.
     The scratch files (source bytes, Drive bytes) exist only while the context is open."""
     with tempfile.TemporaryDirectory() as scratch:
@@ -280,13 +410,25 @@ def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
         for folder in (src, raw, planner):
             folder.mkdir()
         source = source_snapshot(repo_root, src)
+        expected_files: dict[str, dict[str, Any]] = {}
+        for item in source["files"]:
+            path = item["path"]
+            md5 = item.get("md5")
+            if md5 is None and (src / path).is_file():
+                md5 = pd.md5_file(src / path)
+            if md5 is not None:
+                expected_files[path] = {"size": item["size"], "sha256": item["sha256"], "md5": md5}
+        public_source = {
+            **source,
+            "files": [{"path": item["path"], "size": item["size"], "sha256": item["sha256"]} for item in source["files"]],
+        }
         if verify_root:
             verify_root()
-        frozen = FrozenDrive(backend, root_id, raw)
+        frozen = FrozenDrive(backend, root_id, raw, expected_files=expected_files, max_workers=max_workers)
         anchor = frozen.files.get("Library-Index.md")
         if not anchor or not anchor["size"]:
             raise PortablePlanError("known Library-Index.md anchor is missing or empty in the frozen mirror")
-        local = {item["path"]: {k: item[k] for k in ("size", "sha256")} for item in source["files"]}
+        local = {item["path"]: {k: item[k] for k in ("size", "sha256")} for item in public_source["files"]}
         remote = {p: {k: v[k] for k in ("size", "sha256")} for p, v in frozen.files.items()}
         local_dirs, _ = pd.local_tree(src)
         if set(local) & set(frozen.dirs) or set(local_dirs) & set(remote):
@@ -318,9 +460,9 @@ def capture_plan(backend: pd.DriveBackend, root_id: str, repo_root: Path,
         frozen.validate_observation()
         if verify_root:
             verify_root()
-        if check_main(repo_root) != source["commit"]:
+        if check_main(repo_root) != public_source["commit"]:
             raise PortablePlanError("canonical main changed during planning")
-        result = {"schema_version": SCHEMA, "source": source,
+        result = {"schema_version": SCHEMA, "source": public_source,
                   "target": {"configured_root": target_label, "snapshot_sha256": frozen.snapshot_digest()},
                   "archive_policy": "versioned", "actions": actions}
         yield Capture({**result, "plan_sha256": digest(result)}, frozen, src)
