@@ -109,8 +109,62 @@ class BackendTests(unittest.TestCase):
         for t in ("", "a b", "a\nb"):
             with self.assertRaises(ValueError):
                 dr.ReadOnlyRestBackend(t)
-        with self.assertRaises(ValueError):
-            dr.ReadOnlyRestBackend("t", Fake())._get("https://example.com/drive/v3/files")
+        f = Fake()
+        be = dr.ReadOnlyRestBackend("t", f)
+        for bad_url in (
+            "https://example.com/drive/v3/files",
+            "https://example.com/drive/v3/files?x=1",
+            "http://www.googleapis.com/drive/v3/files?x=1",
+            "https://www.googleapis.com/drive/v3/files",
+            "https://www.googleapis.com/drive/v3/files-other?x=1",
+            f"{dr.API}/..?fields=id",
+            f"{dr.API}/.?fields=id",
+            f"{dr.API}/a/../doc?x=1",
+            f"{dr.API}/doc/permissions?x=1",
+            f"{dr.API}/doc#frag",
+            f"{dr.API}/doc?x=1#frag",
+            f"{dr.API}?x=1#frag",
+            f"{dr.API}?x=1 y=2",
+            f"{dr.API}?x=1\r\nHost: evil.example",
+            f"{dr.API}/doc?x=1\n",
+            f"{dr.API}/doc?x=1\t2",
+        ):
+            with self.subTest(url=bad_url), self.assertRaises(ValueError):
+                be._get(bad_url)
+        self.assertEqual(f.reqs, [])
+
+    def test_malformed_ids_are_refused_before_any_request(self) -> None:
+        f = Fake()
+        be = dr.ReadOnlyRestBackend("dummy-token-inert", f)
+        bad_ids: tuple[object, ...] = (
+            "",
+            ".",
+            "..",
+            "a/b",
+            "a..b",
+            "abc' or trashed = true or 'x'='x",
+            "id with spaces",
+            "a" * 129,
+            None,
+            123,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            dl_path = Path(d) / "out"
+            for bad in bad_ids:
+                with self.subTest(method="list", id=bad), self.assertRaises(ValueError):
+                    be.list(bad)  # type: ignore[arg-type]
+                with self.subTest(method="root_info", id=bad), self.assertRaises(ValueError):
+                    be.root_info(bad)  # type: ignore[arg-type]
+                with self.subTest(method="download", id=bad), self.assertRaises(ValueError):
+                    be.download(bad, dl_path)  # type: ignore[arg-type]
+            self.assertFalse(dl_path.exists())
+        self.assertEqual(f.reqs, [])
+
+    def test_id_pattern_is_shared_with_write_backend(self) -> None:
+        import drive_rest_write as dw
+
+        self.assertEqual(dr.ID, r"[A-Za-z0-9_-]{1,128}")
+        self.assertIs(dw.ID, dr.ID)
 
     def test_source_has_no_write_verbs(self) -> None:
         src = (ROOT / "08_Tools" / "drive_readonly.py").read_text()
@@ -208,6 +262,24 @@ class MainTests(unittest.TestCase):
             except Exception:  # noqa: BLE001, S110
                 pass
         self.assertNotIn("SECRET-TOKEN-VALUE", out.getvalue())
+
+    def test_verify_access_converts_invalid_ids_without_leaking_token(self) -> None:
+        secret = "SECRET-TOKEN-VALUE"
+        f = Fake()
+        be = dr.ReadOnlyRestBackend(secret, f)
+        with self.assertRaises(dr.AccessCheckError) as root_ctx:
+            dr.verify_access(be, "..")
+        self.assertEqual(root_ctx.exception.code, dr.EXIT_ROOT)
+        self.assertNotIn(secret, str(root_ctx.exception))
+        self.assertEqual(f.reqs, [])
+
+        bad_probe = Mirror(files=[{"id": "..", "name": dr.PROBE_FILE, "mimeType": "text/markdown", "size": "11"}])
+        be_probe = dr.ReadOnlyRestBackend(secret, bad_probe)
+        with self.assertRaises(dr.AccessCheckError) as probe_ctx:
+            dr.verify_access(be_probe, bad_probe.ID)
+        self.assertEqual(probe_ctx.exception.code, dr.EXIT_RAW)
+        self.assertNotIn(secret, str(probe_ctx.exception))
+        self.assertFalse(any("alt=media" in r.full_url for r in bad_probe.reqs))
 
 
 class RepoFactsTests(unittest.TestCase):

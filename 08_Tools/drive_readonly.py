@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 import urllib.parse
@@ -36,6 +37,11 @@ import portable_drive_plan as portable
 import publish_drive as pd
 
 API = "https://www.googleapis.com/drive/v3/files"
+ID = r"[A-Za-z0-9_-]{1,128}"
+GET_SHAPES = (
+    re.compile(rf"{re.escape(API)}\?[^#\s]*"),
+    re.compile(rf"{re.escape(API)}/{ID}\?[^#\s]*"),
+)
 FIELDS = "nextPageToken,incompleteSearch,files(id,name,mimeType,size,md5Checksum,sha256Checksum,modifiedTime)"
 ROOT_FIELDS = "id,name,mimeType,trashed,capabilities/canListChildren"
 MAX_PAGES = 1000
@@ -52,6 +58,12 @@ class AccessCheckError(RuntimeError):
         self.code = code
 
 
+def _validate_id(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(ID, value):
+        raise ValueError("a Drive file identity is malformed")
+    return value
+
+
 def _default_opener(req: urllib.request.Request) -> Any:
     return urllib.request.urlopen(req, timeout=60)
 
@@ -64,18 +76,20 @@ class ReadOnlyRestBackend(pd.DriveBackend):
         self._open = opener or _default_opener
 
     def _get(self, url: str) -> Any:
-        if not url.startswith(API):
+        if not isinstance(url, str) or not any(shape.fullmatch(url) for shape in GET_SHAPES):
             raise ValueError("refusing a URL outside the Drive files endpoint")
         req = urllib.request.Request(url, method="GET", headers={"Authorization": f"Bearer {self._token}", "Accept": "application/json"})
         return self._open(req)
 
     def root_info(self, folder_id: str) -> dict:
+        folder_id = _validate_id(folder_id)
         q = {"fields": ROOT_FIELDS, "supportsAllDrives": "true"}
         with self._get(f"{API}/{urllib.parse.quote(folder_id, safe='')}?{urllib.parse.urlencode(q)}") as r:
             data = json.loads(r.read().decode("utf-8"))
         return data if isinstance(data, dict) else {}
 
     def list(self, folder_id: str) -> list[dict]:
+        folder_id = _validate_id(folder_id)
         out: list[dict] = []
         page: str | None = None
         seen: set[str] = set()
@@ -100,6 +114,7 @@ class ReadOnlyRestBackend(pd.DriveBackend):
             seen.add(page)
 
     def download(self, file_id: str, out: Path) -> None:
+        file_id = _validate_id(file_id)
         with self._get(f"{API}/{urllib.parse.quote(file_id, safe='')}?alt=media&supportsAllDrives=true") as r:
             out.write_bytes(r.read())
 

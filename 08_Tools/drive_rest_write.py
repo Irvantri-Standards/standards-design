@@ -50,7 +50,7 @@ import publish_drive as pd
 UPLOAD_API = "https://www.googleapis.com/upload/drive/v3/files"
 META_FIELDS = "id,name,mimeType,trashed,parents,md5Checksum,size"
 DEST_FIELDS = "id,name,mimeType,trashed,capabilities/canAddChildren,capabilities/canListChildren"
-ID = r"[A-Za-z0-9_-]{1,128}"
+ID = dr.ID
 # (method, URL shape) pairs this backend may send; anything else is refused before a request is built.
 SHAPES = (
     ("GET", re.compile(rf"{re.escape(dr.API)}/{ID}\?[^#]*")),
@@ -88,9 +88,10 @@ def _raw(mime: Any) -> bool:
 
 
 def _id(value: str) -> str:
-    if not isinstance(value, str) or not re.fullmatch(ID, value):
-        raise DriveWriteError("a Drive file identity is malformed")
-    return value
+    try:
+        return dr._validate_id(value)
+    except ValueError:
+        raise DriveWriteError("a Drive file identity is malformed") from None
 
 
 def _name(value: str) -> str:
