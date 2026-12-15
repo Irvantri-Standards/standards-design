@@ -34,7 +34,6 @@ import sys
 import uuid
 from pathlib import Path
 from typing import Any, cast
-from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import library_checks as lc
@@ -135,6 +134,8 @@ def check_ext_gstates(resources, where):
 
 
 def xmp(title: str, now: str, doc_id: str, author: str = "Irvantri Standards Pte. Ltd.") -> bytes:
+    from xml.sax.saxutils import escape
+
     t = escape(title)
     return f"""<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -165,7 +166,13 @@ def xmp(title: str, now: str, doc_id: str, author: str = "Irvantri Standards Pte
 <?xpacket end="w"?>""".encode()
 
 
-def press_export(src: Path, out: Path, title: str | None, author: str | None = None) -> dict:
+def press_export(
+    src: Path,
+    out: Path,
+    title: str | None,
+    author: str | None = None,
+    pal: dict | None = None,
+) -> dict:
     import pypdf
     from pypdf.generic import (
         ArrayObject,
@@ -177,7 +184,8 @@ def press_export(src: Path, out: Path, title: str | None, author: str | None = N
         TextStringObject,
     )
 
-    pal = lc.load_palette()
+    if pal is None:
+        pal = lc.load_palette()
     table = build_table(pal)
     reader = pypdf.PdfReader(str(src))
     if reader.is_encrypted:
