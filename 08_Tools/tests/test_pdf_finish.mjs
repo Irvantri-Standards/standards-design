@@ -533,6 +533,7 @@ console.log("PASS 1/6: PDF string encoding (ASCII + UTF-16BE)");
   }
 
   // 7i: Oversized /FlateDecode stream (> 64 MiB decompressed) must reject cleanly
+  // in both DecompressionStream and the node:zlib inflateSync({ maxOutputLength }) fallback.
   {
     const bombDef = zlib.deflateSync(Buffer.alloc(65 * 1024 * 1024));
     const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
@@ -545,10 +546,21 @@ console.log("PASS 1/6: PDF string encoding (ASCII + UTF-16BE)");
     ));
     push(bombDef);
     push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+    const bombPdf = Buffer.concat(chunks);
     await assert.rejects(
-      finishPdf(Buffer.concat(chunks), defaultOpts),
+      finishPdf(bombPdf, defaultOpts),
       /maximum decompressed size/i,
     );
+    const origDecompressionStream = globalThis.DecompressionStream;
+    globalThis.DecompressionStream = undefined;
+    try {
+      await assert.rejects(
+        finishPdf(bombPdf, defaultOpts),
+        /maximum decompressed size/i,
+      );
+    } finally {
+      globalThis.DecompressionStream = origDecompressionStream;
+    }
   }
 
   console.log("PASS 7/7: Resource and recursion bounds (/W, /Index, cyclic /Length & /DecodeParms, /ObjStm, PNG predictor, /FlateDecode cap)");

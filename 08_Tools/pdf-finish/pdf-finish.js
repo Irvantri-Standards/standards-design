@@ -575,13 +575,6 @@
             const cols = dp.has('/Columns') ? Number(dp.get('/Columns')) : 1;
             const colors = dp.has('/Colors') ? Number(dp.get('/Colors')) : 1;
             const bpc = dp.has('/BitsPerComponent') ? Number(dp.get('/BitsPerComponent')) : 8;
-            if (
-              !Number.isSafeInteger(cols) || cols < 1
-              || !Number.isSafeInteger(colors) || colors < 1
-              || !Number.isSafeInteger(bpc) || bpc < 1 || bpc > 16
-            ) {
-              throw new Error('Invalid PDF PNG predictor /DecodeParms.');
-            }
             out = unapplyPngPredictor(out, cols, colors, bpc);
           }
         }
