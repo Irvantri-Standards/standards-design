@@ -1,8 +1,10 @@
 """Tests for 08_Tools/ci_evidence.py (issue #122)."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import datetime as dt
+import io
 import json
 import sys
 import tempfile
@@ -170,6 +172,111 @@ class BuildVerifyTests(Base):
         self.assertEqual(self.v(m), "")
         m["subject"]["pr_head_sha"] = "xyz"
         self.assertIn("pr_head_sha", self.v(m))
+
+    def test_report_dir_containment_blocks_traversal_abs_backslash_and_drive_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as work:
+            work_dir = Path(work)
+            canary = work_dir / "canary-outside.txt"
+            canary.write_text("canary-outside-report-dir\n", encoding="utf-8")
+            report_dir = work_dir / "report"
+            report_dir.mkdir()
+            meta = {"verdict": "pass", "failing_findings": 0, "known_issue_findings": 0, "commit": SHA}
+            (report_dir / "check-report.json").write_text(json.dumps({"meta": meta, "checks": [{}]}), encoding="utf-8")
+            (report_dir / "check-report.md").write_text("# report\n", encoding="utf-8")
+            base_manifest = ce.build(report_dir, "full", ["make check=0"], ENV)
+
+            bad_paths = [
+                "../canary-outside.txt",
+                str(canary),
+                "..\\canary-outside.txt",
+                "sub\\file.txt",
+                "C:canary.txt",
+                "C:/canary.txt",
+                "./check-report.md",
+                "sub/./file.txt",
+                "",
+            ]
+            for bad_path in bad_paths:
+                with self.subTest(path=bad_path):
+                    m = copy.deepcopy(base_manifest)
+                    m["artifacts"][0]["files"].append({"path": bad_path, "sha256": "0" * 64, "bytes": 1})
+                    findings = ce.verify(m, report_dir, None, None)
+                    joined = " | ".join(findings)
+                    self.assertIn("unsafe path", joined)
+                    self.assertNotIn("digest mismatch", joined)
+                    self.assertEqual(sum("unsafe path" in item for item in findings), 1)
+
+    def test_report_dir_rejects_file_and_dir_symlinks(self) -> None:
+        with tempfile.TemporaryDirectory() as work:
+            work_dir = Path(work)
+            canary = work_dir / "canary-outside.txt"
+            canary.write_text("canary-outside-report-dir\n", encoding="utf-8")
+            outside_dir = work_dir / "outside-dir"
+            outside_dir.mkdir()
+            (outside_dir / "secret.txt").write_text("secret\n", encoding="utf-8")
+
+            report_dir = work_dir / "report"
+            report_dir.mkdir()
+            meta = {"verdict": "pass", "failing_findings": 0, "known_issue_findings": 0, "commit": SHA}
+            (report_dir / "check-report.json").write_text(json.dumps({"meta": meta, "checks": [{}]}), encoding="utf-8")
+            (report_dir / "check-report.md").write_text("# report\n", encoding="utf-8")
+            base_manifest = ce.build(report_dir, "full", ["make check=0"], ENV)
+
+            symlink_file = report_dir / "symlink-canary.txt"
+            symlink_file.symlink_to(canary)
+
+            # build() must not follow or include symlinks
+            built_with_symlink = ce.build(report_dir, "full", ["make check=0"], ENV)
+            built_paths = {e["path"] for e in built_with_symlink["artifacts"][0]["files"]}
+            self.assertNotIn("symlink-canary.txt", built_paths)
+
+            # Unlisted symlink in report_dir is flagged as unsafe
+            unlisted_findings = ce.verify(base_manifest, report_dir, None, None)
+            self.assertIn("unsafe path", " | ".join(unlisted_findings))
+            self.assertNotIn("digest mismatch", " | ".join(unlisted_findings))
+
+            # Listed symlink with mismatched digest reports unsafe path, never digest mismatch, and exits non-zero
+            m_symlink = copy.deepcopy(base_manifest)
+            m_symlink["artifacts"][0]["files"].append({"path": "symlink-canary.txt", "sha256": "0" * 64, "bytes": 1})
+            listed_findings = ce.verify(m_symlink, report_dir, None, None)
+            self.assertIn("unsafe path", " | ".join(listed_findings))
+            self.assertNotIn("digest mismatch", " | ".join(listed_findings))
+            self.assertEqual(sum("symlink-canary.txt" in item for item in listed_findings), 1)
+
+            manifest_path = work_dir / "manifest-symlink.json"
+            manifest_path.write_text(json.dumps(m_symlink), encoding="utf-8")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = ce.main(["verify", "--manifest", str(manifest_path), "--report-dir", str(report_dir)])
+            self.assertEqual(rc, 1)
+            self.assertIn("unsafe path", buf.getvalue())
+            self.assertNotIn("digest mismatch", buf.getvalue())
+
+            # Directory symlink inside report_dir is rejected without traversing into outside_dir
+            symlink_file.unlink()
+            (report_dir / "linkdir").symlink_to(outside_dir)
+            m_dir_symlink = copy.deepcopy(base_manifest)
+            m_dir_symlink["artifacts"][0]["files"].append({"path": "linkdir/secret.txt", "sha256": "0" * 64, "bytes": 1})
+            dir_findings = ce.verify(m_dir_symlink, report_dir, None, None)
+            self.assertIn("unsafe path", " | ".join(dir_findings))
+            self.assertNotIn("digest mismatch", " | ".join(dir_findings))
+
+    def test_report_dir_behind_parent_symlink_still_verifies(self) -> None:
+        with tempfile.TemporaryDirectory() as work:
+            work_dir = Path(work)
+            real_parent = work_dir / "real-parent"
+            report_dir = real_parent / "report"
+            (report_dir / "nested").mkdir(parents=True)
+            meta = {"verdict": "pass", "failing_findings": 0, "known_issue_findings": 0, "commit": SHA}
+            (report_dir / "check-report.json").write_text(json.dumps({"meta": meta, "checks": [{}]}), encoding="utf-8")
+            (report_dir / "nested" / "detail.txt").write_text("ok\n", encoding="utf-8")
+
+            symlink_parent = work_dir / "symlink-parent"
+            symlink_parent.symlink_to(real_parent)
+            symlinked_report_dir = symlink_parent / "report"
+
+            manifest = ce.build(symlinked_report_dir, "full", ["make check=0"], ENV)
+            self.assertEqual(ce.verify(manifest, symlinked_report_dir, None, None), [])
 
 
 class WorkflowFactsTests(unittest.TestCase):
