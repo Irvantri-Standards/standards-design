@@ -28,6 +28,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from patch_check import validate_patch
+
 SCHEMA_VERSION = "1.0.0"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 TITLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .,()&/-]{2,119}$")
@@ -157,16 +159,15 @@ def check_patch(manifest: dict[str, Any], patch: bytes) -> list[str]:
         f.append("the measured report is not bound to the base commit")
     if manifest.get("record_complete") is not False:
         f.append("a generated proposal must declare record_complete false")
-    files = re.findall(rb"^diff --git a/(\S+) b/(\S+)$", patch, re.MULTILINE)
-    for p in sorted({x.decode() for pair in files for x in pair}):
-        if not allowed(p):
-            f.append(f"patch touches {p!r}, which is not an allowed output")
-    if sorted({b.decode() for _, b in files}) != sorted(manifest.get("changed_files", [])):
-        f.append("patch files differ from the manifest's changed_files")
-    if sum(1 for _, b in files if b.decode().startswith("05_Records/REC-")) != 1:
+    touched, patch_findings = validate_patch(
+        patch,
+        manifest.get("changed_files", []),
+        allowed,
+        disallowed_label="not an allowed output",
+    )
+    f.extend(patch_findings)
+    if sum(1 for p in set(touched) if p.startswith("05_Records/REC-")) != 1:
         f.append("a proposal must add exactly one record")
-    if re.search(rb"^(old mode|new mode|rename from|rename to|deleted file mode|new file mode 120000)", patch, re.MULTILINE):
-        f.append("patch changes modes, renames, deletes, or adds a symlink")
     return f
 
 
