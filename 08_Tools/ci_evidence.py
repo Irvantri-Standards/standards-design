@@ -30,7 +30,12 @@ MODES = ("full", "browser")  # `quick` and `print` are not defined: see 08_Tools
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID_RE = re.compile(r"^\d{1,20}$")
+REPO_RE = re.compile(r"^Irvantri-Standards/[A-Za-z0-9._-]+\Z")
 MANIFEST_NAME = "evidence-manifest.json"
+
+
+def _is_valid_repository(repo: Any) -> bool:
+    return isinstance(repo, str) and bool(REPO_RE.match(repo)) and repo.rsplit("/", 1)[-1] not in (".", "..")
 
 
 def sha256_file(p: Path) -> str:
@@ -78,7 +83,7 @@ def build(report_dir: Path, mode: str, commands: list[str], env: dict[str, str],
             **({"dispatch": "assisted", "actor": env.get("GITHUB_ACTOR", ""),
                 "triggering_actor": env.get("GITHUB_TRIGGERING_ACTOR", ""), **delegated} if delegated is not None else {}),
             "workflow": env.get("GITHUB_WORKFLOW", ""), "run_id": run_id, "run_attempt": env.get("GITHUB_RUN_ATTEMPT", ""),
-            "run_url": f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/{run_id}" if repo and run_id else "",
+            "run_url": f"{(env.get('GITHUB_SERVER_URL') or 'https://github.com').rstrip('/')}/{repo}/actions/runs/{run_id}" if repo and run_id else "",
         },
         "toolchain": {"python": platform.python_version(), "runner_os": env.get("RUNNER_OS", platform.system())},
         "commands": cmds,
@@ -117,14 +122,16 @@ def _verify_subject_and_run(m: dict[str, Any], s: dict[str, Any], r: dict[str, A
         f.append("subject.commit_sha must be a full 40-character SHA")
     if "pr_head_sha" in s and not SHA_RE.match(str(s["pr_head_sha"])):
         f.append("subject.pr_head_sha must be a full 40-character SHA when present")
-    if not str(s.get("repository", "")).startswith("Irvantri-Standards/"):
+    repo = s.get("repository")
+    if not _is_valid_repository(repo):
         f.append("subject.repository must be an Irvantri-Standards repository")
     if not str(r.get("workflow", "")).strip():
         f.append("run.workflow is required")
     if not RUN_ID_RE.match(str(r.get("run_id", ""))) or not RUN_ID_RE.match(str(r.get("run_attempt", ""))):
         f.append("run.run_id and run.run_attempt must be numeric")
-    exp_url = f"/{s.get('repository')}/actions/runs/{r.get('run_id')}"
-    if not str(r.get("run_url", "")).startswith("https://github.com") or not str(r.get("run_url", "")).endswith(exp_url):
+    run_url = r.get("run_url")
+    exp_url = f"https://github.com/{repo}/actions/runs/{r.get('run_id')}"
+    if not isinstance(repo, str) or not isinstance(run_url, str) or run_url != exp_url:
         f.append("run.run_url must be the GitHub run URL for the stated repository and run_id")
     if expect_sha and s.get("commit_sha") != expect_sha:
         f.append("subject.commit_sha differs from the expected SHA (evidence is for another commit)")
