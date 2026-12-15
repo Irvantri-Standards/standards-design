@@ -24,26 +24,32 @@ FORBIDDEN_HEADER_RE = re.compile(
 )
 
 
-def _git_env() -> dict[str, str]:
-    return {
+def _git_env(ceiling_dir: str | None = None) -> dict[str, str]:
+    env = {
         "PATH": os.environ.get("PATH", ""),
         "LC_ALL": "C",
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": os.devnull,
     }
+    if ceiling_dir:
+        env["GIT_CEILING_DIRECTORIES"] = ceiling_dir
+    return env
 
 
 def _run_git_apply(args: list[str], patch: bytes, timeout: int = TIMEOUT) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(
-        ["git", "apply", "--no-unsafe-paths", *args],
-        input=patch,
-        cwd=tempfile.gettempdir(),
-        env=_git_env(),
-        capture_output=True,
-        timeout=timeout,
-        check=False,
-        shell=False,
-    )
+    with tempfile.TemporaryDirectory(prefix="patch-check-") as tmpdir:
+        real_tmpdir = os.path.realpath(tmpdir)
+        ceiling_dir = os.path.dirname(real_tmpdir)
+        return subprocess.run(
+            ["git", "apply", "--no-unsafe-paths", *args],
+            input=patch,
+            cwd=real_tmpdir,
+            env=_git_env(ceiling_dir=ceiling_dir),
+            capture_output=True,
+            timeout=timeout,
+            check=False,
+            shell=False,
+        )
 
 
 def _parse_numstat_z(stdout: bytes) -> tuple[list[str], list[str]]:

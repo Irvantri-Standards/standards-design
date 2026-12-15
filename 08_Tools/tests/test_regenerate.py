@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -195,6 +196,15 @@ class CheckPatchTests(RepoCase):
         self.assertIn("failed to parse patch", out)
         m_empty = {**m, "verdict": "no-drift", "changed_files": [], "patch": {**m["patch"], "sha256": rg.sha256(b"")}}
         self.assertEqual(rg.check_patch(m_empty, b"", self.gens()), [])
+
+    def test_isolated_from_stray_git_dir_in_tempdir(self) -> None:
+        m, p = self.make()
+        stray_tmp = Path(self._t.name) / "stray-tmp"
+        stray_tmp.mkdir()
+        git(stray_tmp, "init", "-q")
+        (stray_tmp / ".git" / "config").write_text("[broken\n")
+        with unittest.mock.patch.object(tempfile, "tempdir", str(stray_tmp)):
+            self.assertEqual(rg.check_patch(m, p, self.gens()), [])
 
 
 class RepoFactsTests(unittest.TestCase):
