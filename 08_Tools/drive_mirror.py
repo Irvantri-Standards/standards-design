@@ -158,7 +158,7 @@ def apply_mirror(
             if write_pending_persisted:
                 try:
                     persist()
-                except Exception:  # noqa: BLE001 - preserve original failure; remote journal is already interrupted
+                except Exception:  # noqa: BLE001, S110 - preserve original failure; remote journal is already interrupted
                     pass
             raise
         _record(journal, "finished", receipt=executor.publication_receipt(result), evidence=result.private_evidence)
