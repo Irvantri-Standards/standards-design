@@ -401,6 +401,256 @@ class VersionTransitionTests(unittest.TestCase):
             self.run_plan((self.HEADER + "old\n").encode(), b"new\n")
 
 
+class LazyAndConcurrentTests(unittest.TestCase):
+    @staticmethod
+    def _file_item(fid: str, name: str, data: bytes, *, include_md5: bool = True, include_sha256: bool = True) -> dict:
+        item: dict = {"id": fid, "name": name, "mimeType": "text/markdown", "size": str(len(data))}
+        if include_md5:
+            item["md5Checksum"] = hashlib.md5(data).hexdigest()
+        if include_sha256:
+            item["sha256Checksum"] = hashlib.sha256(data).hexdigest()
+        return item
+
+    def _make_multi_file_fixture(
+        self,
+        *,
+        modified_rel: str | None = None,
+        omit_md5_for: set[str] | None = None,
+        omit_sha256_for: set[str] | None = None,
+        tamper_download_for: dict[str, bytes] | None = None,
+        flip_folder_on_second_list: str | None = None,
+    ) -> tuple[pd.DriveBackend, dict[str, bytes], dict[str, str], list[str]]:
+        local_files = {
+            "Library-Index.md": b"# Library Index\n",
+            "01_Standards/A01.md": b"A01 v1\n",
+            "01_Standards/Sub/B01.md": b"B01 v1\n",
+            "02_Assets/tokens.md": b"tokens v1\n",
+            "03_Templates/T01.md": b"T01 v1\n",
+            "08_Tools/tool.md": b"tool v1\n",
+        }
+        omit_md5 = omit_md5_for or set()
+        omit_sha256 = omit_sha256_for or set()
+        tamper = tamper_download_for or {}
+
+        remote_bytes = dict(local_files)
+        if modified_rel is not None:
+            remote_bytes[modified_rel] = remote_bytes[modified_rel] + b"old-drift\n"
+
+        items: dict[str, list[dict]] = {
+            "root": [
+                {"id": "dir_08", "name": "08_Tools", "mimeType": pd.FOLDER_MIME},
+                {"id": "dir_02", "name": "02_Assets", "mimeType": pd.FOLDER_MIME},
+                {"id": "dir_01", "name": "01_Standards", "mimeType": pd.FOLDER_MIME},
+                {"id": "dir_03", "name": "03_Templates", "mimeType": pd.FOLDER_MIME},
+                {"id": "dir_arc", "name": "99_Archive", "mimeType": pd.FOLDER_MIME},
+                self._file_item(
+                    "f_index", "Library-Index.md", remote_bytes["Library-Index.md"],
+                    include_md5="Library-Index.md" not in omit_md5,
+                    include_sha256="Library-Index.md" not in omit_sha256,
+                ),
+            ],
+            "dir_01": [
+                {"id": "dir_01_sub", "name": "Sub", "mimeType": pd.FOLDER_MIME},
+                self._file_item(
+                    "f_a01", "A01.md", remote_bytes["01_Standards/A01.md"],
+                    include_md5="01_Standards/A01.md" not in omit_md5,
+                    include_sha256="01_Standards/A01.md" not in omit_sha256,
+                ),
+            ],
+            "dir_01_sub": [
+                self._file_item(
+                    "f_b01", "B01.md", remote_bytes["01_Standards/Sub/B01.md"],
+                    include_md5="01_Standards/Sub/B01.md" not in omit_md5,
+                    include_sha256="01_Standards/Sub/B01.md" not in omit_sha256,
+                ),
+            ],
+            "dir_02": [
+                self._file_item(
+                    "f_tok", "tokens.md", remote_bytes["02_Assets/tokens.md"],
+                    include_md5="02_Assets/tokens.md" not in omit_md5,
+                    include_sha256="02_Assets/tokens.md" not in omit_sha256,
+                ),
+            ],
+            "dir_03": [
+                self._file_item(
+                    "f_t01", "T01.md", remote_bytes["03_Templates/T01.md"],
+                    include_md5="03_Templates/T01.md" not in omit_md5,
+                    include_sha256="03_Templates/T01.md" not in omit_sha256,
+                ),
+            ],
+            "dir_08": [
+                self._file_item(
+                    "f_tool", "tool.md", remote_bytes["08_Tools/tool.md"],
+                    include_md5="08_Tools/tool.md" not in omit_md5,
+                    include_sha256="08_Tools/tool.md" not in omit_sha256,
+                ),
+            ],
+            "dir_arc": [
+                {"id": "arc_sub", "name": "2026", "mimeType": pd.FOLDER_MIME},
+                {"id": "arc_1", "name": "A01_v0.9.0.md", "mimeType": "text/markdown", "size": "4"},
+            ],
+            "arc_sub": [
+                {"id": "arc_2", "name": "B01_v0.9.0.md", "mimeType": "text/markdown", "size": "4"},
+            ],
+        }
+        id_by_rel = {
+            "Library-Index.md": "f_index",
+            "01_Standards/A01.md": "f_a01",
+            "01_Standards/Sub/B01.md": "f_b01",
+            "02_Assets/tokens.md": "f_tok",
+            "03_Templates/T01.md": "f_t01",
+            "08_Tools/tool.md": "f_tool",
+        }
+        content_by_id = {fid: tamper.get(rel, remote_bytes[rel]) for rel, fid in id_by_rel.items()}
+        downloads: list[str] = []
+
+        class MultiFake(pd.DriveBackend):
+            def __init__(self) -> None:
+                import threading
+                self._lock = threading.Lock()
+                self._list_counts: dict[str, int] = {}
+
+            def list(self, folder_id: str) -> list[dict]:
+                with self._lock:
+                    count = self._list_counts.get(folder_id, 0) + 1
+                    self._list_counts[folder_id] = count
+                rows = [dict(x) for x in items[folder_id]]
+                if flip_folder_on_second_list == folder_id and count >= 2:
+                    rows.append({"id": "late_id", "name": "late.md", "mimeType": "text/markdown", "size": "1"})
+                return rows
+
+            def download(self, file_id: str, out: Path) -> None:
+                with self._lock:
+                    downloads.append(file_id)
+                out.write_bytes(content_by_id[file_id])
+
+        return MultiFake(), local_files, id_by_rel, downloads
+
+    @staticmethod
+    def _mock_source(local_files: dict[str, bytes]):
+        def _snap(root: Path, dest: Path) -> dict:
+            entries = []
+            for rel, data in sorted(local_files.items()):
+                target = dest / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                entries.append({
+                    "path": rel,
+                    "size": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest(),
+                    "md5": hashlib.md5(data).hexdigest(),
+                })
+            return {"repository": pp.REPOSITORY, "ref": pp.MAIN, "commit": "b" * 40, "files": entries}
+
+        return _snap
+
+    def test_skips_downloads_for_unchanged_and_downloads_only_modified(self) -> None:
+        fake_clean, local_files, id_by_rel, downloads_clean = self._make_multi_file_fixture()
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)),
+            mock.patch.object(pp, "check_main", return_value="b" * 40),
+            pp.capture_plan(fake_clean, "root", Path(tmp)) as cap,
+        ):
+                self.assertEqual(cap.envelope["actions"], [])
+                self.assertEqual(downloads_clean, [])
+                # Downstream lazy download fetches, verifies, and caches an uncached active file.
+                out = Path(tmp) / "lazy.md"
+                cap.frozen.download(id_by_rel["02_Assets/tokens.md"], out)
+                self.assertEqual(out.read_bytes(), local_files["02_Assets/tokens.md"])
+                self.assertEqual(downloads_clean, [id_by_rel["02_Assets/tokens.md"]])
+                # Second download hits the cache without contacting the backend again.
+                out2 = Path(tmp) / "lazy2.md"
+                cap.frozen.download(id_by_rel["02_Assets/tokens.md"], out2)
+                self.assertEqual(downloads_clean, [id_by_rel["02_Assets/tokens.md"]])
+
+        fake_mod, local_files, id_by_rel, downloads_mod = self._make_multi_file_fixture(
+            modified_rel="01_Standards/A01.md"
+        )
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)), \
+                mock.patch.object(pp, "check_main", return_value="b" * 40):
+            env = pp.export_plan(fake_mod, "root", Path(tmp))
+            self.assertEqual(downloads_mod, [id_by_rel["01_Standards/A01.md"]])
+            self.assertEqual([(a["kind"], a["path"]) for a in env["actions"]], [("UPDATE", "01_Standards/A01.md")])
+            # Matches strict full-download snapshot_digest byte for byte.
+            strict_raw = Path(tmp) / "strict"
+            strict_raw.mkdir()
+            strict = pp.FrozenDrive(fake_mod, "root", strict_raw, expected_files=None, max_workers=1)
+            self.assertEqual(env["target"]["snapshot_sha256"], strict.snapshot_digest())
+
+    def test_missing_checksum_falls_back_to_download_and_catches_tampering(self) -> None:
+        # Omitting sha256Checksum triggers fallback download.
+        fake_no_sha, local_files, id_by_rel, dl_no_sha = self._make_multi_file_fixture(
+            omit_sha256_for={"01_Standards/A01.md"}
+        )
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)), \
+                mock.patch.object(pp, "check_main", return_value="b" * 40):
+            env = pp.export_plan(fake_no_sha, "root", Path(tmp))
+            self.assertEqual(env["actions"], [])
+            self.assertEqual(dl_no_sha, [id_by_rel["01_Standards/A01.md"]])
+
+        # Omitting md5Checksum triggers fallback download.
+        fake_no_md5, local_files, id_by_rel, dl_no_md5 = self._make_multi_file_fixture(
+            omit_md5_for={"02_Assets/tokens.md"}
+        )
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)), \
+                mock.patch.object(pp, "check_main", return_value="b" * 40):
+            env = pp.export_plan(fake_no_md5, "root", Path(tmp))
+            self.assertEqual(env["actions"], [])
+            self.assertEqual(dl_no_md5, [id_by_rel["02_Assets/tokens.md"]])
+
+        # Tampered bytes with missing sha256Checksum are caught by MD5 verification.
+        fake_tampered_md5, local_files, _, _ = self._make_multi_file_fixture(
+            omit_sha256_for={"01_Standards/A01.md"},
+            tamper_download_for={"01_Standards/A01.md": b"TAMPER!"},
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)),
+            mock.patch.object(pp, "check_main", return_value="b" * 40),
+            self.assertRaises(pp.PortablePlanError),
+        ):
+            pp.export_plan(fake_tampered_md5, "root", Path(tmp))
+
+        # Tampered bytes with missing md5Checksum are caught by SHA-256 verification.
+        fake_tampered_sha, local_files, _, _ = self._make_multi_file_fixture(
+            omit_md5_for={"02_Assets/tokens.md"},
+            tamper_download_for={"02_Assets/tokens.md": b"TAMPER123"},
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)),
+            mock.patch.object(pp, "check_main", return_value="b" * 40),
+            self.assertRaises(pp.PortablePlanError),
+        ):
+            pp.export_plan(fake_tampered_sha, "root", Path(tmp))
+
+    def test_concurrent_listing_matches_sequential_and_detects_observation_change(self) -> None:
+        fake_seq, local_files, _, _ = self._make_multi_file_fixture(modified_rel="01_Standards/Sub/B01.md")
+        fake_par, _, _, _ = self._make_multi_file_fixture(modified_rel="01_Standards/Sub/B01.md")
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)), \
+                mock.patch.object(pp, "check_main", return_value="b" * 40):
+            env_seq = pp.export_plan(fake_seq, "root", Path(tmp), max_workers=1)
+            env_par = pp.export_plan(fake_par, "root", Path(tmp), max_workers=8)
+            self.assertEqual(env_seq["plan_sha256"], env_par["plan_sha256"])
+            self.assertEqual(env_seq["target"]["snapshot_sha256"], env_par["target"]["snapshot_sha256"])
+            self.assertEqual(env_seq, env_par)
+
+        # Mutating a nested folder listing during validate_observation must still fail.
+        fake_changed, local_files, _, _ = self._make_multi_file_fixture(flip_folder_on_second_list="dir_01_sub")
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            mock.patch.object(pp, "source_snapshot", self._mock_source(local_files)),
+            mock.patch.object(pp, "check_main", return_value="b" * 40),
+            self.assertRaises(pp.PortablePlanError),
+        ):
+            pp.export_plan(fake_changed, "root", Path(tmp), max_workers=8)
+
+
 class ReasonHygieneTests(unittest.TestCase):
     def test_every_refusal_message_is_a_fixed_safe_literal(self) -> None:
         """The workflow may relay refusal reasons only because none can carry Drive or repository data."""
