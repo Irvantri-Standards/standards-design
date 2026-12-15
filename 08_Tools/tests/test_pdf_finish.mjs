@@ -314,3 +314,254 @@ console.log("PASS 1/6: PDF string encoding (ASCII + UTF-16BE)");
 
   console.log("PASS 6/6: Regression tests (spaced /Filter array, array /DecodeParms, indirect /Length, stale /Outlines, non-zero gen)");
 }
+
+// Test 7: Resource and recursion bounds
+{
+  const defaultOpts = { title: "Bounds Test", author: "Tester", outline: [] };
+
+  // 7a: /W [0 0 0] with /Index [0 500000] on a 0-byte stream must reject before the xref loop in < 10 ms
+  const xrefZeroPdf = Buffer.from(
+    "%PDF-1.5\n1 0 obj\n<< /Type /XRef /Size 500000 /W [0 0 0] /Index [0 500000] /Root 499999 0 R /Length 0 >>\nstream\n\nendstream\nendobj\nstartxref\n9\n%%EOF\n",
+    "latin1"
+  );
+  const t0 = performance.now();
+  await assert.rejects(
+    finishPdf(xrefZeroPdf, defaultOpts),
+    /invalid.*\/W/i,
+  );
+  const elapsedMs = performance.now() - t0;
+  assert.ok(elapsedMs < 100, `Expected fast rejection for /W [0 0 0], took ${elapsedMs.toFixed(2)} ms`);
+
+  // 7b: Negative /W width must reject
+  const negativeWPdf = Buffer.from(
+    "%PDF-1.5\n1 0 obj\n<< /Type /XRef /Size 2 /W [1 -1 1] /Index [0 2] /Root 1 0 R /Length 0 >>\nstream\n\nendstream\nendobj\nstartxref\n9\n%%EOF\n",
+    "latin1"
+  );
+  await assert.rejects(
+    finishPdf(negativeWPdf, defaultOpts),
+    /invalid.*\/W/i,
+  );
+
+  // 7c: Valid partial-zero /W [0 4 0] (default type=1, gen=0) must still succeed
+  {
+    const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+    let pos = chunks[0].length;
+    const offsets = new Map();
+    const push = (buf) => { chunks.push(buf); pos += buf.length; };
+
+    offsets.set(1, pos);
+    push(Buffer.from("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "latin1"));
+    offsets.set(2, pos);
+    push(Buffer.from("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "latin1"));
+    offsets.set(3, pos);
+    push(Buffer.from("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>\nendobj\n", "latin1"));
+
+    const xrefPos = pos;
+    offsets.set(4, xrefPos);
+    const streamData = Buffer.alloc(4 * 4);
+    for (let i = 0; i < 4; i++) {
+      streamData.writeUInt32BE(offsets.get(i + 1), i * 4);
+    }
+    push(Buffer.from(
+      `4 0 obj\n<< /Type /XRef /Size 5 /W [0 4 0] /Index [1 4] /Root 1 0 R /Length ${streamData.length} >>\nstream\n`,
+      "latin1"
+    ));
+    push(streamData);
+    push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+    const res = await finishPdf(Buffer.concat(chunks), { ...defaultOpts, expectedPages: 1 });
+    assert.equal(res.pages, 1);
+  }
+
+  // 7d: Excessive /Index count and odd-length /Index must reject
+  const hugeIndexPdf = Buffer.from(
+    "%PDF-1.5\n1 0 obj\n<< /Type /XRef /Size 500000 /W [1 4 1] /Index [0 500000] /Root 1 0 R /Length 0 >>\nstream\n\nendstream\nendobj\nstartxref\n9\n%%EOF\n",
+    "latin1"
+  );
+  await assert.rejects(
+    finishPdf(hugeIndexPdf, defaultOpts),
+    /maximum entry limit/i,
+  );
+
+  const oddIndexPdf = Buffer.from(
+    "%PDF-1.5\n1 0 obj\n<< /Type /XRef /Size 2 /W [1 4 1] /Index [0 1 2] /Root 1 0 R /Length 0 >>\nstream\n\nendstream\nendobj\nstartxref\n9\n%%EOF\n",
+    "latin1"
+  );
+  await assert.rejects(
+    finishPdf(oddIndexPdf, defaultOpts),
+    /invalid.*\/Index/i,
+  );
+
+  // 7e: Self-referential /Length 1 0 R must reject with a cycle/depth Error (not RangeError)
+  const cyclicPrefix = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Length 1 0 R >>\nstream\n\nendstream\nendobj\n";
+  const cyclicXrefOffset = cyclicPrefix.length;
+  const cyclicLengthPdf = Buffer.from(
+    `${cyclicPrefix}xref\n0 2\n0000000000 65535 f \n0000000009 00000 n \ntrailer\n<< /Size 2 /Root 1 0 R >>\nstartxref\n${cyclicXrefOffset}\n%%EOF\n`,
+    "latin1"
+  );
+  await assert.rejects(
+    finishPdf(cyclicLengthPdf, defaultOpts),
+    (err) => {
+      assert.ok(err instanceof Error);
+      assert.ok(!(err instanceof RangeError), `Expected non-RangeError, got ${err}`);
+      assert.match(err.message, /cyclic|depth/i);
+      return true;
+    },
+  );
+
+  // 7f: Cyclic /DecodeParms (direct and array indirect ref) must reject with a cycle/depth Error
+  for (const dpValue of ["4 0 R", "[ 4 0 R ]"]) {
+    const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+    let pos = chunks[0].length;
+    const offsets = new Map();
+    const push = (buf) => { chunks.push(buf); pos += buf.length; };
+
+    offsets.set(4, pos);
+    const stmDef = zlib.deflateSync(Buffer.from("1 0 << /Type /Catalog >>", "latin1"));
+    push(Buffer.from(
+      `4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /DecodeParms ${dpValue} /Length ${stmDef.length} >>\nstream\n`,
+      "latin1"
+    ));
+    push(stmDef);
+    push(Buffer.from("\nendstream\nendobj\n", "latin1"));
+
+    const xrefPos = pos;
+    offsets.set(5, xrefPos);
+    const rawRows = [
+      [0, 0, 255],
+      [2, 4, 0], // obj 1 inside ObjStm 4
+      [0, 0, 0],
+      [0, 0, 0],
+      [1, offsets.get(4), 0],
+      [1, xrefPos, 0],
+    ];
+    const flat = Buffer.alloc(rawRows.length * 6);
+    for (let i = 0; i < rawRows.length; i++) {
+      flat[i * 6] = rawRows[i][0];
+      flat.writeUInt32BE(rawRows[i][1], i * 6 + 1);
+      flat[i * 6 + 5] = rawRows[i][2];
+    }
+    push(Buffer.from(
+      `5 0 obj\n<< /Type /XRef /Size 6 /W [1 4 1] /Root 1 0 R /Length ${flat.length} >>\nstream\n`,
+      "latin1"
+    ));
+    push(flat);
+    push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+
+    await assert.rejects(
+      finishPdf(Buffer.concat(chunks), defaultOpts),
+      (err) => {
+        assert.ok(err instanceof Error);
+        assert.ok(!(err instanceof RangeError), `Expected non-RangeError, got ${err}`);
+        assert.match(err.message, /cyclic|depth/i);
+        return true;
+      },
+    );
+  }
+
+  // 7g: Oversized /ObjStm /N and out-of-bounds /ObjStm offset must reject
+  {
+    const buildBadObjStmPdf = (dictExtra, bodyText) => {
+      const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+      let pos = chunks[0].length;
+      const offsets = new Map();
+      const push = (buf) => { chunks.push(buf); pos += buf.length; };
+
+      offsets.set(4, pos);
+      const stmDef = zlib.deflateSync(Buffer.from(bodyText, "latin1"));
+      push(Buffer.from(
+        `4 0 obj\n<< /Type /ObjStm ${dictExtra} /Filter /FlateDecode /Length ${stmDef.length} >>\nstream\n`,
+        "latin1"
+      ));
+      push(stmDef);
+      push(Buffer.from("\nendstream\nendobj\n", "latin1"));
+
+      const xrefPos = pos;
+      const rawRows = [
+        [0, 0, 255],
+        [2, 4, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+        [1, offsets.get(4), 0],
+        [1, xrefPos, 0],
+      ];
+      const flat = Buffer.alloc(rawRows.length * 6);
+      for (let i = 0; i < rawRows.length; i++) {
+        flat[i * 6] = rawRows[i][0];
+        flat.writeUInt32BE(rawRows[i][1], i * 6 + 1);
+        flat[i * 6 + 5] = rawRows[i][2];
+      }
+      push(Buffer.from(
+        `5 0 obj\n<< /Type /XRef /Size 6 /W [1 4 1] /Root 1 0 R /Length ${flat.length} >>\nstream\n`,
+        "latin1"
+      ));
+      push(flat);
+      push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+      return Buffer.concat(chunks);
+    };
+
+    const oversizedNPdf = buildBadObjStmPdf("/N 100000 /First 4", "1 0 << /Type /Catalog >>");
+    await assert.rejects(
+      finishPdf(oversizedNPdf, defaultOpts),
+      /ObjStm.*\/N/i,
+    );
+
+    const badOffsetPdf = buildBadObjStmPdf("/N 1 /First 6", "1 999 << /Type /Catalog >>");
+    await assert.rejects(
+      finishPdf(badOffsetPdf, defaultOpts),
+      /ObjStm.*out of bounds/i,
+    );
+  }
+
+  // 7h: Invalid PNG predictor /DecodeParms (/Columns 0) must reject
+  {
+    const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+    let pos = chunks[0].length;
+    const push = (buf) => { chunks.push(buf); pos += buf.length; };
+    const xrefPos = pos;
+    const xrefDef = zlib.deflateSync(Buffer.alloc(14));
+    push(Buffer.from(
+      `1 0 obj\n<< /Type /XRef /Size 2 /W [1 4 1] /Root 1 0 R /Filter /FlateDecode `
+      + `/DecodeParms << /Predictor 12 /Columns 0 >> /Length ${xrefDef.length} >>\nstream\n`,
+      "latin1"
+    ));
+    push(xrefDef);
+    push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+    await assert.rejects(
+      finishPdf(Buffer.concat(chunks), defaultOpts),
+      /PNG predictor/i,
+    );
+  }
+
+  // 7i: Oversized /FlateDecode stream (> 64 MiB decompressed) must reject cleanly
+  // in both DecompressionStream and the node:zlib inflateSync({ maxOutputLength }) fallback.
+  {
+    const bombDef = zlib.deflateSync(Buffer.alloc(65 * 1024 * 1024));
+    const chunks = [Buffer.from("%PDF-1.5\n", "latin1")];
+    let pos = chunks[0].length;
+    const push = (buf) => { chunks.push(buf); pos += buf.length; };
+    const xrefPos = pos;
+    push(Buffer.from(
+      `1 0 obj\n<< /Type /XRef /Size 2 /W [1 4 1] /Root 1 0 R /Filter /FlateDecode /Length ${bombDef.length} >>\nstream\n`,
+      "latin1"
+    ));
+    push(bombDef);
+    push(Buffer.from(`\nendstream\nendobj\nstartxref\n${xrefPos}\n%%EOF\n`, "latin1"));
+    const bombPdf = Buffer.concat(chunks);
+    await assert.rejects(
+      finishPdf(bombPdf, defaultOpts),
+      /maximum decompressed size/i,
+    );
+    const origDecompressionStream = globalThis.DecompressionStream;
+    globalThis.DecompressionStream = undefined;
+    try {
+      await assert.rejects(
+        finishPdf(bombPdf, defaultOpts),
+        /maximum decompressed size/i,
+      );
+    } finally {
+      globalThis.DecompressionStream = origDecompressionStream;
+    }
+  }
+
+  console.log("PASS 7/7: Resource and recursion bounds (/W, /Index, cyclic /Length & /DecodeParms, /ObjStm, PNG predictor, /FlateDecode cap)");
+}
