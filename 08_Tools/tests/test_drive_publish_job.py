@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from test_drive_rest_write import FakeDrive, Resp
-from test_portable_apply import Fixture
+from test_portable_apply import Fixture, git
 
 import drive_publish_job as job
 import drive_readonly as readonly
@@ -287,6 +287,121 @@ class PublicationTest(Fixture):
         self.assertFalse(result.verified)
         self.assertEqual(self.drive.files["idx"]["data"], b"old index\n")
         self.assertFalse(self.drive.files["gone"].get("trashed", False))
+
+    def test_ten_archived_updates_bound_journal_persists_and_ls_remote(self) -> None:
+        sub = self.repo / "01_Standards" / "sub"
+        sub.mkdir()
+        self.drive.files["sub"] = {"name": "sub", "mime": job.publication.FOLDER_MIME, "parents": ["std"], "data": b"", "caps": True}
+        for i in range(10):
+            name = f"doc_{i:02d}.md"
+            (sub / name).write_text(f"| **Version** | `v1.1.0` |\nnew {i}\n")
+            self.drive.files[f"doc{i}"] = {
+                "name": name, "mime": "text/markdown", "parents": ["sub"],
+                "data": f"| **Version** | `v1.0.0` |\nold {i}\n".encode(),
+            }
+        # Commit and push new files to bare remote
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "ten archived updates")
+        git(self.repo, "push", "-q", str(self.bare), "main")
+        self.env["GITHUB_SHA"] = job.portable.check_main(self.repo)
+
+        in_execute = False
+        persists_in_execute = 0
+        total_persists = 0
+        ls_remote_in_execute = 0
+        orig_execute = job.executor._execute
+        orig_call = job.PrivateDriveJournal.__call__
+        orig_git = job.portable.git
+
+        def wrapped_execute(*args, **kwargs):
+            nonlocal in_execute
+            in_execute = True
+            try:
+                return orig_execute(*args, **kwargs)
+            finally:
+                in_execute = False
+
+        def wrapped_call(journal, data: bytes) -> None:
+            nonlocal persists_in_execute, total_persists
+            total_persists += 1
+            if in_execute:
+                persists_in_execute += 1
+            orig_call(journal, data)
+
+        def wrapped_git(root, *args):
+            nonlocal ls_remote_in_execute
+            if in_execute and args and args[0] == "ls-remote":
+                ls_remote_in_execute += 1
+            return orig_git(root, *args)
+
+        with (
+            mock.patch.object(job.executor, "_execute", side_effect=wrapped_execute),
+            mock.patch.object(job.PrivateDriveJournal, "__call__", wrapped_call),
+            mock.patch.object(job.portable, "git", side_effect=wrapped_git),
+        ):
+            result = job.run(self.env, self.opener, self.repo, self.journal_path)
+
+        self.assertTrue(result.verified)
+        self.assertEqual(persists_in_execute, 1, "only the first write-pending transition should persist remotely during _execute()")
+        self.assertEqual(total_persists, 3, "expected plan-verified, first write-pending, and finished persists")
+        self.assertLessEqual(ls_remote_in_execute, 1, "ls-remote must not run on every action step")
+
+        journal_file = next(f for f in self.drive.files.values() if f["name"] == job.JOURNAL_NAME)
+        self.assertEqual(journal_file["data"], self.journal_path.read_bytes())
+        events = [json.loads(line)["event"] for line in journal_file["data"].splitlines()]
+        self.assertEqual(events[0], "started")
+        self.assertEqual(events[1], "plan-verified")
+        self.assertEqual(events[-1], "finished")
+        self.assertGreaterEqual(events.count("write-pending"), 20)
+        self.assertTrue(all(ev == "write-pending" for ev in events[2:-1]))
+
+        # Verify coalesced _verify_parent() performs 3 GETs instead of 5 when journal file exists.
+        journal = job.PrivateDriveJournal("tok", self.opener)
+        before = len(self.drive.reqs)
+        journal._verify_parent("journal-parent")
+        self.assertEqual(len(self.drive.reqs) - before, 3)
+
+    def test_unarchived_updates_skip_duplicate_current_downloads(self) -> None:
+        target_ids: set[str] = set()
+        for i in range(5):
+            name = f"plain_{i}.md"
+            (self.repo / "01_Standards" / name).write_text(f"updated plain {i}\n")
+            fid = f"plain{i}"
+            self.drive.files[fid] = {"name": name, "mime": "text/markdown", "parents": ["std"], "data": f"old plain {i}\n".encode()}
+            target_ids.add(fid)
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "unarchived updates")
+        git(self.repo, "push", "-q", str(self.bare), "main")
+        self.env["GITHUB_SHA"] = job.portable.check_main(self.repo)
+
+        in_execute = False
+        target_downloads = 0
+        orig_execute = job.executor._execute
+        base_opener = self.opener
+
+        def wrapped_execute(*args, **kwargs):
+            nonlocal in_execute
+            in_execute = True
+            try:
+                return orig_execute(*args, **kwargs)
+            finally:
+                in_execute = False
+
+        def counting_opener(req: urllib.request.Request) -> Resp:
+            nonlocal target_downloads
+            if in_execute and req.get_method() == "GET":
+                url = urllib.parse.urlsplit(req.full_url)
+                q = urllib.parse.parse_qs(url.query)
+                if q.get("alt") == ["media"] and url.path.rsplit("/", 1)[-1] in target_ids:
+                    target_downloads += 1
+            return base_opener(req)
+
+        with mock.patch.object(job.executor, "_execute", side_effect=wrapped_execute):
+            result = job.run(self.env, counting_opener, self.repo, self.journal_path)
+
+        self.assertTrue(result.verified)
+        # Only the mandatory post-write _verify() read-back downloads each updated file once; zero duplicate _current() downloads.
+        self.assertEqual(target_downloads, len(target_ids))
 
 
 class WorkflowTest(unittest.TestCase):

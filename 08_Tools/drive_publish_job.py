@@ -10,6 +10,7 @@ import tempfile
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import drive_mirror as mirror
 import drive_readonly as readonly
@@ -163,28 +164,31 @@ class PrivateDriveJournal:
             return
         if parent != self._parent:
             raise PublishJobError("unexpected journal destination")
-        info = self._backend.metadata(parent, "id,name,mimeType,trashed,shared,ownedByMe,parents")
+        info = self._backend.metadata(parent, "id,name,mimeType,trashed,shared,ownedByMe,parents,permissions(id,type,role)")
         if (info.get("id") != parent or info.get("name") != JOURNAL_FOLDER
                 or info.get("mimeType") != publication.FOLDER_MIME or info.get("trashed") is not False
                 or info.get("ownedByMe") is not True or info.get("parents") != [self._root]):
             raise PublishJobError("journal destination must be an owned folder directly in the pinned mirror root")
         # Inside the mirror the folder inherits the mirror's sharing, so "unshared" cannot hold; it must add nothing to it.
-        folder = self._permissions(parent)
+        folder = self._parse_permissions(info.get("permissions"))
         if folder != self._permissions(self._root):
             raise PublishJobError("the journal folder's sharing differs from the mirror's")
         if self._file is not None:
-            info = self._backend.metadata(self._file, "id,ownedByMe")
-            if info.get("id") != self._file or info.get("ownedByMe") is not True:
+            file_info = self._backend.metadata(self._file, "id,ownedByMe,permissions(id,type,role)")
+            if file_info.get("id") != self._file or file_info.get("ownedByMe") is not True:
                 raise PublishJobError("journal must remain owned by the OAuth user")
-            if self._permissions(self._file) != folder:
+            if self._parse_permissions(file_info.get("permissions")) != folder:
                 raise PublishJobError("the journal's sharing differs from its folder's")
 
-    def _permissions(self, file_id: str) -> frozenset[tuple[str, str, str]]:
-        rows = self._backend.metadata(file_id, "id,permissions(id,type,role)").get("permissions")
+    @staticmethod
+    def _parse_permissions(rows: Any) -> frozenset[tuple[str, str, str]]:
         found = frozenset((row.get("id"), row.get("type"), row.get("role")) for row in rows) if isinstance(rows, list) else None
         if not found or any(not all(isinstance(part, str) and part for part in row) or row[1] != "user" for row in found):
             raise PublishJobError("journal sharing could not be verified as user-only")
         return found
+
+    def _permissions(self, file_id: str) -> frozenset[tuple[str, str, str]]:
+        return self._parse_permissions(self._backend.metadata(file_id, "id,permissions(id,type,role)").get("permissions"))
 
     def ensure_folder(self) -> None:
         """Create the excluded journal folder before any plan is captured, so the observed mirror root cannot change later."""
