@@ -120,6 +120,82 @@ class CheckPatchTests(RepoCase):
         m["findings"] = ["x"]
         self.assertIn("do not apply", " ".join(rg.check_patch(m, p, self.gens())))
 
+    def test_rejects_unified_diff_out_of_scope_hunk(self) -> None:
+        m, p = self.make()
+        evil = p + b"--- /dev/null\n+++ b/out-of-scope-canary.txt\n@@ -0,0 +1 @@\n+canary\n"
+        m["patch"]["sha256"] = rg.sha256(evil)
+        out = " ".join(rg.check_patch(m, evil, self.gens()))
+        self.assertIn("out-of-scope-canary.txt", out)
+        self.assertIn("not an allowed generator output", out)
+        self.assertIn("differ from the manifest", out)
+
+    def test_rejects_c_quoted_diff_header(self) -> None:
+        m, p = self.make()
+        evil = (
+            p
+            + b'diff --git "a/out\\040evil.txt" "b/out\\040evil.txt"\n'
+            + b"new file mode 100644\n"
+            + b"--- /dev/null\n"
+            + b'+++ "b/out\\040evil.txt"\n'
+            + b"@@ -0,0 +1 @@\n+x\n"
+        )
+        m["patch"]["sha256"] = rg.sha256(evil)
+        out = " ".join(rg.check_patch(m, evil, self.gens()))
+        self.assertIn("out evil.txt", out)
+        self.assertIn("not an allowed generator output", out)
+
+    def test_rejects_space_containing_filename(self) -> None:
+        m, p = self.make()
+        evil = (
+            p
+            + b"diff --git a/evil file.txt b/evil file.txt\n"
+            + b"new file mode 100644\n"
+            + b"--- /dev/null\n"
+            + b"+++ b/evil file.txt\n"
+            + b"@@ -0,0 +1 @@\n+x\n"
+        )
+        m["patch"]["sha256"] = rg.sha256(evil)
+        out = " ".join(rg.check_patch(m, evil, self.gens()))
+        self.assertIn("evil file.txt", out)
+        self.assertIn("not an allowed generator output", out)
+
+    def test_rejects_new_file_mode_100755_and_operations(self) -> None:
+        m, _ = self.make()
+        for label, body in (
+            (
+                "100755",
+                b"diff --git a/out.txt b/out.txt\nnew file mode 100755\n--- /dev/null\n+++ b/out.txt\n@@ -0,0 +1 @@\n+x\n",
+            ),
+            (
+                "symlink",
+                b"diff --git a/out.txt b/out.txt\nnew file mode 120000\n--- /dev/null\n+++ b/out.txt\n@@ -0,0 +1 @@\n+/etc/passwd\n",
+            ),
+            (
+                "delete",
+                b"diff --git a/out.txt b/out.txt\ndeleted file mode 100644\n--- a/out.txt\n+++ /dev/null\n@@ -1 +0,0 @@\n-v1\n",
+            ),
+            (
+                "rename",
+                b"diff --git a/AGENTS.md b/out.txt\nsimilarity index 100%\nrename from AGENTS.md\nrename to out.txt\n",
+            ),
+            (
+                "copy",
+                b"diff --git a/AGENTS.md b/out.txt\nsimilarity index 100%\ncopy from AGENTS.md\ncopy to out.txt\n",
+            ),
+        ):
+            m2 = {**m, "patch": {**m["patch"], "sha256": rg.sha256(body)}}
+            out = " ".join(rg.check_patch(m2, body, self.gens()))
+            self.assertIn("modes, renames", out, label)
+
+    def test_rejects_non_empty_unparseable_patch_and_allows_empty_no_drift(self) -> None:
+        m, _ = self.make()
+        junk = b"not a valid patch\n"
+        m_junk = {**m, "changed_files": [], "patch": {**m["patch"], "sha256": rg.sha256(junk)}}
+        out = " ".join(rg.check_patch(m_junk, junk, self.gens()))
+        self.assertIn("failed to parse patch", out)
+        m_empty = {**m, "verdict": "no-drift", "changed_files": [], "patch": {**m["patch"], "sha256": rg.sha256(b"")}}
+        self.assertEqual(rg.check_patch(m_empty, b"", self.gens()), [])
+
 
 class RepoFactsTests(unittest.TestCase):
     def test_generator_list_is_fixed_and_files_exist(self) -> None:

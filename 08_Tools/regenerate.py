@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from patch_check import validate_patch
+
 SCHEMA_VERSION = "1.0.0"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 TIMEOUT = 300
@@ -111,15 +113,13 @@ def check_patch(manifest: dict[str, Any], patch: bytes, generators: Gen | None =
     if manifest.get("verdict") == "rejected" or manifest.get("findings"):
         f.append("manifest records findings; do not apply")
     globs = [g for _, _, gl in gens for g in gl]
-    files = re.findall(rb"^diff --git a/(\S+) b/(\S+)$", patch, re.MULTILINE)
-    seen = {x.decode() for pair in files for x in pair}
-    for p in sorted(seen):
-        if not allowed(p, globs):
-            f.append(f"patch touches {p!r}, which is not an allowed generator output")
-    if sorted({b.decode() for _, b in files}) != sorted(manifest.get("changed_files", [])):
-        f.append("patch files differ from the manifest's changed_files")
-    if re.search(rb"^(old mode|new mode|rename from|rename to|deleted file mode|new file mode 120000)", patch, re.MULTILINE):
-        f.append("patch changes modes, renames, deletes, or adds a symlink")
+    _, patch_findings = validate_patch(
+        patch,
+        manifest.get("changed_files", []),
+        lambda p: allowed(p, globs),
+        disallowed_label="not an allowed generator output",
+    )
+    f.extend(patch_findings)
     return f
 
 
