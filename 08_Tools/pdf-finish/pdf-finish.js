@@ -15,6 +15,12 @@
 (function (root) {
   'use strict';
 
+  const MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024; // 64 MiB
+  const MAX_XREF_ENTRIES = 200000;
+  const MAX_XREF_FIELD_WIDTH = 8;
+  const MAX_OBJSTM_OBJECTS = 50000;
+  const MAX_OBJECT_DEPTH = 32;
+
   // Latin-1 byte <-> string helpers (preserves every byte 0x00..0xFF Losslessly)
   function bytesToLatin1(u8, start, end) {
     const s = start || 0;
@@ -63,31 +69,68 @@
   }
 
   // Async zlib/deflate decompression (Web DecompressionStream + Node fallback)
-  async function inflateZlib(raw) {
+  async function inflateZlib(raw, maxBytes = MAX_DECOMPRESSED_BYTES) {
     if (typeof DecompressionStream !== 'undefined') {
       const ds = new DecompressionStream('deflate');
       const writer = ds.writable.getWriter();
-      const writePromise = writer.write(raw).then(() => writer.close());
+      let writeErr = null;
+      const writePromise = writer.write(raw)
+        .then(() => writer.close())
+        .catch((e) => { writeErr = e; });
       const reader = ds.readable.getReader();
       const chunks = [];
-      for (;;) {
-        const res = await reader.read();
-        if (res.done) break;
-        chunks.push(res.value);
+      let total = 0;
+      try {
+        for (;;) {
+          const res = await reader.read();
+          if (res.done) break;
+          total += res.value.byteLength;
+          if (total > maxBytes) {
+            throw new Error(`PDF stream exceeds maximum decompressed size (${maxBytes} bytes).`);
+          }
+          chunks.push(res.value);
+        }
+        await writePromise;
+        if (writeErr) throw writeErr;
+        return concatBytes(chunks);
+      } catch (err) {
+        await reader.cancel(err).catch(() => {});
+        await writer.abort(err).catch(() => {});
+        await writePromise;
+        throw err;
       }
-      await writePromise;
-      return concatBytes(chunks);
     }
     if (typeof process !== 'undefined' && process.versions && process.versions.node) {
       const zlib = await import('node:zlib');
-      return new Uint8Array(zlib.inflateSync(raw));
+      try {
+        return new Uint8Array(zlib.inflateSync(raw, { maxOutputLength: maxBytes }));
+      } catch (err) {
+        if (err && err.code === 'ERR_BUFFER_TOO_LARGE') {
+          throw new Error(`PDF stream exceeds maximum decompressed size (${maxBytes} bytes).`);
+        }
+        throw err;
+      }
     }
     throw new Error('This browser cannot decompress PDF 1.5 cross-reference streams. Use a current browser or tools/pdf_finish.py.');
   }
 
   function unapplyPngPredictor(data, columns, colors, bpc) {
+    if (
+      !Number.isSafeInteger(columns) || columns < 1
+      || !Number.isSafeInteger(colors) || colors < 1
+      || !Number.isSafeInteger(bpc) || bpc < 1 || bpc > 16
+    ) {
+      throw new Error('Invalid PDF PNG predictor /DecodeParms.');
+    }
+    const rowBits = columns * colors * bpc;
+    if (!Number.isSafeInteger(rowBits) || rowBits < 1) {
+      throw new Error('Invalid PDF PNG predictor /DecodeParms.');
+    }
     const bpp = Math.max(1, Math.ceil((colors * bpc) / 8));
-    const rowLen = Math.ceil((columns * colors * bpc) / 8);
+    const rowLen = Math.ceil(rowBits / 8);
+    if (rowLen > MAX_DECOMPRESSED_BYTES) {
+      throw new Error('PDF PNG predictor row size exceeds maximum limit.');
+    }
     const stride = rowLen + 1;
     const rows = Math.floor(data.length / stride);
     const out = new Uint8Array(rows * rowLen);
@@ -287,6 +330,27 @@
       this.startXref = -1;
       this.usesXrefStream = false;
       this.objStmCache = new Map();
+      this.totalXrefEntries = 0;
+      this._activeObjects = new Set();
+      this._recursionDepth = 0;
+    }
+
+    async _withRecursionGuard(objNum, fn) {
+      if (this._recursionDepth >= MAX_OBJECT_DEPTH) {
+        throw new Error(`PDF indirect object resolution exceeded maximum depth (${MAX_OBJECT_DEPTH}).`);
+      }
+      const trackObj = objNum != null;
+      if (trackObj && this._activeObjects.has(objNum)) {
+        throw new Error(`Cyclic PDF indirect object reference detected (object ${objNum}).`);
+      }
+      this._recursionDepth += 1;
+      if (trackObj) this._activeObjects.add(objNum);
+      try {
+        return await fn();
+      } finally {
+        if (trackObj) this._activeObjects.delete(objNum);
+        this._recursionDepth -= 1;
+      }
     }
 
     async load() {
@@ -350,6 +414,13 @@
         const m = /^(\d+)\s+(\d+)/.exec(this.text.slice(i, i + 40));
         if (!m) break;
         const first = Number(m[1]), count = Number(m[2]);
+        if (!Number.isSafeInteger(first) || !Number.isSafeInteger(count) || first < 0 || count < 0) {
+          throw new Error('Invalid PDF cross-reference subsection.');
+        }
+        if (this.totalXrefEntries + count > MAX_XREF_ENTRIES) {
+          throw new Error(`PDF cross-reference table exceeds maximum entry limit (${MAX_XREF_ENTRIES}).`);
+        }
+        this.totalXrefEntries += count;
         i += m[0].length;
         for (let k = 0; k < count; k++) {
           i = skipWs(this.text, i);
@@ -376,11 +447,43 @@
       const obj = await this._readRawObjectAt(pos);
       const dict = parseDict(obj.dictStr);
       const w = parseIntList(dict.get('/W') || '');
-      if (w.length !== 3) throw new Error('Invalid PDF cross-reference stream /W entry.');
+      if (
+        w.length !== 3
+        || w.some((v) => !Number.isInteger(v) || v < 0 || v > MAX_XREF_FIELD_WIDTH)
+      ) {
+        throw new Error('Invalid PDF cross-reference stream /W entry.');
+      }
       const entrySize = w[0] + w[1] + w[2];
-      const streamData = await this._decodeStream(dict, obj.streamBytes);
-      const size = Number(dict.get('/Size') || '0');
-      const index = dict.has('/Index') ? parseIntList(dict.get('/Index')) : [0, size];
+      if (entrySize <= 0) {
+        throw new Error('Invalid PDF cross-reference stream /W entry.');
+      }
+      let index;
+      if (dict.has('/Index')) {
+        index = parseIntList(dict.get('/Index'));
+        if (index.length % 2 !== 0) {
+          throw new Error('Invalid PDF cross-reference stream /Index entry.');
+        }
+      } else {
+        const size = Number(dict.get('/Size') || '0');
+        if (!Number.isSafeInteger(size) || size < 0) {
+          throw new Error('Invalid PDF cross-reference stream /Size entry.');
+        }
+        index = [0, size];
+      }
+      for (let s = 0; s < index.length; s += 2) {
+        const first = index[s], count = index[s + 1];
+        if (!Number.isSafeInteger(first) || !Number.isSafeInteger(count) || first < 0 || count < 0) {
+          throw new Error('Invalid PDF cross-reference stream /Index entry.');
+        }
+        if (this.totalXrefEntries + count > MAX_XREF_ENTRIES) {
+          throw new Error(`PDF cross-reference table exceeds maximum entry limit (${MAX_XREF_ENTRIES}).`);
+        }
+        this.totalXrefEntries += count;
+      }
+      const streamData = await this._withRecursionGuard(
+        obj.num,
+        () => this._decodeStream(dict, obj.streamBytes)
+      );
       let p = 0;
       for (let s = 0; s < index.length; s += 2) {
         const first = index[s], count = index[s + 1];
@@ -400,108 +503,142 @@
       return dict;
     }
 
-    async _readRawObjectAt(pos) {
+    async _readRawObjectAt(pos, expectedObjNum = null) {
       const m = /^(\d+)\s+(\d+)\s+obj\b/.exec(this.text.slice(pos, pos + 40));
       if (!m) throw new Error(`Expected indirect PDF object at offset ${pos}.`);
-      let i = skipWs(this.text, pos + m[0].length);
-      const val = readValue(this.text, i);
-      const afterVal = skipWs(this.text, val.end);
-      let streamBytes = null;
-      if (this.text.slice(afterVal, afterVal + 6) === 'stream') {
-        let sStart = afterVal + 6;
-        if (this.text.charCodeAt(sStart) === 0x0d && this.text.charCodeAt(sStart + 1) === 0x0a) sStart += 2;
-        else if (this.text.charCodeAt(sStart) === 0x0a) sStart += 1;
-        else if (this.text.charCodeAt(sStart) === 0x0d) sStart += 1;
-        const dict = parseDict(val.raw);
-        const lenRaw = dict.get('/Length');
-        let len = Number(lenRaw);
-        if (Number.isNaN(len)) {
-          const lenRef = parseRef(lenRaw);
-          if (lenRef && this.xref.has(lenRef.num)) {
-            const resolved = await this.readObject(lenRef.num);
-            if (resolved != null) len = Number(resolved.trim());
+      const objNum = Number(m[1]);
+      const objGen = Number(m[2]);
+      const guardObjNum = expectedObjNum === objNum ? null : objNum;
+      return this._withRecursionGuard(guardObjNum, async () => {
+        let i = skipWs(this.text, pos + m[0].length);
+        const val = readValue(this.text, i);
+        const afterVal = skipWs(this.text, val.end);
+        let streamBytes = null;
+        if (this.text.slice(afterVal, afterVal + 6) === 'stream') {
+          let sStart = afterVal + 6;
+          if (this.text.charCodeAt(sStart) === 0x0d && this.text.charCodeAt(sStart + 1) === 0x0a) sStart += 2;
+          else if (this.text.charCodeAt(sStart) === 0x0a) sStart += 1;
+          else if (this.text.charCodeAt(sStart) === 0x0d) sStart += 1;
+          const dict = parseDict(val.raw);
+          const lenRaw = dict.get('/Length');
+          let len = Number(lenRaw);
+          if (Number.isNaN(len)) {
+            const lenRef = parseRef(lenRaw);
+            if (lenRef && this.xref.has(lenRef.num)) {
+              const resolved = await this.readObject(lenRef.num);
+              if (resolved != null) len = Number(resolved.trim());
+            }
+          }
+          if (Number.isNaN(len) || len < 0) {
+            let endStm = this.text.indexOf('endstream', sStart);
+            if (endStm < 0) endStm = this.bytes.length;
+            // Trim single EOL before endstream (ISO 32000-1 §7.3.8.1)
+            if (endStm > sStart && this.bytes[endStm - 1] === 0x0a) endStm -= 1;
+            if (endStm > sStart && this.bytes[endStm - 1] === 0x0d) endStm -= 1;
+            streamBytes = this.bytes.subarray(sStart, endStm);
+          } else {
+            streamBytes = this.bytes.subarray(sStart, sStart + len);
           }
         }
-        if (Number.isNaN(len) || len < 0) {
-          let endStm = this.text.indexOf('endstream', sStart);
-          if (endStm < 0) endStm = this.bytes.length;
-          // Trim single EOL before endstream (ISO 32000-1 §7.3.8.1)
-          if (endStm > sStart && this.bytes[endStm - 1] === 0x0a) endStm -= 1;
-          if (endStm > sStart && this.bytes[endStm - 1] === 0x0d) endStm -= 1;
-          streamBytes = this.bytes.subarray(sStart, endStm);
-        } else {
-          streamBytes = this.bytes.subarray(sStart, sStart + len);
-        }
-      }
-      return { num: Number(m[1]), gen: Number(m[2]), raw: val.raw, dictStr: val.raw.startsWith('<<') ? val.raw : '', streamBytes };
+        return { num: objNum, gen: objGen, raw: val.raw, dictStr: val.raw.startsWith('<<') ? val.raw : '', streamBytes };
+      });
     }
 
     async _decodeStream(dict, streamBytes) {
-      if (!streamBytes) return new Uint8Array(0);
-      const filterRaw = (dict.get('/Filter') || '').trim();
-      const filters = filterRaw ? (filterRaw.match(/\/[^\s\[\]<>()/{}%]+/g) || []) : [];
-      let out = streamBytes;
-      if (filters.length === 1 && filters[0] === '/FlateDecode') {
-        out = await inflateZlib(streamBytes);
-      } else if (filters.length > 0) {
-        throw new Error(`Unsupported PDF stream filter ${filterRaw}.`);
-      }
-      if (dict.has('/DecodeParms')) {
-        let dpRaw = (dict.get('/DecodeParms') || '').trim();
-        const dpRef = parseRef(dpRaw);
-        if (dpRef) dpRaw = ((await this.readObject(dpRef.num)) || '').trim();
-        if (dpRaw.startsWith('[')) {
-          const innerStart = dpRaw.indexOf('<<');
-          if (innerStart >= 0) {
-            const innerEnd = readTokenEnd(dpRaw, innerStart);
-            dpRaw = dpRaw.slice(innerStart, innerEnd);
-          } else {
-            const innerRef = parseArrayRefs(dpRaw)[0];
-            if (innerRef) dpRaw = ((await this.readObject(innerRef.num)) || '').trim();
+      return this._withRecursionGuard(null, async () => {
+        if (!streamBytes) return new Uint8Array(0);
+        const filterRaw = (dict.get('/Filter') || '').trim();
+        const filters = filterRaw ? (filterRaw.match(/\/[^\s\[\]<>()/{}%]+/g) || []) : [];
+        let out = streamBytes;
+        if (filters.length === 1 && filters[0] === '/FlateDecode') {
+          out = await inflateZlib(streamBytes);
+        } else if (filters.length > 0) {
+          throw new Error(`Unsupported PDF stream filter ${filterRaw}.`);
+        }
+        if (dict.has('/DecodeParms')) {
+          let dpRaw = (dict.get('/DecodeParms') || '').trim();
+          const dpRef = parseRef(dpRaw);
+          if (dpRef) dpRaw = ((await this.readObject(dpRef.num)) || '').trim();
+          if (dpRaw.startsWith('[')) {
+            const innerStart = dpRaw.indexOf('<<');
+            if (innerStart >= 0) {
+              const innerEnd = readTokenEnd(dpRaw, innerStart);
+              dpRaw = dpRaw.slice(innerStart, innerEnd);
+            } else {
+              const innerRef = parseArrayRefs(dpRaw)[0];
+              if (innerRef) dpRaw = ((await this.readObject(innerRef.num)) || '').trim();
+            }
+          }
+          const dp = parseDict(dpRaw.startsWith('<<') ? dpRaw : '');
+          const pred = Number(dp.get('/Predictor') || '1');
+          if (pred >= 10 && pred <= 15) {
+            const cols = dp.has('/Columns') ? Number(dp.get('/Columns')) : 1;
+            const colors = dp.has('/Colors') ? Number(dp.get('/Colors')) : 1;
+            const bpc = dp.has('/BitsPerComponent') ? Number(dp.get('/BitsPerComponent')) : 8;
+            if (
+              !Number.isSafeInteger(cols) || cols < 1
+              || !Number.isSafeInteger(colors) || colors < 1
+              || !Number.isSafeInteger(bpc) || bpc < 1 || bpc > 16
+            ) {
+              throw new Error('Invalid PDF PNG predictor /DecodeParms.');
+            }
+            out = unapplyPngPredictor(out, cols, colors, bpc);
           }
         }
-        const dp = parseDict(dpRaw.startsWith('<<') ? dpRaw : '');
-        const pred = Number(dp.get('/Predictor') || '1');
-        if (pred >= 10 && pred <= 15) {
-          const cols = Number(dp.get('/Columns') || '1');
-          const colors = Number(dp.get('/Colors') || '1');
-          const bpc = Number(dp.get('/BitsPerComponent') || '8');
-          out = unapplyPngPredictor(out, cols, colors, bpc);
-        }
-      }
-      return out;
+        return out;
+      });
     }
 
     async readObject(objNum) {
-      const entry = this.xref.get(objNum);
-      if (!entry || entry.type === 'f') return null;
-      if (entry.type === 'n') {
-        return (await this._readRawObjectAt(skipWs(this.text, entry.offset))).raw;
-      }
-      if (entry.type === 'c') {
-        let stmMap = this.objStmCache.get(entry.objStm);
-        if (!stmMap) {
-          const stmEntry = this.xref.get(entry.objStm);
-          if (!stmEntry || stmEntry.type !== 'n') return null;
-          const rawObj = await this._readRawObjectAt(skipWs(this.text, stmEntry.offset));
-          const dict = parseDict(rawObj.dictStr);
-          const count = Number(dict.get('/N') || '0');
-          const first = Number(dict.get('/First') || '0');
-          const data = await this._decodeStream(dict, rawObj.streamBytes);
-          const str = bytesToLatin1(data);
-          const headerNums = parseIntList(str.slice(0, first));
-          stmMap = new Map();
-          for (let k = 0; k < count; k++) {
-            const oNum = headerNums[k * 2];
-            const oOff = first + headerNums[k * 2 + 1];
-            const val = readValue(str, oOff);
-            stmMap.set(oNum, val.raw);
-          }
-          this.objStmCache.set(entry.objStm, stmMap);
+      return this._withRecursionGuard(objNum, async () => {
+        const entry = this.xref.get(objNum);
+        if (!entry || entry.type === 'f') return null;
+        if (entry.type === 'n') {
+          return (await this._readRawObjectAt(skipWs(this.text, entry.offset), objNum)).raw;
         }
-        return stmMap.get(objNum) || null;
-      }
-      return null;
+        if (entry.type === 'c') {
+          let stmMap = this.objStmCache.get(entry.objStm);
+          if (!stmMap) {
+            stmMap = await this._withRecursionGuard(entry.objStm, async () => {
+              const stmEntry = this.xref.get(entry.objStm);
+              if (!stmEntry || stmEntry.type !== 'n') return null;
+              const rawObj = await this._readRawObjectAt(skipWs(this.text, stmEntry.offset), entry.objStm);
+              const dict = parseDict(rawObj.dictStr);
+              const count = Number(dict.get('/N') || '0');
+              const first = Number(dict.get('/First') || '0');
+              if (!Number.isSafeInteger(count) || count < 0 || count > MAX_OBJSTM_OBJECTS) {
+                throw new Error(`Invalid PDF /ObjStm /N entry (max ${MAX_OBJSTM_OBJECTS}).`);
+              }
+              const data = await this._decodeStream(dict, rawObj.streamBytes);
+              const str = bytesToLatin1(data);
+              if (!Number.isSafeInteger(first) || first < 0 || first > str.length) {
+                throw new Error('Invalid PDF /ObjStm /First offset.');
+              }
+              const headerNums = parseIntList(str.slice(0, first));
+              const maxEntries = Math.min(count, Math.floor(headerNums.length / 2));
+              const parsed = new Map();
+              for (let k = 0; k < maxEntries; k++) {
+                const oNum = headerNums[k * 2];
+                const relOff = headerNums[k * 2 + 1];
+                if (!Number.isSafeInteger(oNum) || oNum < 0 || !Number.isSafeInteger(relOff) || relOff < 0) {
+                  throw new Error('Invalid PDF /ObjStm header entry.');
+                }
+                const oOff = first + relOff;
+                if (oOff < first || oOff >= str.length) {
+                  throw new Error('PDF /ObjStm object offset is out of bounds.');
+                }
+                const val = readValue(str, oOff);
+                parsed.set(oNum, val.raw);
+              }
+              return parsed;
+            });
+            if (!stmMap) return null;
+            this.objStmCache.set(entry.objStm, stmMap);
+          }
+          return stmMap.get(objNum) || null;
+        }
+        return null;
+      });
     }
 
     async readDict(objNum) {
