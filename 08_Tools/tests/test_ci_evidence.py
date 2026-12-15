@@ -93,9 +93,47 @@ class BuildVerifyTests(Base):
         self.assertIn("mode must be", self.v(m))
 
     def test_run_url_must_match(self) -> None:
-        m = copy.deepcopy(self.m)
-        m["run"]["run_url"] = "https://example.com/x/actions/runs/123456"
-        self.assertIn("run.run_url", self.v(m))
+        bad_urls: list[Any] = [
+            "https://example.com/x/actions/runs/123456",
+            "https://github.com.example.invalid/Irvantri-Standards/standards-design/actions/runs/123456",
+            "https://github.com@example.invalid/Irvantri-Standards/standards-design/actions/runs/123456",
+            "https://github.com/other/prefix/Irvantri-Standards/standards-design/actions/runs/123456",
+            "https://github.com/Irvantri-Standards/standards-design/actions/runs/123456/",
+            "https://github.com/Irvantri-Standards/standards-design/actions/runs/123456?attempt=1",
+            "https://github.com//Irvantri-Standards/standards-design/actions/runs/123456",
+            None,
+            123456,
+            ["https://github.com/Irvantri-Standards/standards-design/actions/runs/123456"],
+        ]
+        for bad_url in bad_urls:
+            with self.subTest(run_url=bad_url):
+                m = copy.deepcopy(self.m)
+                m["run"]["run_url"] = bad_url
+                self.assertIn("run.run_url", self.v(m))
+
+        bad_repos: list[Any] = [
+            "Irvantri-Standards/",
+            "Irvantri-Standards/.",
+            "Irvantri-Standards/..",
+            "Irvantri-Standards/../../other-org/other-repo",
+            "Irvantri-Standards/standards-design/extra",
+            "Irvantri-Standards/standards-design\n",
+            "other-org/standards-design",
+            None,
+            123,
+            ["Irvantri-Standards/standards-design"],
+        ]
+        for bad_repo in bad_repos:
+            with self.subTest(repository=bad_repo):
+                m = copy.deepcopy(self.m)
+                m["subject"]["repository"] = bad_repo
+                m["run"]["run_url"] = f"https://github.com/{bad_repo}/actions/runs/123456"
+                self.assertIn("subject.repository", self.v(m))
+
+        env = dict(ENV, GITHUB_SERVER_URL="https://github.com/")
+        m = ce.build(self.dir, "full", ["make check=0"], env)
+        self.assertEqual(m["run"]["run_url"], "https://github.com/Irvantri-Standards/standards-design/actions/runs/123456")
+        self.assertEqual(self.v(m), "")
 
     def test_no_retention_guarantee(self) -> None:
         m = copy.deepcopy(self.m)
