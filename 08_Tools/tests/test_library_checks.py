@@ -9,7 +9,9 @@ import hashlib
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import library_checks as lc
@@ -315,6 +317,70 @@ class LibraryChecksCoreTests(unittest.TestCase):
         html.write_text("<style>p { color: #123; }</style>\n", encoding="utf-8")
         ids = {f["id"] for f in self._links_palette_findings()}
         self.assertIn("palette.short-hex:07_Documentation/sample.html:#123", ids)
+
+    def test_run_cache_deduplicates_reads_and_active_files_walks(self):
+        (self.lib / "06_Dependencies/Dependencies-Manifest.md").write_text("# Manifest\n", encoding="utf-8")
+        read_counts: Counter[Path] = Counter()
+        rglob_star_calls = 0
+        orig_read_text = Path.read_text
+        orig_rglob = Path.rglob
+
+        def counting_read_text(path_self: Path, *args, **kwargs):
+            read_counts[path_self.resolve()] += 1
+            return orig_read_text(path_self, *args, **kwargs)
+
+        def counting_rglob(path_self: Path, pattern: str, *args, **kwargs):
+            nonlocal rglob_star_calls
+            if pattern == "*":
+                rglob_star_calls += 1
+            return orig_rglob(path_self, pattern, *args, **kwargs)
+
+        def run():
+            rep = lc.Report([])
+            with mock.patch.object(Path, "read_text", counting_read_text), \
+                    mock.patch.object(Path, "rglob", counting_rglob):
+                pal = lc.load_palette(cache=rep.cache)
+                lc.check_register(rep)
+                lc.check_pin_sync(rep)
+                lc.check_pub_manifests(rep)
+                lc.check_revision_history(rep)
+                lc.check_review_due(rep)
+                lc.check_palette(rep, pal)
+                lc.check_links(rep)
+                lc.check_html_masters(rep)
+
+        self._with_repo(run)
+        self.assertGreater(len(read_counts), 0)
+        duplicates = {str(p): n for p, n in read_counts.items() if n > 1}
+        self.assertEqual(duplicates, {}, f"Files were read more than once in one Report run: {duplicates}")
+        self.assertEqual(rglob_star_calls, len(lc.ACTIVE_DIRS))
+
+    def test_separate_reports_observe_disk_mutations(self):
+        def run():
+            rep = lc.Report([])
+            lc.check_register(rep)
+            return {f["id"] for f in rep.checks[0]["findings"]}
+
+        self.assertEqual(self._with_repo(run), set())
+        idx = self.lib / "Library-Index.md"
+        idx.write_text(idx.read_text(encoding="utf-8").replace("`v2.0.0`", "`v2.1.0`"), encoding="utf-8")
+        b02 = self.lib / "01_Standards/B_Visual-Foundations/B02_Color-System.md"
+        b02.write_text(b02.read_text(encoding="utf-8").replace("| **Status** | `Approved` |", "| **Status** | `Draft` |"), encoding="utf-8")
+        ids = self._with_repo(run)
+        self.assertIn("register-sync.version:B02", ids)
+        self.assertIn("register-sync.status:B02", ids)
+
+    def test_press_export_reuses_supplied_palette(self):
+        import press_export
+
+        fixture = lc.TOOLS / "fixtures/cover_press-layout.pdf"
+        self.assertTrue(fixture.is_file(), f"Missing fixture: {fixture}")
+        pal = lc.load_palette()
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(lc, "load_palette", side_effect=AssertionError("load_palette should not be called")) as mock_load:
+            res = press_export.press_export(fixture, Path(tmp) / "out.pdf", None, pal=pal)
+        mock_load.assert_not_called()
+        self.assertEqual(res["findings"], [])
 
 
 if __name__ == "__main__":
