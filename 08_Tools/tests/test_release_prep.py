@@ -120,6 +120,53 @@ class CheckPatchTests(Repo):
         for p in ("08_Tools/x.py", ".github/workflows/x.yml", "../x", "/etc/passwd", "01_Standards/A01.md"):
             self.assertFalse(rp.allowed(p), p)
 
+    def test_rejects_unified_diff_quoted_spaces_and_executable_mode(self) -> None:
+        m = self.prop()
+        patch = (self.out / "release.patch").read_bytes()
+
+        unified = patch + b"--- /dev/null\n+++ b/out-of-scope-canary.txt\n@@ -0,0 +1 @@\n+canary\n"
+        m_u = {**m, "patch": {**m["patch"], "sha256": rp.sha256(unified)}}
+        out_u = " ".join(rp.check_patch(m_u, unified))
+        self.assertIn("out-of-scope-canary.txt", out_u)
+        self.assertIn("not an allowed output", out_u)
+
+        quoted = (
+            patch
+            + b'diff --git "a/08_Tools/evil\\040tool.py" "b/08_Tools/evil\\040tool.py"\n'
+            + b"new file mode 100644\n"
+            + b"--- /dev/null\n"
+            + b'+++ "b/08_Tools/evil\\040tool.py"\n'
+            + b"@@ -0,0 +1 @@\n+x\n"
+        )
+        m_q = {**m, "patch": {**m["patch"], "sha256": rp.sha256(quoted)}}
+        out_q = " ".join(rp.check_patch(m_q, quoted))
+        self.assertIn("08_Tools/evil tool.py", out_q)
+        self.assertIn("not an allowed output", out_q)
+
+        spaced = (
+            patch
+            + b"diff --git a/evil file.txt b/evil file.txt\n"
+            + b"new file mode 100644\n"
+            + b"--- /dev/null\n"
+            + b"+++ b/evil file.txt\n"
+            + b"@@ -0,0 +1 @@\n+x\n"
+        )
+        m_s = {**m, "patch": {**m["patch"], "sha256": rp.sha256(spaced)}}
+        out_s = " ".join(rp.check_patch(m_s, spaced))
+        self.assertIn("evil file.txt", out_s)
+        self.assertIn("not an allowed output", out_s)
+
+        exec_patch = patch.replace(b"new file mode 100644", b"new file mode 100755")
+        self.assertNotEqual(exec_patch, patch)
+        m_e = {**m, "patch": {**m["patch"], "sha256": rp.sha256(exec_patch)}}
+        out_e = " ".join(rp.check_patch(m_e, exec_patch))
+        self.assertIn("modes, renames", out_e)
+
+        junk = b"not a valid patch\n"
+        m_j = {**m, "patch": {**m["patch"], "sha256": rp.sha256(junk)}}
+        out_j = " ".join(rp.check_patch(m_j, junk))
+        self.assertIn("failed to parse patch", out_j)
+
 
 class CitationTests(Repo):
     def make(self, cite_line: str | None = None) -> Path:
