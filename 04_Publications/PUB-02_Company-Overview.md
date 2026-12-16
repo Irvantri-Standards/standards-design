@@ -6,16 +6,16 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.11.4` |
+| **Version** | `v2.12.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-14` |
+| **Effective Date** | `2026-12-16` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v4.0.0)`, `A02 (v5.0.0)`, `A03 (v1.4.0)`, `A04 (v1.3.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)`, `G01 (v4.1.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `A01 (v4.0.0)`, `A02 (v5.0.0)`, `A03 (v1.4.0)`, `A04 (v1.3.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)`, `G01 (v4.2.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-14` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-02`) is an informative reference copy compiled on `2026-12-16` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -142,17 +142,17 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ### 5.1 Source Manifest (`A01 §5.7.5`)
 
-**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-14`)
+**Table 6.** Publication Build Manifest — `PUB-02` (Compiled `2026-12-16`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.5.5)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.6.3)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
 | **Series A — Governance** | `A01 (v4.0.0)`, `A02 (v5.0.0)`, `A03 (v1.4.0)`, `A04 (v1.3.0)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v1.4.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` | `Approved` |
-| **Series G — Processes & Delivery** | `G01 (v4.1.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)` | `Approved` |
+| **Series G — Processes & Delivery** | `G01 (v4.2.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)` | `Approved` |
 | **Series H — Quality, Security & Information Integrity** | `H01 (v2.0.0)`, `H02 (v2.0.0)` | `Approved` |
 | **Compiled Publications** | `PUB-01 (v2.2.12)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
@@ -162,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.12.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.2.0)` for optional multi-repository assessment evidence reuse (issue `#265`). | Hary Irfantri |
 | `v2.11.4` | `2026-12-14` | Errata | Refreshed the `A01 (v4.0.0)` and `A02 (v5.0.0)` source references for the controlled documentation and tooling layers (`REC-A04-078`, issue `#246`). | Hary Irfantri |
 | `v2.11.3` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v2.11.2` | `2026-12-13` | Errata | Synchronized the source manifest to `A02 (v4.1.0)`: the layout tree no longer lists Scripts/ (REC-A04-075, issue 224). | Hary Irfantri |
@@ -204,4 +205,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.11.4` · Compiled `2026-12-14` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.12.0` · Compiled `2026-12-16` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

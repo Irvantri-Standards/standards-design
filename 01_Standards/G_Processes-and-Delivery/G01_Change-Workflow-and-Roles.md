@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v4.1.0` |
+| **Version** | `v4.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-12` |
+| **Effective Date** | `2026-12-16` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -164,6 +164,22 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 > **Informative Note:** For reading and issue work, the successful read is the preflight. For a controlled edit, it is the exact baseline, the stated scope, stale-write prevention, the complete diff, and the relevant verification (`5.2.10`).
 
 **5.2.16** A run SHALL stop before an operation that is unsupported or unauthorized, or before a preceding action that would leave an unsafe or unrecoverable state. The task SHALL remain open for any capable active platform. An unfinished run SHALL leave a Checkpoint: the exact branch, commit, pull request, patch, or artifact; the completed work; the valid evidence; the stop reason; the next operation; and the capability it needs. A platform that resumes SHALL check the Checkpoint's integrity and the operations that remain, and SHOULD reuse evidence that is still valid.
+
+**5.2.17** One handoff and report MAY consolidate assessments for explicitly named repositories on one platform surface. The additional record requirements of `5.2.17`–`5.2.21` apply only to that option. The handoff SHALL identify authorization for each repository's tests and targets. One authorization or acceptance MAY cover several repositories only where the decision maker has authority over every listed scope.
+
+**5.2.18** The assessor MAY reuse evidence by durable reference after establishing its provenance, integrity, currency and applicability. The report SHALL identify each dependent claim and explain why the evidence still applies. Each new repository SHALL have objective evidence for each repository-dependent operation claimed. A common name, organization, fixture or account alone SHALL NOT establish access, permissions or toolchain compatibility. Records SHALL exclude credentials, personal identifiers and private identifiers.
+
+**5.2.19** For each repository, the accepting authority (`5.2.11`) SHALL record the accepted operations, modes, conditions, evidence, restrictions and review dates. Each Project Profile SHALL retain its platform table and pin the applicable central revision and decision IDs. Before formal reliance, the user of the table SHALL check those pins against current revocations, expiry and dependent evidence and apply the intersection of accepted scope, current authority and local restrictions. A central record grants no authority. Local prohibitions bind throughout reconciliation. Missing, revoked, stale or conflicting support leaves the affected claim `unverified`.
+
+Where the registry generates the table, the drift check SHALL fail on any mismatch (`5.2.13`). The maintainer SHALL correct the source through review, regenerate and compare the table and record the resolved revision. For a faulty mapping the maintainer SHALL restore the last still-valid reference where available, honoring all subsequent restrictions and revocations.
+
+**5.2.20** On expansion, failure, expiry or change (`5.2.12`), the assessor SHALL trace affected claims and invalidate every claim dependent on invalid evidence across repositories. For each requested operation the assessor SHALL map prerequisites to current applicable evidence and test only gaps and affected claims, retaining all mandatory checks and additional tests required by the Repository Owner or applicable controls. Adding a repository alone SHALL NOT require full reassessment. Both safety conditions (`CAP-SAFE-01` and `CAP-SAFE-02` of `TPL-G01-11`) SHALL apply. Each new or revised public evidence snapshot SHALL undergo an independent scan before acceptance.
+
+A reviewer MAY group reviews within their authority. The Repository Owner (`5.11.2`) SHALL record the actual result and date for each registration and each relied-upon operation. The earliest individual deadline governs scheduling, at most three calendar months from the relevant verification or sooner on a lapse trigger. Neither grouping nor reuse SHALL reset dates or renew unchecked claims.
+
+Before adopting a migration, the maintainer SHALL compare each mapping with the original decision, import by reference and preserve valid local decisions, surface, account context, scope, evidence, restrictions, dates and outcomes. Unsupported mappings remain `unverified`, pending proposals remain pending and blocked results remain `BLOCKED`.
+
+**5.2.21** Where formal assurance is not required, a Capability Preflight (`5.2.15`) MAY establish ordinary eligibility despite a gap in formal proof. It SHALL NOT override a prohibition, promote a claim or confer an inspection role (`G03`).
 
 ### 5.3 Risk Classes
 **5.3.1** Every issue SHALL carry exactly one Risk Class label (`risk:R0`, `risk:R1`, or `risk:R2`). Every pull request SHALL state its Risk Class in its body, and that class SHALL NOT be lower than the label of the issue it implements. A pull request opened by Automation SHALL carry a Risk Class label.
@@ -331,22 +347,23 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v4.1)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
-| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v4.1)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
-| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v4.1)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
-| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v4.1)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
-| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v4.1)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
-| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v4.1)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
-| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v4.1)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
-| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v4.1)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
-| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v4.1)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
-| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v4.1)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
-| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v4.1)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v4.2)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v4.2)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v4.2)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v4.2)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
+| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v4.2)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
+| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v4.2)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
+| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v4.2)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
+| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v4.2)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v4.2.0` | `2026-12-16` | Minor | Issue 265: optional multi-repository evidence reuse | Hary Irfantri |
 | `v4.1.0` | `2026-12-12` | Minor | Establish repository-first delivery and retrievable checkpoints (5.5.11, G01-C5). | Hary Irfantri |
 | `v4.0.0` | `2026-12-12` | Major | Issue 157: platform-neutral tasks and progressive operation-level capability checks with checkpoint continuity (4, 5.1.5, 5.2.2, 5.2.3, 5.2.8, 5.2.10, 5.2.11, 5.2.12, new 5.2.15-5.2.16, 5.5.4, 5.5.7, 5.5.10, 5.11.2, G01-C2, G01-C5); formal assessment kept where explicitly required | Hary Irfantri |
 | `v3.0.0` | `2026-12-12` | Major | Issue 121: capability-based routing. Nine functional Capability Codes (READ, EDIT, EXEC, GIT, GH, CI, PREVIEW, WEB, INT) replace the five (5.2.1); operation qualifiers, operating modes, assurance states, delegated execution, controlled EDIT, the qualification lifecycle, reassessment triggers, registry contract and a migration to 2027-03-05 (5.2.2-5.2.14); 5.5.4 distinguishes local from delegated execution; G01-C2 revised and G01-C12 added | Hary Irfantri |
