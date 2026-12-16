@@ -22,6 +22,17 @@
       "next_review": "2027-12-07",
       "baseline_record": "docs/audits/2026-12-07-ui-ux-inspection-report.md",
       "status": "active"
+    },
+    {
+      "repository": "Irvantri-Standards/standards-array-framework",
+      "subject": "Standards Array Framework (SAF) Repository & v0.5.0 Reference Baseline",
+      "subject_profile": "repository",
+      "cadence": "annually",
+      "cadence_months": 12,
+      "last_inspection": "2026-12-16",
+      "next_review": "2027-12-16",
+      "baseline_record": "docs/audits/2026-12-16-saf-baseline-inspection-report.md",
+      "status": "active"
     }
   ]
 }
