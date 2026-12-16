@@ -72,6 +72,6 @@ During drafting, the initial check found `G01 (v4.1.0)` in the profile while the
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** `python3 08_Tools/library_checks.py` measured the release working tree based on `b203734` with verdict `PASS` (0 failing, 0 known). Cite the `CI` run URL once pull request checks pass (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49713259337`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49713259337) on commit `8907984` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Pending. Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
