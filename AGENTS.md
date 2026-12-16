@@ -14,8 +14,8 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 - **Progressive capability (`G01 §5.2.15`–`§5.2.16`):** Contribute the operations you can show you perform here; stop before an unsupported or unauthorized one and leave a Checkpoint. A preflight grants no permission or assurance.
 - **Repository-first delivery (`G01 §5.5.11`):** Deliver outputs on the task branch/PR/issue when permitted; otherwise record a retrievable authorized artifact or Checkpoint reference. Never bypass checks, expose restricted evidence, or require manual transfer if an authorized direct route works.
 - **Stopping mid-task (`G01 §5.5.7`):** Preserve the Checkpoint without breaking a gate and record it in the `TPL-G01-08` response; add a `TPL-G01-05` Handoff Note where the state is complex. End every session with **Done**, **Not done and why**, and **Next**.
-- **Sessions (G01 §5.10)** — Prefer one issue per session. Keep automatic compaction on and cap the window well below the model maximum where supported. Compact at a natural break, never mid-edit. Retain scope, decisions, changed paths, checks and open work.
-- **After compaction** — Re-read applicable instructions and changed files. Verify Git state, GitHub PRs, settings and figures from their sources before reporting them. Flag anything unavailable. Delegate heavy reading only when permitted.
+- **Sessions (`G01 §5.10`):** Scope each session to one issue or coherent chain; maximize the full context window permitted by the platform, model, and reasoning level with no artificial sub-ceiling cap. Compact (or start a fresh session) only after an issue, PR, or chain completes—never mid-edit; if unfinished work reaches `90%` of the permissible window (or nears the platform limit), stop at a Checkpoint (`G01 §5.5.7`) before compacting or handing off. Retain scope, decisions, changed paths, checks, and open work.
+- **After compaction (`G01 §5.10.4`):** Re-read applicable instructions and affected files, and re-verify live Git state, GitHub PRs, settings, and figures before reporting; flag anything unavailable. Compaction never clears `H02 §5.4.2` Untrusted Input status (only a fresh session does) or substitutes for a live `H02 §5.8.3` Owner Authorization. Delegate heavy reading to subagents where permitted (`G01 §5.10.5`).
 - **Responses (`G01 §5.5.10`):** Answer, acknowledge, report, and review in the `TPL-G01-08` form: platform, Verdict, Evidence, Decision needed, Done / Not done and why / Next. Tables, charts, or interactive views are optional extras; the text stays complete, and a control is never an Owner Authorization.
 - **Self-review (`G01 §5.5.9`, `G03 §5.7.6`):** Self-re-review is the default; record it. Request independent review only on an explicit Owner order or an unresolved two-pass blocker. Self-re-review never substitutes for `G03 §5.7.5` closure confirmation on an agent's own remediation.
 - **Decisions (`G01 §5.7.3`):** Record durable governance or architectural decisions in `05_Records/` (`REC-A03-*`, `REC-A04-*`), not in a separate decision log.
@@ -116,7 +116,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v4.2.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| Standards and versions conformed to | `G01 (v4.3.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `08_Tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | None |
