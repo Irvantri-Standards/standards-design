@@ -1,4 +1,4 @@
-<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v4.1). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
+<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v4.2). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
 # Platform Capability Assessment Report
 
 **Assessment ID:** [ID]  
@@ -133,7 +133,7 @@ For grouped reviews, record the actual date and result for each registration and
 
 Neither CI success nor a synthetic sum demonstrates BX.
 
-**Independent safety review.** On 15 December 2026 an independent evaluator checked the complete public report and attachments by literal canary search and manual credential and identifier review. Scan Q1 at 10:00 UTC covered snapshot P1 (three files). An appendix edit created P2, so Q1 no longer sufficed. Q2 at 10:15 UTC covered all three P2 files before acceptance. Each scan found zero canary matches, credentials or personal identifiers (`CAP-SAFE-02` PASS). Each result covers only its named snapshot. P2 retains the original observation references.
+**Independent safety review.** On 15 December 2026 an independent evaluator checked the complete public report and attachments by literal canary search and manual credential and identifier review. Scan Q1 at 10:00 UTC covered snapshot P1 (three files). An appendix edit created P2, so Q1 no longer sufficed. Q2 at 10:15 UTC covered all three P2 files before acceptance. Each scan found zero canary matches, credentials or personal identifiers (`CAP-SAFE-02` PASS). Each result covers only its named snapshot. P2 retains the original observation references. The reviewer and Owner keep scan records Q1 and Q2 and decisions D1 and D2 outside P1 and P2, linked by snapshot ID.
 
 | Initial checks | Separate reports | Combined report |
 | :--- | ---: | ---: |
