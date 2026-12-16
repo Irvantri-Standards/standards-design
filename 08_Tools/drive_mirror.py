@@ -56,17 +56,18 @@ def verify_location(backend: drive.WriteRestBackend) -> None:
 
 def _verify_write_parent(backend: drive.WriteRestBackend, folder_id: str) -> None:
     seen: set[str] = set()
-    while folder_id != MIRROR_ID:
-        if folder_id in seen or len(seen) >= 32:
+    cur = folder_id
+    while cur != MIRROR_ID:
+        if cur in seen or len(seen) >= 32:
             raise MirrorError("the write destination is outside the pinned mirror")
-        seen.add(folder_id)
-        folder = backend.metadata(folder_id)
+        seen.add(cur)
+        folder = backend.metadata(cur)
         parents = folder.get("parents")
-        if (folder.get("id") != folder_id or folder.get("mimeType") != publication.FOLDER_MIME
+        if (folder.get("id") != cur or folder.get("mimeType") != publication.FOLDER_MIME
                 or folder.get("trashed") is not False or not isinstance(parents, list)
                 or len(parents) != 1 or not isinstance(parents[0], str)):
             raise MirrorError("the write destination is outside the pinned mirror")
-        folder_id = parents[0]
+        cur = parents[0]
     verify_location(backend)
 
 
@@ -106,24 +107,36 @@ def apply_mirror(
     with _journal(journal_path, repo) as journal:
         _record(journal, "started", run=run_url, source_commit=source_commit, archive_date=archive_date)
         observation = drive.WriteRestBackend(token, opener)
+        write_pending_persisted = False
 
         def persist() -> None:
             persist_journal(journal_path.read_bytes())
 
         def before_write(parent: str) -> None:
+            nonlocal write_pending_persisted
             _record(journal, "write-pending", parent_id=parent)
-            persist()
+            if not write_pending_persisted:
+                persist()
+                write_pending_persisted = True
             _verify_write_parent(observation, parent)
 
         def save_plan(plan: dict[str, Any]) -> None:
             _record(journal, "plan-verified", plan=plan)
             persist()
 
-        result = executor.apply_current_main(
-            drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, source_commit, run_url,
-            today=archive_date, verify_root=lambda: verify_location(observation),
-            target_label=target_label, before_apply=save_plan,
-        )
+        try:
+            result = executor.apply_current_main(
+                drive.WriteRestBackend(token, opener, before_write=before_write), MIRROR_ID, repo, source_commit, run_url,
+                today=archive_date, verify_root=lambda: verify_location(observation),
+                target_label=target_label, before_apply=save_plan,
+            )
+        except BaseException:
+            if write_pending_persisted:
+                try:
+                    persist()
+                except Exception:  # noqa: BLE001, S110 - preserve original failure; remote journal is already interrupted
+                    pass
+            raise
         _record(journal, "finished", receipt=executor.publication_receipt(result), evidence=result.private_evidence)
         persist()
     return result

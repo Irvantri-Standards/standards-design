@@ -137,6 +137,47 @@ class ReconcileTest(base.PublicationTest):
         self.assertEqual(classify([{"event": "started"}, {"event": "plan-verified"}, {"event": "write-pending"}]), "interrupted")
         self.assertEqual(classify([json.loads(line) for line in FINISHED.splitlines()]), "finished")
 
+    def test_crash_during_second_write_leaves_interrupted_journal_and_reconciles(self) -> None:
+        # Simulate an abrupt process crash during mirror write #2 (after write #1 persisted the first write-pending).
+        mirror_writes = 0
+        crashed = False
+        base_opener = self.opener
+
+        def crashing_opener(req):
+            nonlocal mirror_writes, crashed
+            if crashed:
+                raise OSError("network lost after crash")
+            if req.get_method() != "GET":
+                journal_ids = {fid for fid, info in self.drive.files.items() if info.get("name") == rec.job.JOURNAL_NAME}
+                seg = req.full_url.split("?", 1)[0].rsplit("/", 1)[-1]
+                is_journal_write = seg in journal_ids or (isinstance(req.data, bytes) and rec.job.JOURNAL_NAME.encode() in req.data)
+                if not is_journal_write:
+                    mirror_writes += 1
+                    if mirror_writes == 2:
+                        crashed = True
+                        raise SystemExit("simulated crash during write #2")
+            return base_opener(req)
+
+        with self.assertRaises(SystemExit):
+            rec.job.run(self.env, crashing_opener, self.repo, self.journal_path)
+
+        # Remote journal is in interrupted state and blocks automatic replay.
+        inspected = rec.job.PrivateDriveJournal("tok", self.opener, inspect=True)
+        self.assertEqual(inspected.state, "interrupted")
+        assert inspected.data is not None
+        with self.assertRaisesRegex(rec.job.PublishJobError, "requires reconciliation"):
+            rec.job.run(self.env, self.opener, self.repo, self.journal_path.with_name("blocked.jsonl"))
+
+        # Report mode identifies the interrupted state and digest; reconcile retires it so a later run succeeds.
+        report = "\n".join(self.go())
+        digest = rec.job.drive.sha256_bytes(inspected.data)
+        self.assertIn("State: interrupted", report)
+        self.assertIn(digest, report)
+        self.go(RECONCILE_MODE="reconcile", RECONCILE_DIGEST=digest)
+        self.assertEqual(self.active(), [rec.retired_name(digest)])
+        result = rec.job.run(self.env, self.opener, self.repo, self.journal_path.with_name("recovered.jsonl"))
+        self.assertTrue(result.verified)
+
 
 class WorkflowGuardTest(unittest.TestCase):
     def test_workflow_is_manual_owner_only_and_serialized_with_the_mirror(self) -> None:

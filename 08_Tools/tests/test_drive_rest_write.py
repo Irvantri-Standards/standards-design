@@ -69,7 +69,11 @@ class FakeDrive:
         f = self.files[fid]
         out = {"id": fid, "name": f["name"], "mimeType": f["mime"], "parents": f["parents"], "trashed": f.get("trashed", False)}
         if f["mime"] != pd.FOLDER_MIME:
-            out |= {"md5Checksum": dw.md5_bytes(f["data"]), "size": str(len(f["data"]))}
+            out |= {
+                "md5Checksum": dw.md5_bytes(f["data"]),
+                "sha256Checksum": dw.sha256_bytes(f["data"]),
+                "size": str(len(f["data"])),
+            }
         if "caps" in f:
             out["capabilities"] = {"canAddChildren": f["caps"], "canListChildren": f["caps"]}
         return out

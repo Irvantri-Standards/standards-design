@@ -316,6 +316,121 @@ class ReceiptTests(Fixture):
         self.assertLess(archive, update)
         self.assertEqual(next(f["data"] for f in self.drive.files.values() if f["name"] == "f_v1.0.0.md"), outgoing)
 
+    def test_archive_folder_move_after_step_one_refuses_step_two_before_upload(self) -> None:
+        # Two archived removes so step 1 archives normally, then 99_Archive is moved/renamed before step 2.
+        self.drive.files["gone2"] = {"name": "gone2.md", "mime": "text/markdown", "parents": ["std"], "data": b"retired2\n"}
+        auth = self.auth()
+        original = self.be.upload_bytes
+        archive_uploads = 0
+
+        def upload(data: bytes, parent: str, name: str) -> str:
+            nonlocal archive_uploads
+            fid = original(data, parent, name)
+            if parent == "arch":
+                archive_uploads += 1
+                if archive_uploads == 1:
+                    self.drive.files["arch"]["name"] = "99_Archive_Moved"
+            return fid
+
+        with mock.patch.object(self.be, "upload_bytes", side_effect=upload):
+            result = self.run_apply(auth)
+        self.assertFalse(result.verified)
+        self.assertEqual(archive_uploads, 1, "step 2 must refuse before uploading to moved/renamed 99_Archive")
+        failed = next(o for o in result.outcomes if o.status == "failed")
+        self.assertEqual(failed.archive_status, "refused")
+
+    def test_sha256_mismatch_is_refused_in_current_and_recheck(self) -> None:
+        # 1) Mismatched sha256Checksum in _current() (even if md5Checksum and size match) refuses before archive/write.
+        orig_meta = self.drive.meta
+        orig_mkdir = self.be.mkdir
+        corrupt_now = False
+
+        def corrupt_after_first_write(name: str, parent: str) -> str:
+            nonlocal corrupt_now
+            fid = orig_mkdir(name, parent)
+            corrupt_now = True
+            return fid
+
+        def bad_sha_in_current(fid: str) -> dict:
+            out = orig_meta(fid)
+            if corrupt_now and fid == "gone":
+                out["sha256Checksum"] = "0" * 64
+            return out
+
+        auth = self.auth()
+        with (
+            mock.patch.object(self.be, "mkdir", side_effect=corrupt_after_first_write),
+            mock.patch.object(self.drive, "meta", side_effect=bad_sha_in_current),
+        ):
+            result = self.run_apply(auth)
+        self.assertTrue(corrupt_now)
+        self.assertFalse(result.verified)
+        self.assertFalse(self.drive.files["gone"].get("trashed"))
+        self.assertEqual([f for f in self.drive.files.values() if "arch" in f["parents"]], [])
+
+        # 2) Mismatched sha256Checksum in _recheck_current() after archive upload refuses active trash.
+        self.setUp()
+        auth = self.auth()
+        orig_upload = self.be.upload_bytes
+        corrupt_after_archive = False
+
+        def upload_then_corrupt(data: bytes, parent: str, name: str) -> str:
+            nonlocal corrupt_after_archive
+            fid = orig_upload(data, parent, name)
+            if parent == "arch":
+                corrupt_after_archive = True
+            return fid
+
+        orig_meta2 = self.drive.meta
+
+        def bad_sha_after_archive(fid: str) -> dict:
+            out = orig_meta2(fid)
+            if corrupt_after_archive and fid == "gone":
+                out["sha256Checksum"] = "f" * 64
+            return out
+
+        with (
+            mock.patch.object(self.be, "upload_bytes", side_effect=upload_then_corrupt),
+            mock.patch.object(self.drive, "meta", side_effect=bad_sha_after_archive),
+        ):
+            result = self.run_apply(auth)
+        self.assertFalse(result.verified)
+        self.assertFalse(self.drive.files["gone"].get("trashed"))
+        failed = next(o for o in result.outcomes if o.status == "failed")
+        self.assertEqual(failed.archive_status, "verified")
+        self.assertEqual(failed.active_status, "refused")
+
+    def test_missing_sha256_falls_back_to_download_and_verifies(self) -> None:
+        orig_meta = self.drive.meta
+
+        def no_sha_meta(fid: str) -> dict:
+            out = orig_meta(fid)
+            out.pop("sha256Checksum", None)
+            return out
+
+        with mock.patch.object(self.drive, "meta", side_effect=no_sha_meta):
+            result = self.run_apply()
+        self.assertTrue(result.verified)
+
+    def test_dirty_working_tree_during_execution_halts(self) -> None:
+        auth = self.auth()
+        original = self.be.mkdir
+        dirtied = False
+
+        def dirty_after_first_write(name: str, parent: str) -> str:
+            nonlocal dirtied
+            fid = original(name, parent)
+            if not dirtied:
+                dirtied = True
+                (self.repo / "untracked.tmp").write_text("dirty\n")
+            return fid
+
+        with mock.patch.object(self.be, "mkdir", side_effect=dirty_after_first_write):
+            result = self.run_apply(auth)
+        self.assertTrue(dirtied)
+        self.assertFalse(result.verified)
+        self.assertTrue(result.halted)
+
 
 class IndexTamper(FakeDrive):
     """Edits a non-archived Drive file the moment the first write arrives."""
