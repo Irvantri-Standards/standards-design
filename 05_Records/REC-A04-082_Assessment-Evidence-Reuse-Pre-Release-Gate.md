@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-082` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-16` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v4.0.0)`, `A04 (v1.3.0)`, `G01 (v4.2.0)`, `Library-Index.md (v2.6.3)` |
@@ -23,7 +23,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 | `PUB-02`, `PUB-05` | Source manifests | `v2.12.0`, `v1.10.0` |
 | `AGENTS.md` | Conformance pin only | `G01 (v4.2.0)` |
 
-**Trigger.** Issue `#265` proposes sharing evidence without transferring authority. The Approver confirmed the proposed index synchronization from `v2.6.2` to `v2.6.3` under `A01 §5.5.6`. Adoption and release sign-off remain pending.
+**Trigger.** Issue `#265` proposes sharing evidence without transferring authority. The Approver confirmed the proposed index synchronization from `v2.6.2` to `v2.6.3` under `A01 §5.5.6`. The Owner subsequently approved adoption and release under PR #266.
 
 ## 2. Method
 
@@ -65,13 +65,13 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-01` | `AGENTS.md` Conformance | `test_governance_profile` | Minor | Repository Owner | `2027-01-15` | Open |
+| `F-01` | `AGENTS.md` Conformance | `test_governance_profile` | Minor | Repository Owner | `2027-01-15` | Closed |
 
-During drafting, the initial check found `G01 (v4.1.0)` in the profile while the index listed `v4.2.0`. Correcting this editorial pin had zero normative impact. Local `make check` on the tree committed as `5d05256` passed 594/594 tests, including the profile check. F-01 remains open pending authorized verification.
+During drafting, the initial check found `G01 (v4.1.0)` in the profile while the index listed `v4.2.0`. Correcting this editorial pin had zero normative impact. Local `make check` on the tree committed as `5d05256` passed 594/594 tests, including the profile check. The [Approver confirmed closure](https://github.com/Irvantri-Standards/standards-design/pull/266#issuecomment-7758650676) on 2026-12-16 following the corrected pin and successful retest. At `9bb071b`, both the profile and index specify `G01` version `v4.2.0` and [CI run 49713516345](https://github.com/Irvantri-Standards/standards-design/actions/runs/49713516345) passed all 16 library checks with zero findings.
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `Pass`.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`49713259337`](https://github.com/Irvantri-Standards/standards-design/actions/runs/49713259337) on commit `8907984` completed with `success` (`A04 §5.1.7`).
-* **Approver Sign-Off:** Pending. Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
+* **Approver Sign-Off:** The Repository Owner approved PR #266 on 2026-12-16. Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
