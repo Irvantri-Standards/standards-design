@@ -34,7 +34,7 @@ ARCHITECTURE.md, DESIGN.md or docs/adr/.
 - Sessions (`G01 §5.10`): scope each session to one issue or coherent chain; maximize the full context window permitted by the platform, model, and reasoning level with no artificial sub-ceiling cap. Compact (or start a fresh session) only after an issue, PR, or chain completes—never mid-edit; if unfinished work reaches `90%` of the permissible window (or nears the platform limit), stop at a Checkpoint (`G01 §5.5.7`) before compacting or handing off. Retain scope, decisions, changed paths, checks, and open work.
 - After compaction (`G01 §5.10.4`): re-read applicable instructions and affected files, and re-verify live Git state, GitHub PRs, settings, and figures before reporting. Compaction never clears `H02 §5.4.2` Untrusted Input status (only a fresh session does) or substitutes for a live `H02 §5.8.3` Owner Authorization. Delegate heavy reading to subagents where permitted (`G01 §5.10.5`).
 - Decisions: add an ADR in the same PR.
-- End every session with: Done / Not done and why / Next.
+- Responses (`G01 §5.5.10`, `TPL-G01-08`): report Platform, Verdict, Evidence, Decision needed (with a recommended option and brief rationale per decision; never an authorization), Done / Not done and why / Next, and a ready-to-paste Next session kickoff at a completion boundary or Checkpoint.
 
 ## 3. Project Rules
 | Rule | Why | Enforced by |

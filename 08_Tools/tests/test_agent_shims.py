@@ -79,6 +79,55 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             c13_line,
         )
 
+    def test_response_form_recommendations_and_next_session(self) -> None:
+        tpl_response = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-08_Agent-Response.md"
+        ).read_text(encoding="utf-8")
+        skill_response = (
+            REPO_ROOT / ".agents" / "skills" / "response-form" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        tpl_agents = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-01_Agents-Playbook-Skeleton.md"
+        ).read_text(encoding="utf-8")
+        tpl_chat = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-07_Chat-Platform-Instruction.txt"
+        ).read_text(encoding="utf-8")
+
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+            ("AGENTS.md", agents),
+            ("TPL-G01-01", tpl_agents),
+            ("TPL-G01-07", tpl_chat),
+        ):
+            self.assertIn("TPL-G01-08", text, f"{label} must reference TPL-G01-08")
+            self.assertIn(
+                "recommend",
+                text.lower(),
+                f"{label} must require a recommendation for each Decision needed",
+            )
+            self.assertIn(
+                "Next session",
+                text,
+                f"{label} must include conditional Next session kickoff guidance",
+            )
+
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+        ):
+            self.assertIn(
+                "**Next session:**",
+                text,
+                f"{label} must define the **Next session:** field",
+            )
+            self.assertIn(
+                "A recommendation is not an authorization",
+                text,
+                f"{label} must preserve that a recommendation is not an authorization",
+            )
+
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         lines = agents_text.splitlines()
