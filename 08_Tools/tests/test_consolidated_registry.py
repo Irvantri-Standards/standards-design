@@ -143,7 +143,7 @@ class MigrationPreservationTests(unittest.TestCase):
     def test_exact_pilot_inventory_counts_and_dispositions(self) -> None:
         inv = cs.inventory(cs.load_ledger())
         self.assertEqual(inv["pilot_status"], "active")
-        self.assertEqual(inv["counts"], {"total": 21, "accepted": 18, "pending": 0, "blocked": 3})
+        self.assertEqual(inv["counts"], {"total": 23, "accepted": 19, "pending": 0, "blocked": 4})
 
         by_asm: dict[str, dict[str, int]] = {}
         for row in inv["rows"]:
@@ -153,6 +153,7 @@ class MigrationPreservationTests(unittest.TestCase):
         self.assertEqual(by_asm["PA-SAF-20261215-001"], {"accepted": 4, "pending": 0, "blocked": 0})
         self.assertEqual(by_asm["PA-SAF-20261215-002"], {"accepted": 2, "pending": 0, "blocked": 0})
         self.assertEqual(by_asm["PA-SAF-20261216-003"], {"accepted": 3, "pending": 0, "blocked": 1})
+        self.assertEqual(by_asm["PA-SAF-20261216-004"], {"accepted": 1, "pending": 0, "blocked": 1})
 
     def test_original_dates_and_earliest_deadline_preserved_without_reset(self) -> None:
         due = cs.review_due(cs.load_ledger(), as_of=TODAY)
@@ -168,6 +169,9 @@ class MigrationPreservationTests(unittest.TestCase):
         self.assertEqual(by_cid["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]["verified_on"], "2026-12-16")
         self.assertEqual(by_cid["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]["review_due"], "2027-03-16")
         self.assertIsNone(by_cid["saf.web.pa-saf-20261216-003.exec-local.unavailable.saf-local-check"]["review_due"])
+        self.assertEqual(by_cid["saf.codex-cloud.pa-saf-20261216-004.gh-issue.direct.issue-33"]["verified_on"], "2026-12-16")
+        self.assertEqual(by_cid["saf.codex-cloud.pa-saf-20261216-004.gh-issue.direct.issue-33"]["review_due"], "2027-03-16")
+        self.assertIsNone(by_cid["saf.codex-cloud.pa-saf-20261216-004.exec-local.unavailable.saf-verify-script"]["review_due"])
 
     def test_missing_integrity_keeps_historical_reference_but_resolves_unverified(self) -> None:
         ledger = _active_ledger()
@@ -393,6 +397,23 @@ class ResolverBehaviorTests(unittest.TestCase):
         )
         self.assertEqual(ok_003["resolution_state"], "formal_scope_check_required")
         self.assertEqual(ok_003["effective_assurance"], "conditional")
+
+        # Accepted PA-SAF-20261216-004 claim resolves with saf.owner.7761642883 while CAP-EXEC-01 stays blocked.
+        ok_004 = cs.resolve(
+            ledger, repository="Irvantri-Standards/standards-array-framework", surface="Codex (Cloud)",
+            operation="GH:issue", mode="direct", target="issue-33", as_of=TODAY,
+            local_pin=_valid_pin("saf.owner.7761642883"), current_context=_valid_context(),
+        )
+        self.assertEqual(ok_004["resolution_state"], "formal_scope_check_required")
+        self.assertEqual(ok_004["effective_assurance"], "conditional")
+
+        blk_004 = cs.resolve(
+            ledger, repository="Irvantri-Standards/standards-array-framework", surface="Codex (Cloud)",
+            operation="EXEC:local", mode="unavailable", target="saf-verify-script", as_of=TODAY,
+            local_pin=_valid_pin("saf.owner.7761642883"), current_context=_valid_context(),
+        )
+        self.assertEqual(blk_004["resolution_state"], "blocked")
+        self.assertEqual(blk_004["effective_assurance"], "unverified")
 
         # Synthetic pending claim never promotes.
         pending_ledger = _active_ledger()
