@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v4.2.0` |
+| **Version** | `v4.3.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-16` |
 | **Next Review** | `2027-06-05` |
@@ -303,17 +303,19 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 **5.9.3** In a change spanning several repositories, the upstream pull request SHALL merge before the downstream pull request, and the downstream pull request SHALL sync to the merged upstream commit.
 
 ### 5.10 Sessions & Context
-**5.10.1** An agent SHOULD use one session per issue and start a fresh session for unrelated work.
+**5.10.1** An agent SHOULD scope each session to one issue or one coherent chain of related development activities, and SHOULD start a fresh session when switching to unrelated work or another repository, or when a clean `H02 §5.4.2` Untrusted Input boundary is needed.
 
-**5.10.2** Automatic context compaction SHOULD stay on. Where the tool allows it, the compaction window SHOULD be capped well below the model's maximum.
+**5.10.2** `AGENTS.md`, `TPL-G01-07` platform instructions, and repository configuration SHALL NOT prescribe a context-window cap or an automatic-compaction threshold below the maximum context window permitted by the active platform, model, and reasoning level. Each session SHOULD utilize the full context window permitted by the active platform, model, and reasoning level, keeping any configurable automatic-compaction threshold unset or at that maximum permissible ceiling rather than capping below it. The repository-artifact prohibition in this clause applies prospectively from adoption of `G01 (v4.3.0)`; previously compliant work need not be redelivered.
 
-**5.10.3** An agent SHOULD compact at natural breaks, such as after a merge, with an instruction about what to keep, and SHOULD NOT compact in the middle of an edit.
+**5.10.3** An agent SHOULD trigger context compaction, or start a fresh session, only at a completion boundary—after an issue, pull request, or coherent chain of related development activities has completed—and SHOULD NOT compact in the middle of an edit or unfinished task. Where live usage is visible and an unfinished task or chain reaches `90%` of the active session's permissible context window (`100%` being the maximum window permitted by the platform, model, and reasoning level), the agent SHOULD stop at a safe break, preserve a recoverable Checkpoint (`5.2.16`, `5.5.7`), and compact or hand off to a fresh session before resuming. Where live usage is not visible, the agent SHOULD stop and preserve a Checkpoint before the platform's own compaction limit triggers. The `90%` threshold is a manual Checkpoint stop trigger, not a sub-ceiling automatic-compaction cap (`5.10.2`). When compacting, the agent SHOULD retain task scope, settled decisions, changed paths, check results, and remaining work.
 
-**5.10.4** After a compaction, and before reporting any setting or status, an agent SHOULD re-read the files and re-check pull request states, settings, and figures from GitHub, because a summary is not evidence.
+**5.10.4** After any compaction, whether boundary-triggered or platform-forced, and before reporting any setting, check result, or status, an agent SHOULD re-read applicable instructions and affected files and re-check Git state, pull request states, settings, and figures from their live sources, because a summary is not evidence. Context compaction SHALL NOT be treated as clearing `H02 §5.4.2` Untrusted Input status for that session—only a fresh session establishes a clean Untrusted Input boundary, and where status after compaction is unknown `H02 §5.4.3` applies—and SHALL NOT substitute for live verification of a recorded `H02 §5.8.3` Owner Authorization.
 
-**5.10.5** An agent SHOULD send heavy reading, such as broad searches and long logs, to a subagent so that only its conclusion enters the main context.
+**5.10.5** An agent SHOULD delegate heavy reading, such as broad searches and long logs, to a subagent where supported and permitted so that only concise conclusions enter the main context window.
 
-> **Informative Note:** With compaction off, a session that reaches its context limit stops, possibly mid-edit. Each turn re-sends the whole context, so a smaller window uses less of a platform's usage limit. For example, in Claude Code `/autocompact <tokens>` or the `autoCompactWindow` setting caps the window.
+**5.10.6** `AGENTS.md` (`5.8.1`) and any standalone `TPL-G01-07` chat-platform instruction (`5.8.6`) SHALL state the repository's session and context-window discipline aligned with `5.10.1`–`5.10.5`, covering full permissible window utilization without sub-ceiling caps, completion-boundary compaction with the `90%` manual Checkpoint safety net, post-compaction live re-verification, and `H02` session-boundary preservation. Where a `TPL-G01-07` instruction block is embedded inside `AGENTS.md`, an explicit preface stating that the `AGENTS.md` session and compaction guidance is included with each block satisfies this clause without duplicating those lines inside the fenced block. This clause applies prospectively from adoption of `G01 (v4.3.0)`; previously compliant work need not be redelivered.
+
+> **Informative Note:** Stopping an unfinished chain at `90%` leaves landing room across `1,000K` (`100K` tokens left), `200K` (`20K` left), and `128K` (`13K` left) windows to finish an atomic step, run checks, save a recoverable Checkpoint, and stay ahead of hidden platform output, reasoning, and compaction buffers. Platform-specific configuration guidance lives in `PUB-05`.
 
 ### 5.11 Measurement & Review
 **5.11.1** The Repository Owner SHOULD track monthly, from GitHub data: rollbacks and reverts; `CI` failures on `main`; `regression` issues; median time from issue to merge; and pull requests in which review found changes outside scope. A proposal to change a project rule SHOULD cite the measures that show the rule is not working.
@@ -340,6 +342,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C10` | In sampled changes spanning several repositories, the upstream pull request merged before the downstream one, which synced to the merged upstream commit (`5.9.3`). | PR sample |
 | `G01-C11` | Every platform-table row has a last-verified date within three calendar months of the audit date (`5.11.2`). | Profile review |
 | `G01-C12` | Every operation recorded as `verified` or `conditional` cites an accepted `TPL-G01-10` report whose handoff (`TPL-G01-09`) and tests (`TPL-G01-11`) match the scope, which no candidate accepted for itself (`5.2.11`); `verified` entries are current under `5.2.12`; delegated operations name the runner and the exact commit SHA (`5.2.9`); and no registry entry is treated as a permission (`5.2.8`). | Registry and report review, PR sample |
+| `G01-C13` | `AGENTS.md` and standalone `TPL-G01-07` entries (or embedded blocks with an explicit `AGENTS.md` preface reference) include session and context-window guidance aligned with `5.10.1`–`5.10.6` (`5.10.6`); `AGENTS.md`, `TPL-G01-07` entries, and repository configuration prescribe no sub-ceiling context-window or automatic-compaction cap (`5.10.2`); sampled `R2` pull requests and Restricted Action comments carry live `H02 §5.4.3` and `H02 §5.8.3` records and do not claim that compaction cleared `H02 §5.4.2` Untrusted Input status or substituted for a live authorization (`5.10.4`). | Profile review, PR sample |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -347,22 +350,23 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v4.2)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`) |
-| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
-| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
-| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v4.2)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
-| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v4.2)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
-| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v4.2)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
-| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v4.2)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`) |
-| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v4.2)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
-| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v4.2)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
-| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v4.2)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
-| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v4.2)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v4.3)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`, `5.10.6`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v4.3)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v4.3)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v4.3)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v4.3)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v4.3)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v4.3)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`, `5.10.6`) |
+| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v4.3)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment (`5.5.10`) |
+| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v4.3)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
+| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v4.3)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
+| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v4.3)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v4.3.0` | `2026-12-16` | Minor | Issue #271: standardize full permissible context window utilization, completion-boundary compaction, 90% manual Checkpoint safety net, and H02 session boundaries (5.10, G01-C13). | Hary Irfantri |
 | `v4.2.0` | `2026-12-16` | Minor | Issue 265: optional multi-repository evidence reuse | Hary Irfantri |
 | `v4.1.0` | `2026-12-12` | Minor | Establish repository-first delivery and retrievable checkpoints (5.5.11, G01-C5). | Hary Irfantri |
 | `v4.0.0` | `2026-12-12` | Major | Issue 157: platform-neutral tasks and progressive operation-level capability checks with checkpoint continuity (4, 5.1.5, 5.2.2, 5.2.3, 5.2.8, 5.2.10, 5.2.11, 5.2.12, new 5.2.15-5.2.16, 5.5.4, 5.5.7, 5.5.10, 5.11.2, G01-C2, G01-C5); formal assessment kept where explicitly required | Hary Irfantri |

@@ -14,3 +14,5 @@ Working and completed design/implementation plans are kept here separately from 
 
 - [Contributor documentation design](specs/2026-12-14-contributors-design.md)
 - [Contributor documentation implementation plan](plans/2026-12-14-contributors.md)
+- [Context window utilization standardization design](specs/2026-12-16-context-window-standardization-design.md)
+- [Context window utilization standardization plan](plans/2026-12-16-context-window-standardization.md)

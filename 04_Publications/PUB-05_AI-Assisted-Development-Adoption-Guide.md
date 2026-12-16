@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.10.0` |
+| **Version** | `v1.11.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-16` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.2.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v4.3.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v4.2.0` |
+| `G01` | `v4.3.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.1.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.6.3` |
+| `Library-Index.md` | `v2.6.6` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.11.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.3.0)` for standardized full-window utilization, completion-boundary compaction, `90%` manual Checkpoint safety net, and `H02` session boundaries (added Section 12, annotated §9.2 historical `400K` example; issue `#271`). | Hary Irfantri |
 | `v1.10.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.2.0)` for optional multi-repository assessment evidence reuse (issue `#265`). | Hary Irfantri |
 | `v1.9.4` | `2026-12-14` | Errata | Refreshed the `A01 (v4.0.0)` and `A02 (v5.0.0)` source references for the controlled documentation and tooling layers (`REC-A04-078`, issue `#246`). | Hary Irfantri |
 | `v1.9.3` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
@@ -132,7 +133,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | A9 | Settings, rulesets, and restricted actions | `H02 §5.7.1`–`§5.7.3`; stop-and-report, Owner Authorization, and owner-only guides in `H02 §5.8.1`–`§5.8.5` |
 | A10 | Parallel work | `G01 §5.9.1`–`§5.9.3` |
 | A11 | Measure and review | `G01 §5.11.1`, `§5.11.2` |
-| A12 | Sessions and context | `G01 §5.10.1`–`§5.10.5` |
+| A12 | Sessions and context | `G01 §5.10.1`–`§5.10.6` |
 | B1 | Project profile template | `G01 §5.8.4`, `§5.8.5`, `TPL-G01-01`; extra fields in `G02 §5.1.4`, `H01 §5.3.4`, `H02 §5.2.2` |
 | B2 | Profile example | Section 9 of this guide |
 | C1 | `AGENTS.md` skeleton | `TPL-G01-01` |
@@ -154,7 +155,7 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | E5 | Pitfalls | Section 10 of this guide |
 | F | Changelog | Not carried; each standard's Section 8 records its own history |
 
-**What did not carry over as a rule.** A few `v2.1` items became informative notes or examples rather than clauses, because no audit can check them or they name a tool: the usage-limit-fallback reason (note after `G01 §5.2.5`); the Claude Code compaction commands (note after `G01 §5.10.5`); the optional `ROADMAP.md` (example after `G01 §5.8.10`); and a Decision Record for manual rollback, which `G02 §5.8.1` asks for only when rollback is automated.
+**What did not carry over as a rule.** A few `v2.1` items became informative notes or examples rather than clauses, because no audit can check them or they name a tool: the usage-limit-fallback reason (note after `G01 §5.2.5`); platform-specific context-window controls (moved to Section 12 of this guide under `G01 v4.3.0`); the optional `ROADMAP.md` (example after `G01 §5.8.10`); and a Decision Record for manual rollback, which `G02 §5.8.1` asks for only when rollback is automated.
 
 ## 4. New-Repository Checklist (`v2.1` D1)
 
@@ -198,7 +199,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 **Practice**
 - [ ] Platform table with entry file, Capability Codes, reason, and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
 - [ ] Pinned-tools table listing every third-party skill, plugin, and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
-- [ ] Context compaction on, with a capped window where the tool allows it (`G01 §5.10.2`).
+- [ ] Full permissible context window utilized with no artificial sub-ceiling cap; compaction or fresh session at completion boundaries only, with a `90%` manual Checkpoint safety net (`G01 §5.10.2`–`§5.10.3`, `§5.10.6`, Section 12).
 - [ ] Agent merge setting chosen: `never`, `R0 only` (separate-identity model), or `on authorization` (`G01 §5.1.3`, `§5.8.4`, `H02 §5.1.2`). Agents stop and report before any Restricted Action and act only on an Owner Authorization for that one action, recorded on the issue or pull request first (`H02 §5.8.1`–`§5.8.3`).
 - [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge, and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
 
@@ -318,7 +319,7 @@ To upgrade, replace the folder and update the Pin in a pull request that changes
 - **Bundle Budgets:** initial entry ≤ 150 kB gzipped, each lazy chunk ≤ 200 kB gzipped (at adoption: entry 125 kB, largest lazy chunk 176 kB).
 - **Deploy:** Cloudflare Workers Builds from `main` with the committed `wrangler.jsonc` (fixed `compatibility_date`, `previews: {}`); `wrangler` 4.171.0 as an exact dev dependency; a public preview for every pull request branch.
 - **Rollback:** manual, by the Repository Owner, `docs/rollback.md` (ADR 0015).
-- **Sessions:** Claude Code auto-compact window 400K tokens; one session per issue.
+- **Sessions:** Claude Code auto-compact window 400K tokens; one session per issue *(historical `2026-12-05` setting; superseded by `G01 v4.3.0 §5.10.2`, which prohibits artificial sub-ceiling caps)*.
 
 **Platforms:** Claude (Code / Web), Antigravity, Gemini (CLI), and Google AI Studio (Build), each listed with the reason "usage-limit fallback"; Google AI Studio (Build) also supports browser-only user interface prototyping (Section 6).
 
@@ -402,3 +403,46 @@ Repositories and teams adopt `G03 (v1.1.0)` alongside `G01`, `G02`, `H01`, and `
 3. Keep release gating aligned with `G03 §5.11.4` and `A04 (v1.3.0) §5.4.1`: open `Critical` non-conformities, unwaived `Blocking` findings, newly introduced unwaived `SHALL`/`SHALL NOT` breaches, and overdue `Major` non-conformities block release, while pre-existing `Major`/`Minor` non-conformities surfaced during periodic inspection track within their `A04 §5.2.1` Service Level Agreement (`SLA`) windows (`15` business days / `30` calendar days).
 4. Record written **Protected-Area Authorization** from the Repository Owner before remediating findings inside protected working areas or finalized UI areas (`G03 §5.7.4` — distinct from `H02 §5.8` *Owner Authorization* for *Restricted Actions*).
 5. Plan remediations as one-concern `PR`s (`G01 §5.5`, `G03 §5.9.1`), record `H01 §5.8.1` manual spot checks where required, ship `PR`-blocking checks (with shrinking baselines where pre-existing violations exist per `G03 §5.10.5`), close findings only with independent confirmation of objective measurement (`G03 §5.6.4`, `§5.7.5`, `§5.11.1`), and roll up qualifying baselines, waivers, `Critical` findings, and standard-changing discoveries to `standards-design/05_Records/` and `Library-Index.md` Section 7 (`G03 §5.8.4`).
+
+## 12. Sessions & Context Window Utilization (`G01 §5.10`)
+
+`G01 (v4.3.0) §5.10` standardizes how AI sessions use available context windows across all Irvantri Standards repositories without vendor lock-in.
+
+### 12.1 Full Permissible Window (No Sub-Ceiling Caps)
+- Utilize the **full context window permitted** by the active platform, model, and reasoning level (`G01 §5.10.2`). If a session supports `1,000K` (`1M`) tokens, do not cap or trigger auto-compaction at `400K`, `500K`, or any sub-ceiling figure; apply the same no-artificial-cap rule to smaller windows (`200K`, `128K`, etc.).
+- Keep configurable auto-compaction thresholds unset or raised to the maximum permitted ceiling where the platform allows it. Never prescribe sub-ceiling caps in `AGENTS.md`, `TPL-G01-07`, or repository config (`G01-C13`).
+
+### 12.2 Completion-Boundary Reset vs. Fresh Session
+Compact or reset **only after** an issue, pull request, or coherent chain of related development activities completes—never mid-edit (`G01 §5.10.3`).
+
+| Situation | Recommended Action | Why |
+| :--- | :--- | :--- |
+| Issue, PR, or related activity chain finished; continuing related work in same repo with no Untrusted Input reset needed | Compact (`/compact` or platform equivalent) retaining scope, decisions, changed paths, checks, and open work | Preserves continuity without mid-task state loss (`G01 §5.10.3`) |
+| Switching to an unrelated issue or a different repository | Start a **fresh session** | Prevents cross-task drift and stale context (`G01 §5.10.1`) |
+| Session read Untrusted Input and next task will push `CI` workflows or `R2` paths without wanting taint carryover | Start a **fresh session** | Compaction stays inside the same session and never clears `H02 §5.4.2` Untrusted Input status (`G01 §5.10.4`) |
+| Unfinished chain reaches `90%` of the active permissible window (or nears the platform's own compaction limit) | Stop at a safe break, save a recoverable Checkpoint (`TPL-G01-05` / `G01 §5.5.7`), then compact or hand off to a fresh session | Prevents uncontrolled mid-edit compaction (`G01 §5.10.3`) |
+
+### 12.3 The `90%` Manual Checkpoint Headroom Model
+The active session's maximum permissible context window is `100%` (set by the platform, model, and reasoning level). The `90%` mark is strictly a **manual Checkpoint stop trigger**, not an auto-compaction cap:
+
+| Permissible Window (`100%`) | Stop & Checkpoint Trigger (`90%`) | Remaining Headroom (`10%`) |
+| :--- | :--- | :--- |
+| `1,000K` (`1M`) | `900K` | `100K` tokens |
+| `200K` | `180K` | `20K` tokens |
+| `128K` | `115K` | `13K` tokens |
+
+Where a platform does not expose a live percentage meter to the agent, treat approaching the platform's own compaction buffer as the stop-and-Checkpoint trigger.
+
+### 12.4 Post-Compaction Re-Verification & Input Hygiene
+- After any compaction (boundary-triggered or platform-forced), re-read `AGENTS.md` and affected files, and re-verify live Git state, GitHub PRs, settings, and figures before reporting (`G01 §5.10.4`).
+- Never treat a compaction summary as clearing `H02 §5.4.2` Untrusted Input status (if unknown, `H02 §5.4.3` treats it as read) or substituting for live verification of a recorded `H02 §5.8.3` Owner Authorization.
+- Offload broad repository searches and long logs to subagents where supported and permitted so the full window holds working signal rather than raw tool noise (`G01 §5.10.5`).
+
+### 12.5 Informative Platform Notes (Non-Normative)
+- **Antigravity:** Trigger `/compact` at completion boundaries (or start a new conversation for unrelated work / `H02 §5.4.2` resets); offload broad read-only surveys to subagents.
+- **Claude (Code / Web):** Leave `autoCompactWindow` unset (or at the model maximum) rather than capping below `1M` / model max; run `/compact` manually at completion boundaries.
+- **ChatGPT (Codex / Web) & Gemini (CLI / Code Assist):** Do not configure sub-ceiling compaction limits; pause at a `TPL-G01-05` Checkpoint before hitting the platform's ceiling and re-verify live state after any platform-triggered summary.
+
+---
+
+`PUB-05` · `v1.11.0` · Compiled `2026-12-16` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
