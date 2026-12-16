@@ -63,7 +63,11 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 
 ## 5. Non-Conformity Register (`A04 (v1.3.0) §5.2.2`)
 
-The initial `test_governance_profile` failure identified the stale G01 conformance pin in `AGENTS.md`. After synchronization all 594 tests passed. No outstanding findings.
+| Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `F-01` | `AGENTS.md` Conformance | `test_governance_profile` | Minor | Repository Owner | `2027-01-15` | Open |
+
+During drafting, the initial check found `G01 (v4.1.0)` in the profile while the index listed `v4.2.0`. Correcting this editorial pin had zero normative impact. Local `make check` on the tree committed as `5d05256` passed 594/594 tests, including the profile check. F-01 remains open pending authorized verification.
 
 ## 6. Closure Verification (`A04 (v1.3.0) §5.2.3`, `§5.1.7`)
 
