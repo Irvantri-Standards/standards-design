@@ -29,7 +29,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 ## 2. Method
 
 * **Automated check:** Windows verification alternative (`G01 §5.5.4`, GNU `make`/WSL unavailable on host): `.venv\Scripts\python.exe 08_Tools\library_checks.py --report-dir check-report`, `ruff check 08_Tools`, `mypy --platform linux 08_Tools`, `08_Tools\build_readme.py`, and `unittest` across `test_agent_shims.py`, `test_lockfiles.py`, `test_platform_registry.py`, `test_consolidated_registry.py`, and `test_pr_body_check.py`. Full Linux `make check` runs on Ubuntu CI (`library-checks`).
-* **Additional measurements:** Stale-text search across the repository (`G01 §5.7.2`) and `A01-C4` normative verb/testability inspection of `G01 §5.10` and `G01-C13`.
+* **Additional measurements:** Stale-text search across the repository (`G01 §5.7.2`) and `A01-C4` normative verb/testability inspection of `G01 §5.10` and `G01-C13`. Section 3 reports the automated check snapshot taken immediately before registering `REC-A04-084` (post-registration re-verification confirmed 0 failing findings across 164 registered paths, 82 governance records, and 422 relative links).
 
 ## 3. Automated Library Check Evidence (`A04 (v1.3.0) §5.1.6`–`§5.1.7`)
 
@@ -56,7 +56,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v1.3.0) §
 
 | Item | Check ID | Status | Measured Evidence |
 | :--- | :--- | :--- | :--- |
-| `G01 (v4.3.0)` | `A01-C4`, `A01-C5` | Pass | Uppercase normative verbs only (`SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`), zero prohibited synonyms (`MUST`/`WILL`/`REQUIRED`), objectively testable `SHALL`/`SHALL NOT` clauses (`5.10.2`, `5.10.4`, `5.10.6`). Qualifies as `MINOR` under `A01 §5.5.4`: prior `5.10.2` was `SHOULD` (no existing `SHALL`/`SHALL NOT` altered or removed), zero clauses renumbered (`5.10.1`–`5.10.5` preserved, `5.10.6` appended), new repository-artifact requirements apply prospectively from adoption of `G01 (v4.3.0)`, and `G01 §2.3` Conformance Date (`2027-03-05`) governs mandatory conformance. |
+| `G01 (v4.3.0)` | `A01-C4`, `A01-C5` | Pass | Uppercase normative verbs only (`SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`), zero prohibited synonyms (`MUST`/`WILL`/`REQUIRED`), objectively testable `SHALL`/`SHALL NOT` clauses (`5.10.2`, `5.10.4`, `5.10.6`). Qualifies as `MINOR` under `A01 §5.5.4`: prior `5.10.2` was `SHOULD` (no existing `SHALL`/`SHALL NOT` altered or removed), zero clauses renumbered (`5.10.1`–`5.10.5` preserved, `5.10.6` appended), `5.10.4` restates invariants already binding under `H02 §5.4.2`–`§5.4.3` and `§5.8.2`–`§5.8.3`, new repository-artifact requirements (`5.10.2`, `5.10.6`) apply prospectively from adoption of `G01 (v4.3.0)`, and `G01 §2.3` Conformance Date (`2027-03-05`) governs mandatory conformance. |
 | `AGENTS.md`, `TPL-G01-01`, `TPL-G01-07` | `G01-C8`, `G01-C13` | Pass | `AGENTS.md` stays `122/150` lines (`<= 150`), includes `G01 §5.10`, `90%`, `H02 §5.4.2`, and `H02 §5.8.3` invariants; embedded `Gemini (Task)` block incorporates `§2` via line 79 preface; standalone `TPL-G01-01` and `TPL-G01-07` verified by `test_agent_shims.py::test_context_window_policy_alignment`. |
 | `PUB-05 (v1.11.0)`, `PUB-02 (v2.13.0)` | `A01-C10` | Pass | Precedence notice, Source Manifest, Revision History, and colophon synced to `G01 (v4.3.0)` and `Library-Index.md (v2.6.6)`; historical `5aa7537` `400K` example in `PUB-05 §9.2` preserved verbatim with explicit supersession annotation. |
 

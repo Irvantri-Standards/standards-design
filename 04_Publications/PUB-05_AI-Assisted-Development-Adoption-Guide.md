@@ -423,7 +423,7 @@ Compact or reset **only after** an issue, pull request, or coherent chain of rel
 | Unfinished chain reaches `90%` of the active permissible window (or nears the platform's own compaction limit) | Stop at a safe break, save a recoverable Checkpoint (`TPL-G01-05` / `G01 §5.5.7`), then compact or hand off to a fresh session | Prevents uncontrolled mid-edit compaction (`G01 §5.10.3`) |
 
 ### 12.3 The `90%` Manual Checkpoint Headroom Model
-`100%` is the maximum context window permitted by the active platform, model, and reasoning level. `90%` is strictly a **manual Checkpoint stop trigger**, not an auto-compaction cap:
+The active session's maximum permissible context window is `100%` (set by the platform, model, and reasoning level). The `90%` mark is strictly a **manual Checkpoint stop trigger**, not an auto-compaction cap:
 
 | Permissible Window (`100%`) | Stop & Checkpoint Trigger (`90%`) | Remaining Headroom (`10%`) |
 | :--- | :--- | :--- |
