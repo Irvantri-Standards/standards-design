@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.11.0` |
+| **Version** | `v1.12.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-16` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.3.0)`, `G02 (v2.0.0)`, `G03 (v1.1.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v4.3.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
@@ -38,15 +38,16 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `E02` | `v1.1.1` |
 | `G01` | `v4.3.0` |
 | `G02` | `v2.0.0` |
-| `G03` | `v1.1.0` |
+| `G03` | `v1.2.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.6.6` |
+| `Library-Index.md` | `v2.6.7` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.12.0` | `2026-12-16` | Minor | Synchronized `G03 (v1.2.0)` and `Library-Index.md (v2.6.7)` for platform-neutral `Inspector` execution, per-batch attribution, per-finding `§5.7.5` closure independence, and opaque restricted-evidence CI handoff (updated Section 11; issues `#277`, `#278`). | Hary Irfantri |
 | `v1.11.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.3.0)` for standardized full-window utilization, completion-boundary compaction, `90%` manual Checkpoint safety net, and `H02` session boundaries (added Section 12, annotated §9.2 historical `400K` example; issue `#271`). | Hary Irfantri |
 | `v1.10.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.2.0)` for optional multi-repository assessment evidence reuse (issue `#265`). | Hary Irfantri |
 | `v1.9.4` | `2026-12-14` | Errata | Refreshed the `A01 (v4.0.0)` and `A02 (v5.0.0)` source references for the controlled documentation and tooling layers (`REC-A04-078`, issue `#246`). | Hary Irfantri |
@@ -80,7 +81,7 @@ The ruleset and secret-scanning clauses apply as written, so a repository in sco
 
 ### 2.2 The Conformance Date
 
-`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.1.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
+`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.2.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
 
 A suggested order of work before the Conformance Date:
 
@@ -382,7 +383,7 @@ These happened in Standards Pageworks while running the standalone standard. The
 
 ## 11. Adopting `G03` — Inspections Across Products and Deliverables
 
-Repositories and teams adopt `G03 (v1.1.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
+Repositories and teams adopt `G03 (v1.2.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
 
 ### Step 1: Classify the activity and select a Subject Profile
 1. Route every quality-assessment activity under `G03 §5.1.1`–`§5.1.3`: `Inspection` (`G03`, criteria catalog), `Audit` (`A04`, Section 6 checks of `Approved` standards), `Review` (`G01`, single change or artifact), `Verification` (`H01`, automated `CI`), or `Gate` (`A04 §5.1.5`, `H01 §5.1`, `G02 §5.4`).
@@ -393,7 +394,7 @@ Repositories and teams adopt `G03 (v1.1.0)` alongside `G01`, `G02`, `H01`, and `
 3. Do not encode the Activity type in directory names (`G03 §5.8.3`), and define or reference the subject-owned `Defect Class` taxonomy (or `General`, `G03 §5.5.4`).
 
 ### Step 2: Declare cadence in `AGENTS.md` and register centrally
-1. Add `G03 (v1.1.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
+1. Add `G03 (v1.2.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
 2. Register the product or subject's `cadence`, `last_inspection`, `next_review`, and `baseline_record` in `standards-design/tools/product-inspections.json` so the central `tools/governance_watch.py` run alerts when inspections approach or pass due (`G03 §5.2.3`, `H01 §5.2.2`).
 3. Initiate out-of-cycle inspections within 15 business days on event triggers (`MAJOR` standard revision implemented by the subject, `Blocking` finding, cross-standard conflict, or security incident), before qualifying releases, or on Owner request (`G03 §5.2.1`).
 
@@ -403,6 +404,11 @@ Repositories and teams adopt `G03 (v1.1.0)` alongside `G01`, `G02`, `H01`, and `
 3. Keep release gating aligned with `G03 §5.11.4` and `A04 (v1.3.0) §5.4.1`: open `Critical` non-conformities, unwaived `Blocking` findings, newly introduced unwaived `SHALL`/`SHALL NOT` breaches, and overdue `Major` non-conformities block release, while pre-existing `Major`/`Minor` non-conformities surfaced during periodic inspection track within their `A04 §5.2.1` Service Level Agreement (`SLA`) windows (`15` business days / `30` calendar days).
 4. Record written **Protected-Area Authorization** from the Repository Owner before remediating findings inside protected working areas or finalized UI areas (`G03 §5.7.4` — distinct from `H02 §5.8` *Owner Authorization* for *Restricted Actions*).
 5. Plan remediations as one-concern `PR`s (`G01 §5.5`, `G03 §5.9.1`), record `H01 §5.8.1` manual spot checks where required, ship `PR`-blocking checks (with shrinking baselines where pre-existing violations exist per `G03 §5.10.5`), close findings only with independent confirmation of objective measurement (`G03 §5.6.4`, `§5.7.5`, `§5.11.1`), and roll up qualifying baselines, waivers, `Critical` findings, and standard-changing discoveries to `standards-design/05_Records/` and `Library-Index.md` Section 7 (`G03 §5.8.4`).
+
+### Platform-neutral execution and off-repository evidence handoff (`G03 §5.3.5`, `§5.6.5`, `§5.7.7`)
+1. **Authorize operations and pins, not one platform:** Define inspection runs by required operations (`G01 §5.2.1`–`§5.2.3`) and exact subject, scope, trust, and toolchain pins so any active registered platform (`G01 §5.2.5`) meeting those preconditions under the Approver's run authorization can execute batches without per-run platform amendments (`G03 §5.7.7`). Per-batch preflights prove technical readiness only and never confer a role or alter assurance state (`G01 §5.2.21`).
+2. **Attribute every batch and preserve per-finding independence:** Record each batch's canonical platform name, execution mode (`EXEC:local` or `EXEC:delegated` with CI run/attempt/commit SHA), verified tool/browser versions, and baseline OS/browser deltas (`G03 §5.3.5`). Track `G03 §5.7.5` closure independence per finding and per remediation PR: the canonical platform that authored a fix PR cannot be the sole `§5.7.5` closure confirmer for that finding, while self-re-review (`G03 §5.7.6`) remains the default for author/inspector validation.
+3. **Keep restricted evidence out of public repos and public CI artifacts:** Reference off-repository or `restricted` evidence in tracked public files solely via opaque handles carrying raw-byte `SHA-256` digest, byte length, media type, classification, and plain-language access requirement—never private folder/object IDs, emails, bearer URLs, or credentials (`G03 §5.6.5`, `G01 §5.5.11`, `H02 §5.3.2`). Public `CI` inspection workflows fail closed on `restricted` executors and emit raw manifests marked unaccepted (`accepted: false`, `dispositions: null`); transfer `restricted` bytes only via Owner-mediated handoff or an explicitly authorized private-store upload workflow backed by an accepted Decision Record or Governance Record.
 
 ## 12. Sessions & Context Window Utilization (`G01 §5.10`)
 
@@ -445,4 +451,4 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ---
 
-`PUB-05` · `v1.11.0` · Compiled `2026-12-16` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.12.0` · Compiled `2026-12-16` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

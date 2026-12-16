@@ -1,6 +1,6 @@
 ---
 template: TPL-G03-01
-governed_by: G03 (v1.0)
+governed_by: G03 (v1.2)
 inspection_id: "<PRODUCT>-INSP-<YYYYMMDD>-<NN>"
 activity: Inspection
 subject_type: "<Product / Document / Publication / Asset / API / Service / Workflow / Repository / Other>"
@@ -17,7 +17,7 @@ release_recommendation: "<Proceed / Proceed with conditions / Blocked>"
 draft_pilot: false
 ---
 
-<!-- TPL-G03-01 — Inspection Report Template. Governed by G03 (v1.0).
+<!-- TPL-G03-01 — Inspection Report Template. Governed by G03 (v1.2) (backward-compatible with G03 (v1.0) reports).
      Copy into a repository-backed product as docs/audits/YYYY-MM-DD-<scope>-inspection-report.md
      (or into 05_Records/ for Authoring Repository inspections, or alongside the deliverable for
      Non-Repository Deliverable Profiles) and replace every <placeholder>.
@@ -38,7 +38,7 @@ draft_pilot: false
 | **Date** | `<YYYY-MM-DD>` |
 | **Status** | `<Open / Closed>` |
 | **Inspected commit / version** | `<SHA, tag, or version>` |
-| **Inspector** | `<name or platform>` |
+| **Inspector** | `<name, canonical platform, or contributing canonical platforms per §2 batch attribution>` |
 | **Inspection Reviewer** | `<name or platform>` |
 | **Approver** | `<Repository Owner>` |
 | **Inspection cadence** | `<declared period or review cycle>` |
@@ -59,6 +59,8 @@ draft_pilot: false
 * **Sampling strategy and limitations:** `<sampling strategy where subject exceeds sample, known gaps, or "exhaustive">`
 * **Evaluator expertise:** `<relevant skills/domain expertise applied; real-user participation, if any>`
 * **Profile clauses marked N/A:** `<clauses inapplicable to Subject Profile with rationale, or "none">`
+* **Per-batch execution and attribution (multi-platform or delegated CI):** `<batch ID -> canonical platform, mode, CI run/attempt if delegated, verified tool/browser versions, baseline OS/browser deltas (G03 §5.3.5, §5.7.7), or "not applicable">`
+* **Restricted / off-repository evidence handles:** `<opaque evidence IDs, raw-byte SHA-256 digests, byte lengths, media types, and plain-language access requirement — zero private storage IDs, emails, or bearer URLs (G03 §5.6.5, G01 §5.5.11), or "none">`
 
 ## 3. Criteria Catalog
 
