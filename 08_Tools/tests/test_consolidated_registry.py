@@ -39,6 +39,13 @@ def _active_ledger() -> dict[str, Any]:
     return ledger
 
 
+def _inactive_ledger() -> dict[str, Any]:
+    """Return an in-memory copy of the committed ledger with pilot_status set to inactive."""
+    ledger = copy.deepcopy(cs.load_ledger())
+    ledger["pilot_status"] = "inactive"
+    return ledger
+
+
 def _valid_pin(decision_id: str, sha: str = CENTRAL_SHA) -> dict[str, Any]:
     return {"pinned_central_sha": sha, "pinned_decision_ids": [decision_id]}
 
@@ -50,13 +57,13 @@ def _valid_context(sha: str = CENTRAL_SHA, **extra: Any) -> dict[str, Any]:
 
 
 class StructuralValidationTests(unittest.TestCase):
-    def test_committed_ledger_validates_and_is_inactive(self) -> None:
+    def test_committed_ledger_validates_and_is_active(self) -> None:
         ledger = cs.load_ledger()
         self.assertEqual(cs.validate(ledger), [])
         self.assertEqual(ledger["schema_id"], "irvantri.platform-assessment-ledger")
         self.assertEqual(ledger["schema_version"], "1.0.0")
         self.assertEqual(ledger["g01_version"], "4.2.0")
-        self.assertEqual(ledger["pilot_status"], "inactive")
+        self.assertEqual(ledger["pilot_status"], "active")
 
     def test_unknown_schema_id_and_version_rejected(self) -> None:
         bad_id = copy.deepcopy(cs.load_ledger())
@@ -135,8 +142,8 @@ class StructuralValidationTests(unittest.TestCase):
 class MigrationPreservationTests(unittest.TestCase):
     def test_exact_pilot_inventory_counts_and_dispositions(self) -> None:
         inv = cs.inventory(cs.load_ledger())
-        self.assertEqual(inv["pilot_status"], "inactive")
-        self.assertEqual(inv["counts"], {"total": 21, "accepted": 15, "pending": 3, "blocked": 3})
+        self.assertEqual(inv["pilot_status"], "active")
+        self.assertEqual(inv["counts"], {"total": 21, "accepted": 18, "pending": 0, "blocked": 3})
 
         by_asm: dict[str, dict[str, int]] = {}
         for row in inv["rows"]:
@@ -145,7 +152,7 @@ class MigrationPreservationTests(unittest.TestCase):
         self.assertEqual(by_asm["PA-20261212-001"], {"accepted": 9, "pending": 0, "blocked": 2})
         self.assertEqual(by_asm["PA-SAF-20261215-001"], {"accepted": 4, "pending": 0, "blocked": 0})
         self.assertEqual(by_asm["PA-SAF-20261215-002"], {"accepted": 2, "pending": 0, "blocked": 0})
-        self.assertEqual(by_asm["PA-SAF-20261216-003"], {"accepted": 0, "pending": 3, "blocked": 1})
+        self.assertEqual(by_asm["PA-SAF-20261216-003"], {"accepted": 3, "pending": 0, "blocked": 1})
 
     def test_original_dates_and_earliest_deadline_preserved_without_reset(self) -> None:
         due = cs.review_due(cs.load_ledger(), as_of=TODAY)
@@ -158,7 +165,9 @@ class MigrationPreservationTests(unittest.TestCase):
         self.assertEqual(by_cid["saf.web.pa-saf-20261215-001.gh-issue.direct.issue-6"]["verified_on"], "2026-12-15")
         self.assertEqual(by_cid["saf.web.pa-saf-20261215-001.gh-issue.direct.issue-6"]["review_due"], "2027-03-15")
         self.assertEqual(by_cid["saf.codex-cloud.pa-saf-20261215-002.read-repo.direct.public-text"]["review_due"], "2027-03-15")
-        self.assertIsNone(by_cid["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]["review_due"])
+        self.assertEqual(by_cid["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]["verified_on"], "2026-12-16")
+        self.assertEqual(by_cid["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]["review_due"], "2027-03-16")
+        self.assertIsNone(by_cid["saf.web.pa-saf-20261216-003.exec-local.unavailable.saf-local-check"]["review_due"])
 
     def test_missing_integrity_keeps_historical_reference_but_resolves_unverified(self) -> None:
         ledger = _active_ledger()
@@ -186,7 +195,7 @@ class MigrationPreservationTests(unittest.TestCase):
 
 class ResolverBehaviorTests(unittest.TestCase):
     def test_inactive_pilot_disables_consolidated_reliance_while_showing_history(self) -> None:
-        ledger = cs.load_ledger()
+        ledger = _inactive_ledger()
         res = cs.resolve(
             ledger,
             repository="Irvantri-Standards/standards-array-framework",
@@ -376,11 +385,28 @@ class ResolverBehaviorTests(unittest.TestCase):
         self.assertEqual(expired["resolution_state"], "unverified")
         self.assertTrue(any("expired" in r for r in expired["reasons"]))
 
-        # Pending claim (PA-SAF-20261216-003) never promotes.
-        pending = cs.resolve(
+        # Accepted PA-SAF-20261216-003 claim resolves with saf.owner.7759777525 pin.
+        ok_003 = cs.resolve(
             ledger, repository="Irvantri-Standards/standards-array-framework", surface="ChatGPT (Web)",
             operation="GH:issue", mode="direct", target="issue-28", as_of=TODAY,
-            local_pin=_valid_pin("saf.owner.7725929143"), current_context=_valid_context(),
+            local_pin=_valid_pin("saf.owner.7759777525"), current_context=_valid_context(),
+        )
+        self.assertEqual(ok_003["resolution_state"], "formal_scope_check_required")
+        self.assertEqual(ok_003["effective_assurance"], "conditional")
+
+        # Synthetic pending claim never promotes.
+        pending_ledger = _active_ledger()
+        for c in pending_ledger["claims"]:
+            if c["claim_id"] == "saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28":
+                c["disposition"] = "pending"
+                c["decision_id"] = None
+        for d in pending_ledger["decisions"]:
+            if d["decision_id"] == "saf.owner.7759777525":
+                del d["selected_claims"]["saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28"]
+        pending = cs.resolve(
+            pending_ledger, repository="Irvantri-Standards/standards-array-framework", surface="ChatGPT (Web)",
+            operation="GH:issue", mode="direct", target="issue-28", as_of=TODAY,
+            local_pin=_valid_pin("saf.owner.7759777525"), current_context=_valid_context(),
         )
         self.assertEqual(pending["resolution_state"], "unverified")
         self.assertEqual(pending["historical_disposition"], "pending")
@@ -507,11 +533,28 @@ class SafetyAndCompatibilityTests(unittest.TestCase):
                 "--current-sha", CENTRAL_SHA,
                 "--verified-context",
             ])
-        # Inactive pilot ledger must exit nonzero (never PASS).
-        self.assertEqual(rc_res, 1)
+        # Active pilot ledger with valid pin + verified context resolves to formal_scope_check_required (exit 0).
+        self.assertEqual(rc_res, 0)
         parsed = json.loads(buf_res.getvalue())
-        self.assertEqual(parsed["resolution_state"], "unverified")
-        self.assertEqual(parsed["effective_assurance"], "unverified")
+        self.assertEqual(parsed["resolution_state"], "formal_scope_check_required")
+        self.assertEqual(parsed["effective_assurance"], "conditional")
+
+        # Missing pin/context still fails closed with exit 1.
+        buf_fail = io.StringIO()
+        with contextlib.redirect_stdout(buf_fail):
+            rc_fail = cs.main([
+                "resolve",
+                "--repository", "Irvantri-Standards/standards-array-framework",
+                "--surface", "ChatGPT (Web)",
+                "--op", "GH:issue",
+                "--mode", "direct",
+                "--target", "issue-6",
+                "--as-of", "2026-12-16",
+            ])
+        self.assertEqual(rc_fail, 1)
+        parsed_fail = json.loads(buf_fail.getvalue())
+        self.assertEqual(parsed_fail["resolution_state"], "unverified")
+        self.assertEqual(parsed_fail["effective_assurance"], "unverified")
 
 
 if __name__ == "__main__":

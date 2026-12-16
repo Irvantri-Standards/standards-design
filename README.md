@@ -13,7 +13,7 @@ Use **Irvantri Standards** to write a document, design an interface or check whi
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.6.4` · **Last updated:** 2026-12-16
+> **Status:** Approved · **Register:** `v2.6.5` · **Last updated:** 2026-12-16
 <!-- END:README-STATUS -->
 
 ## Start here
