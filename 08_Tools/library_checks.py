@@ -42,6 +42,45 @@ TOOLS = REPO / "08_Tools"
 
 HEX_RE = re.compile(r"(?<![0-9A-Za-z&])#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})(?![0-9A-Za-z_-])")
 RGB_FN_RE = re.compile(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)")
+MD_HEADER_RE = re.compile(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*(.*?)\s*\|\s*$")
+TABLE_SEP_RE = re.compile(r"^\|\s*:?-{3,}")
+TICKS_RE = re.compile(r"`([^`]*)`")
+RECORD_STATUS_RE = re.compile(r"^\|\s*\*\*Status\*\*\s*\|\s*(.*?)\s*\|\s*$")
+STD_CODE_RE = re.compile(r"[A-H]\d{2}")
+REC_CODE_RE = re.compile(r"REC-[A-H]\d{2}-\d{3}")
+ART_CODE_RE = re.compile(r"(?:AST|TPL)-[A-H]\d{2}-\d{2}")
+REG_PATH_CELL_RE = re.compile(r"`0\d_[^`]+`")
+PALETTE_REV_HIST_RE = re.compile(
+    r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)",
+    re.MULTILINE,
+)
+HEX_URL_PREFIX_RE = re.compile(r"(href=[\"']|\]\(|url\(|[\w/.-])$")
+HEX_ISSUE_PREFIX_RE = re.compile(
+    r"(?:^|[\s(>/])(?:issue|pr|closes|fixes|resolves|refs)\s+$",
+    re.IGNORECASE | re.ASCII,
+)
+HEX_ISSUE_SUFFIX_RE = re.compile(r"^(?:[\s)<.,;:]|$)")
+TOKEN_REF_RE = re.compile(r"\{[^}]+\}")
+GENERATED_JSON_RE = re.compile(r'GENERATED_JSON\s*=\s*("(?:[^"\\]|\\.)*")')
+CSS_IS_VAR_RE = re.compile(r"(--is-[a-z0-9-]+)\s*:\s*([^;\\]+?)\s*(?:;|\\n)")
+LINK_PATTERNS = [
+    (".md", re.compile(r"\]\(([^)\s]+)\)")),
+    (".html", re.compile(r"""(?:href|src|xlink:href)\s*=\s*["']([^"']+)["']""")),
+    (".svg", re.compile(r"""(?:href|xlink:href)\s*=\s*["']([^"']+)["']""")),
+    (".html", re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""")),
+]
+EXTERNAL_LINK_RE = re.compile(r"^(https?:|mailto:|tel:|data:|#|javascript:|blob:|about:)")
+LINK_REV_HIST_RE = re.compile(r"^## \d+\. Revision History", re.MULTILINE)
+LINK_REG_PATH_RE = re.compile(r"`(0[1-8]_[^`*]+\.(?:md|svg|png|ico|json|pdf|html|css|ttf|icc|txt))`")
+MANIFEST_DEP_PATH_RE = re.compile(r"`06_Dependencies/[^`]+\.(ttf|otf|icc|js)`")
+MANIFEST_SHA_RE = re.compile(r"`[0-9a-f]{64}`")
+MANIFEST_SIZE_RE = re.compile(r"`[\d,]+`")
+PIN_RE = re.compile(r"([A-H]\d{2}) \(v(\d+)\.(\d+)\)")
+PALETTE_CLAUSE_RE = re.compile(r"^\*\*(5\.\d+\.\d+)\*\*")
+PALETTE_SEP_RE = re.compile(r"^\|\s*:?-")
+PALETTE_HEX6_RE = re.compile(r"#[0-9A-Fa-f]{6}")
+PALETTE_RGB_CELL_RE = re.compile(r"`\d+, \d+, \d+`")
+PALETTE_CMYK_CELL_RE = re.compile(r"`\d+, \d+, \d+, \d+`")
 ACTIVE_DIRS = [
     "01_Standards",
     "02_Assets",
@@ -64,7 +103,55 @@ def lib_rel(p: Path) -> str:
     return p.relative_to(LIB).as_posix()
 
 
-def active_files(*exts: str) -> list[Path]:
+class RunCache:
+    """Lazy, run-scoped cache attached to a single Report instance."""
+
+    def __init__(self) -> None:
+        self._texts: dict[tuple[Path, str], str] = {}
+        self._all_active_files: list[Path] | None = None
+        self._headers: dict[Path, dict[str, str]] = {}
+        self._standards: dict[str, dict] | None = None
+        self._html_pins: list[tuple[str, Path, str, bool]] | None = None
+
+    def read_text(self, path: Path, errors: str = "strict") -> str:
+        key = (path, errors)
+        text = self._texts.get(key)
+        if text is not None:
+            return text
+        if errors == "replace" and (path, "strict") in self._texts:
+            text = self._texts[(path, "strict")]
+        elif errors == "strict" and (path, "replace") in self._texts and "\ufffd" not in self._texts[(path, "replace")]:
+            text = self._texts[(path, "replace")]
+        else:
+            text = path.read_text(encoding="utf-8", errors=errors)
+        self._texts[key] = text
+        return text
+
+    def active_files(self, *exts: str) -> list[Path]:
+        if self._all_active_files is None:
+            all_files: list[Path] = []
+            for d in ACTIVE_DIRS:
+                for p in sorted((LIB / d).rglob("*")):
+                    if p.is_file():
+                        all_files.append(p)
+            self._all_active_files = all_files
+        ext_set = set(exts)
+        out = [p for p in self._all_active_files if p.suffix.lower() in ext_set]
+        if ".md" in ext_set:
+            out.append(LIB / "Library-Index.md")
+        return out
+
+    def md_header(self, path: Path) -> dict[str, str]:
+        cached = self._headers.get(path)
+        if cached is None:
+            cached = md_header_from_text(self.read_text(path))
+            self._headers[path] = cached
+        return cached
+
+
+def active_files(*exts: str, cache: RunCache | None = None) -> list[Path]:
+    if cache is not None:
+        return cache.active_files(*exts)
     out = []
     for d in ACTIVE_DIRS:
         for p in sorted((LIB / d).rglob("*")):
@@ -76,27 +163,34 @@ def active_files(*exts: str) -> list[Path]:
     return out
 
 
-def md_header(path: Path) -> dict[str, str]:
-    """Parse the leading `| **Field** | Value |` metadata table of a library Markdown file."""
+def md_header_from_text(text: str) -> dict[str, str]:
+    """Parse the leading `| **Field** | Value |` metadata table from Markdown text."""
     fields = {}
-    for line in path.read_text(encoding="utf-8").splitlines()[:40]:
-        m = re.match(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*(.*?)\s*\|\s*$", line)
+    for line in text.splitlines()[:40]:
+        m = MD_HEADER_RE.match(line)
         if m:
             fields[m.group(1).strip()] = m.group(2).strip().strip("`").strip()
     return fields
 
 
+def md_header(path: Path, cache: RunCache | None = None) -> dict[str, str]:
+    """Parse the leading `| **Field** | Value |` metadata table of a library Markdown file."""
+    if cache is not None:
+        return cache.md_header(path)
+    return md_header_from_text(path.read_text(encoding="utf-8"))
+
+
 def table_rows(text: str) -> list[list[str]]:
     rows = []
     for line in text.splitlines():
-        if line.startswith("|") and not re.match(r"^\|\s*:?-{3,}", line):
+        if line.startswith("|") and not TABLE_SEP_RE.match(line):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             rows.append(cells)
     return rows
 
 
 def ticks(cell: str) -> str:
-    m = re.search(r"`([^`]*)`", cell)
+    m = TICKS_RE.search(cell)
     return m.group(1) if m else cell.strip()
 
 
@@ -123,6 +217,7 @@ class Report:
         self.checks: list[dict] = []
         self.known = {k["id"]: k for k in known}
         self.used_known: set[str] = set()
+        self.cache = RunCache()
 
     def check(self, cid: str, title: str, cites: list[str]):
         c = {"id": cid, "title": title, "cites": cites, "measurements": [], "findings": []}
@@ -155,26 +250,26 @@ class Report:
 
 # --------------------------------------------------------------------------- palette (B02)
 
-def load_palette() -> dict:
+def load_palette(cache: RunCache | None = None) -> dict:
     """Parse the B02 Section 5 tables into hex -> {name, rgb, cmyk, clause}."""
     b02 = next((LIB / "01_Standards").rglob("B02_*.md"))
-    text = b02.read_text(encoding="utf-8")
+    text = cache.read_text(b02) if cache is not None else b02.read_text(encoding="utf-8")
     sec5 = text.split("## 5.", 1)[1].split("## 6.", 1)[0]
     palette: dict[str, dict] = {}
     clause = None
     for line in sec5.splitlines():
-        m = re.match(r"^\*\*(5\.\d+\.\d+)\*\*", line)
+        m = PALETTE_CLAUSE_RE.match(line)
         if m:
             clause = m.group(1)
-        if not line.startswith("|") or re.match(r"^\|\s*:?-", line):
+        if not line.startswith("|") or PALETTE_SEP_RE.match(line):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        name = re.sub(r"\*", "", cells[0]).strip()
-        hexes = [h for h in (ticks(c) for c in cells) if re.fullmatch(r"#[0-9A-Fa-f]{6}", h)]
+        name = cells[0].replace("*", "").strip()
+        hexes = [h for h in (ticks(c) for c in cells) if PALETTE_HEX6_RE.fullmatch(h)]
         if not hexes or name in ("Color Name", "Neutral Token Role", "Semantic State"):
             continue
-        rgbs = [ticks(c) for c in cells if re.fullmatch(r"`\d+, \d+, \d+`", c)]
-        cmyks = [ticks(c) for c in cells if re.fullmatch(r"`\d+, \d+, \d+, \d+`", c)]
+        rgbs = [ticks(c) for c in cells if PALETTE_RGB_CELL_RE.fullmatch(c)]
+        cmyks = [ticks(c) for c in cells if PALETTE_CMYK_CELL_RE.fullmatch(c)]
         if clause in ("5.3.1", "5.7.2"):  # semantic rows: fg, subtle surface, border
             for role, h in zip(("fg", "bg", "border"), hexes):
                 palette.setdefault(h.upper(), {"name": f"{name} {role}", "clause": f"B02 §{clause}"})
@@ -193,7 +288,7 @@ def load_palette() -> dict:
 
 def _compare_standard_header(rep: Report, c: dict, code: str, cells: list[str], p: Path) -> None:
     reg_ver, reg_status, reg_review = ticks(cells[3]), ticks(cells[4]), ticks(cells[6])
-    h = md_header(p)
+    h = md_header(p, cache=rep.cache)
     got = {"Version": h.get("Version"), "Status": h.get("Status"), "Next Review": h.get("Next Review")}
     want = {"Version": reg_ver, "Status": reg_status, "Next Review": reg_review}
     rep.measure(c, code=code, register=want, header=got)
@@ -203,10 +298,11 @@ def _compare_standard_header(rep: Report, c: dict, code: str, cells: list[str], 
                      f"{code} {k}: register says `{wanted}`, file header says `{got[k]}`.")
 
 
-def _record_header_status(p: Path) -> str | None:
+def _record_header_status(p: Path, cache: RunCache | None = None) -> str | None:
     """The first `| **Status** | value |` row: a record may carry a second metadata table further down."""
-    for line in p.read_text(encoding="utf-8").splitlines()[:40]:
-        m = re.match(r"^\|\s*\*\*Status\*\*\s*\|\s*(.*?)\s*\|\s*$", line)
+    text = cache.read_text(p) if cache is not None else p.read_text(encoding="utf-8")
+    for line in text.splitlines()[:40]:
+        m = RECORD_STATUS_RE.match(line)
         if m:
             return m.group(1).strip().strip("`").strip()
     return None
@@ -214,7 +310,7 @@ def _record_header_status(p: Path) -> str | None:
 
 def _compare_record_status(rep: Report, c: dict, code: str, reg_status: str, p: Path) -> None:
     """A governance record's Status in the register equals the Status in its own header."""
-    got = _record_header_status(p)
+    got = _record_header_status(p, cache=rep.cache)
     rep.measure(c, code=code, register_status=reg_status, header_status=got)
     if got != reg_status:
         rep.fail(c, f"register-sync.record-status:{code}",
@@ -224,13 +320,13 @@ def _compare_record_status(rep: Report, c: dict, code: str, reg_status: str, p: 
 def check_register(rep: Report):
     c = rep.check("register-sync", "Register ↔ file headers and registered paths",
                   ["A01 (header metadata)", "A02-C3", "A02-C5", "A02-C9"])
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    idx = rep.cache.read_text(LIB / "Library-Index.md")
     n_std = n_paths = 0
     for cells in table_rows(idx):
         if len(cells) < 6:
             continue
         code = ticks(cells[0])
-        path_cell = next((ticks(x) for x in cells if re.fullmatch(r"`0\d_[^`]+`", x.strip())), None)
+        path_cell = next((ticks(x) for x in cells if REG_PATH_CELL_RE.fullmatch(x.strip())), None)
         if not path_cell:
             continue
         status = next((ticks(x) for x in cells if ticks(x) in
@@ -243,10 +339,10 @@ def check_register(rep: Report):
         if not p.exists():
             rep.fail(c, f"register-sync.missing:{code}", f"{code} is registered at `{path_cell}` but the file does not exist.")
             continue
-        if re.fullmatch(r"[A-H]\d{2}", code):
+        if STD_CODE_RE.fullmatch(code):
             n_std += 1
             _compare_standard_header(rep, c, code, cells, p)
-        elif re.fullmatch(r"REC-[A-H]\d{2}-\d{3}", code):
+        elif REC_CODE_RE.fullmatch(code):
             _compare_record_status(rep, c, code, status, p)
     # Every active file in a coded folder is registered
     registered = set(re.findall(r"`(0[2-5]_[^`]+\.[a-z]+)`", idx))
@@ -257,10 +353,10 @@ def check_register(rep: Report):
     c["summary"] = f"{n_std} standard headers compared; {n_paths} registered paths resolved"
 
 
-def _palette_text(p: Path) -> str:
-    text = p.read_text(encoding="utf-8", errors="replace")
+def _palette_text(p: Path, cache: RunCache | None = None) -> str:
+    text = cache.read_text(p, errors="replace") if cache is not None else p.read_text(encoding="utf-8", errors="replace")
     if p.suffix == ".md":
-        text = re.split(r"^(?:## (?:\d+(?:\.\d+)?\.|Appendix [A-Z] —).*Revision History|\*\*Table \d+\.\*\* Revision History)", text, flags=re.MULTILINE)[0]
+        text = PALETTE_REV_HIST_RE.split(text)[0]
     return text
 
 
@@ -269,14 +365,14 @@ def _palette_hex_findings(rep: Report, c: dict, p: Path, ln: int, line: str, col
         raw = "#" + m.group(1)
         # skip URL fragments / anchors such as (#main), href="#abc", or issue refs such as (#123)
         before = line[max(0, m.start() - 12):m.start()]
-        if re.search(r"(href=[\"']|\]\(|url\(|[\w/.-])$", before):
+        if HEX_URL_PREFIX_RE.search(before):
             continue
         if before.endswith("(") and line[m.end():m.end() + 1] == ")" and m.group(1).isdigit():
             continue
         if (
             m.group(1).isdigit()
-            and re.search(r"(?:^|[\s(>/])(?:issue|pr|closes|fixes|resolves|refs)\s+$", before, re.IGNORECASE | re.ASCII)
-            and re.match(r"^(?:[\s)<.,;:]|$)", line[m.end():])
+            and HEX_ISSUE_PREFIX_RE.search(before)
+            and HEX_ISSUE_SUFFIX_RE.match(line[m.end():])
         ):
             continue
         if len(m.group(1)) == 3:
@@ -311,13 +407,13 @@ def check_palette(rep: Report, pal: dict):
         rgb_set.setdefault(tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)), h)
     counts: dict[str, int] = {}
     n_files = 0
-    for p in active_files(".md", ".svg", ".html", ".json", ".css"):
+    for p in active_files(".md", ".svg", ".html", ".json", ".css", cache=rep.cache):
         if "06_Dependencies" in p.parts or "05_Records" in p.parts:
             continue
         if "08_Tools" in p.parts and p.name != "README.md":
             continue
         n_files += 1
-        for ln, line in enumerate(_palette_text(p).splitlines(), 1):
+        for ln, line in enumerate(_palette_text(p, cache=rep.cache).splitlines(), 1):
             _palette_hex_findings(rep, c, p, ln, line, colors, counts)
             if p.suffix in (".svg", ".html", ".css"):
                 _palette_rgb_findings(rep, c, p, ln, line, rgb_set)
@@ -349,7 +445,7 @@ def flatten_theme_overrides(node, path=()):
 
 def resolve(tokens: dict, value):
     seen = 0
-    while isinstance(value, str) and re.fullmatch(r"\{[^}]+\}", value):
+    while isinstance(value, str) and TOKEN_REF_RE.fullmatch(value):
         ref = value[1:-1]
         if ref not in tokens or seen > 10:
             return None
@@ -437,8 +533,8 @@ def _expected_css_vars(theme_maps: dict[str, dict]) -> dict[str, set[str]]:
 
 def _check_embedded_copy(rep: Report, c: dict, p: Path, master: dict, toks: dict, css_expected: dict[str, set[str]]) -> None:
     """GENERATED_JSON and `--is-*` colour variables in one HTML file must equal the master."""
-    text = p.read_text(encoding="utf-8")
-    m = re.search(r'GENERATED_JSON\s*=\s*("(?:[^"\\]|\\.)*")', text)
+    text = rep.cache.read_text(p)
+    m = GENERATED_JSON_RE.search(text)
     if m:
         embedded = json.loads(json.loads(m.group(1)))
         same = embedded == master
@@ -448,7 +544,7 @@ def _check_embedded_copy(rep: Report, c: dict, p: Path, master: dict, toks: dict
             rep.fail(c, f"token-parity.embedded-json:{lib_rel(p)}",
                      f"Token JSON embedded in `{lib_rel(p)}` differs from AST-D01-01" + (f" (keys: {diff})" if diff else " (values differ)") + ".")
     n_vars = 0
-    for vm in re.finditer(r"(--is-[a-z0-9-]+)\s*:\s*([^;\\]+?)\s*(?:;|\\n)", text):
+    for vm in CSS_IS_VAR_RE.finditer(text):
         var, val = vm.group(1), vm.group(2).strip()
         if var in css_expected and val.startswith("#"):
             n_vars += 1
@@ -463,7 +559,7 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
     c = rep.check("token-parity", "Master tokens match B02; embedded copies match the master",
                   ["D01-C2", "D01-C3", "B02-C1"])
     master_path = LIB / "02_Assets/AST-D01-01_Design-Tokens.json"
-    master = json.loads(master_path.read_text(encoding="utf-8"))
+    master = json.loads(rep.cache.read_text(master_path))
     toks = dict(flatten_tokens(master))
     colors = pal["colors"]
     n_color = _check_token_palette(rep, c, toks, colors)
@@ -473,7 +569,7 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
                 themes=sorted(theme_maps.keys()),
                 sha256=hashlib.sha256(master_path.read_bytes()).hexdigest())
     css_expected = _expected_css_vars(theme_maps)
-    for p in active_files(".html"):
+    for p in active_files(".html", cache=rep.cache):
         _check_embedded_copy(rep, c, p, master, toks, css_expected)
     c["summary"] = f"{len(toks)} tokens ({n_color} colour, {len(theme_maps)} themes) compared with B02; embedded copies compared with master"
     return toks, theme_maps
@@ -482,7 +578,7 @@ def check_tokens(rep: Report, pal: dict) -> tuple[dict, dict]:
 def check_contrast(rep: Report, pal: dict, toks: dict, theme_maps: dict | None = None):
     c = rep.check("contrast", "WCAG 2.2 contrast of declared colour pairings",
                   ["B02-C5", "B02-C6", "D01-C2", "D04-C1", "D04-C2"])
-    cfg = json.loads((TOOLS / "contrast-pairs.json").read_text(encoding="utf-8"))
+    cfg = json.loads(rep.cache.read_text(TOOLS / "contrast-pairs.json"))
     theme_maps = theme_maps or {"light": toks}
 
     def col(ref: str, theme: str = "light") -> str:
@@ -521,7 +617,7 @@ def check_contrast(rep: Report, pal: dict, toks: dict, theme_maps: dict | None =
     # Ratios quoted inside the library must match the maths (to 0.01)
     for claim in cfg.get("stated_ratios", []):
         p = LIB / claim["file"]
-        text = p.read_text(encoding="utf-8")
+        text = rep.cache.read_text(p)
         actual = floor2(contrast(claim["fg"].upper(), claim["bg"].upper()))
         actual_r = round(contrast(claim["fg"].upper(), claim["bg"].upper()), 2)
         present = claim["text"] in text
@@ -540,23 +636,17 @@ def check_links(rep: Report):
     c = rep.check("links", "Relative links and referenced files resolve",
                   ["A02-C5", "A02-C7", "E01-C3"])
     n = 0
-    patterns = [
-        (".md", re.compile(r"\]\(([^)\s]+)\)")),
-        (".html", re.compile(r"""(?:href|src|xlink:href)\s*=\s*["']([^"']+)["']""")),
-        (".svg", re.compile(r"""(?:href|xlink:href)\s*=\s*["']([^"']+)["']""")),
-        (".html", re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""")),
-    ]
-    files = active_files(".md", ".html", ".svg") + [
+    files = active_files(".md", ".html", ".svg", cache=rep.cache) + [
         p for p in (REPO / "README.md", REPO / "CONTRIBUTING.md") if p.is_file()
     ]
     for p in files:
-        text = p.read_text(encoding="utf-8", errors="replace")
-        for ext, rx in patterns:
+        text = rep.cache.read_text(p, errors="replace")
+        for ext, rx in LINK_PATTERNS:
             if p.suffix != ext:
                 continue
             for m in rx.finditer(text):
                 target = m.group(1).strip()
-                if re.match(r"^(https?:|mailto:|tel:|data:|#|javascript:|blob:|about:)", target) or "${" in target or "{{" in target:
+                if EXTERNAL_LINK_RE.match(target) or "${" in target or "{{" in target:
                     continue
                 target = unquote(target.split("#")[0].split("?")[0])
                 if not target:
@@ -567,11 +657,11 @@ def check_links(rep: Report):
                     rep.fail(c, f"links.broken:{rel(p)}:{target}", f"`{rel(p)}` links to `{target}`, which does not exist.")
     # Backticked library paths in the register and manifests must exist (unless the row is Planned)
     for doc in [LIB / "Library-Index.md", LIB / "06_Dependencies/Dependencies-Manifest.md"]:
-        live = re.split(r"^## \d+\. Revision History", doc.read_text(encoding="utf-8"), flags=re.MULTILINE)[0]
+        live = LINK_REV_HIST_RE.split(rep.cache.read_text(doc))[0]
         for line in live.splitlines():  # revision history describes past paths, so it is skipped
             if "`Planned`" in line or "`Deprecated`" in line or "Retired" in line or "retired" in line:
                 continue
-            for m in re.finditer(r"`(0[1-8]_[^`*]+\.(?:md|svg|png|ico|json|pdf|html|css|ttf|icc|txt))`", line):
+            for m in LINK_REG_PATH_RE.finditer(line):
                 n += 1
                 if not (LIB / m.group(1)).exists():
                     rep.fail(c, f"links.register-path:{lib_rel(doc)}:{m.group(1)}",
@@ -579,7 +669,7 @@ def check_links(rep: Report):
     c["summary"] = f"{n} relative references resolved"
 
 
-def check_press_export(rep: Report):
+def check_press_export(rep: Report, pal: dict | None = None):
     """Run 08_Tools/press_export.py on each committed press layout sample (E01 §5.3.4)."""
     import tempfile
     c = rep.check("press-export", "Press export of HTML authoring masters to PDF/X-4",
@@ -597,7 +687,7 @@ def check_press_export(rep: Report):
         code = src.name.split("_")[0]
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                res = press_export.press_export(src, Path(tmp) / "out.pdf", None)
+                res = press_export.press_export(src, Path(tmp) / "out.pdf", None, pal=pal)
             except press_export.PressError as e:
                 rep.fail(c, f"press-export.stopped:{code}", f"{code}: press export stopped: {e}")
                 continue
@@ -613,16 +703,16 @@ def check_press_export(rep: Report):
 
 
 def _manifest_columns(cells: list[str]) -> tuple[str | None, str | None, int | None]:
-    path = next((ticks(x) for x in cells if re.fullmatch(r"`06_Dependencies/[^`]+\.(ttf|otf|icc|js)`", x.strip())), None)
-    sha = next((ticks(x) for x in cells if re.fullmatch(r"`[0-9a-f]{64}`", x.strip())), None)
-    size = next((int(ticks(x).replace(",", "")) for x in cells if re.fullmatch(r"`[\d,]+`", x.strip())), None)
+    path = next((ticks(x) for x in cells if MANIFEST_DEP_PATH_RE.fullmatch(x.strip())), None)
+    sha = next((ticks(x) for x in cells if MANIFEST_SHA_RE.fullmatch(x.strip())), None)
+    size = next((int(ticks(x).replace(",", "")) for x in cells if MANIFEST_SIZE_RE.fullmatch(x.strip())), None)
     return path, sha, size
 
 
 def _check_listed_dependencies(rep: Report, c: dict, man: Path) -> set[str]:
     """Every file the manifest lists exists and matches its SHA-256 and size. Returns the listed paths."""
     listed: set[str] = set()
-    for cells in table_rows(man.read_text(encoding="utf-8")):
+    for cells in table_rows(rep.cache.read_text(man)):
         path, sha, size = _manifest_columns(cells)
         if not path or not sha:
             continue
@@ -656,7 +746,7 @@ def _check_font_licences(rep: Report, c: dict) -> None:
         if not ofl.exists():
             rep.fail(c, f"dependencies.ofl-missing:{d.name}", f"`{lib_rel(d)}` has no OFL.txt.")
             continue
-        t = ofl.read_text(encoding="utf-8", errors="replace")
+        t = rep.cache.read_text(ofl, errors="replace")
         markers = ["SIL OPEN FONT LICENSE Version 1.1", "PREAMBLE", "PERMISSION & CONDITIONS", "TERMINATION", "DISCLAIMER"]
         missing = [mk for mk in markers if mk not in t]
         has_copyright = bool(re.search(r"Copyright", t.split("SIL OPEN FONT LICENSE")[0]))
@@ -677,7 +767,7 @@ def _check_script_licences(rep: Report, c: dict) -> None:
         if lic is None:
             rep.fail(c, f"dependencies.licence-missing:{d.name}", f"`{lib_rel(d)}` has no upstream LICENSE file (A02 §5.5.4).")
             continue
-        t = lic.read_text(encoding="utf-8", errors="replace")
+        t = rep.cache.read_text(lic, errors="replace")
         mit = "Permission is hereby granted, free of charge" in t and bool(re.search(r"Copyright", t))
         rep.measure(c, licence=lib_rel(lic), bytes=len(t.encode()), mit_text=mit)
         if not mit:
@@ -702,9 +792,11 @@ REMOTE_RE = re.compile(r"""(?:<(?:link|script|img|iframe|source|video|audio)\b[^
 FIELD_RE = re.compile(r"<(textarea|input|[a-z]+[^>]*\bcontenteditable(?:\s*=\s*[\"']?(?:true|plaintext-only)[\"']?)?)\b[^>]*>", re.IGNORECASE)
 
 
-def html_master_pins() -> list[tuple[str, Path, str, bool]]:
+def html_master_pins(cache: RunCache | None = None) -> list[tuple[str, Path, str, bool]]:
     """(code, file, pin, profile applies) for every HTML template in the register."""
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    if cache is not None and cache._html_pins is not None:
+        return cache._html_pins
+    idx = cache.read_text(LIB / "Library-Index.md") if cache is not None else (LIB / "Library-Index.md").read_text(encoding="utf-8")
     out = []
     for cells in table_rows(idx):
         if len(cells) < 6 or not ticks(cells[0]).startswith("TPL-"):
@@ -712,9 +804,11 @@ def html_master_pins() -> list[tuple[str, Path, str, bool]]:
         path, pin, status = ticks(cells[2]), ticks(cells[4]), ticks(cells[5])
         if not path.endswith(".html") or status in ("Planned", "Deprecated"):
             continue
-        m = re.fullmatch(r"([A-H]\d{2}) \(v(\d+)\.(\d+)\)", pin)
+        m = PIN_RE.fullmatch(pin)
         applies = bool(m and m.group(1) in PROFILE_FROM and (int(m.group(2)), int(m.group(3))) >= PROFILE_FROM[m.group(1)])
         out.append((ticks(cells[0]), LIB / path, pin, applies))
+    if cache is not None:
+        cache._html_pins = out
     return out
 
 
@@ -800,13 +894,14 @@ def measure_html_master(text: str, manifest_sha: set[str]) -> dict:
 def check_html_masters(rep: Report):
     c = rep.check("html-master", "HTML authoring master profile: tokens, field limits, saving, press preview, offline single file",
                   ["E01-C5", "E04-C4", "D04-C3"])
-    man = (LIB / "06_Dependencies/Dependencies-Manifest.md").read_text(encoding="utf-8")
+    man = rep.cache.read_text(LIB / "06_Dependencies/Dependencies-Manifest.md")
     manifest_sha = set(re.findall(r"`([0-9a-f]{64})`", man))
     n_applies = 0
-    for code, path, pin, applies in html_master_pins():
+    pins = html_master_pins(cache=rep.cache)
+    for code, path, pin, applies in pins:
         if not path.exists():
             continue
-        m = measure_html_master(path.read_text(encoding="utf-8"), manifest_sha)
+        m = measure_html_master(rep.cache.read_text(path), manifest_sha)
         rep.measure(c, code=code, file=lib_rel(path), pin=pin, profile_applies=applies, **m)
         if not applies:
             continue  # pinned before the profile existed (E01 §5.5.1): measured, never failed
@@ -832,7 +927,7 @@ def check_html_masters(rep: Report):
             problems.append(("live-region", "no ARIA Live Region for messages (E01 §5.5.9)"))
         for pid, msg in problems:
             rep.fail(c, f"html-master.{pid}:{code}", f"{code}: {msg}.")
-    c["summary"] = f"{len(html_master_pins())} HTML templates measured; {n_applies} pinned to a profile version and enforced"
+    c["summary"] = f"{len(pins)} HTML templates measured; {n_applies} pinned to a profile version and enforced"
 
 
 # --------------------------------------------------------------------------- report
@@ -851,7 +946,7 @@ def _report_meta(rep: Report, pal: dict, failing: int, known: int, stale: list[s
         "commit": os.environ.get("GITHUB_SHA") or git("rev-parse", "HEAD"),
         "ref": os.environ.get("GITHUB_REF") or git("rev-parse", "--abbrev-ref", "HEAD"),
         "run_url": run_url,
-        "register_version": md_header(LIB / "Library-Index.md").get("Version"),
+        "register_version": md_header(LIB / "Library-Index.md", cache=rep.cache).get("Version"),
         "palette_source": pal["source"],
         "verdict": "fail" if failing else "pass",
         "failing_findings": failing,
@@ -937,13 +1032,13 @@ def check_token_css(rep: Report):
         rep.fail(c, "token-css.missing:AST-D01-02", "`02_Assets/AST-D01-02_Design-Tokens.css` does not exist; run 08_Tools/build_tokens_css.py.")
     else:
         same, diff_text, count = btc.check_drift(LIB / "02_Assets/AST-D01-01_Design-Tokens.json", css_path)
-        defined_vars = set(re.findall(r"(--is-[a-z0-9-]+)\s*:", css_path.read_text(encoding="utf-8")))
+        defined_vars = set(re.findall(r"(--is-[a-z0-9-]+)\s*:", rep.cache.read_text(css_path)))
         rep.measure(c, file=lib_rel(css_path), custom_properties=count, drift_free=same)
         if not same:
             rep.fail(c, "token-css.drift:AST-D01-02",
                      "AST-D01-02 differs from AST-D01-01; run `python3 08_Tools/build_tokens_css.py`.", diff=diff_text[:500])
     if kit_path.exists():
-        kit_text = kit_path.read_text(encoding="utf-8")
+        kit_text = rep.cache.read_text(kit_path)
         raw_hex = [m.group(0) for m in HEX_RE.finditer(kit_text)]
         rep.measure(c, file=lib_rel(kit_path), raw_hex_count=len(raw_hex))
         if raw_hex:
@@ -970,7 +1065,7 @@ def check_token_css(rep: Report):
             consumers.extend(sorted(tpl_dir.glob("*.html")))
         checked_refs = 0
         for p in consumers:
-            text = p.read_text(encoding="utf-8", errors="replace")
+            text = rep.cache.read_text(p, errors="replace")
             local_defs = set(re.findall(r"(--is-[a-z0-9-]+)\s*:", text))
             used = sorted(set(re.findall(r"var\(\s*(--is-[a-z0-9-]+)\s*[,)]", text)))
             checked_refs += len(used)
@@ -984,21 +1079,25 @@ def check_token_css(rep: Report):
         c["summary"] = "AST-D01-02 missing; AST-D03-01 verified hex-free"
 
 
-def _load_standards_from_index() -> dict[str, dict]:
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+def _load_standards_from_index(cache: RunCache | None = None) -> dict[str, dict]:
+    if cache is not None and cache._standards is not None:
+        return cache._standards
+    idx = cache.read_text(LIB / "Library-Index.md") if cache is not None else (LIB / "Library-Index.md").read_text(encoding="utf-8")
     sec4 = idx.split("## 4.", 1)[1].split("## 5.", 1)[0]
     stds: dict[str, dict] = {}
     for cells in table_rows(sec4):
         if len(cells) < 7:
             continue
         code = ticks(cells[0])
-        if re.fullmatch(r"[A-H]\d{2}", code):
+        if STD_CODE_RE.fullmatch(code):
             stds[code] = {
                 "path": ticks(cells[2]),
                 "version": ticks(cells[3]),
                 "status": ticks(cells[4]),
                 "next_review": ticks(cells[6]),
             }
+    if cache is not None:
+        cache._standards = stds
     return stds
 
 
@@ -1026,20 +1125,20 @@ def check_readme_sync(rep: Report):
     c["summary"] = f"README.md checked against Library-Index.md ({stats['version']})"
 
 
-def _sec7_pin_tables(stds: dict[str, dict]) -> dict[str, dict[str, tuple[str, str]]]:
+def _sec7_pin_tables(stds: dict[str, dict], cache: RunCache | None = None) -> dict[str, dict[str, tuple[str, str]]]:
     """Section 7 Linked Artifacts of each governing standard: code -> (pin, status)."""
     sec7_cache: dict[str, dict[str, tuple[str, str]]] = {}
     for scode, info in stds.items():
         p = LIB / info["path"]
         if not p.exists():
             continue
-        text = p.read_text(encoding="utf-8")
+        text = cache.read_text(p) if cache is not None else p.read_text(encoding="utf-8")
         if "## 7." not in text or "## 8." not in text:
             continue
         sec7 = text.split("## 7.", 1)[1].split("## 8.", 1)[0]
         rows_map: dict[str, tuple[str, str]] = {}
         for r in table_rows(sec7):
-            if len(r) >= 5 and re.fullmatch(r"(?:AST|TPL)-[A-H]\d{2}-\d{2}", ticks(r[0])):
+            if len(r) >= 5 and ART_CODE_RE.fullmatch(ticks(r[0])):
                 rows_map[ticks(r[0])] = (ticks(r[3]), ticks(r[4]))
         sec7_cache[scode] = rows_map
     return sec7_cache
@@ -1078,16 +1177,16 @@ def _check_one_pin(rep: Report, c: dict, code: str, gov: str, pin: str, status: 
 def check_pin_sync(rep: Report):
     c = rep.check("pin-sync", "AST-/TPL- pins match governing standard MAJOR version and Section 7",
                   ["A01 §5.5.3", "A01 §5.7.4", "A02 §5.7.2"])
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
-    stds = _load_standards_from_index()
+    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    stds = _load_standards_from_index(cache=rep.cache)
     sec5 = idx.split("## 5.", 1)[1].split("## 6.", 1)[0]
-    sec7_cache = _sec7_pin_tables(stds)
+    sec7_cache = _sec7_pin_tables(stds, cache=rep.cache)
     checked = 0
     for cells in table_rows(sec5):
         if len(cells) < 6:
             continue
         code = ticks(cells[0])
-        if not re.fullmatch(r"(?:AST|TPL)-[A-H]\d{2}-\d{2}", code):
+        if not ART_CODE_RE.fullmatch(code):
             continue
         gov, pin, status = ticks(cells[3]), ticks(cells[4]), ticks(cells[5])
         if status in ("Planned", "Deprecated"):
@@ -1183,7 +1282,7 @@ def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date:
     p = LIB / fpath
     if not p.exists():
         return
-    text = p.read_text(encoding="utf-8", errors="replace")
+    text = rep.cache.read_text(p, errors="replace")
     has_notice = bool(re.search(r"prevail", text, re.IGNORECASE))
     has_date = compiled_date in text
     parsed = _extract_pub_internal_manifest(text, p.suffix)
@@ -1204,9 +1303,9 @@ def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date:
 def check_pub_manifests(rep: Report):
     c = rep.check("pub-manifest", "Compiled publication manifests cite current source standards and precedence notice",
                   ["A01-C10", "A01 §5.7.5"])
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
-    live_index_ver = md_header(LIB / "Library-Index.md").get("Version")
-    stds = _load_standards_from_index()
+    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    live_index_ver = md_header_from_text(idx).get("Version")
+    stds = _load_standards_from_index(cache=rep.cache)
     sec6 = idx.split("## 6.", 1)[1].split("## 7.", 1)[0]
     checked_pubs = checked_refs = 0
     for cells in table_rows(sec6):
@@ -1239,7 +1338,7 @@ def check_pub_manifests(rep: Report):
 def check_revision_history(rep: Report):
     c = rep.check("revision-history", "Newest Revision History row matches document header Version",
                   ["A01 §5.2", "A01 §5.5.5"])
-    stds = _load_standards_from_index()
+    stds = _load_standards_from_index(cache=rep.cache)
     checked = 0
     for code, info in sorted(stds.items()):
         if info["status"] in ("Planned", "Deprecated"):
@@ -1248,8 +1347,8 @@ def check_revision_history(rep: Report):
         if not p.exists():
             continue
         checked += 1
-        text = p.read_text(encoding="utf-8")
-        hdr_ver = md_header(p).get("Version")
+        text = rep.cache.read_text(p)
+        hdr_ver = md_header_from_text(text).get("Version")
         parts = re.split(r"^##\s+8\.\s+Revision History", text, maxsplit=1, flags=re.MULTILINE)
         if len(parts) < 2:
             rep.fail(c, f"revision-history.missing:{code}", f"{code} is missing Section 8 Revision History.")
@@ -1262,8 +1361,8 @@ def check_revision_history(rep: Report):
                      f"{code} header Version is `{hdr_ver}` but newest Section 8 row is `{top_ver}`.")
     # Also check Library-Index.md Section 10
     idx_path = LIB / "Library-Index.md"
-    idx_text = idx_path.read_text(encoding="utf-8")
-    idx_ver = md_header(idx_path).get("Version")
+    idx_text = rep.cache.read_text(idx_path)
+    idx_ver = md_header_from_text(idx_text).get("Version")
     parts = re.split(r"^##\s+10\.\s+Revision History", idx_text, maxsplit=1, flags=re.MULTILINE)
     top_m = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.MULTILINE) if len(parts) > 1 else None
     top_idx = top_m.group(1) if top_m else None
@@ -1279,7 +1378,7 @@ def check_review_due(rep: Report, today: dt.date | None = None):
     c = rep.check("review-due", "Standard Next Review dates and active waiver Expiry Dates are current",
                   ["A01 §5.6.5", "A04 §5.1.3", "A04 §5.4.9"])
     today = today or dt.date.today()
-    stds = _load_standards_from_index()
+    stds = _load_standards_from_index(cache=rep.cache)
     checked_stds = upcoming = 0
     for code, info in sorted(stds.items()):
         if info["status"] != "Approved":
@@ -1299,14 +1398,14 @@ def check_review_due(rep: Report, today: dt.date | None = None):
         elif days_left <= 30:
             upcoming += 1
 
-    idx = (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    idx = rep.cache.read_text(LIB / "Library-Index.md")
     sec7 = idx.split("## 7.", 1)[1].split("## 8.", 1)[0]
     checked_recs = 0
     for cells in table_rows(sec7):
         if len(cells) < 7:
             continue
         rcode = ticks(cells[0])
-        if not re.fullmatch(r"REC-[A-H]\d{2}-\d{3}", rcode):
+        if not REC_CODE_RE.fullmatch(rcode):
             continue
         status, expiry = ticks(cells[5]), ticks(cells[6])
         checked_recs += 1
@@ -1330,7 +1429,7 @@ SNAKE_PY_RE = re.compile(r"^[a-z][a-z0-9_]*\.py$")
 
 def _check_layer_hubs(rep: Report, c: dict) -> None:
     idx_path = LIB / "Library-Index.md"
-    idx_text = idx_path.read_text(encoding="utf-8") if idx_path.exists() else ""
+    idx_text = rep.cache.read_text(idx_path) if idx_path.exists() else ""
     for hub in ("07_Documentation/README.md", "08_Tools/README.md"):
         if not (LIB / hub).is_file():
             rep.fail(c, f"layer-readmes.missing-hub:{hub}", f"Required layer hub `{hub}` does not exist (`A02 §5.5.6`).")
@@ -1367,7 +1466,7 @@ def _check_layer_tree_naming(rep: Report, c: dict) -> None:
 
 
 def _check_lockup_and_breadcrumb(rep: Report, c: dict, p: Path) -> None:
-    text = p.read_text(encoding="utf-8", errors="replace")
+    text = rep.cache.read_text(p, errors="replace")
     rp = lib_rel(p)
     dark_m = re.search(r'<source[^>]+prefers-color-scheme:\s*dark[^>]+srcset="([^"]*AST-B01-04_Parent-Lockup-White\.svg)"', text)
     light_m = re.search(r'AST-B01-03_Parent-Lockup\.svg', text)
@@ -1409,7 +1508,7 @@ def main() -> int:
     known_path = TOOLS / "known-issues.json"
     known = json.loads(known_path.read_text(encoding="utf-8")).get("issues", []) if known_path.exists() else []
     rep = Report(known)
-    pal = load_palette()
+    pal = load_palette(cache=rep.cache)
     check_register(rep)
     check_readme_sync(rep)
     check_pin_sync(rep)
@@ -1423,7 +1522,7 @@ def main() -> int:
     check_links(rep)
     check_layer_readmes(rep)
     pdf_checks(rep, pal)
-    check_press_export(rep)
+    check_press_export(rep, pal)
     check_html_masters(rep)
     check_dependencies(rep)
     return write_reports(rep, Path(args.report_dir), pal)
