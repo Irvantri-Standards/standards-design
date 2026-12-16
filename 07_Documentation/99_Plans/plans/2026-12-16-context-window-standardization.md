@@ -272,7 +272,7 @@ Follow `TPL-G01-04` format (matching `0038`/`0039`): `Status: Accepted`, `Date: 
 
 - [ ] **Step 3: Update `standards-pageworks/AGENTS.md` in place (`≤ 150` lines)**
 
-- Line 5: bump `G01` (`v4.1.0` → `v4.3.0`) and add `[ADR 0040](docs/adr/0040-adopt-g01-v430-context-window-standard.md)`.
+- Line 5: bump `G01` (`v4.1.0` → `v4.3.0`) and add an inline link for ADR `0040` pointing to `docs/adr/0040-adopt-g01-v430-context-window-standard.md`.
 - Lines 22–23: replace in place (`0` net lines added) with the concise `G01 v4.3.0 §5.10` rules (`90%` Checkpoint stop, no sub-ceiling cap, `H02 §5.4.2`/`§5.8.3` invariants). Keep line 116 preface intact for both embedded `TPL-G01-07` blocks.
 - Line 110: update Conformance block `G01 (v4.1.0)` → `G01 (v4.3.0)`.
 
