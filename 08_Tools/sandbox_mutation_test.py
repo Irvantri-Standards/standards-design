@@ -21,6 +21,7 @@ from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+import drive_http
 import drive_readonly as dr
 import drive_rest_write as dw
 import publish_drive as pd
@@ -39,18 +40,8 @@ class SandboxError(RuntimeError):
     """A refusal or failure. Messages are fixed text."""
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *_a: object, **_k: object) -> None:
-        return None
-
-
 def default_opener() -> Opener:
-    opener = urllib.request.build_opener(_NoRedirect())
-
-    def send(req: urllib.request.Request) -> Any:
-        return opener.open(req, timeout=60)
-
-    return send
+    return drive_http.pooled_opener()
 
 
 def _json(opener: Opener, req: urllib.request.Request) -> dict[str, Any]:
@@ -132,6 +123,7 @@ def run_mutations(be: dw.WriteRestBackend, sandbox_id: str, run_name: str) -> in
 
 def main(env: Mapping[str, str] | None = None, opener: Opener | None = None) -> int:
     env = os.environ if env is None else env
+    owns_opener = opener is None
     opener = opener or default_opener()
     stage = "credential presence"
     try:
@@ -153,6 +145,11 @@ def main(env: Mapping[str, str] | None = None, opener: Opener | None = None) -> 
     except Exception:  # noqa: BLE001 - fixed text only; never echo a token, ID or Drive message
         print("Sandbox mutation test failed at: " + stage)
         return 1
+    finally:
+        if owns_opener:
+            closer = getattr(opener, "close", None)
+            if callable(closer):
+                closer()
     print("Sandbox containment: verified (not the production mirror, not inside it)")
     print(f"Sandbox mutations: {done} verified (create folder, upload, update in place, trash file)")
     print("Production mirror touched: NO")
