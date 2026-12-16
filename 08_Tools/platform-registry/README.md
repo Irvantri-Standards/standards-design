@@ -71,13 +71,13 @@ With `--min-assurance conditional`, `route` prints the entry's `conditions`, whi
 
 `AGENTS.md` is not regenerated from this file yet: it is checked against it for drift on name, entry file, last-verified date and historical marking. The one non-canonical `AGENTS.md` label (`Gemini (Task: Linux sandbox + GitHub MCP)`) was renamed to `Gemini (Task)` (issue `#125` follow-up), so the registry and the table agree on every name.
 
-## Consolidated capability ledger pilot (`G01 v4.2.0`, inactive)
+## Consolidated capability ledger pilot (`G01 v4.2.0`, active)
 
 [consolidated.json](consolidated.json) and [consolidated.py](consolidated.py) implement the opt-in companion contract (`irvantri.platform-assessment-ledger`, schema `1.0.0`, issue `#267`, `REC-A04-083`) for the two-repository pilot covering `Irvantri-Standards/standards-design` and `Irvantri-Standards/standards-array-framework` only.
 
-- **Compatibility:** [registry.json](registry.json), [registry.py](registry.py), `08_Tools/tests/test_platform_registry.py`, and `AGENTS.md` remain unchanged and continue to govern single-repository registrations and ordinary preflight planning (`G01 §5.2.15`). The companion ledger is inactive (`pilot_status: "inactive"`) and never silently merges with or replaces legacy routing.
+- **Compatibility:** [registry.json](registry.json), [registry.py](registry.py), `08_Tools/tests/test_platform_registry.py`, and `AGENTS.md` remain unchanged and continue to govern single-repository registrations and ordinary preflight planning (`G01 §5.2.15`). The companion ledger (`pilot_status: "active"`) applies only when a caller supplies an exact local commit/decision pin and verified current context; it never silently merges with or replaces legacy routing.
 - **No authority grant:** The ledger is read-only data (`G01 §5.2.8`). `consolidated.py` uses only the Python standard library and performs no network requests, subprocess execution, repository mutations, or automatic promotions.
-- **Preserved source inventory:** Imports 15 historically accepted operation claims (`PA-20261212-001` × 9, `PA-SAF-20261215-001` × 4, `PA-SAF-20261215-002` × 2), 3 pending claims (`PA-SAF-20261216-003`), and 3 blocked records (`PA-20261212-001` `CAP-EXEC-02`/`CAP-CI-02` and `PA-SAF-20261216-003` `CAP-EXEC-01`) by reference, retaining original dates (`2027-03-12` earliest review deadline), restrictions, safety snapshots (`CAP-SAFE-01` and independent `CAP-SAFE-02`), and actual provenance without fabricating digests.
+- **Preserved source inventory:** Imports 18 historically accepted operation claims (`PA-20261212-001` × 9, `PA-SAF-20261215-001` × 4, `PA-SAF-20261215-002` × 2, `PA-SAF-20261216-003` × 3 via `saf.owner.7759777525`), 0 pending claims, and 3 blocked records (`PA-20261212-001` `CAP-EXEC-02`/`CAP-CI-02` and `PA-SAF-20261216-003` `CAP-EXEC-01`) by reference, retaining original dates (`2027-03-12` earliest review deadline), restrictions, safety snapshots (`CAP-SAFE-01` and independent `CAP-SAFE-02`), and actual provenance without fabricating digests.
 - **Commands (read-only, deterministic JSON output; exit `1` on invalid input/ledger or non-resolved `resolve`):**
 
 ```sh
@@ -90,7 +90,7 @@ python3 08_Tools/platform-registry/consolidated.py resolve \
     --pin-sha <40-hex> --pin-decision saf.owner.7725929143 --current-sha <40-hex> --verified-context
 ```
 
-- **Limitations & rollback:** Offline resolution cannot attest real-world authority or live access; callers must supply verified current context and check source links. While `pilot_status` is `inactive`, `resolve` always fails closed as `unverified` while exposing historical disposition separately. Downstream activation requires separate review and exact local commit/decision pins; rollback restores the last still-valid pinned revision while honoring all subsequent revocations and restrictions (`G01 §5.2.19`).
+- **Limitations & rollback:** Offline resolution cannot attest real-world authority or live access; callers must supply verified current context and check source links. Setting `pilot_status` to `inactive` (or omitting exact local commit/decision pins and verified context) fails closed as `unverified` while exposing historical disposition separately. Downstream reliance requires exact local commit/decision pins; rollback restores the last still-valid pinned revision while honoring all subsequent revocations and restrictions (`G01 §5.2.19`).
 
 <details>
 <summary>Design history · proposed downstream adoption</summary>

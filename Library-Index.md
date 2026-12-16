@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.6.4` |
+| **Version** | `v2.6.5` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-16` |
@@ -289,7 +289,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 | `REC-A04-080` | Controlled Documentation and Tools Layers Migration Pre-Release Gate | `05_Records/REC-A04-080_Controlled-Documentation-and-Tools-Layers-Migration-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for `07_Documentation/`, `08_Tools/`, eight-layer Drive mirror cutover, `layer-readmes` enforcement, and `Library-Index.md (v2.6.1)` (issue `#247`) |
 | `REC-A04-081` | Retire HTML Contributor Handbook Pre-Release Gate | `05_Records/REC-A04-081_Retire-HTML-Contributor-Handbook-Pre-Release-Gate.md` | `2026-12-14` | `A01`, `A02`, `A04` | `Closed` | `None` | Pre-Release Gate for retiring the HTML contributor handbook, consolidating chapters `01_`–`05_`, and `Library-Index.md (v2.6.2)` |
 | `REC-A04-082` | Assessment Evidence Reuse Pre-Release Gate | `05_Records/REC-A04-082_Assessment-Evidence-Reuse-Pre-Release-Gate.md` | `2026-12-16` | `A01`, `A04`, `G01` | `Closed` | `None` | Optional consolidated assessments and scoped evidence reuse under `G01 (v4.2.0)` (issue `#265`). |
-| `REC-A04-083` | Consolidated Platform Registry Pilot Decision | `05_Records/REC-A04-083_Consolidated-Platform-Registry-Pilot-Decision.md` | `2026-12-16` | `A01`, `A04`, `G01`, `H02` | `In Review` | `None` | Opt-in companion consolidated capability ledger pilot for Standards Design and SAF under `G01 (v4.2.0)`, inactive (issue `#267`). |
+| `REC-A04-083` | Consolidated Platform Registry Pilot Decision | `05_Records/REC-A04-083_Consolidated-Platform-Registry-Pilot-Decision.md` | `2026-12-16` | `A01`, `A04`, `G01`, `H02` | `Approved` | `None` | Opt-in companion consolidated capability ledger pilot for Standards Design and SAF under `G01 (v4.2.0)`, active (`saf.owner.7759777525`, issue `#267`). |
 
 ---
 
@@ -330,6 +330,7 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.6.5` | `2026-12-16` | Errata | Updated `REC-A04-083` to `Approved` following PR `#268` merge, `PA-SAF-20261216-003` conditional acceptance (`saf.owner.7759777525`), and pilot activation under `A01 §5.5.6` (issue `#267`). | Hary Irfantri |
 | `v2.6.4` | `2026-12-16` | Errata | Registered `REC-A04-083` (Consolidated Platform Registry Pilot Decision, `In Review`) under `A01 §5.5.6` (issue `#267`). | Hary Irfantri |
 | `v2.6.3` | `2026-12-16` | Errata | Synced `G01` (`v4.2.0`, `MINOR`): Issue 265: optional multi-repository evidence reuse | Hary Irfantri |
 | `v2.6.2` | `2026-12-14` | Errata | Retire the HTML contributor handbook and consolidate contributor guidance into Markdown chapters | Hary Irfantri |

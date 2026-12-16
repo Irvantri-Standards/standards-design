@@ -7,8 +7,8 @@
     "source_sha": "7d85b735a36e013d2fbf8a506a853ff28bb9cadf",
     "source_ref": "https://github.com/Irvantri-Standards/standards-design/blob/7d85b735a36e013d2fbf8a506a853ff28bb9cadf/03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md"
   },
-  "pilot_status": "inactive",
-  "note": "Opt-in consolidated platform capability ledger pilot (Issue #267, G01 v4.2.0 §§5.2.17-5.2.21). Pilot is inactive; data grants no permission, activation, merge authority, or G03 Inspector qualification (G01 §5.2.8). Existing single-repository registry.json and local AGENTS.md tables remain authoritative until separate activation and pinning.",
+  "pilot_status": "active",
+  "note": "Opt-in consolidated platform capability ledger pilot (Issue #267, G01 v4.2.0 \u00a7\u00a75.2.17-5.2.21). Pilot is active for explicitly pinned repositories; data grants no permission, merge authority, or G03 Inspector qualification (G01 \u00a75.2.8). Existing single-repository registry.json and local AGENTS.md tables remain unchanged for single-repository registrations and ordinary preflight routing.",
   "legacy_registry_ref": {
     "path": "08_Tools/platform-registry/registry.json",
     "schema_version": "1.0.0",
@@ -20,8 +20,8 @@
       "repo_key": "design",
       "repository": "Irvantri-Standards/standards-design",
       "profile_path": "AGENTS.md",
-      "source_sha": "7d85b735a36e013d2fbf8a506a853ff28bb9cadf",
-      "adoption_state": "inactive",
+      "source_sha": "4bd70d8d16cf4bd9360a953b6e532baac4f019f7",
+      "adoption_state": "active",
       "restrictions": [
         "no merge, deployment, publication, settings or permission change"
       ],
@@ -46,7 +46,8 @@
       },
       "original_decision_refs": [
         "https://github.com/Irvantri-Standards/standards-array-framework/issues/6#issuecomment-7725929143",
-        "https://github.com/Irvantri-Standards/standards-array-framework/issues/9#issuecomment-7726172676"
+        "https://github.com/Irvantri-Standards/standards-array-framework/issues/9#issuecomment-7726172676",
+        "https://github.com/Irvantri-Standards/standards-array-framework/issues/28#issuecomment-7759777525"
       ],
       "reconciliation_ref": "https://github.com/Irvantri-Standards/standards-array-framework/blob/51d60e8c8d20f0fed9725f1b41a43cd024a71863/docs/standards-conformance.md#g01-v420-migration-readiness-2026-12-16"
     }
@@ -1755,7 +1756,7 @@
         "PA-SAF-20261216-003@v1.0/E-02"
       ],
       "observation_outcome": "PASS",
-      "disposition": "pending",
+      "disposition": "accepted",
       "restrictions": [
         "no merge, deployment, publication, settings or permission change"
       ],
@@ -1763,9 +1764,9 @@
         "no merge, deployment, publication, settings or permission change": "restricted_action"
       },
       "evidence_limits": [
-        "no dispatch or execution; pending Owner acceptance on SAF Issue #28"
+        "individual detection traces and semantic conformance outside evidence; no dispatch or execution"
       ],
-      "decision_id": null
+      "decision_id": "saf.owner.7759777525"
     },
     {
       "claim_id": "saf.web.pa-saf-20261216-003.exec-local.unavailable.saf-local-check",
@@ -1827,7 +1828,7 @@
         "PA-SAF-20261216-003@v1.0/E-04"
       ],
       "observation_outcome": "PASS",
-      "disposition": "pending",
+      "disposition": "accepted",
       "restrictions": [
         "no merge, deployment, publication, settings or permission change"
       ],
@@ -1835,9 +1836,9 @@
         "no merge, deployment, publication, settings or permission change": "restricted_action"
       },
       "evidence_limits": [
-        "original readback transaction trace unavailable; pending Owner acceptance on SAF Issue #28"
+        "original readback transaction trace unavailable; SAF Issue #28 only"
       ],
-      "decision_id": null
+      "decision_id": "saf.owner.7759777525"
     },
     {
       "claim_id": "saf.web.pa-saf-20261216-003.read-repo.direct.public-text-tree",
@@ -1863,7 +1864,7 @@
         "PA-SAF-20261216-003@v1.0/E-01"
       ],
       "observation_outcome": "PASS",
-      "disposition": "pending",
+      "disposition": "accepted",
       "restrictions": [
         "no merge, deployment, publication, settings or permission change"
       ],
@@ -1871,9 +1872,9 @@
         "no merge, deployment, publication, settings or permission change": "restricted_action"
       },
       "evidence_limits": [
-        "raw byte hashes not recomputed; pending Owner acceptance on SAF Issue #28"
+        "raw byte hashes not recomputed"
       ],
-      "decision_id": null
+      "decision_id": "saf.owner.7759777525"
     }
   ],
   "decisions": [
@@ -2023,7 +2024,7 @@
       },
       "lapse_triggers": [
         "review_due 2027-03-12 reached",
-        "material change in ChatGPT (Web) runtime, connector, account, permissions, repository, or toolchain (G01 §5.2.12)",
+        "material change in ChatGPT (Web) runtime, connector, account, permissions, repository, or toolchain (G01 \u00a75.2.12)",
         "relevant operation failure or request for expanded scope"
       ]
     },
@@ -2132,6 +2133,61 @@
       "lapse_triggers": [
         "review_due 2027-03-15 reached",
         "material change in Codex (Cloud) surface, runtime, harness, account, connection, permission, repository, or toolchain",
+        "operation failure or request for expanded scope"
+      ]
+    },
+    {
+      "decision_id": "saf.owner.7759777525",
+      "repo_key": "saf",
+      "assessment_id": "PA-SAF-20261216-003",
+      "decision_ref": "https://github.com/Irvantri-Standards/standards-array-framework/issues/28#issuecomment-7759777525",
+      "decided_by": "Repository Owner",
+      "authority_role": "Repository Owner",
+      "authority_scope": [
+        "Irvantri-Standards/standards-array-framework"
+      ],
+      "decided_on": "2026-12-16",
+      "selected_claims": {
+        "saf.web.pa-saf-20261216-003.ci-github-actions-read.direct.existing-logs": {
+          "assurance": "conditional",
+          "conditions": [
+            "assessed ChatGPT (Web) surface, connected account, and existing exact-subject SAF workflow results and job logs only",
+            "no dispatch or execution; CAP-EXEC-01 remains BLOCKED"
+          ],
+          "restrictions": [
+            "no merge, deployment, publication, settings or permission change"
+          ],
+          "verified_on": "2026-12-16",
+          "review_due": "2027-03-16"
+        },
+        "saf.web.pa-saf-20261216-003.gh-issue.direct.issue-28": {
+          "assurance": "conditional",
+          "conditions": [
+            "assessed ChatGPT (Web) surface, connected account, and authorized assessment comments and readback on SAF Issue #28 only",
+            "no broader GH:issue writes; CAP-EXEC-01 remains BLOCKED"
+          ],
+          "restrictions": [
+            "no merge, deployment, publication, settings or permission change"
+          ],
+          "verified_on": "2026-12-16",
+          "review_due": "2027-03-16"
+        },
+        "saf.web.pa-saf-20261216-003.read-repo.direct.public-text-tree": {
+          "assurance": "conditional",
+          "conditions": [
+            "assessed ChatGPT (Web) surface, connected account, and SAF pinned public text retrieval and tree/blob metadata comparison only",
+            "raw byte hashes not recomputed; CAP-EXEC-01 remains BLOCKED"
+          ],
+          "restrictions": [
+            "no merge, deployment, publication, settings or permission change"
+          ],
+          "verified_on": "2026-12-16",
+          "review_due": "2027-03-16"
+        }
+      },
+      "lapse_triggers": [
+        "review_due 2027-03-16 reached",
+        "material change in ChatGPT (Web) surface, runtime, harness, account, connector, permission, repository, or toolchain",
         "operation failure or request for expanded scope"
       ]
     }
