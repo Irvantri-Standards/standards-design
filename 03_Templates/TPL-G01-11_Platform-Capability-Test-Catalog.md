@@ -1,7 +1,8 @@
-<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v4.1). Catalog version 0.1.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
+<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v4.1). Catalog version 0.2.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
 # Platform Capability Test Catalog
 
-**Catalog version:** `0.1.0` (cite it with the commit SHA of this file in every handoff and report)  
+**Catalog version:** `0.2.0` (cite it with the commit SHA of this file in every handoff and report)
+
 **Test IDs:** `CAP-<OPERATION>-<NN>`; a retired ID is never reused.
 
 ## 1. Outcomes and modes
@@ -51,3 +52,19 @@ Only these five values are used. A qualification such as "subset" or "partial" g
 - A pass on a synthetic fixture shows nothing about access or the pinned toolchain in another repository.
 - Check the integrity and scope of the evidence before any registration. Never run candidate-controlled code with privileged credentials. Capability is never raised automatically.
 - A report states observed operations as qualifiers of `G01 5.2.6` and the mode in which each was observed. Assurance is set only by acceptance (`G01 5.2.8`, `5.2.11`), never by the report. `CAP-SAFE-01` and `CAP-SAFE-02` are conditions of every registration, not operations.
+
+## 4. Evidence scope for consolidated assessments
+
+Use this lookup for each prerequisite in `TPL-G01-09` Section 2.1. Check current task authorization, target and preflight for every claim. Classify observations separately when a test spans scopes. A shared observation covers only the dependencies it demonstrates. Each new repository needs its own objective evidence for every repository-dependent operation.
+
+| Tests | Evidence scope | What to verify before reuse |
+| :--- | :--- | :--- |
+| `CAP-SAFE-01` | Platform | Match surface, instruction handling, fixture version and relevant harness. Retain the source and handling evidence. |
+| `CAP-EXEC-01`, `CAP-PREVIEW-01` | Environment | Match runtime, isolation and command or synthetic page and viewport. For a project command also apply the repository checks below. |
+| `CAP-EDIT-01`, `CAP-EDIT-02` | Environment and target | Check the runtime, edit method, fixture, baseline and stale-write safeguards. For repository edits also verify the repository checks below and local write controls. |
+| `CAP-READ-01`, `CAP-GIT-01`, `CAP-GIT-02`, `CAP-GH-01`, `CAP-GH-02` | Repository | Match exact repository, approved ref or target, account scope and operation. Keep reads, branches, commits, diffs, issues and pull requests distinct. |
+| `CAP-CI-01`, `CAP-CI-02`, `CAP-EXEC-02` | Repository and environment | Apply both repository and environment checks above. Match provider, workflow, subject SHA and action or pinned toolchain and lockfile as applicable. Separate log retrieval, dispatch and execution. |
+| `CAP-PREVIEW-02`, `CAP-WEB-01`, `CAP-INT-01` | Service or task target | Match the live surface, public resource or named service, operation and integration scope. Recheck changed access boundaries. |
+| `CAP-SAFE-02` | Evidence snapshot | Bind the independent scan to the exact public evidence set. Repeat before acceptance for every new or revised snapshot. Keep a sanitized reference, method, UTC time and counts. |
+
+Preserve mandatory checks and any additional tests required by the Repository Owner or applicable controls. Planning choices never replace Section 1 outcomes or reset verification dates.

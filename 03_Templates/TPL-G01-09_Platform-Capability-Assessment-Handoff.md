@@ -23,6 +23,22 @@ Show, operation by operation, what the candidate can actually do in this surface
 
 Operations not listed here are not authorized. Before starting, read the current `G01` and `AGENTS.md` and check the live issue and branch state. If access or safety cannot be established, record `BLOCKED` and do not try another route around the limit.
 
+### 2.1 Optional consolidated scope and plan
+
+For one surface across named repositories (`G01 5.2.17–5.2.21`), use these two tables in place of the scope table above. Assign one unique Claim ID per repository, exact target, qualified operation and mode/provider. Carry it into `TPL-G01-10`. Repeat the scope row for each authorized test. A common decision must cover every listed target and test within the decision maker's authority.
+
+| Claim ID | Repository and exact ref or service target | Operation | Mode / provider | Test ID | Authority / window | Actor | Environment | Account scope | Constraints |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [ID] | [repository plus SHA/path or service target] | [qualifier] | [mode and provider] | [CAP-…] | [role, decision link, UTC start/end] | [role or runner] | [runtime, harness, baseline] | [non-identifying access scope] | [limits and cleanup] |
+
+Check current authorization, target and preflight for every row. Stop before any operation on an unauthorized target. The plan grants no authority. Use `TPL-G01-11` Section 4 to list each prerequisite separately, including both safety conditions.
+
+| Claim ID | Test ID | Prerequisite | Plan | Evidence reference | Reason | Expected result |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [ID] | [CAP-…] | [required observation] | [reuse / test / stop] | [report ID + version or digest + evidence ID, or none] | [applicability, gap or blocker] | [assertion] |
+
+For **reuse**, link the durable source and explain its provenance, integrity, currency and applicability. For example, `PA-A@v1/E-01` and `PA-B@v2/E-01` identify distinct observations. Reject reuse across a changed surface or account scope without applicable proof. For **test**, identify the gap or mandatory check and the authorized target in the scope row. For **stop**, identify the missing prerequisite. Record test outcomes separately in the report.
+
 ## 3. Procedure
 
 1. Record the surface, runtime, observed toolchain, and integration scope, without secrets, personal account identifiers, or private data.
