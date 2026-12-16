@@ -61,6 +61,24 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{label} must not prescribe a sub-ceiling context cap (G01 §5.10.2)",
             )
 
+    def test_g01_c13_separates_guidance_and_config_prohibition(self) -> None:
+        g01 = (
+            REPO_ROOT
+            / "01_Standards"
+            / "G_Processes-and-Delivery"
+            / "G01_Change-Workflow-and-Roles.md"
+        ).read_text(encoding="utf-8")
+        c13_line = next(line for line in g01.splitlines() if line.startswith("| `G01-C13` |"))
+        self.assertNotIn(
+            "and repository configuration include",
+            c13_line,
+            "G01-C13 must not require repository configuration files to carry prose guidance",
+        )
+        self.assertIn(
+            "(`5.10.6`); `AGENTS.md`, `TPL-G01-07` entries, and repository configuration prescribe no",
+            c13_line,
+        )
+
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         lines = agents_text.splitlines()

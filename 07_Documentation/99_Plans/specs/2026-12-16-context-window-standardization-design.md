@@ -118,7 +118,7 @@ Add check **`G01-C13`** to the `G01 §6` table *(design call: scoped to auditabl
 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
-| `G01-C13` | `AGENTS.md`, standalone `TPL-G01-07` entries (or embedded blocks with an explicit `AGENTS.md` preface reference), and repository configuration include session and context-window guidance aligned with `5.10.1`–`5.10.6` and prescribe no sub-ceiling context-window or automatic-compaction cap (`5.10.2`, `5.10.6`); sampled `R2` pull requests and Restricted Action comments carry live `H02 §5.4.3` and `H02 §5.8.3` records and do not claim that compaction cleared `H02 §5.4.2` Untrusted Input status or substituted for a live authorization (`5.10.4`). | Profile review, PR sample |
+| `G01-C13` | `AGENTS.md` and standalone `TPL-G01-07` entries (or embedded blocks with an explicit `AGENTS.md` preface reference) include session and context-window guidance aligned with `5.10.1`–`5.10.6` (`5.10.6`); `AGENTS.md`, `TPL-G01-07` entries, and repository configuration prescribe no sub-ceiling context-window or automatic-compaction cap (`5.10.2`); sampled `R2` pull requests and Restricted Action comments carry live `H02 §5.4.3` and `H02 §5.8.3` records and do not claim that compaction cleared `H02 §5.4.2` Untrusted Input status or substituted for a live authorization (`5.10.4`). | Profile review, PR sample |
 
 ### 5.3 Templates (`standards-design/03_Templates/`)
 
