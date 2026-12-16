@@ -38,6 +38,29 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             if row.startswith("| Codex"):
                 self.assertIn("Historical only", row)
 
+    def test_context_window_policy_alignment(self) -> None:
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        tpl_agents = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-01_Agents-Playbook-Skeleton.md"
+        ).read_text(encoding="utf-8")
+        tpl_chat = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-07_Chat-Platform-Instruction.txt"
+        ).read_text(encoding="utf-8")
+
+        for label, text in (
+            ("AGENTS.md", agents),
+            ("TPL-G01-01", tpl_agents),
+            ("TPL-G01-07", tpl_chat),
+        ):
+            self.assertIn("5.10", text, f"{label} must reference G01 §5.10")
+            self.assertIn("90%", text, f"{label} must state the 90% Checkpoint safety net")
+            self.assertIn("H02 §5.4.2", text, f"{label} must preserve H02 §5.4.2 session boundary")
+            self.assertNotIn(
+                "cap the window well below",
+                text.lower(),
+                f"{label} must not prescribe a sub-ceiling context cap (G01 §5.10.2)",
+            )
+
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         lines = agents_text.splitlines()
