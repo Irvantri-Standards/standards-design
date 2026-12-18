@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G03` |
-| **Version** | `v1.1.0` |
+| **Version** | `v1.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-10` |
+| **Effective Date** | `2026-12-16` |
 | **Next Review** | `2027-06-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -129,6 +129,8 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 **5.3.4** An inspection SHALL NOT report a finding whose subject was outside the recorded scope or method. A defect observed outside recorded scope SHALL be split into a separate observation or trigger an explicit scope widening and re-run.
 
+**5.3.5** Where an inspection executes in batches across more than one platform or through delegated `CI` execution (`G01 §5.2.9`), each batch record and Section 2 (`Method`) SHALL disclose: the executing canonical platform name (`G01 §5.2.5`); the execution mode (`EXEC:local` or `EXEC:delegated`, with repository-owned workflow run identifier, attempt number, and exact subject commit SHA where delegated); the exact verified runtime, tool, and browser versions invoked; and any operating system, architecture, or browser-channel delta from the frozen inspection baseline.
+
 ### 5.4 Criteria Catalog & Citations
 **5.4.1** Every inspection SHALL state its criteria catalog, listing each normative standard or subject-local criterion it evaluates and the version of that source.
 
@@ -202,6 +204,8 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 **5.6.4** Closure evidence SHALL state the criterion and the measurement that satisfies it. A visual capture alone evidences a state, not a satisfied criterion.
 
+**5.6.5** Inspection evidence stored outside tracked public repository files—including binary captures, rendered `PDF` files, large synthetic fixtures, or restricted inspection artifacts—SHALL be referenced in tracked public files solely through an opaque evidence handle carrying its raw-byte Secure Hash Algorithm 256-bit (`SHA-256`) digest, byte length, media type, classification (`public-sanitized` or `restricted`), and plain-language access requirement (`G01 §5.5.11`). Tracked public repository files, inspection reports, and public `CI` logs SHALL NOT contain private storage folder or object identifiers, personal email addresses, bearer or presigned Uniform Resource Locators (`URL`s), or credentials (`H02 §5.3.2`). Public `CI` workflows executing inspection rows SHALL fail closed and refuse to upload `restricted` evidence to public workflow artifacts; `restricted` evidence SHALL transfer only through an Owner-mediated staged handoff or an explicitly authorized private-store upload workflow governed by an accepted Decision Record or Governance Record.
+
 ### 5.7 Roles, Authority & Protected-Area Authorization
 **5.7.1** Every inspection report SHALL name an Inspector, an Inspection Reviewer, and an Approver. A report lacking any named role SHALL NOT be issued.
 
@@ -223,6 +227,8 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 **5.7.6** By default, an agent discharges the Inspection Reviewer's validation of its own findings, or an Author's own re-review of a remediation change, through a recorded self-re-review: a second, distinct, evidenced pass over the same work by the same agent, stated as a self-re-review and never represented as action by another principal or role. Independent review — by a different agent, a different session, or the Repository Owner — is required only where the Repository Owner explicitly orders it for that inspection, finding, or change, or where two recorded self-re-review passes leave the same blocker unresolved, in which case that blocker SHALL escalate to independent review before a third self-re-review pass. This clause does not relieve `5.7.5`: self-re-review by the Inspector or Author SHALL NOT substitute for Inspection Reviewer or Approver confirmation of objective closure evidence where that same agent produced the remediation it would close.
 
 > **Informative Note:** This clause sets the default depth of review, not an exemption from `5.7.5`'s closure restriction. A `Blocking` or `Non-Conformity` finding tied to an agent's own remediation still needs the Inspection Reviewer's or Approver's confirmation to close (`5.7.5`); self-re-review can validate that the evidence is complete and well-formed, but cannot itself be the required confirmation when the reviewer and the remediator are the same party on that specific finding.
+
+**5.7.7** An authorized inspection run SHOULD define its execution eligibility by required operations (`G01 §5.2.1`–`§5.2.3`) and pinned subject, scope, trust, and toolchain preconditions rather than locking execution to a single named `AI` platform, unless the Approver explicitly restricts the run to one platform. Where the Approver's written run authorization permits platform-neutral execution, that authorization confers the `Inspector` execution role onto any active registered platform (`G01 §5.2.5`) that satisfies the run's pinned preconditions and carries no conflicting Owner restriction (`G01 §5.2.15`); a per-batch Capability Preflight verifies technical readiness for that batch and SHALL NOT itself confer a role or alter an assurance state (`G01 §5.2.21`). Automated or delegated execution tooling SHALL separate execution from acceptance, emitting raw measurements and a manifest marked unaccepted with null dispositions until reviewed. Where multiple platforms contribute batches or remediations within one inspection cycle, `5.7.5` closure independence SHALL be tracked per finding and per remediation pull request: the canonical platform that authored a finding's remediation pull request (`G01 §5.1.5`) SHALL NOT act as the sole `5.7.5` closure confirmer for that finding. Self-re-review (`5.7.6`) remains unchanged.
 
 ### 5.8 Report Structure & Artifact Locations
 **5.8.1** An inspection report SHALL carry the YAML Ain't Markup Language (`YAML`) metadata frontmatter and ten numbered sections of `TPL-G03-01` and SHALL NOT omit a mandatory section.
@@ -283,7 +289,7 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 ## 6. Conformance & Verification
 
-From the Conformance Date (`2.3`), all quality-assessment activities conform to `G03-C1`, and **Inspections** conform to `G03` if and only if `G03-C1` through `G03-C12` pass (with clauses outside the subject's `Subject Profile` marked `N/A` in Section 2 `Method`):
+From the Conformance Date (`2.3`), all quality-assessment activities conform to `G03-C1`, and **Inspections** conform to `G03` if and only if `G03-C1` through `G03-C13` pass (with clauses outside the subject's `Subject Profile` marked `N/A` in Section 2 `Method`):
 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
@@ -299,6 +305,7 @@ From the Conformance Date (`2.3`), all quality-assessment activities conform to 
 | `G03-C10` | Every `Closed` finding carries objective closure evidence stating the criterion and measurement (`5.6.4`, `5.11.1`). | Inspection report / `REC-` audit |
 | `G03-C11` | Every repository-backed product adopting `G03` declares its inspection cadence in its `AGENTS.md` Conformance block and registers it in `tools/product-inspections.json` so `tools/governance_watch.py` alerts on overdue cadences (`5.2.2`, `5.2.3`). | Repository and manifest audit |
 | `G03-C12` | Every inspection meeting `5.8.4` is registered in `Library-Index.md` Section 7 on the same calendar date, and artifact locations and naming match `5.8.2` (`A04 §5.5.2`). | Register audit |
+| `G03-C13` | For every inspection using multi-platform execution, delegated `CI` execution, or off-repository `restricted` evidence: each batch discloses its canonical platform, mode, verified tool/browser versions, and baseline deltas (`5.3.5`); execution rests on an Approver run authorization over active registered platforms with unaccepted raw execution manifests and per-finding `5.7.5` remediation-author independence (`5.7.7`); and public tracked files and `CI` logs reference `restricted` evidence solely by opaque handle, `SHA-256` digest, byte length, media type, and access requirement with zero private storage locators or public artifact leaks (`5.6.5`). | Report, batch manifest, and workflow audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04 §5.4`.
 
@@ -306,12 +313,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G03-01` | Inspection Report Template | `03_Templates/TPL-G03-01_Inspection-Report-Template.md` | `G03 (v1.0)` | `Approved` | YAML-fronted ten-section inspection report with `5.5.5` finding schema and `5.5.8` tiered summary table (`5.8.1`) |
+| `TPL-G03-01` | Inspection Report Template | `03_Templates/TPL-G03-01_Inspection-Report-Template.md` | `G03 (v1.2)` | `Approved` | YAML-fronted ten-section inspection report with `5.5.5` finding schema, `5.5.8` tiered summary table, and optional `5.3.5` / `5.6.5` multi-platform attribution and opaque evidence-handle guidance (`5.8.1`, backward-compatible with `G03 (v1.0)` reports) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.0` | `2026-12-16` | Minor | Issues #277 and #278: codify platform-neutral Inspector execution under Approver run authorization with per-batch attribution and per-finding 5.7.5 closure independence (5.3.5, 5.7.7), opaque-handle restricted-evidence handoff with public CI fail-closed guard (5.6.5), and additive conformance check G03-C13; re-pin TPL-G03-01 to G03 (v1.2). | Hary Irfantri |
 | `v1.1.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |
 | `v1.0.0` | `2026-12-07` | Major | Initial approved baseline of `G03` (Inspection, Audit & Review) following validation across Draft Pilot 1 (`standards-pageworks` UI inspection) and Draft Pilot 2 (`PUB-05` non-UI inspection, promoted to `REC-G03-001`), setting Conformance Date `2027-03-07`, promoting `TPL-G03-01` to `Approved` (`G03 (v1.0)`), and aligning with `A04 (v1.3.0)` (`REC-A04-044`, `REC-A04-045`). | Hary Irfantri |
 | `v0.1.0` | `2026-12-07` | Pre-Release | Initial cross-product draft of `G03` (Inspection, Audit & Review), the third standard of Series `G`: shared five-activity vocabulary and routing (`5.1`); Subject Profiles for repository-backed products, the Authoring Repository, and non-repository deliverables (`2.1`); triggers and cadence tracked via `AGENTS.md` and `tools/product-inspections.json` (`5.2`); scope, method, sampling, and expertise disclosure (`5.3`); criteria catalog and version-pinned citations (`5.4`); eighteen-field finding schema with `Priority`, `Classification`, subject-owned `Defect Class`, universal `Status`, and tiered `Advisory` recording (`5.5`); evidence and measurability (`5.6`); roles and Protected-Area Authorization (`5.7`); ten-section report structure and artifact locations (`5.8`); one-concern remediation planning (`5.9`); automation convergence (`5.10`); closure, waivers, and deterministic release recommendation (`5.11`); checks `G03-C1`–`G03-C12`; and template `TPL-G03-01`. Severity tiers remain owned by `A04 §5.2.1` and are not restated. | Hary Irfantri |
