@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="-4 -5 398 526" width="398" height="526">
-<title>Repository layout</title><desc>The Library Index and folders 01 to 08 mirror to Drive. Host and agent files stay on GitHub.</desc>
+<title>Repository layout</title><desc>The Library Index and folders 01 to 08 form the controlled library. Host and agent scaffolding sits alongside them on GitHub.</desc>
 <style>text{font-family:'Noto Sans',-apple-system,BlinkMacSystemFont,'Segoe UI','Liberation Sans',Arial,sans-serif;fill:#0F172A;font-size:15px}.m{font-family:'Noto Sans Mono','Liberation Mono','DejaVu Sans Mono',monospace}.b{font-weight:600}</style>
 <rect width="390" height="516" rx="14" fill="#F8FAFC"/>
 <path d="M0 58V14Q0 0 14 0H376Q390 0 390 14V58Z" fill="#092B55"/>
 <rect x="20" y="18" width="4" height="22" fill="#FF4D6D"/>
 <text x="37" y="37" class="b" style="fill:#F8FAFC;font-size:21px">Repository layout</text>
 <text x="338" y="35" class="m" style="fill:#F8FAFC;font-size:16px">02</text>
-<text x="53" y="94" class="b" style="fill:#074C96;font-size:17px">Published to Drive</text>
+<text x="53" y="94" class="b" style="fill:#074C96;font-size:17px">Controlled library</text>
 <path d="M20 79h8l3 4h11v13H20z M20 86h22" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M31 104V323" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M31 115h13" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -27,7 +27,7 @@
 <text x="54" y="302" class="m" style="fill:#0F172A;font-size:15px">07_Documentation/</text>
 <path d="M31 323h13" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="54" y="328" class="m" style="fill:#0F172A;font-size:15px">08_Tools/</text>
-<text x="53" y="373" class="b" style="fill:#074C96;font-size:17px">GitHub only</text>
+<text x="53" y="373" class="b" style="fill:#074C96;font-size:17px">Repository &amp; agent files</text>
 <path d="M20 358h8l3 4h11v13H20z M20 365h22" fill="none" stroke="#074C96" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M31 383V472" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M31 394h13" fill="none" stroke="#5F6C7E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>

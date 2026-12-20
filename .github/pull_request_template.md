@@ -27,5 +27,5 @@
 - **Not done and why:**
 - **Next:**
 
-## Post-merge (required when the controlled library changed)
-- [ ] After merge, report the `drive-mirror.yml` run conclusion and its receipt from the job log (automatic publication, `REC-A04-071`); on failure stop and report to the Repository Owner
+## Post-merge (required when `Library-Index.md` version changed)
+- [ ] After merge, confirm `tag-release.yml` created the matching `register-vX.Y.Z` tag (`A01 §5.7.2`)

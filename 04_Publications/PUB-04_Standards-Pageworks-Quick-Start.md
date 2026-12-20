@@ -6,22 +6,22 @@
 | **Title** | Standards Pageworks Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.0` |
+| **Version** | `v1.4.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-13` |
+| **Effective Date** | `2026-12-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.2)`, `E02 (v1.1.1)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-13` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-20` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
 ## 1. What Standards Pageworks Is
 
-**Standards Pageworks** (`REC-A03-001`, `Irvantri-Standards/standards-pageworks`) is the dedicated offline-capable Progressive Web Application (`PWA`) that makes every formal document, formal cover, and `16:9` presentation (`E01 §5.5.12`, `E04 §5.4.6`). It supersedes the retired single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`, archived in `99_Archive/` per `REC-A04-027`). The cover geometry, running header and footer, typography, and colors are locked to canonical `Standards Design` tokens and marks, so every deliverable matches the brand without design work.
+**Standards Pageworks** (`REC-A03-001`, `Irvantri-Standards/standards-pageworks`) is the dedicated offline-capable Progressive Web Application (`PWA`) that makes every formal document, formal cover, and `16:9` presentation (`E01 §5.5.12`, `E04 §5.4.6`). It supersedes the retired single-file `HTML` authoring masters (`TPL-E01-03`, `TPL-E01-06`, and `TPL-E04-02`, retired per `REC-A04-027`). The cover geometry, running header and footer, typography, and colors are locked to canonical `Standards Design` tokens and marks, so every deliverable matches the brand without design work.
 
 ## 2. Make a Formal Document in Six Steps
 
@@ -67,16 +67,17 @@ Table: Common export blocks and their fixes
 | `C03` | `v1.0.1` |
 | `C04` | `v1.0.2` |
 | `E01` | `v2.7.2` |
-| `E02` | `v1.1.1` |
+| `E02` | `v2.0.0` |
 | `E03` | `v1.1.1` |
 | `E04` | `v2.4.2` |
 | `E05` | `v2.2.2` |
-| `Library-Index.md` | `v2.5.2` |
+| `Library-Index.md` | `v2.7.0` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.1` | `2026-12-20` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E02 (v2.0.0)` and `Library-Index.md (v2.7.0)` and removed the retired `99_Archive/` note in Section 1 (issue `#283`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-13` | Minor | Retitled to "Standards Pageworks Quick-Start" and renamed the file to `PUB-04_Standards-Pageworks-Quick-Start.md`, so the title matches the content (issue 232). | Hary Irfantri |
 | `v1.3.5` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |
 | `v1.3.4` | `2026-12-13` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E01 (v2.7.2)` and `E04 (v2.4.2)`, and updated the Standards Pageworks repository path to `Irvantri-Standards/standards-pageworks` (issue #212). | Hary Irfantri |

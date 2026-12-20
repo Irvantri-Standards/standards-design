@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v4.0.0` |
+| **Version** | `v5.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-14` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This standard establishes the governance rules for authoring, structuring, approving, versioning, reviewing, publishing, and archiving controlled documents within **Standards Design**. It ensures that every standard in the library is unambiguous, objectively verifiable, traceable across revisions, and synchronized with its dependent assets, publications, and distribution mirrors.
+This standard establishes the governance rules for authoring, structuring, approving, versioning, reviewing, publishing, and preserving controlled documents within **Standards Design**. It ensures that every standard in the library is unambiguous, objectively verifiable, traceable across revisions, and synchronized with its dependent assets and publications.
 
 ## 2. Scope & Applicability
 
@@ -23,7 +23,7 @@ This standard applies to:
 * All normative standards (`A01`–`H99`) registered in `Library-Index.md`.
 * The lifecycle governance, version pinning, and drift controls for Master Assets (`AST-`), Executable Templates (`TPL-`), Compiled Publications (`PUB-`), and Governance Records (`REC-`).
 * The maintenance and synchronization of `Library-Index.md`.
-* The hybrid repository boundary between the GitHub Authoring Repository of Record and the Google Drive Distribution Mirror and Cold Archive (`5.9`).
+* The Authoring Repository boundary on GitHub `main` and the exclusion of non-controlled external files (`5.9`).
 
 ### 2.2 Out of Scope
 This standard does not govern:
@@ -48,10 +48,8 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 * **Approver:** The designated individual holding final sign-off authority for releasing, amending, or deprecating controlled library documents.
 * **Authoring Repository:** The canonical GitHub repository (`Irvantri-Standards/standards-design`, repository root on `main`) holding every active controlled item, its Git revision history, release tags, and continuous integration (`CI`) verification tooling (`5.9.1`).
 * **Breaking Change:** Any modification that alters or removes an existing `SHALL` or `SHALL NOT` requirement, renumbers normative clauses, or invalidates previously compliant work, assets, or templates.
-* **Cold Archive:** The append-only `99_Archive/` directory maintained in the Google Drive Distribution Mirror to preserve browsable historical snapshots, deprecated artifacts, and retired third-party dependencies (`5.7.2`, `5.9.3`).
 * **Controlled Item:** Any Normative Standard, Master Asset, Executable Template, Compiled Publication, Governance Record, or Register tracked in `Library-Index.md`.
-* **Distribution Mirror:** The Google Drive folder `Standards Design` (folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) synced one-way from the Authoring Repository for stakeholder browsing, downloads, and cold archival (`5.9.3`).
-* **Drift:** A state in which a Master Asset, Executable Template, Compiled Publication, or Distribution Mirror no longer conforms to the active version of its governing normative standard or the Authoring Repository.
+* **Drift:** A state in which a Master Asset, Executable Template, or Compiled Publication no longer conforms to the active version of its governing normative standard or the Authoring Repository.
 * **Informative Content:** Text, notes, rationale, or examples provided to aid comprehension without imposing binding requirements.
 * **Normative Content:** Clauses establishing binding requirements, recommendations, or permissions evaluated during conformance verification.
 * **Owner:** The designated individual responsible for drafting, maintaining, executing errata, and initiating scheduled or event-driven reviews for a controlled item.
@@ -150,22 +148,22 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 **5.5.3** `MAJOR` (`vX.0.0`) SHALL increment for any breaking change. Breaking changes include altering or removing a `SHALL` or `SHALL NOT` clause, renumbering clauses, or invalidating compliant outputs, assets, or templates. Incrementing `MAJOR` SHALL:
 * Reset `MINOR` and `ERRATA` to `0`.
 * Require full review and explicit Approver sign-off.
-* Trigger archival of the outgoing approved snapshot per Clause `5.7.2`.
+* Preserve the outgoing approved revision in canonical Git history and annotated release tags per Clause `5.7.2`.
 * Transition all dependent `AST-` and `TPL-` files pinned to the prior `MAJOR` version to `Sync Required` status until verified or updated.
 
 **5.5.4** `MINOR` (`vX.Y.0`) SHALL increment for non-breaking substantive changes, including adding new clauses, expanding scope, or clarifying guidance without invalidating previously compliant work. Incrementing `MINOR` SHALL:
 * Reset `ERRATA` to `0`.
 * Require Approver sign-off.
-* Trigger archival of the outgoing approved snapshot per Clause `5.7.2`.
+* Preserve the outgoing approved revision in canonical Git history and annotated release tags per Clause `5.7.2`.
 
 **5.5.5** `ERRATA` (`vX.Y.Z`) SHALL increment solely for editorial corrections—such as spelling fixes, broken links, or formatting repairs—that produce zero change to normative meaning. An `ERRATA` update:
 * SHALL be logged in Section 8 by the Owner.
 * SHALL receive written Approver confirmation (such as an approval note, commit review, or logged message) before release.
 * SHALL NOT trigger re-audits or transition linked assets to `Sync Required`.
 
-**5.5.6** Routine metadata synchronizations in `Library-Index.md` SHALL increment `ERRATA` (`vX.Y.Z`) with Owner execution and written Approver confirmation, and SHALL NOT require Cold Archive snapshots in Google Drive `99_Archive/`. Routine synchronizations record lifecycle changes, artifact registrations, or `REC-` entries without altering register schema or Sections 1 through 3. Schema or governance-section changes to `Library-Index.md` SHALL increment `MINOR` or `MAJOR` and trigger archival per Clause `5.7.2`.
+**5.5.6** Routine metadata synchronizations in `Library-Index.md` SHALL increment `ERRATA` (`vX.Y.Z`) with Owner execution and written Approver confirmation. Routine synchronizations record lifecycle changes, artifact registrations, or `REC-` entries without altering register schema or Sections 1 through 3. Schema or governance-section changes to `Library-Index.md` SHALL increment `MINOR` or `MAJOR`.
 
-**5.5.7** Routine Section 7 artifact status updates and Section 3 `Library-Index.md` reference-floor updates SHALL increment `ERRATA` (`vX.Y.Z`) when Sections 2 through 6 remain unchanged. These updates SHALL follow Clause `5.5.5` and SHALL NOT require Cold Archive snapshots in Google Drive `99_Archive/`.
+**5.5.7** Routine Section 7 artifact status updates and Section 3 `Library-Index.md` reference-floor updates SHALL increment `ERRATA` (`vX.Y.Z`) when Sections 2 through 6 remain unchanged. These updates SHALL follow Clause `5.5.5`.
 
 ### 5.6 Review Cadence & Maintenance
 **5.6.1** Every `Approved` normative standard SHALL carry an explicit `Next Review` date in its metadata header and `Library-Index.md`.
@@ -186,9 +184,9 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 ### 5.7 Archival & Drift Control
 **5.7.1** Active controlled files in `01_Standards/`, `02_Assets/`, `03_Templates/`, `04_Publications/`, and `05_Records/` SHALL NOT include version numbers in their filenames.
 
-**5.7.2** Git commit history and annotated release tags in the Authoring Repository (`5.9.1`) SHALL serve as the canonical historical record for all revisions. Prior to overwriting any `MAJOR` or `MINOR` revision in the Distribution Mirror (`5.9.3`), the publish workflow SHALL copy the outgoing approved file unmodified into the Google Drive Cold Archive (`99_Archive/`) with its archive suffix appended per `A02 §5.6.1`.
+**5.7.2** Git commit history and annotated release tags (`register-vMAJOR.MINOR.ERRATA`) in the Authoring Repository (`5.9.1`) SHALL serve as the sole canonical historical record for all revisions. Separate file-copy archives (such as `99_Archive/`) SHALL NOT be maintained.
 
-**5.7.3** Upon transitioning a controlled item to `Deprecated`, the Owner SHALL archive its final snapshot to the Google Drive Cold Archive (`99_Archive/`) per `A02 §5.6.1`, remove the active file from the Authoring Repository working tree, and update `Library-Index.md` with its `Deprecated` status, superseding code, and Cold Archive path. Terminal Governance Records (`REC-`) retained permanently in `05_Records/` per `A04 §5.5.3` are exempt. Files in `99_Archive/` SHALL NOT be modified, duplicated, or deleted after archival.
+**5.7.3** Upon transitioning a controlled item to `Deprecated`, the Owner SHALL remove the active file from the Authoring Repository working tree (preserving its final revision in Git commit history and release tags per Clause `5.7.2`) and update `Library-Index.md` with its `Deprecated` status and superseding code. Terminal Governance Records (`REC-`) retained permanently in `05_Records/` per `A04 §5.5.3` are exempt. Existing `Deprecated` register rows that reference pre-retirement `99_Archive/` snapshots remain historical provenance entries without requiring an active external archive.
 
 **5.7.4** Every `AST-` and `TPL-` entry in `Library-Index.md` and in Section 7 of its governing standard SHALL pin the exact `MAJOR.MINOR` standard version against which it was verified using parenthetical notation (for example, `B01 (v2.1)` per `A02 §5.7.2`).
 
@@ -199,14 +197,14 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 
 **5.8.2** Where metadata in a standard's header differs from `Library-Index.md`, the Owner SHALL resolve the discrepancy within 1 business day of discovery. Any discrepancy remaining unresolved past 1 business day SHALL be logged as a `Major` non-conformity under `A04 §5.2.1`.
 
-### 5.9 Hybrid Repository Architecture
+### 5.9 Authoring Repository Architecture
 **5.9.1** The Authoring Repository of Record SHALL be the GitHub repository `Irvantri-Standards/standards-design` (repository root on the `main` branch). Only controlled items committed to `main` SHALL count as active binding editions of this library.
 
 **5.9.2** Unapproved `Draft` and `In Review` revisions SHALL be authored on Git feature branches and verified through Pull Requests running the automated `CI` checks (`A04 §5.1.7`) prior to Approver merge to `main`. A `98_Drafts/` folder SHALL NOT be maintained inside the controlled library tree.
 
-**5.9.3** The Google Drive folder `Standards Design` (folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) SHALL operate as the read-only Distribution Mirror for active controlled files (`Library-Index.md` and `01_Standards/` through `08_Tools/`, limited to Git-tracked files) and as the append-only Cold Archive (`99_Archive/`). Synchronization from the Authoring Repository to the Distribution Mirror SHALL be strictly one-way (`GitHub → Google Drive`). The two new layers SHALL enter the mirror when the follow-up migration and publisher update described in `REC-A04-078` land on main. Until that cutover, the existing six layers remain the operational mirror scope. Controlled files inside the Distribution Mirror SHALL NOT be edited manually; where the Distribution Mirror differs from GitHub `main`, GitHub `main` SHALL prevail.
+**5.9.3** *(Retired in `v5.0.0`)* The legacy Google Drive Distribution Mirror and `99_Archive/` Cold Archive are retired. Controlled library distribution and historical preservation rely exclusively on the Authoring Repository (`5.9.1`), Git commit history, and annotated release tags (`5.7.2`).
 
-**5.9.4** Non-controlled working notes, stakeholder briefs, or vendor proofs stored outside `Standards Design/` on Google Drive SHALL NOT be registered in `Library-Index.md`, cited as binding requirements (`5.4.2`), or synced automatically. Content adopted from outside the Authoring Repository SHALL enter through a reviewed Pull Request under Clause `5.9.2`.
+**5.9.4** Non-controlled working notes, stakeholder briefs, or vendor proofs stored outside the Authoring Repository SHALL NOT be registered in `Library-Index.md`, cited as binding requirements (`5.4.2`), or synced automatically. Content adopted from outside the Authoring Repository SHALL enter through a reviewed Pull Request under Clause `5.9.2`.
 
 ## 6. Conformance & Verification
 
@@ -219,12 +217,12 @@ A standard or controlled update conforms to `A01` if and only if all of the foll
 | `A01-C3` | Document contains all 8 fixed level-2 sections in exact order (`5.2.3`) with Section 7 explicitly populated or marked `None.` (`5.2.4`), numbered clauses in Section 5 (`5.2.5`), and prefixed blockquotes for informative notes/examples (`5.2.6`). | Structural inspection |
 | `A01-C4` | Normative clauses use only uppercase `SHALL`, `SHALL NOT`, `SHOULD`, `SHOULD NOT`, and `MAY`, with zero prohibited synonyms (`MUST`, `WILL`, `REQUIRED`), and all `SHALL` / `SHALL NOT` clauses are objectively testable without unmeasured subjective adjectives (`5.3.1`–`5.3.5`). | Text / regex audit |
 | `A01-C5` | Version string matches `vMAJOR.MINOR.ERRATA` (`5.5.1`) and matches the severity of changes logged in Section 8 (`5.5.2`–`5.5.7`). | Diff & changelog review |
-| `A01-C6` | Canonical Git commit history preserves every release, and outgoing snapshots for published `MAJOR`, `MINOR`, and `Deprecated` releases exist unmodified in the Google Drive Cold Archive (`99_Archive/`) with unique archive suffixes (`5.7.2`, `5.7.3`). | Git & Drive archive inspection |
+| `A01-C6` | Canonical Git commit history and annotated `register-vX.Y.Z` release tags preserve every release and final revision of `Deprecated` items, and no separate `99_Archive/` directory is maintained in the Authoring Repository (`5.7.2`, `5.7.3`). | Git history & tag inspection |
 | `A01-C7` | `Library-Index.md` matches the document's `Version`, `Status`, `Owner`, and `Next Review` date on the date of release (`5.8.1`). | Register cross-check (`library_checks.py`) |
 | `A01-C8` | Dependent `AST-`/`TPL-` files are marked `Sync Required` whenever their governing standard increments `MAJOR` (`5.5.3`). | Register cross-check |
 | `A01-C9` | Owner/Approver separation (`5.1.1`–`5.1.3`), precedence and overlap logging (`5.1.4`), controlled status validity across all artifact layers (`5.4.1`–`5.4.6`), and periodic/event-driven review triggers (`5.6.1`–`5.6.5`) are upheld. | Register & role audit |
 | `A01-C10` | `Deprecated` items are archived per `5.7.3`, `AST-`/`TPL-` files carry `MAJOR.MINOR` pins (`5.7.4`), `PUB-` files include build manifests (`5.7.5`), and metadata defects resolve within 1 business day (`5.8.2`). | Repository & artifact audit |
-| `A01-C11` | Active controlled files live in GitHub `main` with zero `98_Drafts/` folder inside the controlled tree (`5.9.1`, `5.9.2`), Google Drive mirrors the register and tracked files in the active layers, subject to the staged cutover, strictly one-way from `main` without manual drift (`5.9.3`), and external working files are never cited as binding (`5.9.4`). | GitHub & Drive mirror audit |
+| `A01-C11` | Active controlled files live in GitHub `main` with zero `98_Drafts/` or `99_Archive/` directories inside the controlled tree (`5.9.1`–`5.9.3`), and external working files are never cited as binding (`5.9.4`). | Repository & register audit |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -236,6 +234,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |
 | `v4.0.0` | `2026-12-14` | Major | Adopt controlled documentation and tooling layers with staged activation (REC-A04-078, issue #246). | Hary Irfantri |
 | `v3.0.1` | `2026-12-13` | Errata | Corrected the Authoring Repository path in the Definitions entry and 5.9.1 to Irvantri-Standards/standards-design after the repository moved into the Irvantri-Standards organization; no change to the rule (issue #212). | Hary Irfantri |
 | `v3.0.0` | `2026-12-06` | Major | Renamed the Authoring Repository's GitHub home to `haryirfantri/standards-design` and dropped the `Standards Design/` subfolder requirement from `5.9.1`, its Section 4 Definitions entry for Authoring Repository, and `A01-C11`, so controlled items need only be committed to `main`; the actual repository-tree flatten lands separately. The Google Drive Distribution Mirror (`5.9.3`) and the `Standards Design` offering name (`C02 §5.3.2`) are unchanged. See `REC-A04-040`. | Hary Irfantri |

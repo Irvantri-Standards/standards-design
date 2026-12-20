@@ -87,4 +87,4 @@ Use the [PR template](.github/pull_request_template.md). Include the issue, scop
 - [ ] Complete **Done**, **Not done and why** and **Next**. Agents use the [response form](03_Templates/TPL-G01-08_Agent-Response.md).
 - [ ] Confirm the checks on the latest commit and obtain the required review.
 
-After merge, check the [Drive mirror run](https://github.com/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml) for the merge commit. If verification fails, stop and report the run to the Repository Owner. Never retry a write or edit the mirror directly.
+After merge, if `Library-Index.md` changed version, confirm the [tag release workflow](.github/workflows/tag-release.yml) created the matching `register-vX.Y.Z` tag.

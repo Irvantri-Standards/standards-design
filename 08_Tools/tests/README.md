@@ -21,5 +21,5 @@ From the repository root after `make setup`:
 node 08_Tools/tests/test_pdf_finish.mjs
 ```
 
-- **Python (`unittest`):** Covers library checks (`library_checks.py`), PDF preflight, release and build scripts, Drive publication/mirror safety, CI evidence manifests, platform registry/assessment, and agent/doc path guards (`test_docs_paths.py`, `test_agent_shims.py`).
+- **Python (`unittest`):** Covers library checks (`library_checks.py`), PDF preflight, release and build scripts, CI evidence manifests, platform registry/assessment, and agent/doc path guards (`test_docs_paths.py`, `test_agent_shims.py`).
 - **Node.js (`test_pdf_finish.mjs`):** Verifies [Browser PDF finisher](../pdf-finish/README.md) and PDF outline/xref handling against sample fixtures in [fixtures](../fixtures/).

@@ -2,10 +2,10 @@
 name: standards-release-gate
 description: >-
   Execute the full Standards Design controlled release workflow in
-  standards-design: bump.py version increments, PUB-01..PUB-04 manifest
+  standards-design: bump.py version increments, PUB-01..PUB-05 manifest
   sync, build_readme.py / build_tokens_css.py rebuilds, make check,
   REC-A04 Pre-Release Gate scaffolding, PR CI citation (--cite-ci),
-  squash-merge, and the automatic one-way Google Drive publish (drive-mirror.yml).
+  squash-merge, and register-vX.Y.Z release tag verification (tag-release.yml).
 ---
 
 # Standards Design Controlled Release Gate (`A01` / `A04`)
@@ -15,7 +15,7 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
 ## 1. Branch & Edit Discipline (`A01 §5.9`)
 
 - Never commit directly to `main`; always create a feature branch.
-- Never edit files directly in Google Drive and never add version suffixes to active filenames (`01_Standards/`–`05_Records/`).
+- Never add version suffixes to active filenames (`01_Standards/`–`05_Records/`).
 - Preserve historical closed `REC-A04-*` records verbatim.
 
 ## 2. Bump Versions & Refresh Derived Artifacts (`A01 §5.5`, `§5.8`)
@@ -52,12 +52,10 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
 3. Run the bot's `--cite-ci` command from the PR comment to record the CI run URL and commit SHA in `REC-A04-0xx`, re-verify `make check`, commit, and push.
 4. Once updated CI passes, squash-merge the PR (`gh pr merge <N> --squash --delete-branch`).
 
-## 5. Post-Merge Google Drive Publish (`A01 §5.9.3`, `REC-A04-071`)
+## 5. Post-Merge Release Tag Verification (`A01 §5.7.2`)
 
-The squash-merge to protected `main` triggers `.github/workflows/drive-mirror.yml`; nothing is run by hand. After merge:
+Whenever `Library-Index.md` changes version, the squash-merge to protected `main` triggers `.github/workflows/tag-release.yml` automatically to create the matching `register-vX.Y.Z` annotated tag. After merge, confirm the workflow succeeded and the tag points to the merge commit:
 ```bash
-gh api "repos/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml/runs?per_page=1" \
+gh api "repos/Irvantri-Standards/standards-design/actions/workflows/tag-release.yml/runs?per_page=1" \
   --jq '.workflow_runs[0]|[.id,.head_sha[0:7],.status,.conclusion]|@tsv'
 ```
-
-Report the run's conclusion and whether its receipt shows zero drift (the job log prints the receipt; read it with `gh api repos/Irvantri-Standards/standards-design/actions/jobs/<job_id>/logs`, or use the run page). If the run failed, was skipped, or the receipt shows an unverified write, stop: do not rerun or dispatch it, because later runs refuse to write until the Owner reconciles the private journal. Record the state in a `TPL-G01-05` Handoff Note comment on the PR/issue. `python3 08_Tools/publish_drive.py --dry-run` remains an optional local preview (it needs a signed-in `gdrive`); `--apply` is retired.
