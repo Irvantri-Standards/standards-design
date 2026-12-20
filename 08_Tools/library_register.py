@@ -1,12 +1,13 @@
 """Read and update the versioned register across its three Markdown files."""
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 RECORDS = Path("05_Records/Records-Index.md")
 HISTORY = Path("07_Documentation/Library-Revision-History.md")
-RECORD_LINK = f"[Governance record table]({RECORDS})"
-HISTORY_LINK = f"[Earlier revisions]({HISTORY})"
+RECORD_LINK = f"[Governance record table]({RECORDS.as_posix()})"
+HISTORY_LINK = f"[Earlier revisions]({HISTORY.as_posix()})"
 RECENT = 5
 RECORD_ROW = re.compile(r"^\| `(REC-[^ `]+)` \|.*\n", re.MULTILINE)
 VERSION_ROW = re.compile(r"^\| `(v\d+\.\d+\.\d+)` \|.*\n", re.MULTILINE)
@@ -28,7 +29,21 @@ def rows(pattern: re.Pattern, text: str) -> list[str]:
     return [match[0] for match in matches]
 
 
-def read_index(path: Path, read=None) -> str:
+def table_rows(
+    text: str, header: str, pattern: re.Pattern, columns: int, source: Path
+) -> list[str]:
+    _, separator, body = text.partition(header)
+    if not separator:
+        raise ValueError(f"Missing register table in {source}")
+    lines = [line + "\n" for line in body.rstrip("\n").split("\n")] if body.strip() else []
+    for line in lines:
+        cells = line.rstrip().strip("|").split("|")
+        if not pattern.fullmatch(line) or not line.rstrip().endswith("|") or len(cells) != columns:
+            raise ValueError(f"Malformed register row in {source}: {line.strip()}")
+    return rows(pattern, "".join(lines))
+
+
+def read_index(path: Path, read: Callable[[Path], str] | None = None) -> str:
     """Return the complete register in the layout used by existing parsers."""
     if read is None:
         def read(source: Path) -> str:
@@ -41,27 +56,30 @@ def read_index(path: Path, read=None) -> str:
         return text
     records = read(records_path)
     history = read(history_path)
-    if RECORD_LINK not in text or HISTORY_LINK not in text:
-        raise ValueError("Missing continuation link in Library-Index.md")
-    if RECORD_HEADER not in records or VERSION_HEADER not in history:
-        raise ValueError("Malformed library register continuation table")
+    record_marker = f"\n{RECORD_LINK}\n"
+    history_marker = f"\n{HISTORY_LINK}\n\n"
+    if text.count(record_marker) != 1 or text.count(history_marker) != 1:
+        raise ValueError("Missing or repeated continuation link in Library-Index.md")
+    record_rows = table_rows(records, RECORD_HEADER, RECORD_ROW, 8, records_path)
+    older_rows = table_rows(history, VERSION_HEADER, VERSION_ROW, 5, history_path)
     if rows(RECORD_ROW, text):
         raise ValueError("Record rows must appear only in the governance record continuation")
-    recent = rows(VERSION_ROW, text)
+    recent = table_rows(text, VERSION_HEADER, VERSION_ROW, 5, path)
     if len(recent) != RECENT:
         raise ValueError(f"Library-Index.md must contain {RECENT} recent revisions")
-    complete = text.replace(RECORD_LINK + "\n", RECORD_HEADER + "".join(rows(RECORD_ROW, records)))
-    complete = complete.replace(HISTORY_LINK + "\n\n", "")
-    complete = complete.rstrip("\n") + "\n" + "".join(rows(VERSION_ROW, history))
+    complete = text.replace(record_marker, "\n" + RECORD_HEADER + "".join(record_rows))
+    complete = complete.replace(history_marker, "\n")
+    complete = complete.rstrip("\n") + "\n" + "".join(older_rows)
     rows(VERSION_ROW, complete)
     return complete
 
 
 def split_index(path: Path, text: str) -> dict[Path, str]:
     """Convert a complete register to its on-disk continuations."""
-    records = rows(RECORD_ROW, text)
-    revisions = rows(VERSION_ROW, text)
-    if RECORD_HEADER not in text or len(revisions) < RECENT:
+    record_table = text.partition(RECORD_HEADER)[2].partition("\n---\n")[0]
+    records = table_rows(RECORD_HEADER + record_table, RECORD_HEADER, RECORD_ROW, 8, path)
+    revisions = table_rows(text, VERSION_HEADER, VERSION_ROW, 5, path)
+    if not records or len(revisions) < RECENT:
         raise ValueError("Incomplete library register")
     main = RECORD_ROW.sub("", text).replace(RECORD_HEADER.rstrip(), RECORD_LINK)
     tail = "".join(revisions[RECENT:])
@@ -103,11 +121,14 @@ def write_updates(updates: dict[Path, str]) -> None:
             if before[path] != content.encode("utf-8"):
                 written.append(path)
                 path.write_text(content, encoding="utf-8", newline="\n")
-    except OSError:
+    except OSError as error:
         for path in reversed(written):
             original = before[path]
-            if original is None:
-                path.unlink(missing_ok=True)
-            else:
-                path.write_bytes(original)
+            try:
+                if original is None:
+                    path.unlink(missing_ok=True)
+                elif not path.exists() or path.read_bytes() != original:
+                    path.write_bytes(original)
+            except OSError as rollback_error:
+                error.add_note(f"Could not restore {path}: {rollback_error}")
         raise

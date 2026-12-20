@@ -56,6 +56,13 @@ class FileMaintainabilityTests(unittest.TestCase):
             reduced = commit()
             new.write_text("x" * 100001)
             grown = commit()
+            new.unlink()
+            # A gitlink has no file blob. Its commit need not exist in this repository.
+            git("add", "-u")
+            git("update-index", "--add", "--cacheinfo", f"160000,{grown},external")
+            git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                "commit", "-qm", "replace with gitlink")
+            removed = git("rev-parse", "HEAD").decode().strip()
             with patch.object(check, "git", git):
                 result, = check.review(base, renamed, self.policy)
                 self.assertEqual((result["old_path"], result["byte_delta"]), ("Old.tsx", 0))
@@ -64,5 +71,9 @@ class FileMaintainabilityTests(unittest.TestCase):
                 result, = check.review(reduced, grown, self.policy)
                 self.assertEqual(result["previous_severity"], "normal")
                 self.assertEqual(result["severity"], "critical")
+                result, = check.review(grown, removed, self.policy)
+                self.assertEqual(result["path"], "New.tsx")
+                self.assertEqual(result["byte_delta"], -100001)
+                self.assertEqual(result["action"], "Retire resolved excess")
                 with self.assertRaises(subprocess.CalledProcessError):
                     list(check.review("missing-base", grown, self.policy))
