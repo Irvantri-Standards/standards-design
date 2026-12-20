@@ -24,6 +24,11 @@ Under Done or Checkpoint, give the repository location or permitted fallback. In
 
 Variants: an answer adds sources and unknowns; an acknowledgement restates the scope and what will not be touched; a task report links the PR, states check results (failures included), and adds **Next session** when a PR, issue, or chain completes; a review states the head SHA and says whether it is or is not an approval, freeze, or authorization. A mid-task stop uses this form with a Checkpoint and **Next session**; add a `TPL-G01-05` Handoff Note only where the state is complex.
 
-Tables, charts, diagrams, or an interactive view are optional extras. Keep the Verdict, Evidence, and Decision needed in plain text, repeat every charted figure in text, and never treat a button or form as an Owner Authorization (`H02 §5.8`).
+Interactive UI guidance (`G01 §5.5.10`): on chat surfaces with native rich or interactive UI, proactively pair the plain-text response with a visual or interactive view when it helps:
+- **Compact inline view:** comparisons of 3+ options or items, focused charts or architecture/workflow diagrams, or lightweight interactive status/finding summaries inside the conversation.
+- **Side-panel / standalone view:** multi-tab dashboards, large filterable or sortable datasets, or persistent reference walkthroughs.
+- **Plain-text only:** brief factual answers, single-step confirmations, terminal/non-UI surfaces, and GitHub issue/PR/review comments (use self-contained GFM tables, `<details>`, task lists, or Mermaid without scripts).
+
+Keep `Verdict`, `Evidence`, and `Decision needed` complete in plain text, repeat every charted or interactive figure in text, and never treat a button, toggle, form, or widget as an Owner Authorization (`H02 §5.8`).
 
 Pull request bodies are checked by `08_Tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.

@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.3). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.4). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
@@ -26,11 +26,12 @@ Task report (after work): the pull request or issue link; the files or areas cha
 Review: the head SHA reviewed; what was reproduced; discrepancies; the exact line "This is / is not an approval, freeze, or authorization."
 Mid-task stop: this frame with Checkpoint and Next session; add TPL-G01-05 (Handoff Note) only where the state is complex.
 
-Rich and interactive elements (optional, never a replacement for the text above):
-- Platform chat may add tables, charts, diagrams, checklists, or an interactive artifact. GitHub comments may add GitHub-Flavored Markdown tables, task lists, collapsed <details>, and Mermaid diagrams, and may link a published artifact as "Interactive view (optional)".
-- Add one only when it helps: a table for three or more comparable items, a chart for a numeric trend, an interactive view only for filtering or sorting a large set.
-- Text first: Verdict, Evidence, and Decision needed are written in plain text. The comment stays complete if the artifact link dies.
-- Same data in both places: every figure in a chart also appears in a table or a sentence; digests and SHAs appear in text.
-- A button, toggle, or form is never an Owner Authorization. A Restricted Action needs the Repository Owner's named written authorization on the issue or pull request (H02 5.8).
+Rich and interactive elements (proactive on capable chat surfaces, never a replacement for the text above):
+- Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings. Omit extra views on brief factual replies or single-step confirmations.
+- Inline vs. side-panel/standalone: use compact inline views for focused visuals, comparison tables, charts, or lightweight controls inside the conversation; use a side-panel or standalone artifact for multi-tab dashboards, large filterable datasets, or persistent reference views.
+- Terminal/text-only surfaces and GitHub comments: fall back to self-contained plain text or GitHub-Flavored Markdown (GFM) tables, task lists, collapsed <details>, and Mermaid diagrams (no scripts); GitHub comments may link a published view as "Interactive view (optional)".
+- Text first: Verdict, Evidence, and Decision needed stay complete in plain text. The response or comment stays complete if the interactive view or link is absent.
+- Same data in both places: every figure in a chart or interactive view also appears in a table or sentence; digests and SHAs appear in text.
+- A button, toggle, form, or widget is never an Owner Authorization. A Restricted Action still requires the Repository Owner's named written authorization on the issue or pull request (H02 5.8).
 - Label axes, never carry meaning by color alone, and keep email addresses, storage identifiers, and credentials out of any artifact.
 -->

@@ -128,6 +128,88 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{label} must preserve that a recommendation is not an authorization",
             )
 
+    def test_proactive_interactive_ui_alignment(self) -> None:
+        g01 = (
+            REPO_ROOT
+            / "01_Standards"
+            / "G_Processes-and-Delivery"
+            / "G01_Change-Workflow-and-Roles.md"
+        ).read_text(encoding="utf-8")
+        tpl_response = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-08_Agent-Response.md"
+        ).read_text(encoding="utf-8")
+        skill_response = (
+            REPO_ROOT / ".agents" / "skills" / "response-form" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        tpl_agents = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-01_Agents-Playbook-Skeleton.md"
+        ).read_text(encoding="utf-8")
+        tpl_chat = (
+            REPO_ROOT / "03_Templates" / "TPL-G01-07_Chat-Platform-Instruction.txt"
+        ).read_text(encoding="utf-8")
+        pub05 = (
+            REPO_ROOT / "04_Publications" / "PUB-05_AI-Assisted-Development-Adoption-Guide.md"
+        ).read_text(encoding="utf-8")
+
+        clause_5_5_10 = g01.split("**5.5.10**", 1)[1].split("**5.5.11**", 1)[0]
+        self.assertIn("SHOULD", clause_5_5_10, "G01 §5.5.10 must use SHOULD for native interactive UI")
+        self.assertIn("plain text", clause_5_5_10, "G01 §5.5.10 must preserve plain-text completeness")
+        self.assertIn("GFM", clause_5_5_10, "G01 §5.5.10 must preserve self-contained GFM on GitHub")
+        self.assertIn("SHALL NOT count as an Owner Authorization", clause_5_5_10)
+        for brand in ("Antigravity", "Claude", "ChatGPT", "MCP"):
+            self.assertNotIn(
+                brand,
+                clause_5_5_10,
+                f"G01 §5.5.10 must stay platform-neutral (found {brand})",
+            )
+
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+            ("AGENTS.md", agents),
+            ("TPL-G01-01", tpl_agents),
+            ("TPL-G01-07", tpl_chat),
+        ):
+            lowered = text.lower()
+            self.assertIn(
+                "proactively pair",
+                lowered,
+                f"{label} must state proactive pairing of native interactive UI on capable chat surfaces",
+            )
+            self.assertIn(
+                "gfm",
+                lowered,
+                f"{label} must preserve self-contained GFM for GitHub comments",
+            )
+            self.assertIn(
+                "authorization",
+                lowered,
+                f"{label} must preserve that interactive controls are never an Owner Authorization",
+            )
+
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+        ):
+            lowered = text.lower()
+            self.assertIn("inline", lowered, f"{label} must describe compact inline views")
+            self.assertIn("side-panel", lowered, f"{label} must describe side-panel/standalone views")
+            self.assertIn("terminal", lowered, f"{label} must describe terminal/non-UI fallback")
+
+        for i in range(1, 12):
+            matches = list((REPO_ROOT / "03_Templates").glob(f"TPL-G01-{i:02d}_*"))
+            self.assertEqual(len(matches), 1, f"Expected unique template for TPL-G01-{i:02d}")
+            tpl_text = matches[0].read_text(encoding="utf-8")
+            self.assertIn(
+                "G01 (v4.4)",
+                tpl_text,
+                f"{matches[0].name} must be pinned to G01 (v4.4)",
+            )
+
+        for term in ("Antigravity", "/generative_ui", "MCP", "Claude", "Artifacts", "ChatGPT"):
+            self.assertIn(term, pub05, f"PUB-05 must map {term} in informative platform guidance")
+
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
         lines = agents_text.splitlines()
