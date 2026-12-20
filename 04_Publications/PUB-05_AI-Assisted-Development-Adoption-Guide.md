@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.12.0` |
+| **Version** | `v1.13.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-16` |
+| **Effective Date** | `2026-12-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.3.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v4.4.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-16` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-20` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v1.4.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v1.1.1` |
-| `G01` | `v4.3.0` |
+| `G01` | `v4.4.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.6.7` |
+| `Library-Index.md` | `v2.6.8` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.13.0` | `2026-12-20` | Minor | Synchronized `G01 (v4.4.0)` and `Library-Index.md (v2.6.8)` for proactive native interactive UI in chat responses under `G01 §5.5.10` and added Section 13 informative platform surface mapping (issue `#281`). | Hary Irfantri |
 | `v1.12.0` | `2026-12-16` | Minor | Synchronized `G03 (v1.2.0)` and `Library-Index.md (v2.6.7)` for platform-neutral `Inspector` execution, per-batch attribution, per-finding `§5.7.5` closure independence, and opaque restricted-evidence CI handoff (updated Section 11; issues `#277`, `#278`). | Hary Irfantri |
 | `v1.11.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.3.0)` for standardized full-window utilization, completion-boundary compaction, `90%` manual Checkpoint safety net, and `H02` session boundaries (added Section 12, annotated §9.2 historical `400K` example; issue `#271`). | Hary Irfantri |
 | `v1.10.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.2.0)` for optional multi-repository assessment evidence reuse (issue `#265`). | Hary Irfantri |
@@ -449,6 +450,29 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 - **Claude (Code / Web):** Leave `autoCompactWindow` unset (or at the model maximum) rather than capping below `1M` / model max; run `/compact` manually at completion boundaries.
 - **ChatGPT (Codex / Web) & Gemini (CLI / Code Assist):** Do not configure sub-ceiling compaction limits; pause at a `TPL-G01-05` Checkpoint before hitting the platform's ceiling and re-verify live state after any platform-triggered summary.
 
+## 13. Proactive Interactive UI in Chat Responses (`G01 §5.5.10`)
+
+`G01 (v4.4.0) §5.5.10` upgrades interactive and visual elements on capable chat surfaces from passive optionality to proactive pairing alongside plain-text `TPL-G01-08` responses while keeping the normative clause platform-neutral.
+
+### 13.1 When to Pair vs. Stay Plain Text
+- **Compact inline view:** Use when comparing three or more options or items, showing focused numeric data or charts, explaining workflows or architecture, or summarizing multi-item status or findings directly inside the conversation.
+- **Side-panel / standalone view:** Use for multi-tab dashboards, large filterable or sortable datasets, or persistent interactive reference views.
+- **Plain-text only:** Omit extra views on brief factual answers, single-step confirmations, terminal or text-only surfaces, and GitHub issue, pull request, and review comments (use self-contained `GFM` tables, task lists, collapsed `<details>`, and Mermaid diagrams without scripts).
+
+### 13.2 Non-Negotiable Invariants (`G01 §5.5.10`, `H02 §5.8`)
+1. **Plain-text completeness:** `Verdict`, `Evidence`, and `Decision needed` stay complete in plain text, every charted or interactive figure also appears in text, and the response remains complete if the interactive view is absent.
+2. **Self-contained GitHub record:** GitHub issue, pull request, and review comments stay plain `GFM` without script dependencies.
+3. **No authorization via UI controls:** No button, toggle, form, or widget ever constitutes an `H02 §5.8` Owner Authorization; every Restricted Action still requires the Repository Owner's named written authorization recorded on the issue or pull request.
+
+### 13.3 Informative Platform Surface Mapping (Non-Normative)
+
+| Surface | Native Rich / Interactive Mechanism | Typical Usage | Fallback |
+| :--- | :--- | :--- | :--- |
+| **Antigravity** | `/generative_ui` (inline HTML/CSS/SVG widgets and standalone artifacts) and `MCP` Apps (interactive side-pane or inline app UI) | Inline comparison tables, architecture/workflow diagrams, interactive dashboards, or side-pane tool views | Plain-text `TPL-G01-08` always emitted in the chat turn |
+| **Claude (Web / Desktop)** | Claude Artifacts (interactive side-panel views) | Multi-item explorers, interactive visual walkthroughs, structured comparison artifacts | Plain-text `TPL-G01-08` always emitted in the chat turn |
+| **ChatGPT (Web / Work)** | Native interactive views (interactive tables, charts, canvases, and widgets) | Comparable option matrices, numeric trend views, structured review dashboards | Plain-text `TPL-G01-08` always emitted in the chat turn |
+| **Terminal / CLI surfaces & GitHub comments** | Plain text and `GFM` (tables, task lists, `<details>`, Mermaid diagrams; no scripts) | CLI sessions (Claude Code CLI, Gemini CLI, Codex CLI) and GitHub issue/PR/review records | Self-contained plain text / `GFM` only |
+
 ---
 
-`PUB-05` · `v1.12.0` · Compiled `2026-12-16` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.13.0` · Compiled `2026-12-20` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
