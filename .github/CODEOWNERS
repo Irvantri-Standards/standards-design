@@ -19,4 +19,6 @@
 
 # Controlled register and vendored dependencies
 /Library-Index.md                        @haryirfantri
+/05_Records/Records-Index.md             @haryirfantri
+/07_Documentation/Library-Revision-History.md @haryirfantri
 /06_Dependencies/                        @haryirfantri

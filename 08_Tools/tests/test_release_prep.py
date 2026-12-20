@@ -115,7 +115,8 @@ class CheckPatchTests(Repo):
         self.assertIn("do not apply", " ".join(rp.check_patch({**m, "findings": ["x"]}, patch)))
 
     def test_allowed_paths(self) -> None:
-        for p in ("05_Records/REC-A04-999_X.md", "Library-Index.md", "README.md"):
+        for p in ("05_Records/REC-A04-999_X.md", "Library-Index.md", "README.md",
+                  "05_Records/Records-Index.md", "07_Documentation/Library-Revision-History.md"):
             self.assertTrue(rp.allowed(p), p)
         for p in ("08_Tools/x.py", ".github/workflows/x.yml", "../x", "/etc/passwd", "01_Standards/A01.md"):
             self.assertFalse(rp.allowed(p), p)

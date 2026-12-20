@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+import library_register
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "Library-Index.md"
 DEFAULT_README = ROOT / "README.md"
@@ -177,8 +179,8 @@ def render_readme(readme_text: str, index_text: str) -> str:
     return out
 
 
-def check_drift(index_path: Path = DEFAULT_INDEX, readme_path: Path = DEFAULT_README) -> tuple[bool, str, dict]:
-    index_text = index_path.read_text(encoding="utf-8")
+def check_drift(index_path: Path = DEFAULT_INDEX, readme_path: Path = DEFAULT_README, *, read=None) -> tuple[bool, str, dict]:
+    index_text = library_register.read_index(index_path, read)
     current = readme_path.read_text(encoding="utf-8")
     expected = render_readme(current, index_text)
     stats = parse_index_stats(index_text)
@@ -208,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
         print("README.md is out of sync with Library-Index.md; run `python3 08_Tools/build_readme.py`:\n" + diff, file=sys.stderr)
         return 1
 
-    index_text = args.index.read_text(encoding="utf-8")
+    index_text = library_register.read_index(args.index)
     updated = render_readme(args.readme.read_text(encoding="utf-8"), index_text)
     args.readme.write_text(updated, encoding="utf-8")
     stats = parse_index_stats(index_text)

@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v6.0.0` |
+| **Version** | `v6.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-02-20` |
@@ -169,6 +169,8 @@ Layers `07_Documentation/` and `08_Tools/` SHALL become active at the migration 
 
 **5.5.7** Root `README.md`, root `CONTRIBUTING.md`, and non-vendored README files inside `07_Documentation/` and `08_Tools/` SHALL use the official light and dark Parent-Endorsed Lockups (`AST-B01-03` and `AST-B01-04`) and checked relative links. Every nested README and `CONTRIBUTING.md` SHALL link back to the root `README.md` through a breadcrumb, including its layer hub where applicable. The root `README.md` terminates the chain.
 
+**5.5.8** The uncoded Library Index continuations `05_Records/Records-Index.md` and `07_Documentation/Library-Revision-History.md` SHALL retain stable paths. Record table file fields SHALL use repository-relative paths. `Records-Index.md` is exempt from the Governance Record filename pattern.
+
 ### 5.6 Historical Preservation (Retired Archive Suffixes)
 **5.6.1** *(Retired in `v6.0.0`)* Separate `99_Archive/` filename-suffixed copies are retired with the Google Drive Distribution Mirror (`A01 §5.7.2`, `§5.9.3`). Prior revisions and `Deprecated` items SHALL be preserved exclusively in Git commit history and annotated `register-vMAJOR.MINOR.ERRATA` release tags.
 
@@ -212,6 +214,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.1.0` | `2026-12-20` | Minor | Assign stable paths to the uncoded Library Index continuations. | Hary Irfantri |
 | `v6.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive mirror layout, Drive-only 90-99 directories, and 99_Archive/ filename suffixes (A01 v5.0.0). | Hary Irfantri |
 | `v5.0.0` | `2026-12-14` | Major | Define controlled layer naming and nested README requirements (REC-A04-078, issue #246). | Hary Irfantri |
 | `v4.1.0` | `2026-12-13` | Minor | Removed Scripts/ from the 5.5.1 layout tree: the four script libraries in 06_Dependencies/Scripts/ were removed (REC-A04-075, issue 224). | Hary Irfantri |

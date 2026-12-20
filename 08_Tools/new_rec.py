@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+import library_register
+
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT
 DEFAULT_README = ROOT / "README.md"
@@ -64,7 +66,7 @@ def next_rec_code(lib: Path = LIB) -> str:
     nums = [0]
     idx_path = lib / "Library-Index.md"
     if idx_path.exists():
-        nums.extend(int(m) for m in REC_CODE_RE.findall(idx_path.read_text(encoding="utf-8")))
+        nums.extend(int(m) for m in REC_CODE_RE.findall(library_register.read_index(idx_path)))
     rec_dir = lib / "05_Records"
     if rec_dir.exists():
         for p in rec_dir.iterdir():
@@ -280,7 +282,7 @@ def create_rec(
     today = today or dt.date.today()
     date_str = today.isoformat()
     index_path = lib / "Library-Index.md"
-    index_text = index_path.read_text(encoding="utf-8")
+    index_text = library_register.read_index(index_path)
     idx_header = _read_header(index_text)
     std_vers = _standard_versions(index_text)
 
@@ -316,7 +318,7 @@ def create_rec(
     result = {"code": code, "file": rel_file, "status": rec_status, "registered": False}
     if not dry_run:
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(content, encoding="utf-8")
+        updates = {out_path: content}
         if register:
             reg_summary = summary or f"{rec_type} for {title}"
             new_index = register_in_index(
@@ -330,13 +332,11 @@ def create_rec(
                 expiry=expiry,
                 summary=reg_summary,
             )
-            index_path.write_text(new_index, encoding="utf-8")
-            if readme_path.exists():
-                readme_path.write_text(
-                    build_readme.render_readme(readme_path.read_text(encoding="utf-8"), new_index),
-                    encoding="utf-8",
-                )
+            updates.update(library_register.index_updates(
+                index_path, new_index, readme_path, build_readme.render_readme
+            ))
             result["registered"] = True
+        library_register.write_updates(updates)
     return result
 
 

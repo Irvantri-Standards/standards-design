@@ -35,7 +35,7 @@ REQUIRED_TEST = "CAP-EXEC-02"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 CONTENT_DIRS = ("01_Standards/", "02_Assets/", "03_Templates/", "04_Publications/", "05_Records/")
 CONTENT_SUFFIXES = (".md", ".json", ".css", ".html", ".svg", ".png", ".ico", ".pdf", ".txt", ".ttf", ".icc")
-ROOT_FILES = ("README.md", "Library-Index.md")
+ROOT_FILES = ("README.md", "Library-Index.md", "07_Documentation/Library-Revision-History.md")
 ASSESSMENT_DATA = (
     re.compile(r"^08_Tools/platform-assessment/assessments/[^/]+\.json$"),
     re.compile(r"^08_Tools/platform-assessment/fixtures/.+\.(json|md)$"),

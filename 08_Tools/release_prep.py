@@ -36,7 +36,8 @@ TITLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .,()&/-]{2,119}$")
 SUMMARY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .,;:()&/'#-]{4,299}$")
 STANDARDS_RE = re.compile(r"^[A-Z]\d{2}(,[A-Z]\d{2}){0,11}$")
 TIMEOUT = 600
-ALLOWED_OUTPUTS = ["05_Records/REC-*.md", "Library-Index.md", "README.md"]
+ALLOWED_OUTPUTS = ["05_Records/REC-*.md", "Library-Index.md", "README.md",
+                   "05_Records/Records-Index.md", "07_Documentation/Library-Revision-History.md"]
 CITE_RE = re.compile(r"^\*\s+\*\*Automated Check:\*\*.*?on commit `([0-9a-f]{7,40})`", re.MULTILINE)
 
 

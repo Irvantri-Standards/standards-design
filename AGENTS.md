@@ -96,7 +96,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ```
 
 ### R2 paths (mirrored in `.github/CODEOWNERS`)
-- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `08_Tools/`, `Makefile`, `package.json`, `package-lock.json`, `Library-Index.md`, `06_Dependencies/`
+- `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `08_Tools/`, `Makefile`, `package.json`, `package-lock.json`, `Library-Index.md`, `05_Records/Records-Index.md`, `07_Documentation/Library-Revision-History.md`, `06_Dependencies/`
 
 ### Pinned third-party tools and skills
 - **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response); `archify` and `archify-pr` are vendored third-party skills pinned below, unmodified, and not edited here (re-vendor from the pinned archive instead).
@@ -116,7 +116,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v4.4.0)`, `G03 (v1.2.0)`, `H01 (v2.0.0)`, `H02 (v2.0.0)` |
+| Standards and versions conformed to | `G01 (v4.4.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `08_Tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | None |
