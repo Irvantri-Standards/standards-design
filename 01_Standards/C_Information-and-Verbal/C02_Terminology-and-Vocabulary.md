@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `C02` |
-| **Version** | `v1.4.0` |
+| **Version** | `v2.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-04-15` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -152,7 +152,7 @@ This section consolidates shared terms used across Standards Design. Specialized
 | Prohibited Term / Variant | Required Replacement | Governing Authority |
 | :--- | :--- | :--- |
 | `MUST`, `WILL`, `REQUIRED` *(in normative clauses)* | `SHALL` or `SHALL NOT` | `A01 §5.3.3` |
-| `STD-` or `ARC-` code prefixes | Bare standard code (`A01`) or `99_Archive/` path | `A02 §5.2.2`, `§5.6.1` |
+| `STD-` or `ARC-` code prefixes | Bare standard code (`A01`) | `A02 §5.2.2` |
 | `Part of Irvantri Group`, `An Irvantri Group Company`, `Powered by Irvantri Group` | `A member of Irvantri Group` | `A03 §5.3.2` |
 | `blacklist` / `whitelist` | `denylist` / `allowlist` | `C01 §5.6.2` |
 | `master` / `slave` *(in technical architectures)* | `primary` / `replica` | `C01 §5.6.2` |
@@ -183,6 +183,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.0` | `2026-12-20` | Major | Issue #283: remove retired 99_Archive/ replacement path from Clause 5.5.1 prohibited-prefix table (A01 v5.0.0, A02 v6.0.0). | Hary Irfantri |
 | `v1.4.0` | `2026-12-05` | Minor | Added Series G/H shared development terms (Repository Owner, Change Reviewer, Author, Automation, Risk Class, Required Check, Deployed-App Profile) | Hary Irfantri |
 | `v1.3.0` | `2026-11-29` | Minor | Registered Standards Pageworks (Tier 3, Active, effective 2026-11-29) in the Offering Register (Clause 5.3.2) per REC-A03-001 and Clause 5.5.2. | Hary Irfantri |
 | `v1.2.0` | `2026-11-28` | Minor | Merged the library offering into the `Irvantri Standards Design System` row of the Offering Register (`5.3.2`), recording `Standards Design` as its short name, removed the retired functional descriptor for the former library name, updated Sections 2.1, 3, and 4, and raised the `Library-Index.md` reference floor to `v2.0.0` per `REC-A04-016`. | Hary Irfantri |

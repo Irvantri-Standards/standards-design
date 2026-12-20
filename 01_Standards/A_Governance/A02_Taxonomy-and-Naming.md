@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v5.0.0` |
+| **Version** | `v6.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-14` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -22,7 +22,7 @@ This standard defines the classification taxonomy, identifier syntax, casing rul
 This standard applies to:
 * All normative standards (`A01`–`H99`) registered in `Library-Index.md`.
 * All Master Assets (`AST-`), Executable Templates (`TPL-`), Compiled Publications (`PUB-`), and Governance Records (`REC-`), including Cloud-Native Office Files stored in the repository.
-* All directory paths in the Authoring Repository (`A01 §5.9.1`), including `06_Dependencies/` (and its uncoded `Dependencies-Manifest.md`), `07_Documentation/`, and `08_Tools/` and archived snapshots in the Google Drive Cold Archive (`99_Archive/`).
+* All directory paths in the Authoring Repository (`A01 §5.9.1`), including `06_Dependencies/` (and its uncoded `Dependencies-Manifest.md`), `07_Documentation/`, and `08_Tools/`.
 * All internal and external cross-references citing library items.
 
 ### 2.2 Out of Scope
@@ -30,7 +30,6 @@ This standard does not govern:
 * Internal code identifiers, database schemas, or software package names defined by product specifications.
 * Client-mandated file naming conventions imposed by external contracts.
 * Unmodified vendor package subfolders and filenames of third-party binary dependencies—such as licensed font suites, script libraries, and International Color Consortium (`ICC`) profiles—stored inside `06_Dependencies/`.
-* Legacy or third-party historical files retained unmodified inside the Google Drive Cold Archive (`99_Archive/`) for provenance.
 * GitHub-only host and agent scaffolding, including `.github/`, `.agents/`, `.claude/`, `Makefile`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `package.json`, and `pyproject.toml`. Root `README.md` and `CONTRIBUTING.md` remain GitHub-only and are subject to Clause `5.5.7`.
 
 ## 3. Normative References
@@ -48,7 +47,7 @@ The following documents are referenced in this standard. For undated references,
 For terms shared across the library, refer to `C02` and `A01`. For the purposes of this standard, the following definitions apply:
 * **Cloud-Native Office File:** An editable document, spreadsheet, or presentation hosted natively in a cloud productivity suite—such as Google Docs, Google Sheets, or Google Slides—whose format is defined by repository metadata rather than a filename extension.
 * **Code:** The permanent, uppercase alphanumeric identifier assigned to a controlled item (for example, `A02`, `AST-B01-01`, `PUB-01`).
-* **Field Separator:** A character reserved exclusively to divide structural components of a filename or folder name (`Code`, `Title`, and archived `Version` or revision suffix).
+* **Field Separator:** A character reserved exclusively to divide structural components of a filename or folder name (`Code` and `Title`).
 * **Minor Word:** An English article, coordinating conjunction, or short preposition of three or fewer letters kept in lowercase under English Title Case rules unless positioned first or last in a title.
 * **Series:** A top-level domain grouping identified by a single sequential uppercase letter (`A` through `H`).
 * **Third-Party Dependency:** An externally authored and licensed binary resource or package—such as a typeface suite, browser script library, or `ICC` color profile—retained internally inside `06_Dependencies/` for reproducible execution without transferring ownership to Irvantri Standards.
@@ -105,10 +104,10 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 **5.4.1** Active controlled filenames SHALL follow the exact pattern `CODE_Title-Words.ext` (for example, `A02_Taxonomy-and-Naming.md`, `AST-B01-01_Primary-Symbol.svg`, `PUB-01_Brand-and-Design-System-Guide.html`), except as permitted for Cloud-Native Office Files in Clause `5.4.6`.
 
 **5.4.2** Delimiters in file and folder names SHALL observe strict role separation:
-* The underscore (`_`) SHALL serve exclusively as the major field separator dividing `CODE`, `Title-Words`, and (in `99_Archive/` only) the archive version or date suffix. Underscores SHALL NOT appear inside codes or inside title slugs.
+* The underscore (`_`) SHALL serve exclusively as the major field separator dividing `CODE` and `Title-Words`. Underscores SHALL NOT appear inside codes or inside title slugs.
 * The hyphen (`-`) SHALL serve exclusively to join segments within compound codes (`AST-B01-01`) and separate words within title slugs (`Document-Control`).
 
-**5.4.3** Characters in controlled folder and file names SHALL be restricted to `ASCII` letters (`A`–`Z`, `a`–`z`), digits (`0`–`9`), hyphens (`-`), underscores (`_`), and periods (`.`). Periods SHALL appear strictly before file extensions and inside archived version strings. Spaces and special characters (`+`, `%`, `~`, `@`, `#`, `&`, `$`, `!`, `;`, `(`, `)`) SHALL NOT appear in controlled paths.
+**5.4.3** Characters in controlled folder and file names SHALL be restricted to `ASCII` letters (`A`–`Z`, `a`–`z`), digits (`0`–`9`), hyphens (`-`), underscores (`_`), and periods (`.`). Periods SHALL appear strictly before file extensions. Spaces and special characters (`+`, `%`, `~`, `@`, `#`, `&`, `$`, `!`, `;`, `(`, `)`) SHALL NOT appear in controlled paths.
 
 **5.4.4** Casing across all controlled folder and file names SHALL follow two rules:
 * **Codes & Prefixes:** Every series letter, standard code, and artifact prefix SHALL be in UPPERCASE (`A02`, `AST-B01-01`, `A_Governance`).
@@ -129,7 +128,7 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 **5.4.6** Active Cloud-Native Office Files in `03_Templates/` MAY omit file extensions and follow the exact pattern `CODE_Title-Words` (for example, `TPL-E01-05_Formal-Document`). Their native format (such as Google Docs, Google Sheets, or Google Slides) SHALL be declared explicitly in `Library-Index.md` and Section 7 of the governing standard.
 
 ### 5.5 Repository Directory Structure
-**5.5.1** Standards Design SHALL maintain the following active directory layout at the root of the Authoring Repository (`A01 §5.9.1`) and mirrored one-way to the Google Drive Distribution Mirror (`A01 §5.9.3`):
+**5.5.1** Standards Design SHALL maintain the following active directory layout at the root of the Authoring Repository (`A01 §5.9.1`):
 
 ```text
 ├── Library-Index.md
@@ -156,7 +155,7 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 
 Layers `07_Documentation/` and `08_Tools/` SHALL become active at the migration cutover described in `REC-A04-078`. Until then, the existing `docs/` and `tools/` paths remain in use.
 
-The Google Drive Distribution Mirror SHALL additionally host `99_Archive/` as the append-only Cold Archive (`A01 §5.7.2`, `§5.9.3`). `99_Archive/` SHALL NOT be stored in the Authoring Repository active working tree, where Git commit history and annotated release tags preserve all prior revisions.
+`99_Archive/` SHALL NOT be stored in the Authoring Repository working tree; Git commit history and annotated release tags preserve all prior revisions (`A01 §5.7.2`).
 
 **5.5.2** Every controlled file SHALL reside in the directory corresponding to its artifact layer and, for normative standards, its assigned series folder.
 
@@ -164,22 +163,18 @@ The Google Drive Distribution Mirror SHALL additionally host `99_Archive/` as th
 
 **5.5.4** Third-party licensed packages and binaries required by controlled templates (`TPL-`) or deliverables SHALL reside unmodified inside `06_Dependencies/` rather than `02_Assets/`. Every package or standalone binary in `06_Dependencies/` SHALL be logged in `Dependencies-Manifest.md` with its path, upstream version, license, rights holder, and governing standard (`A03 §5.6.2`). Unmodified vendor subfolders and filenames inside `06_Dependencies/` are exempt from Clauses `5.4.1`–`5.4.5` to preserve upstream provenance.
 
-**5.5.5** Root numbers `01`–`89` SHALL identify active controlled layers. New layers SHALL take the next free active number. Root numbers `90`–`99` SHALL be reserved for Drive-only operational and archival directories, including `97_Journals/` and `99_Archive/`.
+**5.5.5** Root numbers `01`–`89` SHALL identify active controlled layers. New layers SHALL take the next free active number. Root numbers `90`–`99` SHALL remain reserved and SHALL NOT be created as active directories in the Authoring Repository (`A01 §5.9.2`–`§5.9.3`).
 
 **5.5.6** Layer hubs (`07_Documentation/README.md` and `08_Tools/README.md`) SHALL be registered as uncoded README paths in `Library-Index.md`. Documentation chapters inside `07_Documentation/` SHALL use ordered `NN_Title-Words/` directories, and ephemeral working plans SHALL be kept separate from published chapters or retired after use. Tooling domain directories inside `08_Tools/` SHALL use lowercase `kebab-case`, and Python modules SHALL use `snake_case`. Uncoded guides, source files, manifests, and fixtures inside `07_Documentation/` and `08_Tools/` MAY retain the names required by their formats and tooling, taking precedence over Clauses `5.4.1`–`5.4.4` where they differ.
 
 **5.5.7** Root `README.md`, root `CONTRIBUTING.md`, and non-vendored README files inside `07_Documentation/` and `08_Tools/` SHALL use the official light and dark Parent-Endorsed Lockups (`AST-B01-03` and `AST-B01-04`) and checked relative links. Every nested README and `CONTRIBUTING.md` SHALL link back to the root `README.md` through a breadcrumb, including its layer hub where applicable. The root `README.md` terminates the chain.
 
-### 5.6 Archive Naming & Immutability
-**5.6.1** Outgoing approved snapshots copied to Google Drive `99_Archive/` per `A01 §5.7.2`–`§5.7.3` SHALL append a collision-free suffix immediately before the file extension:
-* **Versioned standards, registers, and publications:** `_vMAJOR.MINOR.ERRATA` (for example, `99_Archive/A01_Document-Control_v1.2.0.md`).
-* **Unversioned assets (`AST-`) and templates (`TPL-`):** `_YYYY-MM-DD` using the `ISO` 8601 archive date, appending `-r02`, `-r03` if multiple snapshots occur on the same calendar date (for example, `99_Archive/AST-D01-01_Design-Tokens_2026-11-28.json`), or `_vMAJOR.MINOR.ERRATA` where a template carries a formal release version.
+### 5.6 Historical Preservation (Retired Archive Suffixes)
+**5.6.1** *(Retired in `v6.0.0`)* Separate `99_Archive/` filename-suffixed copies are retired with the Google Drive Distribution Mirror (`A01 §5.7.2`, `§5.9.3`). Prior revisions and `Deprecated` items SHALL be preserved exclusively in Git commit history and annotated `register-vMAJOR.MINOR.ERRATA` release tags.
 
-No two files inside Google Drive `99_Archive/` SHALL share an identical filename.
+**5.6.2** *(Retired in `v6.0.0`)* Existing `Deprecated` rows in `Library-Index.md` and Section 7 artifact tables that cite historical pre-retirement `99_Archive/` filenames MAY remain unmodified as provenance notes without requiring an external archive directory.
 
-**5.6.2** Legacy or pre-unification historical files transferred into Google Drive `99_Archive/` for provenance SHALL retain their original filenames unmodified (except where disambiguation is required to prevent duplicate filenames) and SHALL NOT be renamed to match active conventions.
-
-**5.6.3** Archived Cloud-Native Office Files moved to Google Drive `99_Archive/` SHALL append `_vMAJOR.MINOR.ERRATA` or `_YYYY-MM-DD` to the title without adding a synthetic extension. Archived native files SHALL remain unmodified after placement (`5.6.2`).
+**5.6.3** *(Retired in `v6.0.0`)* Superseded by Clause `5.6.1`.
 
 ### 5.7 Cross-Reference Citation Syntax
 **5.7.1** Undated citations pointing to the latest approved edition SHALL use the format `[CODE]` or `[CODE] §[Clause]` (for example, `A01` or `A01 §5.7.2`).
@@ -198,10 +193,10 @@ A controlled file, folder, or citation conforms to `A02` if and only if all of t
 | :--- | :--- | :--- |
 | `A02-C1` | Code uses strictly uppercase `ASCII` letters/digits and matches the assigned pattern in `5.2.2` or `5.2.3` (no `00` standard code). | Regex / register audit |
 | `A02-C2` | No newly assigned code duplicates any active or `Deprecated` code recorded in `Library-Index.md` (`5.3.2`). | Register history check |
-| `A02-C3` | Filename follows `CODE_Title-Words.ext` (active), `CODE_Title-Words` (active Cloud-Native Office Files with format declared per `5.4.6`), or `CODE_Title-Words_[suffix].ext` (archived) with zero spaces or prohibited characters (`5.4.1`–`5.4.3`, `5.4.6`). | Path lint / regex audit |
+| `A02-C3` | Active filename follows `CODE_Title-Words.ext`, or `CODE_Title-Words` (active Cloud-Native Office Files with format declared per `5.4.6`), with zero spaces or prohibited characters (`5.4.1`–`5.4.3`, `5.4.6`). | Path lint / regex audit |
 | `A02-C4` | Every folder and file title slug conforms to English Title Case rules and preserves uppercase acronyms (`5.4.4`). | Path inspection |
-| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact Authoring Repository directory layout defined in `5.5.1`–`5.5.2`, with no Drive-reserved root directory in GitHub. Documentation and tooling paths, hubs and READMEs conform to `5.5.5`–`5.5.7` after cutover. | Repository tree check |
-| `A02-C6` | Archived snapshots in Google Drive `99_Archive/` follow `5.6.1`–`5.6.3` collision-free naming, contain zero duplicate filenames, and remain unmodified after archival. | Drive archive inspection |
+| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact Authoring Repository directory layout defined in `5.5.1`–`5.5.2`, with no reserved `90`–`99` root directory in GitHub. Documentation and tooling paths, hubs and READMEs conform to `5.5.5`–`5.5.7` after cutover. | Repository tree check |
+| `A02-C6` | No `99_Archive/` directory or filename-suffixed archive copy exists in the Authoring Repository; historical revisions and `Deprecated` items are preserved in Git commit history and annotated release tags (`5.6.1`). | Git & repository tree check |
 | `A02-C7` | Cross-references match `[CODE] §[Clause]`, `[CODE] (vX.Y.Z) §[Clause]`, or `[CODE] (vX.Y)` syntax (`5.7.1`–`5.7.2`), and external bibliographic citations follow `C04` (`5.7.4`). | Document review |
 | `A02-C8` | Series `A`–`H` boundaries are preserved, `I`–`Z` remain unallocated, no reserved `F` folder exists prior to activation, `Library-Index.md` and `Dependencies-Manifest.md` remain uncoded, and internal references use bare codes (`5.1`, `5.2.4`–`5.2.5`, `5.5.3`). | Repository & register audit |
 | `A02-C9` | Approved codes remain bound to their original subjects, and Title Slug edits sync in `Library-Index.md` on the same calendar date (`5.3.1`, `5.3.3`). | Register history check |
@@ -217,6 +212,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive mirror layout, Drive-only 90-99 directories, and 99_Archive/ filename suffixes (A01 v5.0.0). | Hary Irfantri |
 | `v5.0.0` | `2026-12-14` | Major | Define controlled layer naming and nested README requirements (REC-A04-078, issue #246). | Hary Irfantri |
 | `v4.1.0` | `2026-12-13` | Minor | Removed Scripts/ from the 5.5.1 layout tree: the four script libraries in 06_Dependencies/Scripts/ were removed (REC-A04-075, issue 224). | Hary Irfantri |
 | `v4.0.0` | `2026-12-06` | Major | Dropped the `Standards Design/` subfolder requirement from `2.1`-`2.2` Scope, `5.5.1`'s directory layout, and `A02-C5`, matching `A01 (v3.0.0)`'s `5.9.1` amendment, so the active directory layout sits at the Authoring Repository root; the actual repository-tree flatten lands separately. See `REC-A04-040`. | Hary Irfantri |

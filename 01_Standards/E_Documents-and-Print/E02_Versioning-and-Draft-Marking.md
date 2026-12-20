@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E02` |
-| **Version** | `v1.1.1` |
+| **Version** | `v2.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-28` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -22,7 +22,7 @@ This standard defines semantic version display rules, release status indicator s
 This standard applies to:
 * All formal documents, governance reports, proposals, specifications, and compiled publications (`PUB-`) tracked in `Library-Index.md`.
 * All cover metadata panels, running headers, running footers, status badges, and revision history tables across formal documents (`E01`).
-* All archived snapshots stored in `99_Archive/` and formal deliverables operating under active `A04` exception waivers.
+* All retained `Deprecated` documents and formal deliverables operating under active `A04` exception waivers.
 
 ### 2.2 Out of Scope
 This standard does not govern:
@@ -96,8 +96,8 @@ For terms shared across the library, refer to `Library-Index.md`, `C02`, `A01`, 
 
 **5.3.5** Deliverables released under an active `A04` waiver SHALL visibly disclose `Waiver ID` (`REC-A04-[001–999]`) and `Expiry Date` (`YYYY-MM-DD`) on the Cover Page or Metadata Panel (`A04 §5.4.8`).
 
-### 5.4 Archived & Superseded Document Marking
-**5.4.1** Outgoing snapshots stored in `99_Archive/` for `MAJOR`, `MINOR`, or `Deprecated` transitions SHALL append `_vMAJOR.MINOR.ERRATA` before the file extension (`A01 §5.7.2`, `A02 §5.6.1`) and SHALL remain unmodified (`A02 §5.6.2`).
+### 5.4 Superseded & Deprecated Document Marking
+**5.4.1** Historical revisions for `MAJOR`, `MINOR`, and `Deprecated` transitions SHALL be preserved unmodified in canonical Git commit history and annotated release tags (`A01 §5.7.2`–`§5.7.3`) rather than through filename-suffixed `99_Archive/` copies.
 
 **5.4.2** Superseded or `Deprecated` documents retained for reference SHALL display `Deprecated` status (`C02 §5.4.1`) and state the superseding document code (`A01 §5.2.2`, `§5.7.3`) in the Metadata Panel (`E01 §5.1.3`).
 
@@ -111,7 +111,7 @@ A formal document, compiled publication, or archived file conforms to `E02` if a
 | `E02-C2` | Release status indicators use exact `C02` status strings (`5.2.1`), pair `B02` semantic palette tokens with text labels and `4 px` radius (`5.2.2`), and meet `WCAG` 2.2 Level AA contrast without `#DE0029` text (`5.2.3`). | Badge & contrast inspection |
 | `E02-C3` | Non-Approved documents display the `4 mm` / `8 px` status banner with exact notice text (`5.3.1`, `5.3.2`), and any watermark preserves `4.5:1` text contrast and is removed before `Approved` release (`5.3.4`). | Visual & pre-release check |
 | `E02-C4` | Deliverables operating under an active `A04` waiver visibly disclose `Waiver ID` (`REC-A04-[001–999]`) and `Expiry Date` (`YYYY-MM-DD`) on the Cover Page or Metadata Panel (`5.3.5`). | Waiver disclosure audit |
-| `E02-C5` | Archived snapshots in `99_Archive/` carry unmodified `_vMAJOR.MINOR.ERRATA` filenames (`5.4.1`), and retained `Deprecated` documents display `Deprecated` status and their superseding code (`5.4.2`). | Archive & metadata check |
+| `E02-C5` | Historical revisions are preserved in Git commit history and annotated release tags without `99_Archive/` copies (`5.4.1`), and retained `Deprecated` documents display `Deprecated` status and their superseding code (`5.4.2`). | Git history & metadata check |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -123,6 +123,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.0` | `2026-12-20` | Major | Issue #283: replace 99_Archive/ snapshot filename rule with Git history and annotated release-tag preservation (A01 v5.0.0). | Hary Irfantri |
 | `v1.1.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v1.1.0` | `2026-11-26` | Minor | Decoupled optional diagonal review watermark (`5.3.3`) from the retired hardcoded `Montserrat` typeface name to reference the Display Typeface (`B03 §5.1.1`) in alignment with `B03 (v2.0.0)`, and updated `Library-Index.md` reference floor (`v1.2.1`). | Hary Irfantri |
 | `v1.0.0` | `2026-11-23` | Major | Initial approved baseline of `E02` (Versioning & Draft Marking), locking `vMAJOR.MINOR.ERRATA` monospace display and Revision History rules, `B02` semantic status badge mappings, mandatory non-approved status banners, `10%`–`15%` watermark thresholds, `A04` waiver disclosures, and `Deprecated` archival markings. | Hary Irfantri |

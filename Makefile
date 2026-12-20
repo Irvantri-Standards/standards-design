@@ -1,7 +1,7 @@
 VENV := .venv
 PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,python3))
 
-.PHONY: help setup lint test check build build-check build-dist sync-skills publish-dry publish
+.PHONY: help setup lint test check build build-check build-dist sync-skills
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -39,9 +39,3 @@ sync-skills: ## Mirror .agents/skills into .claude/skills
 
 build-dist: ## Build @irvantri/design-system (CSS, TypeScript, Tailwind v3/v4) in dist/
 	$(PY) 08_Tools/build_tokens_exports.py --out-dir dist
-
-publish-dry: ## Preview Google Drive one-way mirror changes (no mutations)
-	$(PY) 08_Tools/publish_drive.py --dry-run
-
-publish: ## Retired: merges to main publish automatically via drive-mirror.yml; use publish-dry to preview
-	@echo "publish is retired: pushes to protected main publish automatically (drive-mirror.yml). Use make publish-dry to preview." >&2; exit 1

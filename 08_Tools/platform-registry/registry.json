@@ -8,8 +8,8 @@
       "status": "active",
       "retired_from": null,
       "entry_file": "AGENTS.md",
-      "role": "Local checks, PRs, Drive publish",
-      "reason": "Primary local & Drive publishing workflow",
+      "role": "Local checks, PRs, releases",
+      "reason": "Primary local authoring & release workflow",
       "last_verified": "2026-12-05",
       "qualification": "unassessed",
       "operations": [

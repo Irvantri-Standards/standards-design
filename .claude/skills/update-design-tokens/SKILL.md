@@ -32,7 +32,7 @@ Confirm zero drift on `build_tokens_css.py --check`, `sync_pub01.py --check`, an
 ## 3. Verify Contrast, Checks & Browser E2E
 
 1. Run `make check` and confirm `palette`, `token-parity`, `token-css`, and `contrast` (all required WCAG 2.2 AA pairings across Light, Dark, and Irvantri modes) pass with 0 failures.
-2. Complete the controlled release workflow via `.agents/skills/standards-release-gate/SKILL.md` (`bump.py`, `PUB-01`–`PUB-03`, `REC-A04`, `--cite-ci`, squash-merge, and `publish_drive.py --apply`).
+2. Complete the controlled release workflow via `.agents/skills/standards-release-gate/SKILL.md` (`bump.py`, `PUB-01`–`PUB-03`, `REC-A04`, `--cite-ci`, squash-merge, and `tag-release.yml` verification).
 3. Confirm **Browser E2E verification** (`AST-D03-02` Component Gallery light + dark reflow + `axe-core` WCAG 2.2 AA) passes on the PR.
 
 ## 4. Downstream Sync Reminder (`standards-pageworks`)

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A04` |
-| **Version** | `v1.3.0` |
+| **Version** | `v2.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-07` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -65,7 +65,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, and `A03`. Fo
 * Metadata synchronization between `Library-Index.md` and every active standard header (`A01 §5.8.1`).
 * Overdue standard reviews whose `Next Review` date has passed by more than 30 calendar days (`A01 §5.6.5`).
 * Asset and template drift, confirming that every `AST-` and `TPL-` file matches its pinned `[CODE] (vMAJOR.MINOR)` standard version or carries `Sync Required` status (`A01 §5.7.4`, `A02 §5.7.2`).
-* Archive integrity in `99_Archive/`, verifying unmodified snapshots exist for all superseded `MAJOR` and `MINOR` releases (`A01 §5.7.2`, `A02 §5.6`).
+* Release tag and history integrity, verifying that Git commit history and annotated `register-vX.Y.Z` release tags preserve superseded `MAJOR` and `MINOR` releases (`A01 §5.7.2`).
 * Active waivers, verifying that no waiver has passed its `Expiry Date` without formal closure or approved renewal (`5.4.9`).
 * Cross-standard overlaps or contradictions logged since the previous review (`5.3.2`).
 
@@ -177,6 +177,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.0` | `2026-12-20` | Major | Issue #283: replace 99_Archive/ consistency-review check with Git history and annotated release-tag integrity (A01 v5.0.0). | Hary Irfantri |
 | `v1.3.0` | `2026-12-07` | Minor | Aligned `A04` with `G03 (v1.0.0)` (`REC-A04-044`): added `G03` to Section 3; updated `5.2.1` and `5.2.3` so routine product-local inspection findings live and close in their `G03` report while `Critical` findings, waivers, cross-standard conflicts, and qualifying baselines reside in `05_Records/`; updated `5.4.1` to distinguish newly introduced release-blocking deviations from pre-existing periodic-inspection non-conformities tracked under `5.2.1`/`5.2.4`; and updated `A04-C2` and `A04-C9`. | Hary Irfantri |
 | `v1.2.1` | `2026-11-28` | Errata | Renamed library references to `Standards Design` and raised the `Library-Index.md` reference floor to `v2.0.0` per `A01 §5.5.5`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |
 | `v1.2.0` | `2026-11-27` | Minor | Added `5.1.5` (recorded Pre-Release Gates), `5.1.6` (measured evidence for every measurable `Pass` or `Fail`), `5.1.7` (automated check citation and failing-check handling), and `A04-C10`, per `REC-A04-009` and Approver decision of `2026-11-27`. | Hary Irfantri |

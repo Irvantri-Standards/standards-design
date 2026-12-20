@@ -21,11 +21,9 @@ Controlled releases follow [A01 §§5.5–5.9](../../01_Standards/A_Governance/A
 
 An unresolved check failure requires a recorded finding or applicable waiver (`A04 §5.4`).
 
-## 2. Verify post-merge publication
+## 2. Verify post-merge release tag
 
 Start from the merge commit SHA on `main` after an authorized squash merge:
 
-- **Register tag:** When `Library-Index.md` changes version, `.github/workflows/tag-release.yml` creates the corresponding `register-vX.Y.Z` tag if absent.
-- **Google Drive mirror (`REC-A04-071`):** [drive-mirror.yml](https://github.com/Irvantri-Standards/standards-design/actions/workflows/drive-mirror.yml) synchronizes `Library-Index.md` and folders `01_Standards/`–`08_Tools/` one-way to Google Drive (`Standards Design`), updating files in place and snapshotting replaced or removed controlled files into Drive-only `99_Archive/` (see [Google Drive publication](../../08_Tools/drive-publication/README.md)).
-- **Receipt check:** Report the run link, conclusion, and whether the job log receipt confirms `"verified": true` at zero drift. A GitHub-only update may have zero files to publish; a skipped or superseded run does not prove synchronization—check the succeeding run.
-- **Stop on failure:** If a Drive write fails or cannot be verified, stop immediately and report the commit SHA and run link to the Repository Owner. Never retry a write, dispatch another write, or edit Google Drive manually.
+- **Register tag:** When `Library-Index.md` changes version, `.github/workflows/tag-release.yml` creates the corresponding annotated `register-vX.Y.Z` tag if absent (`A01 §5.7.2`).
+- **Historical record:** Git commit history and annotated `register-vX.Y.Z` tags on `main` serve as the sole canonical historical archive (`A01 §5.7.2`, `§5.9.3`; the legacy Google Drive mirror and `99_Archive/` Cold Archive are retired).

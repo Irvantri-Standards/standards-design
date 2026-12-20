@@ -6,7 +6,7 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.13.0` |
+| **Version** | `v1.13.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-20` |
 | **Owner** | Hary Irfantri |
@@ -29,24 +29,25 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Source | Version |
 | :--- | :--- |
-| `A01` | `v4.0.0` |
-| `A02` | `v5.0.0` |
-| `A04` | `v1.3.0` |
+| `A01` | `v5.0.0` |
+| `A02` | `v6.0.0` |
+| `A04` | `v2.0.0` |
 | `C01` | `v1.1.2` |
-| `C02` | `v1.4.0` |
+| `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
-| `E02` | `v1.1.1` |
+| `E02` | `v2.0.0` |
 | `G01` | `v4.4.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
 | `H01` | `v2.0.0` |
 | `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.6.8` |
+| `Library-Index.md` | `v2.7.0` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.13.1` | `2026-12-20` | Errata | Synchronized Section 1.1 source manifest to `A01 (v5.0.0)`, `A02 (v6.0.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, and `Library-Index.md (v2.7.0)` following Google Drive mirror retirement (issue `#283`). | Hary Irfantri |
 | `v1.13.0` | `2026-12-20` | Minor | Synchronized `G01 (v4.4.0)` and `Library-Index.md (v2.6.8)` for proactive native interactive UI in chat responses under `G01 §5.5.10` and added Section 13 informative platform surface mapping (issue `#281`). | Hary Irfantri |
 | `v1.12.0` | `2026-12-16` | Minor | Synchronized `G03 (v1.2.0)` and `Library-Index.md (v2.6.7)` for platform-neutral `Inspector` execution, per-batch attribution, per-finding `§5.7.5` closure independence, and opaque restricted-evidence CI handoff (updated Section 11; issues `#277`, `#278`). | Hary Irfantri |
 | `v1.11.0` | `2026-12-16` | Minor | Synchronized `G01 (v4.3.0)` for standardized full-window utilization, completion-boundary compaction, `90%` manual Checkpoint safety net, and `H02` session boundaries (added Section 12, annotated §9.2 historical `400K` example; issue `#271`). | Hary Irfantri |
@@ -475,4 +476,4 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ---
 
-`PUB-05` · `v1.13.0` · Compiled `2026-12-20` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.13.1` · Compiled `2026-12-20` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

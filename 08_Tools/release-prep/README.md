@@ -10,7 +10,7 @@
 
 # Release record preparation (patch only)
 
-Use the [release preparation workflow](../../.github/workflows/release-prep.yml) to generate a proposed gate record when you cannot run the release toolchain locally. The output is a patch for review. The workflow cannot approve a release, commit, push, open a PR, merge, tag or publish to Drive.
+Use the [release preparation workflow](../../.github/workflows/release-prep.yml) to generate a proposed gate record when you cannot run the release toolchain locally. The output is a patch for review. The workflow cannot approve a release, commit, push, open a PR, merge or tag.
 
 **Before you start** — identify the reviewed commit and the issue that covers the release. The register is an [R2 path](../../.github/CODEOWNERS). Follow [the release checklist](../../AGENTS.md) for approval and evidence.
 
@@ -57,6 +57,6 @@ python3 08_Tools/release_prep.py verify-citation --rec "${REC:?}"
 | `stale` | Anything else changed after the cited commit | Run checks on the head and update the citation |
 | `unrelated` / `unknown-commit` | Cited commit is not an ancestor of, or not in, this checkout | Re-measure and re-cite |
 
-For artifact expiry and SHA selection, see [CI evidence](../ci-evidence/README.md). After an authorized merge, [verify the Drive receipt](../drive-publication/README.md).
+For artifact expiry and SHA selection, see [CI evidence](../ci-evidence/README.md). After an authorized merge, confirm the [tag workflow](../../.github/workflows/tag-release.yml) created the matching `register-vX.Y.Z` tag.
 
 Implementation history · [Issue #126](https://github.com/Irvantri-Standards/standards-design/issues/126) · [Regression tests](../tests/test_release_prep.py)

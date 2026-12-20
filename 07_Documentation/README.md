@@ -10,7 +10,7 @@
 
 # Standards Design Documentation
 
-This layer holds contributor documentation and structured chapter guides backed up one-way to Google Drive (`A01 §5.9.3`, `A02 §5.5.6`). Normative requirements remain in [01_Standards](../01_Standards/), tracked in the [Library Index](../Library-Index.md).
+This layer holds contributor documentation and structured chapter guides (`A02 §5.5.6`). Normative requirements remain in [01_Standards](../01_Standards/), tracked in the [Library Index](../Library-Index.md).
 
 | Chapter | Purpose |
 | --- | --- |
@@ -18,7 +18,7 @@ This layer holds contributor documentation and structured chapter guides backed 
 | [02 · Standards Map](02_Standards-Map/README.md) | Source-layer guide, Series `A`–`H` overview, precedence rules, and revising a standard |
 | [03 · Assets and Tokens](03_Assets-and-Tokens/README.md) | Design token updates, CSS/PUB-01 builds, templates, publications, and dependencies |
 | [04 · Governance and Records](04_Governance-and-Records/README.md) | Risk classification decision tree, AI assistant collaboration, and governance records |
-| [05 · Release and Publication](05_Release-and-Publication/README.md) | Version bumps, Pre-Release Gates, CI citations, and Google Drive publication checks |
+| [05 · Release and Publication](05_Release-and-Publication/README.md) | Version bumps, Pre-Release Gates, CI citations, and release-tag verification |
 | [99 · Ephemeral Plans](99_Plans/README.md) | Completed and working contributor-doc planning notes kept separate from active chapters |
 
 ## Related entry points

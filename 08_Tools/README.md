@@ -17,7 +17,6 @@ Run commands from the repository root. Start with [the project rules](../AGENTS.
 | Check a contribution or investigate a failure | [Run checks](#run-checks) · [Check reference](#what-library_checkspy-verifies) |
 | Verify a report against a commit and run | [CI evidence](ci-evidence/README.md) |
 | Prepare a proposed release record and check a citation | [Release preparation](release-prep/README.md) |
-| Check a merge or investigate a stopped sync | [Drive publication](drive-publication/README.md) |
 | Find a platform’s declared operations and limits | [Platform registry](platform-registry/README.md) |
 | Evaluate a platform on a synthetic fixture | [Platform assessment](platform-assessment/README.md) |
 
@@ -71,7 +70,7 @@ For a CSS-only drift check, use `python3 08_Tools/build_tokens_css.py --check`. 
 
 ## Formal documents, covers and decks
 
-Formal documents, covers and `16:9` decks are authored in [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) (`E01 §5.5.12`, `E04 §5.4.6`). The earlier single-file `HTML` templates (`TPL-E01-03`, `TPL-E01-06`, `TPL-E04-02`) were retired in `REC-A04-027`, and their generators and browser scripts were removed in issue `#216`; their archived copies live in Google Drive `99_Archive/`. The `HTML` Authoring Master profile (`E01 §5.5`) still governs any master registered in `Library-Index.md`, and the `html-master` check measures each one.
+Formal documents, covers and `16:9` decks are authored in [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) (`E01 §5.5.12`, `E04 §5.4.6`). The earlier single-file `HTML` templates (`TPL-E01-03`, `TPL-E01-06`, `TPL-E04-02`) were retired in `REC-A04-027`, and their generators and browser scripts were removed in issue `#216`; their final revisions remain preserved in Git history (`A01 §5.7.2`). The `HTML` Authoring Master profile (`E01 §5.5`) still governs any master registered in `Library-Index.md`, and the `html-master` check measures each one.
 
 The PDF tools do not depend on any template. `pdf_finish.py` and `press_export.py` accept a PDF exported by any `HTML` authoring master, and `08_Tools/pdf-finish/pdf-finish.js` is the in-browser finisher that such a master can embed. Their regression samples are `08_Tools/fixtures/document_press-layout.pdf` and `08_Tools/fixtures/cover_press-layout.pdf`.
 
@@ -95,7 +94,7 @@ The exporter maps sRGB colours to B02 CMYK builds, sets A4 trim and 3 mm bleed, 
 
 1. Preview the version impact, for example `python3 08_Tools/bump.py B02 minor --note "Expand guidance" --dry-run`. Check affected pins, manifests and register entries before applying any change.
 2. Follow [the release checklist](../AGENTS.md) for measured records. [Release preparation](release-prep/README.md) describes the optional patch workflow.
-3. After an authorized merge, verify the [Drive mirror receipt](drive-publication/README.md). The [tag workflow](../.github/workflows/tag-release.yml) creates a missing `register-vX.Y.Z` tag for a register version change.
+3. After an authorized merge, confirm the [tag workflow](../.github/workflows/tag-release.yml) created the matching `register-vX.Y.Z` tag whenever `Library-Index.md` changed version (`A01 §5.7.2`).
 
 ## Other checks and exports
 

@@ -13,7 +13,7 @@ Use **Irvantri Standards** to write a document, design an interface or check whi
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.6.8` · **Last updated:** 2026-12-20
+> **Status:** Approved · **Register:** `v2.7.0` · **Last updated:** 2026-12-20
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -51,7 +51,7 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 84 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`086`, `REC-G03-001`) |
+| Governance records | 85 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`087`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 </details>
@@ -63,20 +63,20 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/github-drive-governance-flow-dark.svg" />
-  <img src=".github/assets/readme/github-drive-governance-flow.svg" width="398" alt="Publishing flow from feature branch through review and CI to main, then one-way synchronization to Google Drive." />
+  <img src=".github/assets/readme/github-drive-governance-flow.svg" width="398" alt="Publishing flow from feature branch through review and CI to main, followed by automatic register release tagging and immutable Git history." />
 </picture>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/repository-structure-dark.svg" />
-  <img src=".github/assets/readme/repository-structure.svg" width="398" alt="Repository tree separating the Library Index and folders 01–08 from GitHub-only files such as README.md, CONTRIBUTING.md, AGENTS.md, workflows and agent scaffolding." />
+  <img src=".github/assets/readme/repository-structure.svg" width="398" alt="Repository tree separating the controlled library (Library Index and folders 01–08) from repository and agent scaffolding such as README.md, CONTRIBUTING.md, AGENTS.md, workflows and agent skills." />
 </picture>
 </p>
 
-**Google Drive holds a read-only copy.** Merges to `main` trigger a one-way sync to the **Standards Design** folder. Before a major or minor revision or a removal, the mirror saves the outgoing file in the Drive-only `99_Archive/` ([A01 §5.9](01_Standards/A_Governance/A01_Document-Control.md)).
+**Git history and release tags are the sole historical record.** Merges to protected `main` update the authoritative library directly, and every `Library-Index.md` version change triggers an annotated `register-vX.Y.Z` tag ([A01 §5.7.2, §5.9](01_Standards/A_Governance/A01_Document-Control.md)).
 
 ## Repository layout
 
-- **Published to Drive** — [Library Index](Library-Index.md), [standards](01_Standards/), [assets](02_Assets/), [templates](03_Templates/), [publications](04_Publications/), [records](05_Records/), [dependencies](06_Dependencies/Dependencies-Manifest.md), [documentation](07_Documentation/README.md) and [tools](08_Tools/README.md).
-- **GitHub only** — this README, [contributing guide](CONTRIBUTING.md), [repository rules](AGENTS.md), agent shims/scaffolding, [Makefile](Makefile), package manifests and [workflows](.github/workflows/).
+- **Controlled library** — [Library Index](Library-Index.md), [standards](01_Standards/), [assets](02_Assets/), [templates](03_Templates/), [publications](04_Publications/), [records](05_Records/), [dependencies](06_Dependencies/Dependencies-Manifest.md), [documentation](07_Documentation/README.md) and [tools](08_Tools/README.md).
+- **Repository & agent scaffolding** — this README, [contributing guide](CONTRIBUTING.md), [repository rules](AGENTS.md), agent shims/scaffolding, [Makefile](Makefile), package manifests and [workflows](.github/workflows/).
 
 ## Contributing
 
