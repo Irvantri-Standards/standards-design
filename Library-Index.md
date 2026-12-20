@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.8.0` |
+| **Version** | `v2.8.1` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-20` |
@@ -250,8 +250,8 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.1` | `2026-12-20` | Errata | Registered a Pre-Release Gate record: File Maintainability Pre-Release Gate | Hary Irfantri |
 | `v2.8.0` | `2026-12-20` | Minor | Separate governance records and older revisions and synchronize A01, A02 and H01. | Hary Irfantri |
 | `v2.7.0` | `2026-12-20` | Minor | Issue #283: retire Google Drive Distribution Mirror and Cold Archive; sync A01 (v5.0.0), A02 (v6.0.0), A04 (v2.0.0), C02 (v2.0.0), E02 (v2.0.0), PUB-01..PUB-05, and REC-A04-087. | Hary Irfantri |
 | `v2.6.8` | `2026-12-20` | Errata | Synced `G01` (`v4.4.0`, `MINOR`), re-pinned `TPL-G01-01`–`TPL-G01-11` (`G01 (v4.4)`), updated `PUB-02 (v2.15.0)` and `PUB-05 (v1.13.0)`, and registered `REC-A04-086` Pre-Release Gate under `A01 §5.5.6` (issue `#281`). | Hary Irfantri |
 | `v2.6.7` | `2026-12-16` | Errata | Synced `G03` (`v1.2.0`, `MINOR`): Issues #277 and #278: codify platform-neutral Inspector execution under Approver run authorization with per-batch attribution and per-finding 5.7.5 closure independence (5.3.5, 5.7.7), opaque-handle restricted-evidence handoff with public CI fail-closed guard (5.6.5), and additive conformance check G03-C13; re-pin TPL-G03-01 to G03 (v1.2). | Hary Irfantri |
-| `v2.6.6` | `2026-12-16` | Errata | Synced `G01` (`v4.3.0`, `MINOR`), re-pinned `TPL-G01-01`–`TPL-G01-11` (`G01 (v4.3)`), updated `PUB-02 (v2.13.0)` and `PUB-05 (v1.11.0)`, and registered `REC-A04-084` Pre-Release Gate under `A01 §5.5.6` (issue `#271`). | Hary Irfantri |

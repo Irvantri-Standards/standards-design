@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.6.6` | `2026-12-16` | Errata | Synced `G01` (`v4.3.0`, `MINOR`), re-pinned `TPL-G01-01`–`TPL-G01-11` (`G01 (v4.3)`), updated `PUB-02 (v2.13.0)` and `PUB-05 (v1.11.0)`, and registered `REC-A04-084` Pre-Release Gate under `A01 §5.5.6` (issue `#271`). | Hary Irfantri |
 | `v2.6.5` | `2026-12-16` | Errata | Updated `REC-A04-083` to `Approved` following PR `#268` merge, `PA-SAF-20261216-003` conditional acceptance (`saf.owner.7759777525`), and pilot activation under `A01 §5.5.6` (issue `#267`). | Hary Irfantri |
 | `v2.6.4` | `2026-12-16` | Errata | Registered `REC-A04-083` (Consolidated Platform Registry Pilot Decision, `In Review`) under `A01 §5.5.6` (issue `#267`). | Hary Irfantri |
 | `v2.6.3` | `2026-12-16` | Errata | Synced `G01` (`v4.2.0`, `MINOR`): Issue 265: optional multi-repository evidence reuse | Hary Irfantri |
