@@ -27,3 +27,7 @@ Start from the merge commit SHA on `main` after an authorized squash merge:
 
 - **Register tag:** When `Library-Index.md` changes version, `.github/workflows/tag-release.yml` creates the corresponding annotated `register-vX.Y.Z` tag if absent (`A01 §5.7.2`).
 - **Historical record:** Git commit history and annotated `register-vX.Y.Z` tags on `main` serve as the sole canonical historical archive (`A01 §5.7.2`, `§5.9.3`; the legacy Google Drive mirror and `99_Archive/` Cold Archive are retired).
+
+## 3. Review file maintainability
+
+See [File maintainability](File-Maintainability.md) for the advisory size check and starting inventory.

@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v5.0.0` |
+| **Version** | `v5.1.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-02-20` |
@@ -197,6 +197,10 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 
 **5.8.2** Where metadata in a standard's header differs from `Library-Index.md`, the Owner SHALL resolve the discrepancy within 1 business day of discovery. Any discrepancy remaining unresolved past 1 business day SHALL be logged as a `Major` non-conformity under `A04 §5.2.1`.
 
+**5.8.3** The Library Index consists of `Library-Index.md` and its two linked continuations. `05_Records/Records-Index.md` SHALL hold the authoritative Governance Records table. `07_Documentation/Library-Revision-History.md` SHALL retain all revisions preceding the five most recent entries held in Section 10. Each record code and revision version SHALL appear once in its respective table or combined history.
+
+**5.8.4** The same ownership, update deadlines, versioning and review rules SHALL apply to all three files. Changes spanning these files SHALL be reviewed and merged as one change. Versions and dates are recorded in the root index. Readers of release tags preceding the split SHALL use the intact register in that tag.
+
 ### 5.9 Authoring Repository Architecture
 **5.9.1** The Authoring Repository of Record SHALL be the GitHub repository `Irvantri-Standards/standards-design` (repository root on the `main` branch). Only controlled items committed to `main` SHALL count as active binding editions of this library.
 
@@ -234,6 +238,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v5.1.0` | `2026-12-20` | Minor | Define the linked Library Index continuations. | Hary Irfantri |
 | `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |
 | `v4.0.0` | `2026-12-14` | Major | Adopt controlled documentation and tooling layers with staged activation (REC-A04-078, issue #246). | Hary Irfantri |
 | `v3.0.1` | `2026-12-13` | Errata | Corrected the Authoring Repository path in the Definitions entry and 5.9.1 to Irvantri-Standards/standards-design after the repository moved into the Irvantri-Standards organization; no change to the rule (issue #212). | Hary Irfantri |

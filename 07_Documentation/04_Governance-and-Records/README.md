@@ -10,7 +10,7 @@
 
 # Governance and Records
 
-Governance decisions, consistency reviews, inspections, waivers, and Pre-Release Gates live permanently in [05_Records](../../05_Records/) (`A04 §5.5.3`) and are registered in [Library-Index.md](../../Library-Index.md) Section 7.
+Governance decisions, consistency reviews, inspections, waivers, and Pre-Release Gates live permanently in [05_Records](../../05_Records/) (`A04 §5.5.3`) and are registered in [Governance Records Register](../../05_Records/Records-Index.md), linked from Section 7 of the Library Index.
 
 ## 1. Classify the whole change (`G01 §5.3`)
 

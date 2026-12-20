@@ -29,6 +29,8 @@ import re
 import sys
 from pathlib import Path
 
+import library_register
+
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT
 DEFAULT_INDEX = LIB / "Library-Index.md"
@@ -208,7 +210,7 @@ def bump(
     today = today or dt.date.today()
     date_str = today.isoformat()
     index_path = lib / "Library-Index.md"
-    index_text = index_path.read_text(encoding="utf-8")
+    index_text = library_register.read_index(index_path)
     idx_header = read_header(index_text)
     default_approver = approver or idx_header.get("Approver", "Hary Irfantri")
 
@@ -223,9 +225,8 @@ def bump(
         new_index = prepend_revision_row(new_index, "## 10. Revision History", new_ver, date_str, level, note, default_approver)
         summary.update({"old_version": old_ver, "new_version": new_ver})
         if not dry_run:
-            index_path.write_text(new_index, encoding="utf-8")
-            if readme_path.exists():
-                readme_path.write_text(build_readme.render_readme(readme_path.read_text(encoding="utf-8"), new_index), encoding="utf-8")
+            updates = library_register.index_updates(index_path, new_index, readme_path, build_readme.render_readme)
+            library_register.write_updates(updates)
         return summary
 
     if not re.fullmatch(r"[A-H]\d{2}", target_upper):
@@ -281,10 +282,8 @@ def bump(
     })
 
     if not dry_run:
-        std_path.write_text(new_std, encoding="utf-8")
-        index_path.write_text(new_index, encoding="utf-8")
-        if readme_path.exists():
-            readme_path.write_text(build_readme.render_readme(readme_path.read_text(encoding="utf-8"), new_index), encoding="utf-8")
+        updates = library_register.index_updates(index_path, new_index, readme_path, build_readme.render_readme)
+        library_register.write_updates({std_path: new_std, **updates})
     return summary
 
 

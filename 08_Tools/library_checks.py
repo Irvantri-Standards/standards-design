@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
 
+import library_register
+
 # PDF preflight (E01, E03, E05) lives in its own module; `lc.pdf_checks` keeps working.
 from library_checks_pdf import pdf_checks
 
@@ -320,7 +322,7 @@ def _compare_record_status(rep: Report, c: dict, code: str, reg_status: str, p: 
 def check_register(rep: Report):
     c = rep.check("register-sync", "Register ↔ file headers and registered paths",
                   ["A01 (header metadata)", "A02-C3", "A02-C5", "A02-C9"])
-    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    idx = library_register.read_index(LIB / "Library-Index.md", rep.cache.read_text)
     n_std = n_paths = 0
     for cells in table_rows(idx):
         if len(cells) < 6:
@@ -348,7 +350,7 @@ def check_register(rep: Report):
     registered = set(re.findall(r"`(0[2-5]_[^`]+\.[a-z]+)`", idx))
     for d in ("02_Assets", "03_Templates", "04_Publications", "05_Records"):
         for p in sorted((LIB / d).iterdir()):
-            if p.is_file() and lib_rel(p) not in registered:
+            if p.is_file() and p != LIB / library_register.RECORDS and lib_rel(p) not in registered:
                 rep.fail(c, f"register-sync.unregistered:{lib_rel(p)}", f"`{lib_rel(p)}` exists but is not in Library-Index.md.")
     c["summary"] = f"{n_std} standard headers compared; {n_paths} registered paths resolved"
 
@@ -796,7 +798,7 @@ def html_master_pins(cache: RunCache | None = None) -> list[tuple[str, Path, str
     """(code, file, pin, profile applies) for every HTML template in the register."""
     if cache is not None and cache._html_pins is not None:
         return cache._html_pins
-    idx = cache.read_text(LIB / "Library-Index.md") if cache is not None else (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    idx = library_register.read_index(LIB / "Library-Index.md", cache.read_text if cache else None)
     out = []
     for cells in table_rows(idx):
         if len(cells) < 6 or not ticks(cells[0]).startswith("TPL-"):
@@ -1082,7 +1084,7 @@ def check_token_css(rep: Report):
 def _load_standards_from_index(cache: RunCache | None = None) -> dict[str, dict]:
     if cache is not None and cache._standards is not None:
         return cache._standards
-    idx = cache.read_text(LIB / "Library-Index.md") if cache is not None else (LIB / "Library-Index.md").read_text(encoding="utf-8")
+    idx = library_register.read_index(LIB / "Library-Index.md", cache.read_text if cache else None)
     sec4 = idx.split("## 4.", 1)[1].split("## 5.", 1)[0]
     stds: dict[str, dict] = {}
     for cells in table_rows(sec4):
@@ -1111,7 +1113,7 @@ def check_readme_sync(rep: Report):
         rep.fail(c, "readme-sync.missing", "README.md does not exist.")
         return
     try:
-        same, diff_text, stats = build_readme.check_drift(LIB / "Library-Index.md", readme_path)
+        same, diff_text, stats = build_readme.check_drift(LIB / "Library-Index.md", readme_path, read=rep.cache.read_text)
     except ValueError as e:
         rep.fail(c, "readme-sync.markers", str(e))
         return
@@ -1177,7 +1179,7 @@ def _check_one_pin(rep: Report, c: dict, code: str, gov: str, pin: str, status: 
 def check_pin_sync(rep: Report):
     c = rep.check("pin-sync", "AST-/TPL- pins match governing standard MAJOR version and Section 7",
                   ["A01 §5.5.3", "A01 §5.7.4", "A02 §5.7.2"])
-    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    idx = library_register.read_index(LIB / "Library-Index.md", rep.cache.read_text)
     stds = _load_standards_from_index(cache=rep.cache)
     sec5 = idx.split("## 5.", 1)[1].split("## 6.", 1)[0]
     sec7_cache = _sec7_pin_tables(stds, cache=rep.cache)
@@ -1303,7 +1305,7 @@ def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date:
 def check_pub_manifests(rep: Report):
     c = rep.check("pub-manifest", "Compiled publication manifests cite current source standards and precedence notice",
                   ["A01-C10", "A01 §5.7.5"])
-    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    idx = library_register.read_index(LIB / "Library-Index.md", rep.cache.read_text)
     live_index_ver = md_header_from_text(idx).get("Version")
     stds = _load_standards_from_index(cache=rep.cache)
     sec6 = idx.split("## 6.", 1)[1].split("## 7.", 1)[0]
@@ -1361,7 +1363,7 @@ def check_revision_history(rep: Report):
                      f"{code} header Version is `{hdr_ver}` but newest Section 8 row is `{top_ver}`.")
     # Also check Library-Index.md Section 10
     idx_path = LIB / "Library-Index.md"
-    idx_text = rep.cache.read_text(idx_path)
+    idx_text = library_register.read_index(idx_path, rep.cache.read_text)
     idx_ver = md_header_from_text(idx_text).get("Version")
     parts = re.split(r"^##\s+10\.\s+Revision History", idx_text, maxsplit=1, flags=re.MULTILINE)
     top_m = re.search(r"^\|\s*`(v\d+\.\d+\.\d+)`\s*\|", parts[1], re.MULTILINE) if len(parts) > 1 else None
@@ -1398,7 +1400,7 @@ def check_review_due(rep: Report, today: dt.date | None = None):
         elif days_left <= 30:
             upcoming += 1
 
-    idx = rep.cache.read_text(LIB / "Library-Index.md")
+    idx = library_register.read_index(LIB / "Library-Index.md", rep.cache.read_text)
     sec7 = idx.split("## 7.", 1)[1].split("## 8.", 1)[0]
     checked_recs = 0
     for cells in table_rows(sec7):
@@ -1429,7 +1431,7 @@ SNAKE_PY_RE = re.compile(r"^[a-z][a-z0-9_]*\.py$")
 
 def _check_layer_hubs(rep: Report, c: dict) -> None:
     idx_path = LIB / "Library-Index.md"
-    idx_text = rep.cache.read_text(idx_path) if idx_path.exists() else ""
+    idx_text = library_register.read_index(idx_path, rep.cache.read_text) if idx_path.exists() else ""
     for hub in ("07_Documentation/README.md", "08_Tools/README.md"):
         if not (LIB / hub).is_file():
             rep.fail(c, f"layer-readmes.missing-hub:{hub}", f"Required layer hub `{hub}` does not exist (`A02 §5.5.6`).")

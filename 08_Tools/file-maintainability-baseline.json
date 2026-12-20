@@ -1,0 +1,88 @@
+{
+  "source_commit": "f6e89af6bd5c5a50c8429ca04f5baf8fede5a8e6",
+  "policy_version": 1,
+  "findings": [
+    {
+      "bytes": 64012,
+      "lines": 381,
+      "path": "01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md",
+      "role": "normative standard",
+      "severity": "review"
+    },
+    {
+      "bytes": 60035,
+      "lines": 2192,
+      "path": "02_Assets/AST-D01-01_Design-Tokens.json",
+      "role": "text",
+      "severity": "review"
+    },
+    {
+      "bytes": 11135,
+      "path": "02_Assets/AST-D01-02_Design-Tokens.css",
+      "role": "generated",
+      "severity": "generated"
+    },
+    {
+      "path": "04_Publications/PUB-01_Brand-and-Design-System-Guide.html",
+      "role": "source",
+      "lines": 2234,
+      "bytes": 271112,
+      "severity": "critical"
+    },
+    {
+      "bytes": 20701,
+      "lines": 509,
+      "path": "08_Tools/build_tokens_exports.py",
+      "role": "source",
+      "severity": "review"
+    },
+    {
+      "path": "08_Tools/library_checks.py",
+      "role": "source",
+      "lines": 1532,
+      "bytes": 76243,
+      "severity": "review"
+    },
+    {
+      "bytes": 34698,
+      "lines": 899,
+      "path": "08_Tools/pdf-finish/pdf-finish.js",
+      "role": "source",
+      "severity": "review"
+    },
+    {
+      "bytes": 104684,
+      "lines": 2466,
+      "path": "08_Tools/platform-registry/consolidated.json",
+      "role": "text",
+      "severity": "critical"
+    },
+    {
+      "bytes": 59567,
+      "lines": 1287,
+      "path": "08_Tools/platform-registry/consolidated.py",
+      "role": "source",
+      "severity": "review"
+    },
+    {
+      "bytes": 31874,
+      "lines": 564,
+      "path": "08_Tools/platform-registry/registry.py",
+      "role": "source",
+      "severity": "review"
+    },
+    {
+      "path": "Library-Index.md",
+      "role": "register",
+      "lines": 472,
+      "bytes": 124480,
+      "severity": "critical"
+    },
+    {
+      "bytes": 1553,
+      "path": "package-lock.json",
+      "role": "generated",
+      "severity": "generated"
+    }
+  ]
+}

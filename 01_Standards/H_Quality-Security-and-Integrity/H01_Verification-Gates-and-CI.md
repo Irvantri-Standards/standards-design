@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H01` |
-| **Version** | `v2.0.0` |
+| **Version** | `v2.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-20` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -177,6 +177,26 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 > **Example:** A global `:focus-visible` style together with an end-to-end keyboard walk covers visible focus completely; searching each `<button>` for a focus class does not.
 
+### 5.9 File Maintainability
+
+**5.9.1** Repositories SHALL compare physical lines and Git blob bytes for changed authored text against the pull request base. Count a final unterminated line. Use the higher severity across both measurements. The thresholds below are advisory. The existing `AGENTS.md` limit remains binding under `G01 §5.8.1`.
+
+| File role | Preferred lines | Review above |
+| :--- | ---: | ---: |
+| Agent instructions | 100 | 150 |
+| README | 150 | 250 |
+| Register | 250 | 400 |
+| Normative standard | 400 | 600 |
+| Master specification | 600 | 1,000 |
+| Architecture or design guide | 300 | 500 |
+| Source module | 300 | 500 |
+| UI component | 250 | 400 |
+| Test | 500 | 800 |
+
+**5.9.2** Report a warning from 30,000 bytes, a review finding from 60,000 bytes and a critical finding above 100,000 bytes. A line count above the preferred value triggers a warning. A line count above the review value triggers review. Apply byte thresholds to unclassified authored text. Document exclusions for binary, generated, vendored and immutable evidence files. Report generated sizes separately.
+
+**5.9.3** Inventory existing review and critical findings when adopting this check. Preserve the comparison across renames and retire resolved excesses. Review touched files with excessive size. Record a rationale, owner and follow-up in the pull request for critical files. A recorded rationale may cover mandatory register maintenance. Show missing comparison data in check output. Keep advisory findings separate from existing required checks and preserve coherent specifications and historical evidence.
+
 ## 6. Conformance & Verification
 
 From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records the E2E Check of `5.3.1`, item 2 of `5.4.6`, `5.5`, and `5.8.1` as `N/A` in its Conformance block (`G01 §5.8.5`).
@@ -200,13 +220,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v2.0)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
-| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v2.0)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
+| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v2.1)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
+| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v2.1)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.1.0` | `2026-12-20` | Minor | Define advisory file maintainability thresholds and review. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may make an Incident Bypass on an Owner Authorization naming the Incident Issue and the commit or pull request concerned (`5.1.4`); the Incident Bypass term and `H01-C2` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `H01` (Verification Gates & CI), the first standard of Series `H`: the `main` Ruleset with the Incident Bypass, repository settings, Required Checks that always report, the toolchain-neutral Verify Check with Frozen Install, Static Policy Gate, and doc checks, deployed-app Build Manifest, Bundle Budget, and E2E checks, scheduled and bot-opened work, workflow hygiene, and manual UI checks, ported from Parts A7, A8, C6, C11, and C13 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
 | `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the enforcement and `CI` rules of the standalone development standard into `A01` anatomy, with checks `H01-C1`–`H01-C10` and templates `TPL-H01-01`–`TPL-H01-02`. | Hary Irfantri |

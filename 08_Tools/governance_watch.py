@@ -25,6 +25,8 @@ import re
 import sys
 from pathlib import Path
 
+import library_register
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "Library-Index.md"
 DEFAULT_KNOWN = ROOT / "08_Tools" / "known-issues.json"
@@ -208,7 +210,7 @@ def analyze(
     waiver_window: int = 30,
 ) -> dict:
     today = today or dt.date.today()
-    idx = index_path.read_text(encoding="utf-8")
+    idx = library_register.read_index(index_path)
 
     # Effective date of library (for Year 1 vs subsequent years consistency cadence)
     eff_m = re.search(r"^\|\s*\*\*Effective Date\*\*\s*\|\s*`(\d{4}-\d{2}-\d{2})`\s*\|", idx, re.MULTILINE)
