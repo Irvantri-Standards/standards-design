@@ -70,7 +70,7 @@ For a CSS-only drift check, use `python3 08_Tools/build_tokens_css.py --check`. 
 
 ## Formal documents, covers and decks
 
-Formal documents, covers and `16:9` decks are authored in [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) (`E01 §5.5.12`, `E04 §5.4.6`). The earlier single-file `HTML` templates (`TPL-E01-03`, `TPL-E01-06`, `TPL-E04-02`) were retired in `REC-A04-027`, and their generators and browser scripts were removed in issue `#216`; their final revisions remain preserved in Git history (`A01 §5.7.2`). The `HTML` Authoring Master profile (`E01 §5.5`) still governs any master registered in `Library-Index.md`, and the `html-master` check measures each one.
+Formal documents, covers and `16:9` decks are authored in [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) (`E01 §5.5.12`, `E04 §5.4.6`). The earlier single-file `HTML` templates (`TPL-E01-03`, `TPL-E01-06`, `TPL-E04-02`) were retired in `REC-A04-027`, and their generators and browser scripts were removed in issue `#216`; their final revisions remain preserved in Git history (`A01 §5.7.2`). The `HTML` Authoring Master profile (`E01 §5.5`) still governs any master registered in `Library-Index.md`, and the `html-master` check measures each one. With none registered, its scope reads `Not applicable` and its result stays `pass`: nothing was tested.
 
 The PDF tools do not depend on any template. `pdf_finish.py` and `press_export.py` accept a PDF exported by any `HTML` authoring master, and `08_Tools/pdf-finish/pdf-finish.js` is the in-browser finisher that such a master can embed. Their regression samples are `08_Tools/fixtures/document_press-layout.pdf` and `08_Tools/fixtures/cover_press-layout.pdf`.
 

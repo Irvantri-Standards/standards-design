@@ -929,7 +929,11 @@ def check_html_masters(rep: Report):
             problems.append(("live-region", "no ARIA Live Region for messages (E01 §5.5.9)"))
         for pid, msg in problems:
             rep.fail(c, f"html-master.{pid}:{code}", f"{code}: {msg}.")
-    c["summary"] = f"{len(pins)} HTML templates measured; {n_applies} pinned to a profile version and enforced"
+    c["summary"] = (
+        f"{len(pins)} HTML templates measured; {n_applies} pinned to a profile version and enforced"
+        if pins
+        else "Not applicable: no active HTML templates, so nothing was tested"
+    )
 
 
 # --------------------------------------------------------------------------- report

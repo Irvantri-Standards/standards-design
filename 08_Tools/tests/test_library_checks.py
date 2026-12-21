@@ -355,6 +355,19 @@ class LibraryChecksCoreTests(unittest.TestCase):
         self.assertEqual(duplicates, {}, f"Files were read more than once in one Report run: {duplicates}")
         self.assertEqual(rglob_star_calls, len(lc.ACTIVE_DIRS))
 
+    def test_html_master_without_active_templates_says_not_applicable(self):
+        (self.lib / "06_Dependencies/Dependencies-Manifest.md").write_text("# Manifest\n", encoding="utf-8")
+
+        def run():
+            rep = lc.Report([])
+            with mock.patch.object(lc, "html_master_pins", return_value=[]):
+                lc.check_html_masters(rep)
+            return rep.checks[0]
+
+        check = self._with_repo(run)
+        self.assertEqual(check["findings"], [])
+        self.assertEqual(check["summary"], "Not applicable: no active HTML templates, so nothing was tested")
+
     def test_separate_reports_observe_disk_mutations(self):
         def run():
             rep = lc.Report([])
