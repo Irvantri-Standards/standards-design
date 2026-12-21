@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "standards-mcp": {
+      "command": "node",
+      "args": [
+        "/opt/standards-mcp-636131a/node_modules/tsx/dist/cli.mjs",
+        "/opt/standards-mcp-636131a/dev/mcp.ts",
+        "--repository",
+        "."
+      ]
+    }
+  }
+}
