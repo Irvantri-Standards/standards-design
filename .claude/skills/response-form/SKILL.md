@@ -32,3 +32,21 @@ Interactive UI guidance (`G01 §5.5.10`): on chat surfaces with native rich or i
 Keep `Verdict`, `Evidence`, and `Decision needed` complete in plain text, repeat every charted or interactive figure in text, and never treat a button, toggle, form, or widget as an Owner Authorization (`H02 §5.8`).
 
 Pull request bodies are checked by `08_Tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.
+
+## Reply screen (decide for each reply)
+
+The text reply is the record and is always written in full. Also show it as a screen only when the reply does at least one of these:
+
+- asks the Owner to decide something;
+- reports a finished or stopped task;
+- compares several findings or options.
+
+Do not show a screen for short answers, confirmations or ordinary talk. If the Owner asks to see one, show it. The screen only assists: it never runs, edits, merges or sends anything, and copying a reply authorizes nothing.
+
+Pass the same content as the text reply, using whichever of these works, in this order:
+
+1. The MCP tool `standards_agent_response`, when your app displays MCP Apps views.
+2. The command, when you can run one. Set `D` to `$STANDARDS_MCP_HOME`, or else `/opt/standards-mcp-94e385e`. Write the fields to a JSON file outside the repository, run `node "$D/node_modules/tsx/dist/cli.mjs" "$D/dev/respond.ts" reply.json --out reply.html`, and give the Owner the page in your platform's way of attaching or opening a file.
+3. Neither: send the text only.
+
+Fields: `platform`, `verdict` {`state`: `answer`, `done`, `partly-done`, `blocked` or `needs-decision`; `text`}, and as needed `task`, `capability`, `verified`, `notVerified`, `decisions` (`question`, `options` of `label`, `reply`, `detail`, `recommended`), `done`, `notDone`, `next`, `checkpoint`, `nextSession`. The schema is `src/response.ts` in `standards-mcp`.
