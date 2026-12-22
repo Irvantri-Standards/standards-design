@@ -1,0 +1,94 @@
+# REC-A04-089 — Platform Neutrality Phase 2 Pre-Release Gate
+
+| Field | Value |
+| :--- | :--- |
+| **Code** | `REC-A04-089` |
+| **Record Type** | Pre-Release Gate |
+| **Date** | `2026-12-22` |
+| **Status** | `Open` |
+| **Owner** | Hary Irfantri |
+| **Approver** | Hary Irfantri |
+| **Related Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v2.0.0)`, `Library-Index.md (v2.8.2)` |
+| **Expiry Date** | `None` |
+
+## 1. Review scope and trigger
+
+**Recommendation — keep the gate open.** The candidate package is ready for Approver review. The evidence supports the proposed content and dependencies at the revision below. It does not establish organization-wide adoption or authorize promotion. The Approver field identifies the designated role holder only.
+
+[Issue #296](https://github.com/Irvantri-Standards/standards-design/issues/296) and [draft PR #297](https://github.com/Irvantri-Standards/standards-design/pull/297) propose three major revisions. This is the combined pre-release record under A04 v2.0.0 §§5.1.2 and 5.1.5. Use approved A01 v5.1.0, G01 v4.4.0, H01 v2.1.0 and H02 v2.0.0 for existing obligations. The proposed criteria below are reviewed prospectively under A04 §5.1.1.
+
+| Review item | Candidate | State |
+| --- | --- | --- |
+| A01, G01, H01 | v6.0.0, v5.0.0, v3.0.0 respectively | In Review. All three histories show Pending. |
+| TPL-G01-01 through TPL-G01-11 | G01 v5.0, including catalog 0.3.0 | 11 Sync Required |
+| TPL-H01-01 and TPL-H01-02 | H01 v3.0 | 2 Sync Required. Examples only. |
+| PUB-01, PUB-02, PUB-03, PUB-05 | v2.2.19, v2.16.0, v1.7.0, v1.14.0 respectively | 4 Sync Required |
+| Library-Index.md | v2.8.2, pending errata from approved v2.8.1 | In Review. No register release. |
+
+## 2. Measurement method and subject
+
+- **Subject for §§3–4:** [bf968cde6f0d1d3d30618a706efe8d03dfffcb76](https://github.com/Irvantri-Standards/standards-design/tree/bf968cde6f0d1d3d30618a706efe8d03dfffcb76), branch `docs/296-platform-neutrality`. The [27-file comparison](https://github.com/Irvantri-Standards/standards-design/compare/a9aaf7af47102d75711ac2a039e13b9d7b2d234c...bf968cde6f0d1d3d30618a706efe8d03dfffcb76) excludes the later registration of this record. No deployed workflow, Makefile or prior record changed.
+- **Local reproduction:** ChatGPT (Codex), 2026-12-22 05:08:18 UTC. Clean checkout, `git diff --check a9aaf7a bf968cd` and `make check`. Python 3.12.14, Ruff 0.17.6, mypy 2.4.1 (50 files), Node v24.22.3. All 351 Python tests and six Node cases passed. Generated files matched. Section 3 transcribes the local `08_Tools/library_checks.py` report (SHA-256 `95282ebf413403e25dd9ba3a606fb3cbb3f07c4244c372e945a8ec9f5ad9854b`). The 86 records measured precede this registration. Test totals are local.
+- **CI provenance:** [Library job](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977833768/job/157378499328) completed its evidence-manifest verification step. The run head was bf968cd. The artifact name identifies the temporary PR merge commit `716036984a67f8db9652e33a68f5f33664f837ec`. GitHub Git commit metadata and local Git showed the same tree `c9094f6c77df2c09328e1c86219c59f7f5d9002d` for both. The CI archive was not independently replayed. [E2E](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977833835/job/157378499489) passed path detection and skipped browser execution. [Advisory](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977833703) and [PR body](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977933000) passed. No neutrality pilot is inferred.
+- **Limits:** A passing validator permits older pins and sources while flagged. The targeted comparisons in §4 check the candidate versions separately. The HTML master check had no applicable input. PDF preflight is structural. Press export used the cover fixture, not a production print run.
+
+## 3. Automated Library Check Evidence (`A04 (v2.0.0) §5.1.6`–`§5.1.7`)
+
+| Check | Cites | Result | Measured Scope |
+| :--- | :--- | :--- | :--- |
+| `register-sync` | `A01 (header metadata)`, `A02-C3`, `A02-C5`, `A02-C9` | Pass | 28 standard headers compared; 168 registered paths resolved |
+| `readme-sync` | `A01 §5.8.1` | Pass | README.md checked against Library-Index.md (v2.8.2) |
+| `pin-sync` | `A01 §5.5.3`, `A01 §5.7.4`, `A02 §5.7.2` | Pass | 47 active AST-/TPL- pins verified against governing standards and Section 7 |
+| `pub-manifest` | `A01-C10`, `A01 §5.7.5` | Pass | 5 publications checked (90 source standard references verified) |
+| `revision-history` | `A01 §5.2`, `A01 §5.5.5` | Pass | 29 documents verified (header Version == newest Revision History row) |
+| `review-due` | `A01 §5.6.5`, `A04 §5.1.3`, `A04 §5.4.9` | Pass | 25 standard review dates (0 due within 30d) and 86 governance records checked |
+| `palette` | `B02-C1`, `B02-C2`, `D01-C2` | Pass | 84 files scanned, 1053 hex values against 72 palette entries |
+| `token-parity` | `D01-C2`, `D01-C3`, `B02-C1` | Pass | 265 tokens (136 colour, 3 themes) compared with B02; embedded copies compared with master |
+| `token-css` | `D01-C3`, `D03-C1` | Pass | AST-D01-02 & PUB-01 drift-free; AST-D03-01 hex-free; 94 --is-* references resolved across 2 files |
+| `contrast` | `B02-C5`, `B02-C6`, `D01-C2`, `D04-C1`, `D04-C2` | Pass | 116 required pairings, 7 informative, 12 quoted ratios verified |
+| `links` | `A02-C5`, `A02-C7`, `E01-C3` | Pass | 338 relative references resolved |
+| `layer-readmes` | `A02 §5.5.6`, `A02 §5.5.7`, `A02-C5` | Pass | 17 README/entry files verified across root, 07_Documentation/, and 08_Tools/ |
+| `pdf-preflight` | `E03-C1`, `E03-C3`, `E03-C4`, `E01-C4` | Pass | structural preflight only; not a certified PDF/X validation |
+| `press-export` | `E01-C3`, `E03-C1`, `E03-C3`, `E03-C4` | Pass | Cover fixture, 210 × 297 mm trim, 3 mm bleed, FOGRA39 |
+| `html-master` | `E01-C5`, `E04-C4`, `D04-C3` | Pass | Not applicable: no active HTML templates, so nothing was tested |
+| `dependencies` | `B03-C2`, `A02-C10`, `E03-C4` | Pass | 16 checksummed files compared |
+
+## 4. Targeted verification and adoption readiness
+
+### 4.1 Approved controls applied to the proposed changes
+
+| Control | Evidence and disposition |
+| --- | --- |
+| A01-C1–C5, C7 | Inspected `01_Standards/` A01, G01 and H01 Markdown sources. All three have nine ordered header fields, eight ordered sections and major revision rows matching the register. The §5 keyword search found no prohibited synonym used as a requirement. A01 §5.3.3 quotes the prohibited words. The new constraints can invalidate previously compliant outputs, supporting major treatment. |
+| A01-C6, C9, C11 | Git tree listing found zero archive or draft directories. The annotated v2.8.1 register tag resolves to d1af3f16955952f42443693d0ebe94fa261a7e0c. No v2.8.2 tag was observed. The proposed majors remain pending explicit sign-off. No post-release check is claimed. |
+| A01-C8, C10 | `08_Tools/tests/test_agent_shims.py` checked 13 unique template headers and paths against both §7 tables and the register. Compared the four publication source sets to the candidate register, checked previous revision rows and PUB-02’s reference to PUB-01 v2.2.19. No prior publication row was removed. Recheck final builds at promotion. |
+| G01-C1, C3 and H02-C5 | Both issue and PR carry risk:R2. All 14 profile paths matched the single owner in CODEOWNERS. Owner comments cover the [initial patch](https://github.com/Irvantri-Standards/standards-design/issues/296#issuecomment-7937453330), [regression changes](https://github.com/Irvantri-Standards/standards-design/pull/297#issuecomment-7937616940), [synchronization](https://github.com/Irvantri-Standards/standards-design/issues/296#issuecomment-7937779922) and [pin test](https://github.com/Irvantri-Standards/standards-design/pull/297#issuecomment-7937874541). Each later R2 push needs its own applicable confirmation and PR disclosure. |
+| A04-C2–C7, C9 | No deviation or waiver requested for this package. The two authoring waivers REC-A04-063 and -067 are Closed and unrelated. No changed terminal record or new conflict between approved rules was identified in scope. No historical waiver recertification or scheduled review (C1) is claimed. |
+| A04-C8, C10 | This combined gate is Open in the §7 continuation. Verify the evidence-only head after registration and refresh affected measurements if the subject changes. On a major revision initiate the event-driven audit within 15 business days (A04 §5.1.2) and affected reference reviews under A01 §5.6.3. Track asset drift separately under A04 §5.2.1. |
+
+### 4.2 Prospective checks on the candidates
+
+| Proposed checks | Evidence at the measured subject | Remaining adoption evidence |
+| --- | --- | --- |
+| A01-C12–C13 | `08_Tools/tests/test_platform_neutrality.py` checks labels and environment examples. TPL-G01-07 and -08 retain a safe stop and complete text fallback. | Sample actual shared procedures with examples removed and optional controls disabled. Compare required outputs, limitations and authority. |
+| G01-C14–C17 | The same suite verifies clause mappings, rejects an empty G01-C15 and tests a synthetic adapter. TPL-G01-01 through -11 supply profile, boundary, decision, handoff and assessment fields. | Each repository owner supplies operation and path mappings, declared adapters, decisions and paired relocation, error and unavailable-capability results for every claimed environment. |
+| H01-C11–C13 | Synthetic cases exercise profile deletion, mode mismatch, policy errors, incomplete inventory, missing reports, checker failure and waiver scope and expiry. Offline YAML parsing and Bash stubs for TPL-H01-01/02 checked denied or absent authorization, two dispatches at one simulated head and drift before or between dispatches. No dispatch occurred. | Supply independently trusted immutable policy and checker revisions, exact subject and environment, reconciled path inventory, exclusions, completion state, redacted reports and verified waiver scope. Demonstrate preserved prior results in a separately authorized pilot. |
+
+The nine proposed criteria reference 19 new clauses. In `08_Tools/tests/fixtures/platform_neutrality.json`, PN-01–04 yield four synthetic blocking classifications, PN-05–06 yield two review cases and all six controls are allowed. These are test expectations. A raw match does not establish nonconformance. The implementation adds no production scanner and supplies no live repository coverage denominator.
+
+### 4.3 Review decisions
+
+1. **Standards and publications.** Review the three major changes, the 17 dependent copies and the register together. Keep the current approved revisions in force while evidence or sign-off is pending. Record the Approver’s decision and written register confirmation separately.
+2. **Rollout.** Confirm whether the proposed 2027-03-05 G01/H01 conformance date is supportable against the missing evidence above. If timing is infeasible, resolve the schedule through controlled review. Any eligible waiver must be approved, scoped and time-limited. This record schedules no enforcement.
+3. **Promotion.** Before any promotion reconcile the final statuses, dates, pins, manifests and generated counts. Recheck the exact final subject and CI citation, any open findings, applicable waivers and R2 review. Separate adoption evidence from publication checks. No candidate requirement is used to fail a binding audit.
+
+## 5. Non-conformity register (A04 §5.2.2)
+
+No new non-conformity was established against approved rules in this scoped review. The local report recorded zero failing and zero known findings. The missing adoption evidence above remains open work. No finding is closed or waived here. Before promotion, review outstanding Critical and Major findings for release blocks and escalation under A04 §5.2.4.
+
+## 6. Closure verification (A04 §§5.2.3 and 5.1.7)
+
+* **Gate Verdict:** `Pending`.
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`50977833768`](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977833768) on commit `bf968cd` completed with `success` (`A04 §5.1.7`).
+* **Self-re-review:** ChatGPT (Codex) checked scope, candidate versus approved versions, cited subject, test limitations and review actions. This is not an approval, freeze, or authorization.
+* **Approver Sign-Off:** Pending. No decision recorded. The draft PR and passing checks confer no authority to merge, release or activate blocking CI.
