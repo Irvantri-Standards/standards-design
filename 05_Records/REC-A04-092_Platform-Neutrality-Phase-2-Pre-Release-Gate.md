@@ -99,6 +99,18 @@ The [rollout assessment](https://github.com/Irvantri-Standards/standards-design/
 
 **Before publication**, recheck the final base and version availability. A push to main changing the register triggers the [tag workflow](https://github.com/Irvantri-Standards/standards-design/blob/b272597aef900a89526ddbd8280b2948cf5c9296/.github/workflows/tag-release.yml) without a status check. Hold the draft while decisions are pending. Reconcile review-only notices, approval and effective dates, pins, manifests, generated counts and both index continuations with the actual disposition. Refresh affected evidence and CI citations for the final subject. Obtain the applicable Owner review, explicit Approver sign-off and written register confirmation. This supplement leaves the gate Open and the verdict Pending.
 
+### 4.5 Merged-base verification
+
+**Supplement only.** This measures [merge commit 8ec2cbf](https://github.com/Irvantri-Standards/standards-design/commit/8ec2cbfa7643b0aa32aecd64b72d299e999a93ca), which merges `main` at `4081510` into the candidate at `e64eca6`.
+
+| Evidence | Measurement and limits |
+| --- | --- |
+| Merge resolution | 19 conflicted files resolved. Approved `G01` v4.6.0 and `H02` v3.0.0 are retained. The candidate register, gate code, `PUB-02` and `PUB-05` were renumbered. The difference from `main` covers 29 files. |
+| Local verification | Claude (Code / Web), 2026-12-22 10:02 UTC, committed tree at 8ec2cbf. Python 3.12.3, Ruff 0.17.6, mypy 2.4.1 and Node 22.24.0 with the hash-pinned requirements. `make check` passed: Ruff, mypy (50 files), 351 Python tests, the Node PDF cases, generated-file checks and 16 library checks with zero failing or known findings (172 registered paths, 90 records). Report SHA-256 `400010dd4efa94d17722d735133d9c31ffb66455d22bc006db8c7e3a259183ed`. |
+| Not measured | No CI run exists for this commit. Browser tests, a neutrality pilot and an event-driven reference review were not run. The new clauses were not reviewed in full against `H02` v3.0.0. |
+
+The gate stays Open and the verdict Pending. The §6 CI citation applies to bf968cd only.
+
 ## 5. Non-conformity register (A04 §5.2.2)
 
 No new non-conformity was established against approved rules in this scoped review. The local report recorded zero failing and zero known findings. The missing adoption evidence above remains open work. No finding is closed or waived here. Before promotion, review outstanding Critical and Major findings for release blocks and escalation under A04 §5.2.4.
