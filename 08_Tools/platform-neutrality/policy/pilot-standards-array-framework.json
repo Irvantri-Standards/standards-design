@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "repository": "irvantri-standards/standards-array-framework",
+  "mode": "report-only",
+  "policyVersion": "pilot-v1",
+  "scopes": [
+    {
+      "pattern": "SAF-CORE.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "README.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "CHANGELOG.md",
+      "kind": "history"
+    },
+    {
+      "pattern": "docs/",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/adr/",
+      "kind": "history"
+    },
+    {
+      "pattern": "docs/adr/README.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/audits/",
+      "kind": "history"
+    },
+    {
+      "pattern": ".github/workflows/",
+      "kind": "ci"
+    },
+    {
+      "pattern": "scripts/saf-reference.test.mjs",
+      "kind": "test"
+    }
+  ],
+  "exclusions": [],
+  "excludeUnreadable": [],
+  "waivers": []
+}
