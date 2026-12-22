@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { run, pins } from './run.mjs';
 import { fixture } from './fixture.mjs';
 
@@ -85,7 +86,7 @@ test('a missing, broken or duplicate-key profile is incomplete in the trusted mo
 
 test('the command line runs end to end', () => {
   const o = setup('report-only');
-  execFileSync(process.execPath, [new URL('run.mjs', import.meta.url).pathname,
+  execFileSync(process.execPath, [fileURLToPath(new URL('run.mjs', import.meta.url)),
     ...Object.entries(o).flatMap(([k, v]) => ['--' + k, v])]);
   assert.ok(existsSync(join(o.out, 'report.json')));
 });
