@@ -1,4 +1,5 @@
 VENV := .venv
+VENV_PY := $(VENV)/$(if $(filter Windows_NT,$(OS)),Scripts/python.exe,bin/python)
 PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,python3))
 
 .PHONY: help setup lint test check build build-check build-dist sync-skills
@@ -8,8 +9,8 @@ help: ## Show available targets
 
 setup: ## Create .venv and install Python tooling dependencies
 	python3 -m venv $(VENV)
-	$(VENV)/bin/python -m pip install --require-hashes -r 08_Tools/requirements-pip.txt
-	$(VENV)/bin/python -m pip install --require-hashes -r 08_Tools/requirements.txt
+	$(VENV_PY) -m pip install --require-hashes -r 08_Tools/requirements-pip.txt
+	$(VENV_PY) -m pip install --require-hashes -r 08_Tools/requirements.txt
 
 lint: ## Lint (ruff) and type-check (mypy) 08_Tools/ (H01 §5.4.3)
 	$(PY) -m ruff check
