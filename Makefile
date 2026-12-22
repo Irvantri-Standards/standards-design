@@ -18,6 +18,7 @@ lint: ## Lint (ruff) and type-check (mypy) 08_Tools/ (H01 §5.4.3)
 test: ## Run all Python and Node unit tests
 	$(PY) -m unittest discover -s 08_Tools/tests -v
 	node 08_Tools/tests/test_pdf_finish.mjs
+	node --test 08_Tools/platform-neutrality/*.test.mjs
 
 check: lint test build-check ## Run lint, type check, unit tests, drift guards, and all 15 library checks
 	$(PY) 08_Tools/library_checks.py --report-dir check-report

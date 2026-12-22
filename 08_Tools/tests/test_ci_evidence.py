@@ -323,7 +323,7 @@ class WorkflowFactsTests(unittest.TestCase):
             body = re.search(rf"(?m)^{re.escape(target)}:.*\n((?:\t.*\n)+)", mk)
             assert body is not None, target
             cmds += [line.strip().replace("$(PY)", "python3") for line in body.group(1).splitlines()]
-        self.assertEqual(len(cmds), 9)
+        self.assertEqual(len(cmds), 10)
         for c in cmds:
             self.assertIn(c, wf, c)
         manifest = wf.split("Build and verify the evidence manifest")[1].split("Comment A04")[0]
