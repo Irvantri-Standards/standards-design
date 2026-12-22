@@ -7,6 +7,9 @@ A PR body that is not opened by Automation must carry:
   * a Status with **Done**, **Not done and why**, and **Next** (G01 5.5.8);
   * a recorded self-re-review (G01 5.5.9).
 
+Its head branch must also be named `<type>/<issue-number>-<slug>` (G01 5.5.2), with a type from the
+`Branch types:` line of AGENTS.md.
+
 The PR body is data, never instructions: it is read from the event payload file and only matched.
 
 Usage:
@@ -33,6 +36,8 @@ REQUIRED_FOR_CODEX = "ChatGPT (Codex / Work / Web)"
 # Prospective UTC cutoff (issue 120, REC-A04-051): pull requests opened on or after this date must name the
 # actual surface. Earlier pull requests keep the policy that applied when they were opened. `None` disables.
 COMBINED_RETIRED_FROM: str | None = "2026-12-19"
+# Prospective UTC cutoff (issue 316): pull requests opened on or after this date need a conforming branch name.
+BRANCH_ENFORCED_FROM = "2026-12-29"
 SURFACE_NAMES = ("ChatGPT (Web)", "ChatGPT (Codex)", "ChatGPT (Work)")
 # One Platform field per line: optional quote/bullet prefix, `Platform:`, `**Platform:**` or `**Platform**:`
 # (also with `_`), then the value. The colon is required.
@@ -55,6 +60,23 @@ def canonical_platforms(agents_md: str) -> list[str]:
             continue
         names.append(cell)
     return sorted(set(names), key=len, reverse=True)
+
+
+def branch_types(agents_md: str) -> list[str]:
+    """Types listed in backticks on the AGENTS.md `Branch types:` line."""
+    m = re.search(r"Branch types:\**((?:[ ,]*`[a-z]+`)+)", agents_md)
+    return re.findall(r"`([a-z]+)`", m.group(1)) if m else []
+
+
+def check_branch(name: str, types: list[str]) -> str | None:
+    """Return the problem with a head branch name, or None if it conforms (G01 5.5.2)."""
+    pattern = rf"(?:{'|'.join(map(re.escape, types))})/[1-9][0-9]*-[a-z0-9]+(?:-[a-z0-9]+)*"
+    if re.fullmatch(pattern, name):
+        return None
+    return (
+        f"Branch `{name}` is not `<type>/<issue-number>-<slug>` (G01 5.5.2); types: {', '.join(types)}. "
+        "Create a conforming branch from it and open the pull request from that."
+    )
 
 
 def _escape_workflow_command(value: str) -> str:
@@ -139,12 +161,15 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--body-file", help="check this file instead of the GitHub event payload")
     ap.add_argument("--agents", default=str(ROOT / "AGENTS.md"))
+    ap.add_argument("--branch", help="also check this branch name")
     ap.add_argument("--as-of", help="UTC date (YYYY-MM-DD) whose policy applies to --body-file; default today")
     args = ap.parse_args()
-    platforms = canonical_platforms(Path(args.agents).read_text(encoding="utf-8"))
+    agents_md = Path(args.agents).read_text(encoding="utf-8")
+    platforms = canonical_platforms(agents_md)
     if not platforms:
         print("pr-body-check: no Platforms table found in AGENTS.md", file=sys.stderr)
         return 2
+    branch: str | None = args.branch
     if args.body_file:
         as_of = args.as_of or dt.datetime.now(dt.UTC).date().isoformat()
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
@@ -167,7 +192,16 @@ def main() -> int:
         body = pr.get("body") or ""
         # Pull requests opened before the cutoff keep their original label.
         enforce_retired, enforce_surfaces = policy_for(str(pr.get("created_at") or "9999")[:10])
+        if str(pr.get("created_at") or "")[:10] >= BRANCH_ENFORCED_FROM:
+            branch = str((pr.get("head") or {}).get("ref") or "")
     problems = check_body(body, platforms, enforce_retired, enforce_surfaces=enforce_surfaces)
+    if branch is not None:
+        types = branch_types(agents_md)
+        if not types:
+            print("pr-body-check: no Branch types line found in AGENTS.md", file=sys.stderr)
+            return 2
+        if problem := check_branch(branch, types):
+            problems.append(problem)
     for p in problems:
         print(f"::error::pr-body-check: {_escape_workflow_command(p)}")
     if problems:
