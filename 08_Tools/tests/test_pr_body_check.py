@@ -209,5 +209,55 @@ class EventTests(unittest.TestCase):
                 self.assertNotIn(b"INERT_WORKFLOW_CMD_MARKER", proc.stdout)
 
 
+TYPES = ["chore", "ci", "docs", "feat", "fix", "refactor", "test"]
+
+
+class BranchNameTests(unittest.TestCase):
+    def test_reads_the_types_from_real_agents_md(self):
+        self.assertEqual(pbc.branch_types((pbc.ROOT / "AGENTS.md").read_text(encoding="utf-8")), TYPES)
+
+    def test_conforming_names_pass(self):
+        for name in ("fix/142-print-margins", "ci/316-branch-name-check", "docs/296-platform-neutrality"):
+            self.assertIsNone(pbc.check_branch(name, TYPES), name)
+
+    def test_other_names_fail(self):
+        for name in (
+            "claude/awesome-darwin-9k33zb", "feature/142-x", "fix/print-margins", "fix/142", "fix/0-x",
+            "fix/142-Print", "fix/142-print_margins", "fix/142-x/y", "fix/142-x\n", "",
+        ):
+            self.assertIsNotNone(pbc.check_branch(name, TYPES), repr(name))
+
+
+class BranchEventTests(unittest.TestCase):
+    def run_event(self, branch, created, user_type="User"):
+        event = {"pull_request": {
+            "body": GOOD.replace("Claude (Code / Web)", "ChatGPT (Web)"), "created_at": created,
+            "head": {"ref": branch}, "user": {"type": user_type, "login": "someone"},
+        }}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "event.json"
+            path.write_text(json.dumps(event), encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(pbc.ROOT / "08_Tools" / "pr_body_check.py")],
+                env={**os.environ, "GITHUB_EVENT_PATH": str(path)}, capture_output=True, text=True, check=False,
+            )
+
+    def test_new_pull_request_with_an_agent_session_branch_fails(self):
+        result = self.run_event("claude/awesome-darwin-9k33zb", "2026-12-29T00:00:00Z")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("G01 5.5.2", result.stdout)
+
+    def test_new_pull_request_with_a_conforming_branch_passes(self):
+        result = self.run_event("ci/316-branch-name-check", "2026-12-29T00:00:00Z")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_earlier_pull_request_and_automation_are_not_checked(self):
+        for branch, created, user_type in (
+            ("claude/x", "2026-12-28T23:59:59Z", "User"), ("chore/sync-design-tokens", "2027-01-05T00:00:00Z", "Bot"),
+        ):
+            result = self.run_event(branch, created, user_type)
+            self.assertEqual(result.returncode, 0, result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

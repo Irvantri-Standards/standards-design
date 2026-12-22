@@ -9,6 +9,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ## 2. Workflow & Scope Discipline
 - **One issue → one branch → one PR:** Branch `<type>/<issue#>-<slug>` from current `main`; include a GitHub closing keyword only when merging actually resolves the issue (`G01 §5.5.6`). Never commit to `main`. Merge only a PR that the Repository Owner names in an Owner Authorization (`Agents may merge: on authorization`, `G01 §5.1.3`); otherwise the Repository Owner merges.
+- **Branch names (`G01 §5.5.2`):** Branch types: `chore`, `ci`, `docs`, `feat`, `fix`, `refactor`, `test`. `pr-body-check` fails a pull request opened from 2026-12-29 UTC whose branch is not `<type>/<issue-number>-<slug>`; Automation is exempt. A session assigned another name (such as `claude/…`) does not open a pull request from it: once the issue exists, it creates a conforming branch and uses that.
 - **Attribution (`G01 §5.1.5`):** Name your platform in the PR body and add a `Co-Authored-By:` trailer where supported.
 - **Risk Class (`G01 §5.3`):** Label `risk:R0` (docs/copy/tests), `risk:R1` (ordinary tooling), or `risk:R2` (`.github/CODEOWNERS` paths, dependencies, CI, these rules).
 - **Progressive capability (`G01 §5.2.15`–`§5.2.16`):** Contribute the operations you can show you perform here; stop before an unsupported or unauthorized one and leave a Checkpoint. A preflight grants no permission or assurance.
