@@ -8,7 +8,9 @@
     "mode",
     "policyVersion",
     "exclusions",
-    "waivers"
+    "waivers",
+    "excludeUnreadable",
+    "scopes"
   ],
   "properties": {
     "schemaVersion": {
@@ -33,13 +35,13 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "path",
+          "pattern",
           "reason"
         ],
         "properties": {
-          "path": {
+          "pattern": {
             "type": "string",
-            "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._ -]+(?:/[A-Za-z0-9._ -]+)*$"
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000]+$"
           },
           "reason": {
             "type": "string",
@@ -72,7 +74,7 @@
           },
           "path": {
             "type": "string",
-            "pattern": "^(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._ -]+(?:/[A-Za-z0-9._ -]+)*$"
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000]+$"
           },
           "operation": {
             "type": "string",
@@ -97,6 +99,49 @@
           "through": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "excludeUnreadable": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "binary",
+          "symlink",
+          "submodule",
+          "encoding"
+        ]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pattern",
+          "kind"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\u0000]+$"
+          },
+          "kind": {
+            "enum": [
+              "content",
+              "adapter",
+              "ci",
+              "test",
+              "vendor",
+              "generated",
+              "history"
+            ]
           }
         }
       },

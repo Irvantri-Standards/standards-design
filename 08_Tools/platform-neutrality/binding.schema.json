@@ -9,7 +9,6 @@
     "policyRevision",
     "checkerDigest",
     "policyDigest",
-    "profileDigest",
     "mode",
     "approval"
   ],
@@ -34,10 +33,6 @@
       "pattern": "^[a-f0-9]{64}$"
     },
     "policyDigest": {
-      "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
-    },
-    "profileDigest": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },

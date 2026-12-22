@@ -6,7 +6,6 @@ import { digest, validate } from './contracts.mjs';
 
 function bind(x) {
   x.binding.policyDigest = digest(x.policy);
-  x.binding.profileDigest = digest(x.profile);
   return x;
 }
 
@@ -125,7 +124,8 @@ test('unclassified files are shared and evidence never includes source excerpts'
 test('approved history exclusion reconciles and cannot cover shared code', () => {
   const x = fixture();
   x.profile.paths[0].kind = 'history';
-  x.policy.exclusions = [{ path, reason: 'immutable-record' }];
+  x.policy.exclusions = [{ pattern: path, reason: 'immutable-record' }];
+  x.policy.scopes = [{ pattern: path, kind: 'history' }];
   x.files = [];
   const r = supervise(bind(x));
   assert.equal(r.completion, 'complete');
@@ -205,4 +205,59 @@ test('historical pairs retain the expected identities and contrasting controls',
   assert.deepEqual(pairs.map(p => p.sample.expected),
     ['blocking','blocking','blocking','blocking','review','review']);
   assert.ok(pairs.every(p => p.control.expected === 'allow'));
+});
+
+const extra = (x, name, text) => {
+  x.run.inventory.push({ path: name, hash: digest(text) });
+  x.files.push({ path: name, text });
+  return x;
+};
+
+test('directory rules cover many files and several operations in one environment', () => {
+  const x = extra(fixture(), 'tools/a(1).mjs', 'ok');
+  x.profile.operations.push({ ...x.profile.operations[0], id: 'build' });
+  x.profile.decisions.push({ ...x.profile.decisions[0], id: 'D2', operation: 'build' });
+  x.profile.paths.push({ pattern: 'tools/', kind: 'code', operation: 'build', decision: 'D2' });
+  x.run.operations = ['verify', 'build'];
+  const r = check(bind(x));
+  assert.equal(r.completion, 'complete');
+  assert.deepEqual(r.scanned, [path, 'tools/a(1).mjs']);
+});
+
+test('a run cannot leave out an operation of its environment', () => {
+  const x = fixture();
+  x.profile.operations.push({ ...x.profile.operations[0], id: 'build' });
+  assert.throws(() => check(bind(x)), /context/);
+});
+
+test('only the policy can relax a path from shared code', () => {
+  for (const kind of ['adapter', 'ci', 'content', 'test', 'vendor', 'generated', 'history']) {
+    const x = fixture(pairs[0].sample);
+    x.profile.paths[0].kind = kind;
+    assert.throws(() => check(bind(x)), /scope/, kind);
+  }
+});
+
+test('a policy exclusion cannot cover a path the profile keeps shared', () => {
+  const x = fixture();
+  x.policy.exclusions = [{ pattern: 'demo/', reason: 'generated' }];
+  x.files = [];
+  assert.throws(() => check(bind(x)), /exclusion/);
+});
+
+test('unreadable entries are listed with a reason or fail coverage', () => {
+  const x = fixture();
+  x.run.inventory.push({ path: 'logo.png', hash: digest('oid') });
+  x.unreadable = [{ path: 'logo.png', reason: 'binary' }];
+  assert.throws(() => check(x), /coverage/);
+  x.policy.excludeUnreadable = ['binary'];
+  const r = supervise(bind(x));
+  assert.equal(r.completion, 'complete');
+  assert.deepEqual(r.excluded, [{ path: 'logo.png', reason: 'binary' }]);
+});
+
+test('a report cannot move a scanned path into the excluded list', () => {
+  const r = supervise(fixture(), input => ({ ...check(input), scanned: [], scannedCount: 0,
+    excluded: [{ path, reason: 'binary' }], excludedCount: 1 }));
+  assert.equal(r.stage, 'report');
 });
