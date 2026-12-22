@@ -113,7 +113,7 @@ The gate stays Open and the verdict Pending. The §6 CI citation applies to bf96
 
 ### 4.6 Template wording follow-up
 
-**Supplement only.** [Commit 2ae544c](https://github.com/Irvantri-Standards/standards-design/commit/2ae544cafd043ac7faec75afa73a66df973ac6e4) changes two candidate templates after a self-review against `H02` v3.0.0. `TPL-H01-02` now names the Repository Owner to enable the sync job. `TPL-G01-07` now limits where a platform without direct access takes the rules from. On 2026-12-22 10:50 UTC, Claude (Code / Web) ran `make check` on the committed tree with the pinned requirements. It passed, with 351 Python tests and zero failing library findings. Report SHA-256 `6493fe371773501b1333d9e547e13ee21c541a97dc2593c2d960d686c6ea9d01`. No CI run, browser test or publication review against `H02` is claimed. The gate stays Open and the verdict Pending.
+**Supplement only.** [Commit 2ae544c](https://github.com/Irvantri-Standards/standards-design/commit/2ae544cafd043ac7faec75afa73a66df973ac6e4) changes two candidate templates after a self-review against `H02` v3.0.0. `TPL-H01-02` now names the Repository Owner to enable the sync job. `TPL-G01-07` now limits where a platform without direct access takes the rules from. On 2026-12-22 10:50 UTC, Claude (Code / Web) ran `make check` on the committed tree with the pinned requirements. It passed, with 351 Python tests and zero failing library findings. Report SHA-256 `6493fe371773501b1333d9e547e13ee21c541a97dc2593c2d960d686c6ea9d01`. That local run claims no CI result, browser test or publication review against `H02`. The gate stays Open and the verdict Pending.
 
 ## 5. Non-conformity register (A04 §5.2.2)
 
@@ -122,6 +122,6 @@ No new non-conformity was established against approved rules in this scoped revi
 ## 6. Closure verification (A04 §§5.2.3 and 5.1.7)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`50977833768`](https://github.com/Irvantri-Standards/standards-design/actions/runs/50977833768) on commit `bf968cd` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51038684895`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51038684895) on commit `0f76a03` completed with `success` (`A04 §5.1.7`).
 * **Self-re-review:** ChatGPT (Codex) checked scope, candidate versus approved versions, cited subject, test limitations and review actions. This is not an approval, freeze, or authorization.
 * **Approver Sign-Off:** Pending. No decision recorded. The draft PR and passing checks confer no authority to merge, release or activate blocking CI.
