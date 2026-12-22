@@ -14,13 +14,13 @@
  *   4. Light-surface primary buttons outside `.is-code-panel__bar` retain `#074C96`
  *      fill, `#FFFFFF` text, and `#074C96` focus rings (no regression).
  *   5. axe-core WCAG 2.2 AA accessibility audit (zero violations).
- *   6. `python3 08_Tools/sync_pub01.py --check` reports zero token drift.
+ *   6. `08_Tools/sync_pub01.py --check` reports zero token drift.
  *
  * Usage:
  *   node 08_Tools/e2e/verify_pub01.mjs
  */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import { createRequire } from "node:module";
@@ -36,6 +36,30 @@ const PUB_FILE = "PUB-01_Brand-and-Design-System-Guide.html";
 const { chromium } = await import("playwright");
 
 assert.ok(fs.existsSync(path.join(PUB_DIR, PUB_FILE)), `PUB-01 not found in ${PUB_DIR}`);
+
+function findPython() {
+  const candidates = process.env.PYTHON
+    ? [[process.env.PYTHON, []]]
+    : process.platform === "win32"
+      ? [
+          [path.join(REPO, ".venv/Scripts/python.exe"), []],
+          ["py", ["-3"]],
+          ["python", []],
+          ["python3", []],
+        ]
+      : [
+          [path.join(REPO, ".venv/bin/python3"), []],
+          [path.join(REPO, ".venv/bin/python"), []],
+          ["python3", []],
+          ["python", []],
+        ];
+  for (const [cmd, prefix] of candidates) {
+    if (path.isAbsolute(cmd) && !fs.existsSync(cmd)) continue;
+    const probe = spawnSync(cmd, [...prefix, "--version"], { stdio: "ignore" });
+    if (!probe.error && probe.status === 0) return [cmd, prefix];
+  }
+  throw new Error("No usable Python interpreter found (set PYTHON to override).");
+}
 
 function parseRgb(rgbStr) {
   const m = rgbStr.match(/^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/);
@@ -240,7 +264,8 @@ try {
   console.log(`PASS 5/6: axe-core WCAG 2.2 AA passed (${axeResult.passes.length} rules passed, 0 violations)`);
 
   // 6. sync_pub01.py --check and zero runtime errors
-  execFileSync("python3", [path.join(REPO, "08_Tools/sync_pub01.py"), "--check"], { cwd: REPO, stdio: "pipe" });
+  const [pyCmd, pyArgs] = findPython();
+  execFileSync(pyCmd, [...pyArgs, path.join(REPO, "08_Tools/sync_pub01.py"), "--check"], { cwd: REPO, stdio: "pipe" });
   assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join("; ")}`);
   assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join("; ")}`);
   console.log("PASS 6/6: sync_pub01.py --check passed, 0 page/console errors");

@@ -77,14 +77,14 @@ jobs:
         if: steps.changes.outputs.run == 'true'
         run: |
           set -o pipefail
-          node 08_Tools/e2e/verify_component_gallery.mjs 2>&1 | tee /tmp/e2e-gallery.log
+          node 08_Tools/e2e/verify_component_gallery.mjs 2>&1 | tee "${RUNNER_TEMP:-/tmp}/e2e-gallery.log"
 
       - name: Publish E2E summary
         if: always()
         run: |
-          if [ -f /tmp/e2e-gallery.log ]; then
+          if [ -f "${RUNNER_TEMP:-/tmp}/e2e-gallery.log" ]; then
             echo "### AST-D03-02 Component Gallery" >> "$GITHUB_STEP_SUMMARY"
             echo '```text' >> "$GITHUB_STEP_SUMMARY"
-            cat /tmp/e2e-gallery.log >> "$GITHUB_STEP_SUMMARY"
+            cat "${RUNNER_TEMP:-/tmp}/e2e-gallery.log" >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
