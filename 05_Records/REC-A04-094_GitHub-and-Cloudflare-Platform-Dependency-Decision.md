@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-094` |
 | **Record Type** | Decision Record |
 | **Date** | `2026-12-22` |
-| **Status** | `Open` |
+| **Status** | `Approved` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.5)` |
@@ -17,7 +17,7 @@
 
 On `2026-12-22` the Repository Owner stated in the agent session chat: "GitHub and Cloudflare are non-negotiable." and "Because GitHub and Cloudflare are the backbone of the whole system".
 
-## 2. Decision (proposed)
+## 2. Decision
 
 | Item | `GitHub` | `Cloudflare` |
 | :--- | :--- | :--- |
@@ -48,5 +48,5 @@ This record declares the dependencies. It changes no clause, grants no access or
 
 | Role | Name | Date | Decision |
 | :--- | :--- | :--- | :--- |
-| **Owner** | Hary Irfantri | Pending | Pending |
-| **Approver** | Hary Irfantri | Pending | Pending |
+| **Owner** | Hary Irfantri | `2026-12-22` | Approved ([sign-off](https://github.com/Irvantri-Standards/standards-design/pull/321#issuecomment-7949046419)) |
+| **Approver** | Hary Irfantri | `2026-12-22` | Approved as written: `GitHub` and `Cloudflare` are required platform dependencies. No merge authorized |
