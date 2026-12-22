@@ -147,7 +147,7 @@ No new non-conformity was established against approved rules in this scoped revi
 ## 6. Closure verification (A04 §§5.2.3 and 5.1.7)
 
 * **Gate Verdict:** `Pass`, decided by the Approver.
-* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51038684895`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51038684895) on commit `0f76a03` completed with `success` (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51042734249`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51042734249) on commit `d766bd5` completed with `success` (`A04 §5.1.7`).
 * **Self-re-review:** ChatGPT (Codex) checked scope, candidate versus approved versions, cited subject, test limitations and review actions. This is not an approval, freeze, or authorization.
 * **Approver Sign-Off:** Hary Irfantri, [comment on PR 297](https://github.com/Irvantri-Standards/standards-design/pull/297#issuecomment-7948451631), posted `2026-12-22T11:11:03Z`:
 
