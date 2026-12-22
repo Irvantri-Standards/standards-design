@@ -13,7 +13,7 @@ Use **Irvantri Standards** to write a document, design an interface or check whi
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** Approved · **Register:** `v2.8.3` · **Last updated:** 2026-12-22
+> **Status:** Approved · **Register:** `v2.8.4` · **Last updated:** 2026-12-22
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -51,7 +51,7 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |
-| Governance records | 88 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`090`, `REC-G03-001`) |
+| Governance records | 89 | Reviews, audits, inspections, and measured Pre-Release Gates (`REC-A03-001`, `REC-A04-001`–`091`, `REC-G03-001`) |
 <!-- END:README-COUNTS -->
 
 </details>

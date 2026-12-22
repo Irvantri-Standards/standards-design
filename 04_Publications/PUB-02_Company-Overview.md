@@ -6,12 +6,12 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.17.0` |
+| **Version** | `v2.18.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v5.1.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)`, `G01 (v4.6.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.1.0)` |
+| **Governing Standards** | `A01 (v5.1.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)`, `G01 (v4.6.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v3.0.0)` |
 
 ---
 
@@ -146,14 +146,14 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.8.3)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.8.4)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | `Approved` |
 | **Series A — Governance** | `A01 (v5.1.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)` | `Approved` |
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `D05 (v1.1.1)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` | `Approved` |
 | **Series G — Processes & Delivery** | `G01 (v4.6.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)` | `Approved` |
-| **Series H — Quality, Security & Information Integrity** | `H01 (v2.1.0)`, `H02 (v2.1.0)` | `Approved` |
+| **Series H — Quality, Security & Information Integrity** | `H01 (v2.1.0)`, `H02 (v3.0.0)` | `Approved` |
 | **Compiled Publications** | `PUB-01 (v2.2.17)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
@@ -162,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.18.0` | `2026-12-22` | Minor | Synchronized `H02 (v3.0.0)` and `Library-Index.md (v2.8.4)` for the two-step rule on agent action for `R2` work (issue `#313`). | Hary Irfantri |
 | `v2.17.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.6.0)`, `H02 (v2.1.0)` and `Library-Index.md (v2.8.3)` for Owner confirmation and merge authorization by Risk Class (issue `#311`). | Hary Irfantri |
 | `v2.16.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.5.0)` and `Library-Index.md (v2.8.2)` for the `AGENTS.md` size cap in `G01 §5.8.1` (issue `#302`). | Hary Irfantri |
 | `v2.15.2` | `2026-12-20` | Errata | Updated source manifest references for the Library Index continuations and file maintainability policy. | Hary Irfantri |
@@ -212,4 +213,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.17.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.18.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
