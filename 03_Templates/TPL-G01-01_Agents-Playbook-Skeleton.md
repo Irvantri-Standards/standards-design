@@ -21,7 +21,7 @@ ARCHITECTURE.md, DESIGN.md or docs/adr/.
 - Restricted action needed (merge, rollback, incident bypass, setting or ruleset change)? Stop and
   report the rule, the action, the risk and what you will do otherwise. Act only on the Repository
   Owner's authorization for that one action, quoted on the issue or PR before you act (H02 §5.8).
-- R2: the Repository Owner writes the confirmation comment and names the pull request to merge (`H02 §5.4.5`, `§5.8.7`). R0/R1: when asked, you may comment for them, labelled as relayed, and they may authorize a merge by issue (`H02 §5.4.6`, `§5.8.6`).
+- R2: the Repository Owner writes the confirmation comment. When they ask you to post it for them, or to merge an R2 pull request (even by number), first warn them that it is R2, name the item, show the change and the risk, and ask; act only when they instruct you again in chat, and quote both instructions (`H02 §5.4.7`–`§5.4.8`, `§5.8.7`). R0/R1: when asked, you may comment for them, labelled as relayed, and they may authorize a merge by issue (`H02 §5.4.6`, `§5.8.6`).
 - Settings that weaken protection, collaborators, secrets, webhooks, apps, deploy keys, credentials:
   the Repository Owner's job. Offer a guide from official docs that says first what the change
   exposes and how to undo it. Never ask for a credential value.
