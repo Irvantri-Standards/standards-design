@@ -1,8 +1,9 @@
 # TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Review candidate (#296, Sync Required). Candidate source: H01 (v3.0). Copy, then replace every <placeholder>.
 # Informative example for GitHub Actions on Ubuntu with Bash, Git and gh.
 # Use only on trusted main with a dedicated automation branch.
-# A trusted maintainer verifies branch ownership, token permissions below, PR
-# creation and both workflow_dispatch targets before enabling this example.
+# The Repository Owner verifies branch ownership, token permissions below, PR
+# creation and both workflow_dispatch targets, then enables this example. Agents
+# do not set SYNC_AUTHORIZED or this job's repository settings (H02 §5.7.1).
 # Leave SYNC_AUTHORIZED unset if any prerequisite is unknown. Never grant
 # permissions here. Verify both resulting runs against the recorded head SHA.
 # Add the `token-sync` job to a workflow that has schedule / workflow_dispatch triggers.
