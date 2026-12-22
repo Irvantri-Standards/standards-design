@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v4.6). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v5.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
@@ -25,6 +25,8 @@ Order acknowledgement (before work): the scope restated in one line; what will n
 Task report (after work): the pull request or issue link; the files or areas changed; the checks run and their results, failures stated plainly; the remaining risks; and Next session when a PR, issue, or chain completes.
 Review: the head SHA reviewed; what was reproduced; discrepancies; the exact line "This is / is not an approval, freeze, or authorization."
 Mid-task stop: this frame with Checkpoint and Next session; add TPL-G01-05 (Handoff Note) only where the state is complex.
+
+With rich controls disabled, verify that the same inputs, results, evidence, limits, decisions and safe next operation remain available in text. No control grants authority.
 
 Rich and interactive elements (proactive on capable chat surfaces, never a replacement for the text above):
 - Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings. Omit extra views on brief factual replies or single-step confirmations.

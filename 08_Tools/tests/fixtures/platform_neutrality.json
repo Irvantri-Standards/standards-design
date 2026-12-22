@@ -1,0 +1,98 @@
+[
+  {
+    "id": "PN-01",
+    "source": "https://github.com/Irvantri-Standards/standards-mcp/blob/94e385e4c2f04fae076dd9e388341b7063cb7fcf/docs/host-check.md#L34",
+    "criterion": "A01-C12",
+    "observation": "Correct the shared cloud setup guide",
+    "sample": {
+      "scope": "shared",
+      "text": "Add .mcp.json in every consumer and install under /opt/standards-mcp.",
+      "expected": "blocking"
+    },
+    "control": {
+      "scope": "informative",
+      "text": "Informative host example only. Connect the response capability using host configuration. The complete text remains available.",
+      "expected": "allow"
+    }
+  },
+  {
+    "id": "PN-02",
+    "source": "https://github.com/Irvantri-Standards/standards-mcp/blob/94e385e4c2f04fae076dd9e388341b7063cb7fcf/package.json#L11",
+    "criterion": "G01-C15",
+    "observation": "Make the checksum step portable",
+    "sample": {
+      "scope": "shared",
+      "text": "sha256sum -c vendor/SHA256SUMS",
+      "expected": "blocking"
+    },
+    "control": {
+      "scope": "shared",
+      "text": "node scripts/verify-manifest.mjs",
+      "expected": "allow"
+    }
+  },
+  {
+    "id": "PN-03",
+    "source": "https://github.com/Irvantri-Standards/standards-design/blob/a9aaf7af47102d75711ac2a039e13b9d7b2d234c/Makefile#L2",
+    "criterion": "G01-C15",
+    "observation": "Align environment setup with interpreter selection",
+    "sample": {
+      "scope": "shared",
+      "text": "$(VENV)/bin/python -m pip install -r requirements.txt",
+      "expected": "blocking"
+    },
+    "control": {
+      "scope": "adapter",
+      "text": "$(VENV)/bin/python -m pip install -r requirements.txt",
+      "expected": "allow"
+    }
+  },
+  {
+    "id": "PN-04",
+    "source": "https://github.com/Irvantri-Standards/standards-pageworks/blob/3f6dbfae37e1d75666c541a310b96705baa0317b/docs/audits/framework/pilot1-freeze-package/tools/build.py#L3",
+    "criterion": "G01-C15",
+    "observation": "Remove workstation paths from reusable pilot tooling",
+    "sample": {
+      "scope": "shared",
+      "text": "REPO = '/home/user/standards-pageworks'",
+      "expected": "blocking"
+    },
+    "control": {
+      "scope": "shared",
+      "text": "REPO = Path(args.repository).resolve()",
+      "expected": "allow"
+    }
+  },
+  {
+    "id": "PN-05",
+    "source": "https://github.com/Irvantri-Standards/standards-pageworks/blob/3f6dbfae37e1d75666c541a310b96705baa0317b/.github/workflows/ci.yml#L46",
+    "criterion": "G01-C15",
+    "observation": "Use runner-owned temporary storage",
+    "sample": {
+      "scope": "runner",
+      "text": "tee /tmp/unit-tests.log",
+      "expected": "review"
+    },
+    "control": {
+      "scope": "runner",
+      "text": "tee \"$RUNNER_TEMP/unit-tests.log\"",
+      "expected": "allow"
+    }
+  },
+  {
+    "id": "PN-06",
+    "source": "https://github.com/Irvantri-Standards/standards-bridgeworks/blob/2b607b57ad9d83f4ebdd1b7f5ff55dbcfa3acf8f/src/bridgeworks/manager.py#L231",
+    "criterion": "A01-C12",
+    "observation": "Clarify the client used for end-to-end validation",
+    "sample": {
+      "scope": "message",
+      "text": "Test an actual tool call in Gemini.",
+      "expected": "review"
+    },
+    "control": {
+      "scope": "message",
+      "text": "Test an actual tool call in the configured client.",
+      "expected": "allow"
+    }
+  }
+]

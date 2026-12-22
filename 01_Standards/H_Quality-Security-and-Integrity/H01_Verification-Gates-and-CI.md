@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H01` |
-| **Version** | `v2.1.0` |
+| **Version** | `v3.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-22` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -118,6 +118,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 1. For any package ecosystem of `5.4.2`, the package-manager version is not pinned exactly in a committed file, or a `CI` step that installs that package manager states a version of its own instead of reading the pin.
 2. Where the repository deploys to production, the deploy tool is not pinned to an exact version as `G02 §5.1.3` requires.
 3. A project rule (`G01 §5.8.3`) whose `Enforced by` cell names the Static Policy Gate, or a check within it, is broken. The failure message SHALL name the rule.
+4. Neutrality verification in enforcing mode meets a failure condition in `5.10.5`.
 
 > **Informative Note:** Item 1 makes `CI` use the same package-manager version as the Authors. Item 2 is the `CI` check behind the deploy-tool pin of `G02 §5.1.3`.
 
@@ -197,6 +198,20 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.9.3** Inventory existing review and critical findings when adopting this check. Preserve the comparison across renames and retire resolved excesses. Review touched files with excessive size. Record a rationale, owner and follow-up in the pull request for critical files. A recorded rationale may cover mandatory register maintenance. Show missing comparison data in check output. Keep advisory findings separate from existing required checks and preserve coherent specifications and historical evidence.
 
+### 5.10 Platform Neutrality Verification
+
+**5.10.1** The Verify Check (`5.4.1`) SHALL run the organization-approved neutrality policy within the Static Policy Gate (`5.4.6`) for every repository in scope. The repository SHALL pin the checker and policy to immutable revisions and supply a machine-readable profile containing the policy version, mode, environment and path mappings, dependency decisions and waiver references (`G01 §5.12`). Verify SHALL select the mode under `5.10.2` from an independently approved, immutable policy revision outside the proposed change before reading the proposed profile. The profile declares the expected mode for comparison only. Verify SHALL treat a mode mismatch as an invalid profile and retain the trusted mode even if the profile is absent or invalid. A change under test SHALL NOT authorize its own exclusion, policy downgrade or mode change.
+
+**5.10.2** Before the Conformance Date (`2.3`), pilots MAY run in report-only mode. In that mode Verify SHALL report findings and incomplete scans separately without changing existing gate outcomes. Verify SHALL mark a pilot incomplete for an invalid or expired waiver, missing or invalid profile, unsupported policy version, incomplete required coverage, absent report or checker error. If the checker cannot report, Verify SHALL record the failed stage independently. A completed scan with an unwaived blocking finding SHALL report the finding without marking the scan incomplete solely for that reason. From the Conformance Date the mode SHALL be enforcing unless covered by an applicable `A04 §5.4` waiver. A pilot report SHALL NOT serve as a conformance pass.
+
+**5.10.3** The checker SHALL inventory tracked paths, count scanned and excluded paths with a reason for each exclusion, and apply content checks to shared instructions and implementation checks to shared code, build commands and configuration. It SHALL classify confirmed undeclared mandatory host configuration, fixed machine paths in shared commands, out-of-bound host imports and missing declared contract tests as blocking findings. A name match alone SHALL be advisory. Questions of meaning or dependency scope SHALL be routed to review under `G01 §5.12.8`.
+
+**5.10.4** Each run SHALL emit a machine-readable report with the exact subject commit, policy and checker revisions, mode, environment, coverage counts, completion state and decision. Each finding SHALL include a rule identifier, path, location, severity, disposition and evidence reference. Reports SHALL omit credentials and restricted evidence. Each waived finding SHALL cite a verified approval matching the rule, repository, path, operation and validity interval.
+
+**5.10.5** In enforcing mode the Verify Check SHALL fail on an unwaived blocking finding, invalid or expired waiver, missing or invalid profile, unsupported policy version, incomplete required coverage, absent report or checker error. A baseline SHALL NOT suppress a finding. Failure evidence SHALL identify the failed rule or execution stage. A valid waiver affects only its recorded scope.
+
+**5.10.6** Each deterministic blocking rule SHALL have a failing fixture and a permitted control. Regression tests SHALL exercise every failure condition in `5.10.5` under both modes, including profile deletion, mode mismatch, failed execution, incomplete coverage, waiver scope and expiry. Pilot tests SHALL preserve both passing and failing outcomes of existing checks. Each claimed environment SHALL run its applicable contract tests against the subject commit, including relocated paths and missing optional capabilities where applicable. A single runner result SHALL NOT establish support for another environment.
+
 ## 6. Conformance & Verification
 
 From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records the E2E Check of `5.3.1`, item 2 of `5.4.6`, `5.5`, and `5.8.1` as `N/A` in its Conformance block (`G01 §5.8.5`).
@@ -213,6 +228,9 @@ From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if
 | `H01-C8` | Every Required Check runs on pull requests into `main`, and no job that does not is required (`5.6.1`); scheduled or event-driven jobs commit file changes only through pull requests into `main` (`5.6.2`); and every workflow that opens pull requests with the built-in token dispatches the Required Check workflows, which accept manual dispatch (`5.6.3`). | Repository audit, CI log review |
 | `H01-C9` | Every workflow sets top-level `permissions` granting at most contents read and widens them only per job (`5.7.1`); every external action and reusable workflow is pinned to a full commit SHA with a version comment (`5.7.2`); every job that runs steps declares a timeout (`5.7.3`); and no workflow exposes secrets or write tokens to fork code, with the fork-secrets setting off where offered (`5.7.4`). | Repository audit |
 | `H01-C10` | In the Deployed-App Profile, every sampled `R1` or `R2` pull request that changes the user interface records a manual keyboard and screen-reader spot check (`5.8.1`). | PR sample |
+| `H01-C11` | Verify uses pinned checker and policy revisions, records their identities and selects the trusted mode before reading the proposed profile. Deleting the profile or changing its mode produces an incomplete pilot or a failed enforcing check, according to that trusted mode. Proposed changes cannot disable checks. Pilot evidence is identified separately (`5.10.1`–`5.10.2`). | Workflow and policy review |
+| `H01-C12` | Inventory reconciles to the subject tree and each exclusion, finding and waiver is traceable. Name-only matches are advisory (`5.10.3`–`5.10.4`). | Report and source comparison |
+| `H01-C13` | Negative fixtures demonstrate every failure condition in enforcing mode and no new blocks in pilot mode. Each rule has a permitted control and each supported environment supplies applicable test evidence (`5.10.5`–`5.10.6`). | Regression and environment results |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -220,13 +238,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v2.1)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
-| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v2.1)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
+| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v3.0)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
+| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v3.0)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.0.0` | `2026-12-22` | Major | Define staged neutrality verification, regression evidence and failure handling (#296) | Hary Irfantri |
 | `v2.1.0` | `2026-12-20` | Minor | Define advisory file maintainability thresholds and review. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may make an Incident Bypass on an Owner Authorization naming the Incident Issue and the commit or pull request concerned (`5.1.4`); the Incident Bypass term and `H01-C2` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `H01` (Verification Gates & CI), the first standard of Series `H`: the `main` Ruleset with the Incident Bypass, repository settings, Required Checks that always report, the toolchain-neutral Verify Check with Frozen Install, Static Policy Gate, and doc checks, deployed-app Build Manifest, Bundle Budget, and E2E checks, scheduled and bot-opened work, workflow hygiene, and manual UI checks, ported from Parts A7, A8, C6, C11, and C13 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
