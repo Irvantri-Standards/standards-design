@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "repository": "irvantri-standards/standards-mcp",
+  "mode": "report-only",
+  "policyVersion": "pilot-v1",
+  "scopes": [
+    {
+      "pattern": "docs/",
+      "kind": "content"
+    },
+    {
+      "pattern": "README.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "ARCHITECTURE.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/adr/",
+      "kind": "history"
+    },
+    {
+      "pattern": ".github/workflows/",
+      "kind": "ci"
+    },
+    {
+      "pattern": "test/",
+      "kind": "test"
+    },
+    {
+      "pattern": "vendor/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": "worker/env.d.ts",
+      "kind": "generated"
+    }
+  ],
+  "exclusions": [],
+  "excludeUnreadable": [
+    "binary"
+  ],
+  "waivers": []
+}
