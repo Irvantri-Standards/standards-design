@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-093` |
 | **Record Type** | Event-Driven Audit |
 | **Date** | `2026-12-22` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A04 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `Library-Index.md (v2.8.5)` |
@@ -65,19 +65,28 @@ Not sampled: the other skills in full, the remaining templates, publications, to
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-093-01` | `A01`, `G01`, `H01`, `H02` | `A01 §5.3.10` / `A01-C12` | `Major` | Hary Irfantri | `2027-01-12` | `Open` |
-| `F-093-02` | `standards-release-gate` skill | `A01 §5.3.7` / `A01-C12` | `Major` | Hary Irfantri | `2027-01-12` | `Open` |
+| `F-093-01` | `A01`, `G01`, `H01`, `H02` | `A01 §5.3.10` / `A01-C12` | `Major` | Hary Irfantri | `2027-01-12` | `Closed` |
+| `F-093-02` | `standards-release-gate` skill | `A01 §5.3.7` / `A01-C12` | `Major` | Hary Irfantri | `2027-01-12` | `Closed` |
 
-**Proposed remediation** (not applied, each needs its own issue or approval):
+**Remediation proposed at audit time** (the outcome is in §5.1):
 
 * `F-093-01`: one `Accepted` Decision Record that declares `GitHub` as the library's platform dependency, with the affected operations, reason and unsupported scope. No clause change is needed if the Approver agrees the record satisfies `A01 §5.3.10`.
 * `F-093-02`: add an environment heading to the `gh` steps and state the required result without the command, then mirror the skill (`08_Tools/sync_skills.py`).
 
 The `Due Date` applies the 15-business-day `Major` window (`A04 §5.2.1`) to weekdays from `2026-12-22`.
 
+### 5.1 Closure evidence offered (`A04 §5.2.3`)
+
+Prepared by Claude (Code / Web) on `2026-12-22`. The Approver inspected and accepted it ([sign-off](https://github.com/Irvantri-Standards/standards-design/issues/318#issuecomment-7949497702), `2026-12-22T11:45:24Z`).
+
+| Finding ID | Evidence | Limit |
+| :--- | :--- | :--- |
+| `F-093-01` | `REC-A04-094`, `Approved` and on `main` (`58d0534`), declares `GitHub` with its affected operations, environments, governing clauses, reason, alternative and unsupported scope. | The standards do not link to the record. `A01 §5.3.10` accepts an accepted decision; whether this one is enough is the Approver's judgment. |
+| `F-093-02` | `.agents/skills/standards-release-gate/SKILL.md` §4 and §5 state the required result without the command, label each `gh` command as an informative example with its environment, and give a safe handoff. Mirror regenerated. | Only these two steps were changed. The rest of the skill was not re-sampled. |
+
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
-* **Audit Outcome:** 17 standards show no citation impact. Two `Major` findings are open.
+* **Audit Outcome:** 17 standards show no citation impact. Two `Major` findings were raised and are now `Closed`.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51045031198`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51045031198) on commit `da2d2b1` completed with `success` (`A04 §5.1.7`).
-* **Closure:** This record stays `Open` until the Approver inspects closure evidence for both findings (`A04 §5.2.3`).
+* **Closure:** `Closed` on `2026-12-22` on the Approver's [sign-off](https://github.com/Irvantri-Standards/standards-design/issues/318#issuecomment-7949497702): "As Approver I inspected the closure evidence in commit 090f0dd and accept it: F-093-01 and F-093-02 are Closed, and REC-A04-093 is Closed." The sign-off authorizes no merge.
 * **Approver:** Hary Irfantri
