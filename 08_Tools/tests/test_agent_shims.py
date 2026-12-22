@@ -227,6 +227,11 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             150,
             f"AGENTS.md must stay <= 150 lines per G01 §5.8.1 (got {len(lines)})",
         )
+        self.assertLessEqual(
+            len(agents_text),
+            24_000,
+            f"AGENTS.md must stay <= 24,000 characters per G01 §5.8.1 (got {len(agents_text)})",
+        )
         self.assertIn("| Rule | Why | Enforced by |", agents_text)
         self.assertIn("### Conformance", agents_text)
 

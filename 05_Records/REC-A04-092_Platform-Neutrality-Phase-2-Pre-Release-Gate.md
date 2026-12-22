@@ -1,29 +1,31 @@
-# REC-A04-089 — Platform Neutrality Phase 2 Pre-Release Gate
+# REC-A04-092 — Platform Neutrality Phase 2 Pre-Release Gate
 
 | Field | Value |
 | :--- | :--- |
-| **Code** | `REC-A04-089` |
+| **Code** | `REC-A04-092` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-22` |
 | **Status** | `Open` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Related Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v2.0.0)`, `Library-Index.md (v2.8.2)` |
+| **Related Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.5)` |
 | **Expiry Date** | `None` |
 
 ## 1. Review scope and trigger
 
+**Base update.** This record was drafted as `REC-A04-089` for register v2.8.2. `main` issued that code and register v2.8.2 to v2.8.4 to other changes, so the candidate is now `REC-A04-092` for register v2.8.5. Sections 2, 3, 4.1, 4.2, 4.4 and 6 keep the measurements taken on the earlier base `a9aaf7a`, including its version numbers. Section 4.5 records the merged base.
+
 **Recommendation — keep the gate open.** The candidate package is ready for Approver review. The evidence supports the proposed content and dependencies at the revision below. It does not establish organization-wide adoption or authorize promotion. The Approver field identifies the designated role holder only.
 
-[Issue #296](https://github.com/Irvantri-Standards/standards-design/issues/296) and [draft PR #297](https://github.com/Irvantri-Standards/standards-design/pull/297) propose three major revisions. This is the combined pre-release record under A04 v2.0.0 §§5.1.2 and 5.1.5. Use approved A01 v5.1.0, G01 v4.4.0, H01 v2.1.0 and H02 v2.0.0 for existing obligations. The proposed criteria below are reviewed prospectively under A04 §5.1.1.
+[Issue #296](https://github.com/Irvantri-Standards/standards-design/issues/296) and [draft PR #297](https://github.com/Irvantri-Standards/standards-design/pull/297) propose three major revisions. This is the combined pre-release record under A04 v2.0.0 §§5.1.2 and 5.1.5. Use approved A01 v5.1.0, G01 v4.6.0, H01 v2.1.0 and H02 v3.0.0 for existing obligations. The proposed criteria below are reviewed prospectively under A04 §5.1.1.
 
 | Review item | Candidate | State |
 | --- | --- | --- |
 | A01, G01, H01 | v6.0.0, v5.0.0, v3.0.0 respectively | In Review. All three histories show Pending. |
 | TPL-G01-01 through TPL-G01-11 | G01 v5.0, including catalog 0.3.0 | 11 Sync Required |
 | TPL-H01-01 and TPL-H01-02 | H01 v3.0 | 2 Sync Required. Examples only. |
-| PUB-01, PUB-02, PUB-03, PUB-05 | v2.2.19, v2.16.0, v1.7.0, v1.14.0 respectively | 4 Sync Required |
-| Library-Index.md | v2.8.2, pending errata from approved v2.8.1 | In Review. No register release. |
+| PUB-01, PUB-02, PUB-03, PUB-05 | v2.2.19, v2.19.0, v1.7.0, v1.17.0 respectively | 4 Sync Required |
+| Library-Index.md | v2.8.5, pending errata from approved v2.8.4 | In Review. No register release. |
 
 ## 2. Measurement method and subject
 

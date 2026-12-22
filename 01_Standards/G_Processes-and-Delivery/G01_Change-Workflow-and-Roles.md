@@ -194,6 +194,8 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 
 **5.3.5** The repository SHALL contain `.github/CODEOWNERS`, based on `TPL-G01-06`, listing every R2 path recorded in the Project Profile with the Repository Owner as code owner.
 
+**5.3.6** Any statement by the Repository Owner that directly or indirectly implies that the review of `5.3.3` has been done records that review. An instruction to merge implies it only where the agent has first shown the Repository Owner the change, or a link to it, in the same session.
+
 > **Informative Note:** Under the separate-identity model the `H01` ruleset requires code-owner review, so `R2` review is enforced whatever the issue says. Under the single-identity model `CODEOWNERS` can only flag a pull request; the Repository Owner's review before merging is the control, and the profile says so.
 
 ### 5.4 Intake
@@ -255,7 +257,7 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 **5.7.3** The Authoring Repository (`A01 §5.9.1`) MAY record decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records. Where it does, a `REC-` record satisfies every requirement of this standard for a Decision Record, and `5.8.8` and item 5 of `5.8.9` do not apply.
 
 ### 5.8 Shared Files
-**5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines.
+**5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines and no more than 24,000 characters.
 
 **5.8.2** `AGENTS.md` SHALL NOT contain inventories: lists that enumerate individual source files, components, or tests.
 
@@ -281,7 +283,7 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 1. A repository path quoted in `AGENTS.md`, `ARCHITECTURE.md`, or a Shim does not exist.
 2. A relative link in any tracked Markdown file of the repository does not resolve.
 3. A `§` reference in `AGENTS.md` to one of its own sections points to a section that does not exist.
-4. `AGENTS.md` exceeds 150 lines.
+4. `AGENTS.md` exceeds 150 lines or 24,000 characters.
 5. `docs/adr/README.md` omits a Decision Record file.
 6. A Shim does not import `AGENTS.md`, or a skill copy differs from its source in `.agents/skills/`.
 
@@ -355,7 +357,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a recoverable Checkpoint, with a Handoff Note where its state is complex (`5.2.16`, `5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`); and sampled agent responses to the Repository Owner follow `TPL-G01-08`, with a plain-text Verdict, Evidence, and Decision needed alongside any table, chart, diagram, or interactive view, self-contained `GFM` in GitHub comments, and no interactive control treated as an Owner Authorization (`5.5.10`); sampled repository-task outputs and checkpoints have a retrievable repository-native reference or a recorded permitted fallback, without weakening prerequisites or disclosing restricted evidence (`5.5.11`). | PR sample, Repository audit |
 | `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
 | `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
-| `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
+| `G01-C8` | `AGENTS.md` exists within 150 lines and 24,000 characters (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
 | `G01-C9` | Platform instruction files are Shims or `TPL-G01-07` entries (`5.8.6`); skill folders are generated copies, not links (`5.8.7`); Decision Records follow the file, index, status, and immutability rules (`5.8.8`); the doc checks fail on each listed condition (`5.8.9`); and no status file exists (`5.8.10`). | Repository audit, CI log review |
 | `G01-C10` | In sampled changes spanning several repositories, the upstream pull request merged before the downstream one, which synced to the merged upstream commit (`5.9.3`). | PR sample |
 | `G01-C11` | Every platform-table row has a last-verified date within three calendar months of the audit date (`5.11.2`). | Profile review |
@@ -389,6 +391,8 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
 | `v5.0.0` | `2026-12-22` | Major | Define portable implementation boundaries, environment profiles and decision evidence (#296) | Pending |
+| `v4.6.0` | `2026-12-22` | Minor | Issue #311: what records the Repository Owner's R2 review (5.3.6); re-pin TPL-G01-01..11 to G01 (v4.6). | Hary Irfantri |
+| `v4.5.0` | `2026-12-22` | Minor | Issue #302: cap AGENTS.md at 24,000 characters beside the 150-line cap (5.8.1, 5.8.9 item 4, G01-C8); re-pin TPL-G01-01..11 to G01 (v4.5). | Hary Irfantri |
 | `v4.4.0` | `2026-12-20` | Minor | Issue #281: upgrade G01 §5.5.10 to proactively pair native interactive UI on capable chat surfaces while preserving plain-text completeness, self-contained GitHub GFM, and H02 §5.8 non-authorization; re-pin TPL-G01-01..11 to G01 (v4.4). | Hary Irfantri |
 | `v4.3.0` | `2026-12-16` | Minor | Issue #271: standardize full permissible context window utilization, completion-boundary compaction, 90% manual Checkpoint safety net, and H02 session boundaries (5.10, G01-C13). | Hary Irfantri |
 | `v4.2.0` | `2026-12-16` | Minor | Issue 265: optional multi-repository evidence reuse | Hary Irfantri |
