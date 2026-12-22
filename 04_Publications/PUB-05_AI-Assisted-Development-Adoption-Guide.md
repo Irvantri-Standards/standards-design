@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.14.0` |
+| **Version** | `v1.15.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.5.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v4.6.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.1.0)` |
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v2.0.0` |
-| `G01` | `v4.5.0` |
+| `G01` | `v4.6.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
 | `H01` | `v2.1.0` |
-| `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.8.2` |
+| `H02` | `v2.1.0` |
+| `Library-Index.md` | `v2.8.3` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.15.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.6.0)`, `H02 (v2.1.0)` and `Library-Index.md (v2.8.3)` for Owner confirmation and merge authorization by Risk Class (issue `#311`). | Hary Irfantri |
 | `v1.14.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.5.0)` and `Library-Index.md (v2.8.2)` for the `AGENTS.md` size cap in `G01 §5.8.1` (issue `#302`). | Hary Irfantri |
 | `v1.13.2` | `2026-12-20` | Errata | Updated source manifest references for the Library Index continuations and file maintainability policy. | Hary Irfantri |
 | `v1.13.1` | `2026-12-20` | Errata | Synchronized Section 1.1 source manifest to `A01 (v5.0.0)`, `A02 (v6.0.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, and `Library-Index.md (v2.7.0)` following Google Drive mirror retirement (issue `#283`). | Hary Irfantri |
@@ -478,4 +479,4 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ---
 
-`PUB-05` · `v1.14.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.15.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

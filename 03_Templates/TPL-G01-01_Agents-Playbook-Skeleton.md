@@ -1,4 +1,4 @@
-<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.5). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.6). Copy, then replace every <placeholder>. -->
 # AGENTS.md — <Project> Operating Rules
 
 <One sentence: what the project is.>
@@ -21,6 +21,7 @@ ARCHITECTURE.md, DESIGN.md or docs/adr/.
 - Restricted action needed (merge, rollback, incident bypass, setting or ruleset change)? Stop and
   report the rule, the action, the risk and what you will do otherwise. Act only on the Repository
   Owner's authorization for that one action, quoted on the issue or PR before you act (H02 §5.8).
+- R2: the Repository Owner writes the confirmation comment and names the pull request to merge (`H02 §5.4.5`, `§5.8.7`). R0/R1: when asked, you may comment for them, labelled as relayed, and they may authorize a merge by issue (`H02 §5.4.6`, `§5.8.6`).
 - Settings that weaken protection, collaborators, secrets, webhooks, apps, deploy keys, credentials:
   the Repository Owner's job. Offer a guide from official docs that says first what the change
   exposes and how to undo it. Never ask for a credential value.
