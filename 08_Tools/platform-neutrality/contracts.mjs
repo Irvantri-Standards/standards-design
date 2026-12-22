@@ -10,7 +10,7 @@ export function digest(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-export const checkerDigest = digest(['contracts.mjs', 'checker.mjs', 'paths.mjs',
+export const checkerDigest = digest(['contracts.mjs', 'checker.mjs', 'paths.mjs', 'rules.mjs',
   ...names.map(n => n + '.schema.json')].map(name => [name, read(name)]));
 
 export function requireThat(ok, stage) {

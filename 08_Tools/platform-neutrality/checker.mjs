@@ -1,5 +1,6 @@
 import { checkerDigest, digest, requireThat as guard, unique, validDate, validate } from './contracts.mjs';
 import { classifyPath } from './paths.mjs';
+import { classify } from './rules.mjs';
 
 function authority({ binding: b, policy, run }) {
   validate('binding', b);
@@ -54,27 +55,16 @@ function exclusions({ policy, run, unreadable }, rules) {
   return excluded;
 }
 
-// Narrow, contextual fixture rules. No inferred finding from a platform token alone.
-function* classify(line, kind) {
-  const shared = kind !== 'adapter' && kind !== 'ci';
-  if (shared && /Add \.mcp\.json in every consumer/.test(line)) yield 'mandatory-host';
-  if (shared && /^\s*sha256sum -c /.test(line)) yield 'shell-command';
-  if (shared && /\$\(VENV\)\/bin\/python|REPO\s*=\s*['"]\/home\//.test(line)) yield 'fixed-path';
-  if (shared && /^\s*import .*from ['"]node:child_process['"]/.test(line)) yield 'native-import';
-  if (/tee \/tmp\/|tool call in Gemini/.test(line)) yield 'review';
-}
-
 function inspect(text, path, kind, operation, adapter, evidence, run) {
   const findings = [];
-  function add(rule, line) {
-    const review = rule === 'review';
+  function add(rule, severity, line) {
     findings.push({ rule, path, operation, line, evidence: digest(text),
-      severity: review ? 'review' : 'blocking', disposition: review ? 'review' : 'open', waiver: 'none' });
+      severity, disposition: severity === 'review' ? 'review' : 'open', waiver: 'none' });
   }
   text.split(/\r?\n/).forEach((line, i) => {
-    for (const rule of classify(line, kind)) add(rule, i + 1);
+    for (const { rule, severity } of classify(line, kind)) add(rule, severity, i + 1);
   });
-  if (adapter && !adapter.tests.length) add('missing-contract', 1);
+  if (adapter && !adapter.tests.length) add('missing-contract', 'blocking', 1);
   for (const id of (evidence && adapter?.tests) || []) {
     const ev = evidence.get(id);
     guard(ev?.subject === run.subject && ev.environment === run.environment
