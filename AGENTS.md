@@ -121,4 +121,5 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 | Standards and versions conformed to | `G01 (v4.4.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `08_Tools/product-inspections.json`; baseline `REC-G03-001`) |
+| Non-binding candidates (#296) | `A01 (v6.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)` are in review. The approved versions above remain in force. No new gate is enabled. |
 | Active waivers | None |
