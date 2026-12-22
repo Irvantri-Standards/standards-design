@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v5.1.0` |
+| **Version** | `v6.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-22` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -41,6 +41,7 @@ The following documents are referenced in this standard. For undated references,
 * `C01` — Voice, Tone & Plain Language.
 * `C02` — Terminology & Controlled Vocabulary.
 * `C04` — Data, Dates & Citation Formatting.
+* `G01` — Change Workflow & Roles (shared instructions and Agent Responses).
 
 ## 4. Terms & Definitions
 
@@ -121,6 +122,16 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 **5.3.4** Informative statements describing facts, capabilities, or consequences SHALL use lowercase ordinary verbs (such as `is`, `can`, `applies`).
 
 **5.3.5** Every `SHALL` and `SHALL NOT` clause SHALL be objectively verifiable on a pass/fail basis. Subjective adjectives (such as *clean*, *appropriate*, *reasonable*, or *timely*) SHALL NOT appear inside a `SHALL` clause unless paired with a measurable threshold or defined reference.
+
+**5.3.6** Shared content means a requirement, instruction, template, skill or procedure offered across environments. Authors SHALL state the operation, observable result and acceptance conditions without requiring a named product, host, command dialect, installation path or user interface, except for a dependency under `5.3.10`. This rule covers executable examples presented as mandatory steps.
+
+**5.3.7** Authors SHALL identify platform-specific examples by a heading or label stating their informative status and applicable environment. Removing an informative example SHALL leave the complete shared requirement and its acceptance conditions intact.
+
+**5.3.8** A compatibility table, platform registration, attribution, test fixture or historical record MAY name a platform. A reviewer SHALL classify a reference by its function in context and SHALL NOT infer a mandatory dependency from a name alone.
+
+**5.3.9** Where a feature is optional, the shared procedure SHALL specify a fallback that conveys the same required inputs, results, limitations, evidence and decisions. An unavailable operation SHALL produce an explicit unsupported result and a safe continuation or stop. An optional control SHALL NOT grant authority. Agent Responses retain the complete text required by `G01 §5.5.10`.
+
+**5.3.10** A mandatory platform dependency SHALL cite the governing clause or accepted decision, identify the affected operation and environment, explain why the dependency is needed and state the alternative or unsupported scope. A dependency declaration SHALL NOT override another requirement. A deviation requires the waiver process in `A04 §5.4`.
 
 ### 5.4 Lifecycle Statuses & State Transitions
 **5.4.1** Every normative standard SHALL hold exactly one of the following five controlled status values in both its metadata header and `Library-Index.md`:
@@ -227,6 +238,8 @@ A standard or controlled update conforms to `A01` if and only if all of the foll
 | `A01-C9` | Owner/Approver separation (`5.1.1`–`5.1.3`), precedence and overlap logging (`5.1.4`), controlled status validity across all artifact layers (`5.4.1`–`5.4.6`), and periodic/event-driven review triggers (`5.6.1`–`5.6.5`) are upheld. | Register & role audit |
 | `A01-C10` | `Deprecated` items are archived per `5.7.3`, `AST-`/`TPL-` files carry `MAJOR.MINOR` pins (`5.7.4`), `PUB-` files include build manifests (`5.7.5`), and metadata defects resolve within 1 business day (`5.8.2`). | Repository & artifact audit |
 | `A01-C11` | Active controlled files live in GitHub `main` with zero `98_Drafts/` or `99_Archive/` directories inside the controlled tree (`5.9.1`–`5.9.3`), and external working files are never cited as binding (`5.9.4`). | Repository & register audit |
+| `A01-C12` | Each platform-specific example has a heading or label stating its informative status and applicable environment. Each shared procedure retains its operation, result and acceptance conditions with informative examples removed. Each mandatory platform reference resolves to a scoped dependency with rationale and alternative or limitation. Attributions and examples are assessed in context (`5.3.6`–`5.3.8`, `5.3.10`). | Source and decision review |
+| `A01-C13` | With optional features disabled, required information remains complete and unsupported operations have a safe outcome. No fallback or control grants authority (`5.3.9`). | Paired output review |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -238,6 +251,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.0.0` | `2026-12-22` | Major | Define shared content neutrality, fallback information and declared dependencies (#296) | Hary Irfantri |
 | `v5.1.0` | `2026-12-20` | Minor | Define the linked Library Index continuations. | Hary Irfantri |
 | `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |
 | `v4.0.0` | `2026-12-14` | Major | Adopt controlled documentation and tooling layers with staged activation (REC-A04-078, issue #246). | Hary Irfantri |

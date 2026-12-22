@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.13.2` |
+| **Version** | `v1.17.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v4.4.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
+| **Governing Standards** | `G01 (v5.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-20` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-22` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -29,24 +29,28 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 
 | Source | Version |
 | :--- | :--- |
-| `A01` | `v5.1.0` |
+| `A01` | `v6.0.0` |
 | `A02` | `v6.1.0` |
 | `A04` | `v2.0.0` |
 | `C01` | `v1.1.2` |
 | `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v2.0.0` |
-| `G01` | `v4.4.0` |
+| `G01` | `v5.0.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
-| `H01` | `v2.1.0` |
-| `H02` | `v2.0.0` |
-| `Library-Index.md` | `v2.8.0` |
+| `H01` | `v3.0.0` |
+| `H02` | `v3.0.0` |
+| `Library-Index.md` | `v2.8.5` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.17.0` | `2026-12-22` | Minor | Added candidate profile, trusted mode, reporting and waiver guidance and synchronized the source manifest (#296). | Hary Irfantri |
+| `v1.16.0` | `2026-12-22` | Minor | Synchronized `H02 (v3.0.0)` and `Library-Index.md (v2.8.4)` for the two-step rule on agent action for `R2` work (issue `#313`). | Hary Irfantri |
+| `v1.15.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.6.0)`, `H02 (v2.1.0)` and `Library-Index.md (v2.8.3)` for Owner confirmation and merge authorization by Risk Class (issue `#311`). | Hary Irfantri |
+| `v1.14.0` | `2026-12-22` | Minor | Synchronized `G01 (v4.5.0)` and `Library-Index.md (v2.8.2)` for the `AGENTS.md` size cap in `G01 §5.8.1` (issue `#302`). | Hary Irfantri |
 | `v1.13.2` | `2026-12-20` | Errata | Updated source manifest references for the Library Index continuations and file maintainability policy. | Hary Irfantri |
 | `v1.13.1` | `2026-12-20` | Errata | Synchronized Section 1.1 source manifest to `A01 (v5.0.0)`, `A02 (v6.0.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, and `Library-Index.md (v2.7.0)` following Google Drive mirror retirement (issue `#283`). | Hary Irfantri |
 | `v1.13.0` | `2026-12-20` | Minor | Synchronized `G01 (v4.4.0)` and `Library-Index.md (v2.6.8)` for proactive native interactive UI in chat responses under `G01 §5.5.10` and added Section 13 informative platform surface mapping (issue `#281`). | Hary Irfantri |
@@ -85,6 +89,8 @@ The ruleset and secret-scanning clauses apply as written, so a repository in sco
 ### 2.2 The Conformance Date
 
 `G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.2.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
+
+**Adoption planning (G01 §5.12 and H01 §5.10).** Before 2027-03-05 an authorized pilot may report findings without changing any existing result. A pilot cannot establish conformance. Enforcement applies from that date unless an applicable A04 §5.4 waiver covers the deviation. Check approval, scope, operation, path, rule and expiry. Neither this guide nor the calendar date activates a workflow.
 
 A suggested order of work before the Conformance Date:
 
@@ -178,11 +184,12 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Identity model chosen and recorded in an `Accepted` Decision Record (`H02 §5.1.1`); credentials approach chosen and recorded (`H02 §5.2.1`).
 
 **Files (agent pull requests, classed `R2`: `G01 §5.3.2`)**
-- [ ] `AGENTS.md` from `TPL-G01-01`, no more than 150 lines (`G01 §5.8.1`), without inventories (`G01 §5.8.2`), with project rules in a `Rule` / `Why` / `Enforced by` table (`G01 §5.8.3`).
+- [ ] `AGENTS.md` from `TPL-G01-01`, no more than 150 lines and 24,000 characters (`G01 §5.8.1`), without inventories (`G01 §5.8.2`), with project rules in a `Rule` / `Why` / `Enforced by` table (`G01 §5.8.3`).
 - [ ] Project Profile fields (`G01 §5.8.4`; deployed app adds `G02 §5.1.4`; all add `H01 §5.3.4`; per-platform tokens add `H02 §5.2.2`) and the Conformance block (`G01 §5.8.5`).
 - [ ] Shims such as `CLAUDE.md` and `GEMINI.md` that only import `AGENTS.md` (`G01 §5.8.6`).
 - [ ] Issue template from `TPL-G01-02` (`G01 §5.4.1`); pull request template from `TPL-G01-03` (`G01 §5.5.5`).
 - [ ] `.github/CODEOWNERS` from `TPL-G01-06`, naming the Repository Owner on every R2 path (`G01 §5.1.1`, `§5.3.5`).
+- [ ] Map supported environments per operation, adapter contracts, path classes and dependency decisions in the profile (G01 §5.12). Default unmatched paths to shared scope. Keep reusable evidence tools in scope. Link the machine-readable profile and test relocation, optional capability loss and error handling per environment.
 - [ ] `docs/adr/README.md` and Decision Records from `TPL-G01-04` (`G01 §5.8.8`), including adoption of Series `G`/`H` (`G01 §5.7.1`), the identity model (`H02 §5.1.1`), and the credentials approach (`H02 §5.2.1`).
 - [ ] `docs/rollback.md` from `TPL-G02-03` **(deployed app)** (`G02 §5.7.1`–`§5.7.3`).
 - [ ] Package manager pinned to an exact version in a committed file, and its lockfile committed (`H01 §5.4.2`).
@@ -262,12 +269,15 @@ A repository that follows the earlier *Multi-Platform AI Development & Handoff P
 
 The Static Policy Gate is one deterministic script, run by the check command locally and in the Verify Check (`H01 §4`, `§5.4.1`, `§5.4.6`). A typical file is `scripts/check-static.*`.
 
+**Informative example for GitHub Actions on Ubuntu** — The H01 skeletons assume Bash, Git and the declared toolchain. The Bun example needs its matching lockfile. The scheduled example also needs the GitHub CLI, a dedicated sync branch, authorized token permissions and manual dispatch on both required workflows. Stop before writing if prerequisites are missing. Verify both run SHAs against the same sync commit (H01 §5.6.3). Other runners can provide equivalent evidence through their own adapters.
+
 **Generic checks**
 - [ ] Package-manager version pinned exactly, and every `CI` setup step reads that pin instead of stating its own version (item 1 of `H01 §5.4.6`).
 - [ ] No lockfile of another package manager for the same ecosystem outside the vendored paths (`H01 §5.4.2`).
 - [ ] Deploy tool pinned to an exact version **(deployed app)** (item 2 of `H01 §5.4.6`, `G02 §5.1.3`).
 - [ ] Each project rule whose `Enforced by` cell names the gate is checked, and the failure message names the rule (item 3 of `H01 §5.4.6`, `G01 §5.8.3`).
-- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md`, and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
+- [ ] Item 4 of H01 §5.4.6 and §5.10. Select the trusted mode from an independent immutable policy before reading the proposed profile. Pin the checker. Record the exact commit, revisions, environment, mode, inventory, exclusions, findings, waiver evidence, completion and decision. Treat missing or mismatched profiles, invalid policies or waivers, incomplete coverage, absent reports and checker errors as incomplete in a pilot. Preserve existing outcomes. In enforcing mode these failures and unwaived blocking findings fail verification. Route ambiguous references to review.
+- [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md`, and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines and 24,000 characters; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
 - [ ] After a build: Build Manifest present with `sha`, `branch`, and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met **(deployed app)** (`H01 §5.5.2`).
 
 **Project checks**
@@ -454,7 +464,7 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ## 13. Proactive Interactive UI in Chat Responses (`G01 §5.5.10`)
 
-`G01 (v4.4.0) §5.5.10` upgrades interactive and visual elements on capable chat surfaces from passive optionality to proactive pairing alongside plain-text `TPL-G01-08` responses while keeping the normative clause platform-neutral.
+G01 v5.0.0 retains the response guidance in §5.5.10. Pair a helpful interactive view with a complete text response on capable surfaces. Without the view, keep the same evidence, decisions and limits in the `TPL-G01-08` text.
 
 ### 13.1 When to Pair vs. Stay Plain Text
 - **Compact inline view:** Use when comparing three or more options or items, showing focused numeric data or charts, explaining workflows or architecture, or summarizing multi-item status or findings directly inside the conversation.
@@ -477,4 +487,4 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ---
 
-`PUB-05` · `v1.13.2` · Compiled `2026-12-20` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.17.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v4.4.0` |
+| **Version** | `v5.0.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-22` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -194,6 +194,8 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 
 **5.3.5** The repository SHALL contain `.github/CODEOWNERS`, based on `TPL-G01-06`, listing every R2 path recorded in the Project Profile with the Repository Owner as code owner.
 
+**5.3.6** Any statement by the Repository Owner that directly or indirectly implies that the review of `5.3.3` has been done records that review. An instruction to merge implies it only where the agent has first shown the Repository Owner the change, or a link to it, in the same session.
+
 > **Informative Note:** Under the separate-identity model the `H01` ruleset requires code-owner review, so `R2` review is enforced whatever the issue says. Under the single-identity model `CODEOWNERS` can only flag a pull request; the Repository Owner's review before merging is the control, and the profile says so.
 
 ### 5.4 Intake
@@ -255,7 +257,7 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 **5.7.3** The Authoring Repository (`A01 §5.9.1`) MAY record decisions as Governance Records (`REC-`) under `A04 §5.5` instead of Decision Records. Where it does, a `REC-` record satisfies every requirement of this standard for a Decision Record, and `5.8.8` and item 5 of `5.8.9` do not apply.
 
 ### 5.8 Shared Files
-**5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines.
+**5.8.1** The repository root SHALL contain `AGENTS.md`, based on `TPL-G01-01`, of no more than 150 lines and no more than 24,000 characters.
 
 **5.8.2** `AGENTS.md` SHALL NOT contain inventories: lists that enumerate individual source files, components, or tests.
 
@@ -281,7 +283,7 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 1. A repository path quoted in `AGENTS.md`, `ARCHITECTURE.md`, or a Shim does not exist.
 2. A relative link in any tracked Markdown file of the repository does not resolve.
 3. A `§` reference in `AGENTS.md` to one of its own sections points to a section that does not exist.
-4. `AGENTS.md` exceeds 150 lines.
+4. `AGENTS.md` exceeds 150 lines or 24,000 characters.
 5. `docs/adr/README.md` omits a Decision Record file.
 6. A Shim does not import `AGENTS.md`, or a skill copy differs from its source in `.agents/skills/`.
 
@@ -324,6 +326,24 @@ Before adopting a migration, the maintainer SHALL compare each mapping with the 
 
 > **Informative Note:** Platform capabilities change between releases, which is why the platform table carries a dated verification.
 
+### 5.12 Platform-Neutral Implementation
+
+**5.12.1** The Repository Owner SHALL record in the Project Profile the supported environments per operation, including applicable operating systems, runtimes, host capabilities and runner constraints. The profile SHALL identify shared content, shared code, adapters, CI configuration, tests, vendored files, generated outputs and historical evidence by path or rule, or cite the versioned policy file containing this mapping. An unclassified path SHALL default to shared scope. A reusable tool remains in scope even in an evidence directory.
+
+**5.12.2** Authors SHALL apply `A01 §5.3.6`–`§5.3.10` to repository-wide guidance and skills. Platform entry points SHALL follow `5.8.6`–`5.8.7`. A host-specific example SHALL NOT impose host configuration on another consumer.
+
+**5.12.3** Shared code SHALL select behavior by required capability or a documented interface. Imports of host-specific libraries, vendor dispatch, native service calls and operating-system commands SHALL be confined to declared adapters, configuration or entry points. The interface SHALL specify input, output, error and unsupported-operation behavior. A declared adapter MAY target a single environment.
+
+**5.12.4** Shared commands SHALL resolve resources through repository-relative locations, runtime discovery or documented inputs. Shared logic SHALL NOT assume an absolute checkout, user home, system temporary directory, executable location or shell dialect. A runner-specific path or tool SHALL be scoped to a declared environment and documented with its prerequisites.
+
+**5.12.5** For each optional capability the Author SHALL test the available and unavailable cases against the same acceptance conditions. Where execution cannot proceed, the test SHALL verify the safe stop or handoff in `5.2.16`. Fallbacks SHALL preserve trust, authorization and evidence requirements.
+
+**5.12.6** Before adding or widening a platform dependency the Author SHALL identify its boundary, supported operations, rationale, alternatives, compatibility tests and governing clause or accepted Decision Record in the Project Profile. The change SHALL follow `5.3` risk classification and `5.6` review. A new dependency decision in the Authoring Repository uses its controlled governance record.
+
+**5.12.7** A temporary deviation SHALL cite an applicable `A04 §5.4` waiver. A profile entry, baseline or test fixture SHALL NOT constitute approval. A change to a scope rule, exception or verification mode SHALL identify affected paths and show the before-and-after coverage in the pull request.
+
+**5.12.8** The Author SHALL supply the machine-readable mapping and supporting evidence required by `H01 §5.10`. The Reviewer SHALL record the disposition of ambiguous platform references and the evidence for treating a dependency as intrinsic, isolated, waived or unresolved.
+
 ## 6. Conformance & Verification
 
 From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records `5.3.4` and the deployed-app part of `5.8.4` as `N/A` in its Conformance block.
@@ -337,12 +357,16 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C5` | Sampled branches follow `<type>/<issue-number>-<slug>` from `main` (`5.5.2`); pull requests stay within issue scope or record the change on the issue first (`5.5.3`); local check results or their absence are recorded (`5.5.4`); the pull request template exists and is completed (`5.5.5`); pull requests reference the issue they implement and use closing keywords only for completed issues (`5.5.6`); unfinished work carries a recoverable Checkpoint, with a Handoff Note where its state is complex (`5.2.16`, `5.5.7`); the Status section is current (`5.5.8`); and sampled pull requests record a self-re-review pass, with independent review recorded only on an Owner order or an unresolved two-pass blocker (`5.5.9`); and sampled agent responses to the Repository Owner follow `TPL-G01-08`, with a plain-text Verdict, Evidence, and Decision needed alongside any table, chart, diagram, or interactive view, self-contained `GFM` in GitHub comments, and no interactive control treated as an Owner Authorization (`5.5.10`); sampled repository-task outputs and checkpoints have a retrievable repository-native reference or a recorded permitted fallback, without weakening prerequisites or disclosing restricted evidence (`5.5.11`). | PR sample, Repository audit |
 | `G01-C6` | Merged pull requests record acceptance evidence and intended deletions (`5.6.1`), add no ignored files or foreign lockfiles (`5.6.2`), and were squash-merged (`5.6.3`). | PR sample, Repository audit |
 | `G01-C7` | Decision-changing pull requests include their Decision Record (`5.7.1`) and state the stale-text search (`5.7.2`), or, in the Authoring Repository, the equivalent `REC-` record (`5.7.3`). | PR sample |
-| `G01-C8` | `AGENTS.md` exists within 150 lines (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
+| `G01-C8` | `AGENTS.md` exists within 150 lines and 24,000 characters (`5.8.1`), has no inventories (`5.8.2`), and holds every project rule in a filled `Rule` / `Why` / `Enforced by` table (`5.8.3`); the Project Profile records every field of `5.8.4` and a complete Conformance block (`5.8.5`). | Profile review |
 | `G01-C9` | Platform instruction files are Shims or `TPL-G01-07` entries (`5.8.6`); skill folders are generated copies, not links (`5.8.7`); Decision Records follow the file, index, status, and immutability rules (`5.8.8`); the doc checks fail on each listed condition (`5.8.9`); and no status file exists (`5.8.10`). | Repository audit, CI log review |
 | `G01-C10` | In sampled changes spanning several repositories, the upstream pull request merged before the downstream one, which synced to the merged upstream commit (`5.9.3`). | PR sample |
 | `G01-C11` | Every platform-table row has a last-verified date within three calendar months of the audit date (`5.11.2`). | Profile review |
 | `G01-C12` | Every operation recorded as `verified` or `conditional` cites an accepted `TPL-G01-10` report whose handoff (`TPL-G01-09`) and tests (`TPL-G01-11`) match the scope, which no candidate accepted for itself (`5.2.11`); `verified` entries are current under `5.2.12`; delegated operations name the runner and the exact commit SHA (`5.2.9`); and no registry entry is treated as a permission (`5.2.8`). | Registry and report review, PR sample |
 | `G01-C13` | `AGENTS.md` and standalone `TPL-G01-07` entries (or embedded blocks with an explicit `AGENTS.md` preface reference) include session and context-window guidance aligned with `5.10.1`–`5.10.6` (`5.10.6`); `AGENTS.md`, `TPL-G01-07` entries, and repository configuration prescribe no sub-ceiling context-window or automatic-compaction cap (`5.10.2`); sampled `R2` pull requests and Restricted Action comments carry live `H02 §5.4.3` and `H02 §5.8.3` records and do not claim that compaction cleared `H02 §5.4.2` Untrusted Input status or substituted for a live authorization (`5.10.4`). | Profile review, PR sample |
+| `G01-C14` | Paths and supported environments resolve from the profile. Shared instructions meet content and entry-point rules (`5.12.1`–`5.12.2`). | Profile and content review |
+| `G01-C15` | Host imports and calls stay inside declared boundaries. For each adapter, contract tests demonstrate the specified input, output, error and unsupported-operation behavior. Shared commands work from a relocated checkout without undeclared paths or tools (`5.12.3`–`5.12.4`). | Dependency, interface contract and relocation tests |
+| `G01-C16` | Paired capability tests preserve required results or verify safe stops, evidence and authority (`5.12.5`). | Contract tests |
+| `G01-C17` | Each dependency, waiver and scope change has applicable decision evidence, risk review and a recorded coverage comparison where required (`5.12.6`–`5.12.8`). | Decision and PR review |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -350,22 +374,25 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v4.4)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`, `5.10.6`) |
-| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v4.4)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
-| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v4.4)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
-| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v4.4)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
-| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v4.4)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
-| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v4.4)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
-| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v4.4)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`, `5.10.6`) |
-| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v4.4)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment, with proactive native interactive UI guidance on capable chat surfaces (`5.5.10`) |
-| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v4.4)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
-| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v4.4)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
-| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v4.4)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
+| `TPL-G01-01` | `AGENTS.md` Playbook Skeleton | `03_Templates/TPL-G01-01_Agents-Playbook-Skeleton.md` | `G01 (v5.0)` | `Approved` | `AGENTS.md` skeleton with canonical platform naming, the Project Profile and Conformance block (`5.1.5`, `5.2.5`, `5.8.1`–`5.8.5`, `5.10.6`) |
+| `TPL-G01-02` | Issue Template | `03_Templates/TPL-G01-02_Issue-Template.md` | `G01 (v5.0)` | `Approved` | Saved as `.github/ISSUE_TEMPLATE/task.md` (`5.4.1`) |
+| `TPL-G01-03` | Pull Request Template | `03_Templates/TPL-G01-03_Pull-Request-Template.md` | `G01 (v5.0)` | `Approved` | Saved as `.github/pull_request_template.md` (`5.1.5`, `5.5.5`) |
+| `TPL-G01-04` | Decision Record (`ADR`) Template | `03_Templates/TPL-G01-04_Decision-Record-Template.md` | `G01 (v5.0)` | `Approved` | Saved as `docs/adr/NNNN-title.md`, with index-row instructions (`5.8.8`) |
+| `TPL-G01-05` | Handoff Note | `03_Templates/TPL-G01-05_Handoff-Note.md` | `G01 (v5.0)` | `Approved` | Posted as a pull request or issue comment (`5.5.7`) |
+| `TPL-G01-06` | `CODEOWNERS` for R2 Paths | `03_Templates/TPL-G01-06_Code-Owners.txt` | `G01 (v5.0)` | `Approved` | Saved as `.github/CODEOWNERS` (`5.3.5`) |
+| `TPL-G01-07` | Chat-Platform Instruction | `03_Templates/TPL-G01-07_Chat-Platform-Instruction.txt` | `G01 (v5.0)` | `Approved` | System instruction for platforms that cannot read `AGENTS.md` (`5.8.6`, `5.10.6`) |
+| `TPL-G01-08` | Agent Response | `03_Templates/TPL-G01-08_Agent-Response.md` | `G01 (v5.0)` | `Approved` | Form of every answer, acknowledgement, report, and review to the Repository Owner, in chat or in a GitHub comment, with proactive native interactive UI guidance on capable chat surfaces (`5.5.10`) |
+| `TPL-G01-09` | Platform Capability Assessment Handoff | `03_Templates/TPL-G01-09_Platform-Capability-Assessment-Handoff.md` | `G01 (v5.0)` | `Approved` | Authorizes one assessment of a candidate platform: scope, modes, baseline, safety boundaries, report destination |
+| `TPL-G01-10` | Platform Capability Assessment Report | `03_Templates/TPL-G01-10_Platform-Capability-Assessment-Report.md` | `G01 (v5.0)` | `Approved` | Per-operation results, evidence register, proposed registration, self-re-review, and a separate acceptance section |
+| `TPL-G01-11` | Platform Capability Test Catalog | `03_Templates/TPL-G01-11_Platform-Capability-Test-Catalog.md` | `G01 (v5.0)` | `Approved` | Versioned operation tests with outcomes, modes, and negative cases that a handoff selects |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v5.0.0` | `2026-12-22` | Major | Define portable implementation boundaries, environment profiles and decision evidence (#296) | Hary Irfantri |
+| `v4.6.0` | `2026-12-22` | Minor | Issue #311: what records the Repository Owner's R2 review (5.3.6); re-pin TPL-G01-01..11 to G01 (v4.6). | Hary Irfantri |
+| `v4.5.0` | `2026-12-22` | Minor | Issue #302: cap AGENTS.md at 24,000 characters beside the 150-line cap (5.8.1, 5.8.9 item 4, G01-C8); re-pin TPL-G01-01..11 to G01 (v4.5). | Hary Irfantri |
 | `v4.4.0` | `2026-12-20` | Minor | Issue #281: upgrade G01 §5.5.10 to proactively pair native interactive UI on capable chat surfaces while preserving plain-text completeness, self-contained GitHub GFM, and H02 §5.8 non-authorization; re-pin TPL-G01-01..11 to G01 (v4.4). | Hary Irfantri |
 | `v4.3.0` | `2026-12-16` | Minor | Issue #271: standardize full permissible context window utilization, completion-boundary compaction, 90% manual Checkpoint safety net, and H02 session boundaries (5.10, G01-C13). | Hary Irfantri |
 | `v4.2.0` | `2026-12-16` | Minor | Issue 265: optional multi-repository evidence reuse | Hary Irfantri |

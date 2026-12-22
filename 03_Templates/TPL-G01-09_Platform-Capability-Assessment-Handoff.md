@@ -1,4 +1,4 @@
-<!-- TPL-G01-09 — Platform Capability Assessment Handoff (the Repository Owner or an authorized assessor gives this to a candidate platform before an assessment). Governed by G01 (v4.4). Copy the frame, replace every [placeholder], and post it on the assessment issue. The candidate reads it as its only authorization: anything not listed in Section 2 is not authorized. Operations are named with the qualifiers of G01 5.2.6; this template does not register an operation or grant a permission, and registration follows G01 5.2.11. -->
+<!-- TPL-G01-09 — Platform Capability Assessment Handoff (the Repository Owner or an authorized assessor gives this to a candidate platform before an assessment). Governed by G01 (v5.0). Copy the frame, replace every [placeholder], and post it on the assessment issue. The candidate reads it as its only authorization: anything not listed in Section 2 is not authorized. Operations are named with the qualifiers of G01 5.2.6; this template does not register an operation or grant a permission, and registration follows G01 5.2.11. -->
 # Platform Capability Assessment Handoff
 
 **Assessment ID:** [unique identifier]  
@@ -16,6 +16,8 @@
 Show, operation by operation, what the candidate can actually do in this surface and environment. Advertised features, visible tools, another surface's results, and account permissions are not evidence. The purpose is qualification evidence, not production work and not an entitlement to new permissions.
 
 ## 2. Authorized scope
+
+For each authorized operation record the exact subject SHA, OS, runtime, runner, adapter boundary, allowed fixture paths, excluded operations and permitted absence simulation. Define expected results with the capability available and unavailable. Stop before any unapproved operation, including changes to real permissions.
 
 | Test ID | Exact target | Allowed mode | Authorization reference | Expected result |
 | :--- | :--- | :--- | :--- | :--- |

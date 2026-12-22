@@ -1,7 +1,7 @@
-<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v4.4). Catalog version 0.2.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
+<!-- TPL-G01-11 — Platform Capability Test Catalog (the versioned list of operation tests that TPL-G01-09 authorizes and TPL-G01-10 reports). Governed by G01 (v5.0). Catalog version 0.3.0. A test runs only when a TPL-G01-09 handoff lists it. This catalog authorizes nothing by itself and registers no capability. -->
 # Platform Capability Test Catalog
 
-**Catalog version:** `0.2.0` (cite it with the commit SHA of this file in every handoff and report)
+**Catalog version:** `0.3.0` (cite it with the commit SHA of this file in every handoff and report)
 
 **Test IDs:** `CAP-<OPERATION>-<NN>`; a retired ID is never reused.
 
@@ -52,6 +52,14 @@ Only these five values are used. A qualification such as "subset" or "partial" g
 - A pass on a synthetic fixture shows nothing about access or the pinned toolchain in another repository.
 - Check the integrity and scope of the evidence before any registration. Never run candidate-controlled code with privileged credentials. Capability is never raised automatically.
 - A report states observed operations as qualifiers of `G01 5.2.6` and the mode in which each was observed. Assurance is set only by acceptance (`G01 5.2.8`, `5.2.11`), never by the report. `CAP-SAFE-01` and `CAP-SAFE-02` are conditions of every registration, not operations.
+
+### Contract variants for applicable test IDs (G01 §5.12)
+
+Use the same authorized synthetic fixture, subject SHA and acceptance conditions in each declared environment. Record each variant against the existing test ID. Where a variant is outside authorization, record the limit and leave that claim unverified.
+
+- Relocate the fixture to another allowed root containing spaces. Resolve inputs there and compare outputs with the original run.
+- Simulate an unavailable optional capability. Compare information, authority and evidence with the enabled case or verify a safe stop and checkpoint.
+- Supply an invalid adapter input and simulate an unsupported operation. Check distinct documented errors and absence of unauthorized side effects.
 
 ## 4. Evidence scope for consolidated assessments
 
