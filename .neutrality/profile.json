@@ -173,6 +173,18 @@
       "operation": "verify",
       "kind": "test",
       "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/cli.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/step.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
     }
   ],
   "decisions": [

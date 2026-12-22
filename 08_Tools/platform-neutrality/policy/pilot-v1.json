@@ -103,6 +103,14 @@
     {
       "pattern": "08_Tools/platform-neutrality/source.test.mjs",
       "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/cli.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/step.test.mjs",
+      "kind": "test"
     }
   ],
   "exclusions": [
