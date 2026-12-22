@@ -1,4 +1,4 @@
-# TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Review candidate (#296, Sync Required). Candidate source: H01 (v3.0). Copy, then replace every <placeholder>.
+# TPL-H01-02 — Scheduled Sync PR job fragment (e.g. upstream tokens). Governed by H01 (v3.0). Copy, then replace every <placeholder>.
 # Informative example for GitHub Actions on Ubuntu with Bash, Git and gh.
 # Use only on trusted main with a dedicated automation branch.
 # The Repository Owner verifies branch ownership, token permissions below, PR

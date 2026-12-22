@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Code** | `H01` |
 | **Version** | `v3.0.0` |
-| **Status** | `In Review` |
+| **Status** | `Approved` |
 | **Effective Date** | `2026-12-22` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
@@ -238,14 +238,14 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v3.0)` | `Sync Required` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
-| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v3.0)` | `Sync Required` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
+| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v3.0)` | `Approved` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
+| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v3.0)` | `Approved` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v3.0.0` | `2026-12-22` | Major | Define staged neutrality verification, regression evidence and failure handling (#296) | Pending |
+| `v3.0.0` | `2026-12-22` | Major | Define staged neutrality verification, regression evidence and failure handling (#296) | Hary Irfantri |
 | `v2.1.0` | `2026-12-20` | Minor | Define advisory file maintainability thresholds and review. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may make an Incident Bypass on an Owner Authorization naming the Incident Issue and the commit or pull request concerned (`5.1.4`); the Incident Bypass term and `H01-C2` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `H01` (Verification Gates & CI), the first standard of Series `H`: the `main` Ruleset with the Incident Bypass, repository settings, Required Checks that always report, the toolchain-neutral Verify Check with Frozen Install, Static Policy Gate, and doc checks, deployed-app Build Manifest, Bundle Budget, and E2E checks, scheduled and bot-opened work, workflow hygiene, and manual UI checks, ported from Parts A7, A8, C6, C11, and C13 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |

@@ -13,7 +13,7 @@ Use **Irvantri Standards** to write a document, design an interface or check whi
 [![Library checks](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml/badge.svg)](https://github.com/Irvantri-Standards/standards-design/actions/workflows/library-checks.yml)
 
 <!-- BEGIN:README-STATUS -->
-> **Status:** In Review · **Register:** `v2.8.5` · **Last updated:** 2026-12-22
+> **Status:** Approved · **Register:** `v2.8.5` · **Last updated:** 2026-12-22
 <!-- END:README-STATUS -->
 
 ## Start here
@@ -47,7 +47,7 @@ Choose a series to read its standards. Series F is reserved for systems and engi
 <!-- BEGIN:README-COUNTS -->
 | Resource | Count | Purpose |
 | --- | ---: | --- |
-| Normative standards | 25 | Binding rules across active Series A–H (`A02`–`H02`); `A01` `In Review`, `G01` `In Review`, `H01` `In Review` |
+| Normative standards | 28 | Binding rules across active Series A–H (`A01`–`H02`) |
 | Master assets | 28 | Canonical marks, favicons/app icons, design tokens (`JSON` + `CSS`), component kit, and gallery |
 | Executable templates | 19 active | Official print and digital letterheads (`TPL-E04-01`/`03`) and Series G/H workflow, inspection, and CI templates (`TPL-G01`–`TPL-H01`); interactive documents, covers, and decks authored in **Standards Pageworks** |
 | Compiled publications | 5 | Human-facing and AI-facing reference documents (`PUB-01`–`PUB-05`) |

@@ -1,4 +1,4 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v5.0). Copy, then replace every <placeholder>. -->
 Refs #<issue>
 <!-- Use Closes only for an issue completed by this PR. -->
 

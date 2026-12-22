@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Code** | `A01` |
 | **Version** | `v6.0.0` |
-| **Status** | `In Review` |
+| **Status** | `Approved` |
 | **Effective Date** | `2026-12-22` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
@@ -251,7 +251,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
-| `v6.0.0` | `2026-12-22` | Major | Define shared content neutrality, fallback information and declared dependencies (#296) | Pending |
+| `v6.0.0` | `2026-12-22` | Major | Define shared content neutrality, fallback information and declared dependencies (#296) | Hary Irfantri |
 | `v5.1.0` | `2026-12-20` | Minor | Define the linked Library Index continuations. | Hary Irfantri |
 | `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |
 | `v4.0.0` | `2026-12-14` | Major | Adopt controlled documentation and tooling layers with staged activation (REC-A04-078, issue #246). | Hary Irfantri |

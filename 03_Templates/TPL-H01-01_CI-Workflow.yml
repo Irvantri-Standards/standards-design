@@ -1,4 +1,4 @@
-# TPL-H01-01 — CI Workflow skeletons (ci.yml, then e2e.yml after the --- separator). Review candidate (#296, Sync Required). Candidate source: H01 (v3.0). Copy, then replace every <placeholder>.
+# TPL-H01-01 — CI Workflow skeletons (ci.yml, then e2e.yml after the --- separator). Governed by H01 (v3.0). Copy, then replace every <placeholder>.
 # Informative example for GitHub Actions on Ubuntu with Bash and Bun.
 # Substitute the declared runner, shell, pinned package manager and compatible lockfile.
 # The candidate check contract (H01 §5.10) uses independent immutable policy and

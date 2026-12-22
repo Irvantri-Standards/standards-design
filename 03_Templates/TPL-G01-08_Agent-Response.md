@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v5.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
