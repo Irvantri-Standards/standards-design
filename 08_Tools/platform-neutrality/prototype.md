@@ -2,7 +2,15 @@
 
 [Tools](../README.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [Proposed contract](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7938634225)
 
-This is an offline simulation. It has no live repository adapter, CI hook, authority to grant waivers or effect on Verify. It uses Node.js 22 built-ins. No package installation is needed.
+This checker reads a committed Git tree and writes one report. No pilot is active and it has no effect on Verify. It uses Node.js 22 built-ins only. The decision is [REC-A04-095](../../05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md).
+
+## Run a report
+
+`node run.mjs --pins <policy.json>` prints the digests a binding records. A run needs the binding and policy from an approved source outside the change under test, and reads `.neutrality/profile.json` from the subject commit.
+
+```sh
+node 08_Tools/platform-neutrality/run.mjs --repo . --subject <40-character-sha> --binding <binding.json> --policy <policy.json> --environment <id> --prior pass --out <dir>
+```
 
 ## Reproduce the simulation
 
@@ -19,21 +27,24 @@ The [original fixture](https://github.com/Irvantri-Standards/standards-design/bl
 
 ## Data flow
 
-1. [Fixture builder](fixture.mjs) supplies a single-operation inventory, mock independent [binding](binding.schema.json), [policy](policy.schema.json) and proposed [profile](profile.schema.json). The test harness plays the role of a trusted publisher. It pins the exact profile for this conservative simulation. New profile bytes require separate review. No real approval, commit identity or provenance is implied.
-2. [Contracts](contracts.mjs) validates a closed subset of JSON Schema 2020-12 against in-memory objects. Digests use UTF-8 JSON.stringify output with key order preserved. The checker digest covers the two engine modules and four schemas. The fixture hash is separate.
-3. [Checker](checker.mjs) compares pins and mode, checks exact paths and input hashes, and defaults unmapped paths to shared code. Only policy-listed historical, generated or vendor paths with matching profile classification can be excluded. The checker requires a matching operation for every scanned mapping. An empty adapter test list yields a blocking finding. A declared test without matching successful evidence yields an incomplete scan. Waivers require an exact match and inclusive ISO dates.
-4. The supervisor checks the [report](report.schema.json) against the expected subject, coverage, waiver disposition and outcome. An incomplete run receives zero scan credit. If the trusted metadata cannot form a valid report, a minimal error receipt is returned instead. Missing authority yields no simulated pass.
+1. [run.mjs](run.mjs) validates the trusted [binding](binding.schema.json), starts [cli.mjs](cli.mjs) with a 300-second limit and writes the receipt itself if the child crashes, hangs or writes nothing.
+2. [source.mjs](source.mjs) reads tracked entries from the commit, never the working copy. Binary, symlink, submodule and non-UTF-8 entries are excluded only when the [policy](policy.schema.json) allows that reason.
+3. [paths.mjs](paths.mjs) maps paths by the [profile](profile.schema.json). The longest rule wins and unknown paths are shared code. A profile can claim only shared code by itself. Every other kind needs the same pattern and kind in the policy `scopes`.
+4. [checker.mjs](checker.mjs) and [rules.mjs](rules.mjs) compare pins and mode, apply the line rules, check contract evidence and waivers, and verify the [report](report.schema.json) before returning it.
 
-| Condition | Report-only | Enforcing simulation |
+| Condition | Report-only | Enforcing |
 | --- | --- | --- |
 | Complete, no open blocking finding | Preserve prior result | Preserve prior result |
-| Complete, open blocking finding | Preserve prior result and show finding | Would fail |
-| Incomplete under known mode | Preserve prior result and report failed stage | Would fail |
+| Complete, open blocking finding | Preserve prior result and show finding | Fail |
+| Incomplete under a trusted mode | Preserve prior result and report failed stage | Fail |
+| No trusted binding | Fail the step | Fail |
 
-## Limits before adoption
+The [demonstration](demo.mjs) and [pairs.json](pairs.json) keep the six observations of pull request 297. They are synthetic expectations, not findings about any live repository.
 
-- Input is synthetic text and supplied inventory. There is no raw JSON parser for untrusted profiles, Git walker, binary handling, link resolution, independent signature verification, real clock or retained evidence service.
-- The classifier recognizes narrow fixture patterns. It does not parse general commands or decide semantics, detect every import, validate full adapter contracts or evaluate complete fallback parity.
-- The supervisor and engine share a process. The fixture supplies trusted metadata and test evidence by construction. A real deployment must establish an independent invocation, verify the artifacts before execution, protect evidence and detect suppressed findings, omitted checks and absent supervisor receipts.
-- The demonstration omits timestamps and trusted execution attestations. Validate path portability, normalized names, sensitive path redaction, multi-operation coverage and waiver authority before any real data is processed. No claim of cross-platform support, adoption or enforceability follows from these tests.
-- Any further adoption requires the applicable decisions, R2 review, verified distribution, environment evidence and separate authorization. No prior standard or approved workflow is superseded.
+## Limits
+
+- The pilot reads its binding from the pull request base commit. A change that edits the workflow can still bypass it, so enforcing mode needs another trust source first.
+- Line rules do not parse commands or decide meaning, detect every host import, or validate adapter contracts beyond recorded evidence.
+- Only `ubuntu-24.04` with `Node 22` is to be claimed.
+- Waiver approval is not checked against the live governance record.
+- A report is not a conformance pass, and no approved standard or workflow is superseded.
