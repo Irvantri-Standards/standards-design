@@ -119,6 +119,25 @@ The gate stays Open and the verdict Pending. The §6 CI citation applies to bf96
 
 **Supplement only.** [Commit fd1ff69](https://github.com/Irvantri-Standards/standards-design/commit/fd1ff697f8366a526fab8102268528333e72eac5) merges `main` 4e60c9d, which adds the branch-name check of [pull request 317](https://github.com/Irvantri-Standards/standards-design/pull/317), with no conflict. It changes `AGENTS.md`, `08_Tools/pr_body_check.py`, its tests and `pr-body-check.yml` as they are on `main`. On 2026-12-22 11:03 UTC, Claude (Code / Web) ran `make check` on the merge commit with the pinned requirements. It passed, with 357 Python tests and zero failing library findings. Report SHA-256 `9724d23e4487108433f48d64d83a1f2e2beb1c19600bf8e5a69a8935c67443a9`. That local run claims no CI result or browser test. The §6 CI citation still applies to 0f76a03. The gate stays Open and the verdict Pending.
 
+### 4.8 Manual checks on the merged base and approval draft
+
+**Supplement only.** Claude (Code / Web) measured commit `2780d6a99b450ac64dded4391f0bae1b648e5c5a` on 2026-12-22 11:09 UTC. It is a local draft that sets the statuses proposed for approval. No approval is recorded. The criteria are those approved on `main` 4e60c9d. `make check` passed with 357 Python tests and zero failing library findings (report SHA-256 `fbfdf0ed11107053dcb59f2fce8df640fab8018ed7ba7d507c07d2fdf1066b6a`).
+
+| Control | Method | Result and limits |
+| --- | --- | --- |
+| A01-C1–C3 | Script over `A01`, `G01` and `H01` | Pass. Nine header fields in order, eight sections, `Governs` equal to Section 7, no version suffix in the filenames. |
+| A01-C4 | Keyword search of Section 5 | No `MUST`, `WILL` or `REQUIRED` used as a requirement. Two `G01` hits on listed adjectives (§§5.5.11, 5.10.4) read the same on `main`. Testability of each clause was not judged. |
+| A01-C5, C7 | Library checks and register cross-check | Pass. Versions match history rows and register rows. The major level rests on the §4.1 judgment. |
+| A01-C6, C11 | Directory walk and tag list | Pass. No draft or archive directory. Tags through `register-v2.8.4`. No `register-v2.8.5` tag. |
+| A01-C8, C10 | Register rows and `pub-manifest` check | 13 templates carry pins of the new majors. The four publication manifests pass. |
+| A01-C9 | Not re-assessed | Owner and Approver are the same person, as on `main`. |
+| G01-C1, C3 | `CODEOWNERS` comparison and label read | One code owner, all 14 profile paths listed, `#296` and PR 297 labelled `risk:R2`. |
+| H02-C5 | PR 297 body and pushed file lists | The body records each push. The confirmation links were not reopened for this supplement. This draft is not pushed. |
+| A04-C2–C7 | Record files compared with `main` | No non-conformity or waiver added. Only this record and the records index differ. |
+| A04-C8, C10 | Record and register read | This gate is registered and Open. The event-driven audit and reference review start on release and have not run. |
+
+Still missing: the adoption evidence in §4.2, a neutrality pilot, browser tests on this draft, a CI run for this commit and any independent review. The gate stays Open and the verdict Pending.
+
 ## 5. Non-conformity register (A04 §5.2.2)
 
 No new non-conformity was established against approved rules in this scoped review. The local report recorded zero failing and zero known findings. The missing adoption evidence above remains open work. No finding is closed or waived here. Before promotion, review outstanding Critical and Major findings for release blocks and escalation under A04 §5.2.4.
