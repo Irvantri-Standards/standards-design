@@ -78,6 +78,6 @@ The `Due Date` applies the 15-business-day `Major` window (`A04 §5.2.1`) to wee
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Audit Outcome:** 17 standards show no citation impact. Two `Major` findings are open.
-* **Automated Check:** Pending continuous integration (`CI`) `library-checks` run (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51045031198`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51045031198) on commit `da2d2b1` completed with `success` (`A04 §5.1.7`).
 * **Closure:** This record stays `Open` until the Approver inspects closure evidence for both findings (`A04 §5.2.3`).
 * **Approver:** Hary Irfantri
