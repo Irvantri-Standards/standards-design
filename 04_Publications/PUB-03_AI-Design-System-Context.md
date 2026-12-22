@@ -320,14 +320,16 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.6.7` |
-| **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Version** | `v1.7.0` |
+| **Status** | `Sync Required` |
+| **Effective Date** | `2026-12-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Source Standards** | `A01 (v5.1.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
+| **Source Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C04 (v1.0.2)`, `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-20` from **Standards Design** (`Library-Index.md (v2.8.0)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Review copy (#296).** Candidate sources (A01 v6.0.0) are non-binding. The versions approved on the main branch remain in force.
+
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-22` from **Standards Design** (`Library-Index.md (v2.8.2)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -484,6 +486,8 @@ Authoring tools and agents that produce controlled documents (such as **Standard
 | Governance Records (`REC-`) | `Open`, `Approved`, `Rejected`, `Expired`, `Revoked`, `Closed` |
 | Logged Audit Findings (`REC-A04`) | `Open`, `Waived`, `Closed` |
 
+* **Shared drafting (A01 candidate §5.3.6–§5.3.10)** — State the operation, expected result and acceptance conditions in plain text. Label optional examples with their environment and informative status. Cite authority, rationale, scope and alternatives for a mandatory dependency.
+* **Informative example for a design client with a token inspector** — Show the color swatch alongside its token name, value, contrast result and source. With the inspector disabled, retain those details, limitations and decisions in text. If measurement is unavailable, report the missing evidence and stop before claiming a pass.
 * **Status strings (`C02 §5.4.1`–`§5.4.2`, `E02 §5.2.1`):** Offer only the set for the item's class, in exact Title Case. Never use `WIP`, `Final`, `Pending`, `Active Standard`, or `Retired`. `Sync Required` never applies to a normative standard.
 * **Version (`A01 §5.5.1`–`§5.5.2`, `E02 §5.1.1`–`§5.1.2`, `§5.1.4`):** Always `vMAJOR.MINOR.ERRATA`, shown in the mono face on the cover metadata panel and running footer. Pre-release drafts use `v0.Y.0`; the first `Approved` release is `v1.0.0`, so `Approved` with `MAJOR = 0` is invalid.
 * **Revision type (`A01 §5.5.3`–`§5.5.5`):** `Major` for any altered or removed `SHALL`, renumbered clause, or invalidated output; `Minor` for new clauses or scope; `Errata` for editorial fixes with no change in meaning; `Pre-Release` for `v0.Y.0` drafts.
@@ -591,12 +595,12 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 ## Appendix C — Publication Build Manifest & Revision History (`A01 §5.7.5`, `E02 §5.1.3`)
 
-**Table 5.** Publication Build Manifest — `PUB-03` (Compiled `2026-12-20`)
+**Table 5.** Publication Build Manifest — `PUB-03` (Compiled `2026-12-22`)
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.8.0)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | `Approved` |
-| **Series A — Governance** | `A01 (v5.1.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)` | `Approved` |
+| **Master Registers & Assets** | `Library-Index.md (v2.8.2)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | Register in review, others approved |
+| **Series A — Governance** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)` | `A01` in review, others approved |
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.2.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.4.0)`, `D02 (v2.1.0)`, `D03 (v2.2.0)`, `D04 (v2.0.0)` | `Approved` |
@@ -606,6 +610,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.7.0` | `2026-12-22` | Minor | Added shared drafting and text fallback guidance and synchronized Appendix C with the A01 candidate (#296). | Pending |
 | `v1.6.7` | `2026-12-20` | Errata | Updated source manifest references for the Library Index continuations and file maintainability policy. | Hary Irfantri |
 | `v1.6.6` | `2026-12-20` | Errata | Synchronized source standards and Table 5 manifest to `A01 (v5.0.0)`, `A02 (v6.0.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, and `Library-Index.md (v2.7.0)` following Google Drive mirror retirement (issue `#283`). | Hary Irfantri |
 | `v1.6.5` | `2026-12-14` | Errata | Refreshed the `A01 (v4.0.0)` and `A02 (v5.0.0)` source references for the controlled documentation and tooling layers (`REC-A04-078`, issue `#246`). | Hary Irfantri |

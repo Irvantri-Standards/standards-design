@@ -1,5 +1,6 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v4.4). Copy, then replace every <placeholder>. -->
-Closes #
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy, then replace every <placeholder>. -->
+Refs #<issue>
+<!-- Use Closes only for an issue completed by this PR. -->
 
 ## Scope
 Files changed and why (one line each). Explain anything outside the issue's scope.
@@ -7,6 +8,12 @@ Files changed and why (one line each). Explain anything outside the issue's scop
 ## Verification
 Commands run and their results (check command, E2E, manual checks), or "not run locally — no EXEC:local; relying on CI" and name any delegated run with its exact commit SHA.
 Evidence for each acceptance criterion in the issue.
+
+### Platform neutrality (where applicable)
+- Affected paths, operations and environments: <scope>
+- Coverage before and after changes to scope, exceptions or mode: <counts, exclusions, reasons, report links and subject SHA>
+- Contract evidence: <relocated checkout, optional capability present and absent, safe stop or equivalent fallback>
+- Reviewer disposition for ambiguous references: <intrinsic, isolated, waived or unresolved, with evidence and any waiver ID and expiry>
 
 ## Risk
 - Class: R0 / R1 / R2

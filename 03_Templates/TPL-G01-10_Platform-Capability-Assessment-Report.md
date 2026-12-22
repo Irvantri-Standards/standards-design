@@ -1,4 +1,4 @@
-<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Governed by G01 (v4.4). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
+<!-- TPL-G01-10 — Platform Capability Assessment Report (the candidate returns this after running the tests that a TPL-G01-09 handoff authorized). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy the frame, replace every [placeholder], and keep Section 7 blank: only the Repository Owner or the authorized reviewer completes it. A report records claims and evidence; it registers nothing and grants no permission. -->
 # Platform Capability Assessment Report
 
 **Assessment ID:** [ID]  
@@ -33,6 +33,14 @@ One row per test in the handoff, including tests not run. Outcome is exactly `PA
 | Test ID | Operation | Mode | Method or provider | Outcome | Evidence ID | Limit or reason |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | [CAP-…] | [operation] | [mode] | [connector, runner, or tool] | [outcome] | [E-ID or none] | [text] |
+
+### Contract evidence per claim
+
+| Claim and subject SHA | Environment and operation | Capability present | Capability absent or safe stop | Relocation and adapter errors | Evidence and limits |
+| --- | --- | --- | --- | --- | --- |
+| <ID and SHA> | <OS, runtime, runner, boundary> | <expected and observed> | <expected and observed> | <result or reason excluded> | <references and scope> |
+
+Report untested combinations explicitly. One runner supplies no assurance for another environment.
 
 ## 4. Evidence register
 

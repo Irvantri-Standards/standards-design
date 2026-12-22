@@ -1,4 +1,7 @@
-# TPL-G01-06 — CODEOWNERS (R2 paths; save as .github/CODEOWNERS). Governed by G01 (v4.4). Copy, then replace every <placeholder>.
+# TPL-G01-06 — CODEOWNERS (R2 paths; save as .github/CODEOWNERS). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy, then replace every <placeholder>.
+# GitHub host configuration (G01 §5.3.5). Render the exact Project Profile R2
+# paths below, replacing the sample list. Compare both sets and check effective
+# ownership against the single Repository Owner before use.
 # High-risk (R2) paths. Separate-identity model: review enforced. Single-identity model: not enforced
 # (approvals = 0); this file marks which PRs need the Repository Owner's closer look (ADR NNNN).
 /AGENTS.md                   @<owner>

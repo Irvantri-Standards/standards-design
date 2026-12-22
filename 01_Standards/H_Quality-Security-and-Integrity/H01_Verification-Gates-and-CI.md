@@ -238,8 +238,8 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v2.1)` | `Sync Required` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
-| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v2.1)` | `Sync Required` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
+| `TPL-H01-01` | CI Workflow Skeletons | `03_Templates/TPL-H01-01_CI-Workflow.yml` | `H01 (v3.0)` | `Sync Required` | Saved as `.github/workflows/ci.yml` (Verify Check) and `.github/workflows/e2e.yml` (E2E Check with in-job change detection) (`5.3`–`5.5`) |
+| `TPL-H01-02` | Scheduled Sync Job | `03_Templates/TPL-H01-02_Scheduled-Sync-Job.yml` | `H01 (v3.0)` | `Sync Required` | Job fragment that opens or updates a sync pull request and dispatches the Required Checks (`5.6.2`, `5.6.3`) |
 
 ## 8. Revision History
 

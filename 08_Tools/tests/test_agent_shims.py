@@ -197,18 +197,27 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             self.assertIn("side-panel", lowered, f"{label} must describe side-panel/standalone views")
             self.assertIn("terminal", lowered, f"{label} must describe terminal/non-UI fallback")
 
-        for i in range(1, 12):
-            matches = list((REPO_ROOT / "03_Templates").glob(f"TPL-G01-{i:02d}_*"))
-            self.assertEqual(len(matches), 1, f"Expected unique template for TPL-G01-{i:02d}")
-            tpl_text = matches[0].read_text(encoding="utf-8")
-            self.assertIn(
-                "G01 (v4.4)",
-                tpl_text,
-                f"{matches[0].name} must be pinned to G01 (v4.4)",
-            )
-
         for term in ("Antigravity", "/generative_ui", "MCP", "Claude", "Artifacts", "ChatGPT"):
             self.assertIn(term, pub05, f"PUB-05 must map {term} in informative platform guidance")
+
+    def test_governing_template_pins(self) -> None:
+        index = (REPO_ROOT / "Library-Index.md").read_text(encoding="utf-8")
+        for code, version, count in (("G01", "5.0", 11), ("H01", "3.0", 2)):
+            standard, = (REPO_ROOT / "01_Standards").glob(f"*/{code}_*.md")
+            section = standard.read_text(encoding="utf-8").split("\n## 7.", 1)[1].split("\n## 8.", 1)[0]
+            pin = f"{code} (v{version})"
+            for i in range(1, count + 1):
+                name = f"TPL-{code}-{i:02d}"
+                with self.subTest(template=name):
+                    matches = list((REPO_ROOT / "03_Templates").glob(f"{name}_*"))
+                    self.assertEqual(len(matches), 1)
+                    header, = (line for line in matches[0].read_text(encoding="utf-8").splitlines()
+                               if name + " —" in line)
+                    self.assertEqual(re.findall(r"[GH]01 \(v\d+\.\d+\)", header), [pin])
+                    for table in (index, section):
+                        row, = (line for line in table.splitlines() if line.startswith(f"| `{name}` |"))
+                        self.assertIn(f"| `{pin}` |", row)
+                        self.assertIn(matches[0].relative_to(REPO_ROOT).as_posix(), row)
 
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")

@@ -3,7 +3,7 @@ name: Task
 about: One concern, ready for any agent or human to pick up
 labels: []
 ---
-<!-- TPL-G01-02 — Issue Template (save as .github/ISSUE_TEMPLATE/task.md). Governed by G01 (v4.4). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-02 — Issue Template (save as .github/ISSUE_TEMPLATE/task.md). Review candidate (#296, Sync Required). Candidate source: G01 (v5.0). Copy, then replace every <placeholder>. -->
 
 **Objective** (1–2 sentences):
 
@@ -11,7 +11,10 @@ labels: []
 
 **Scope** — may change: · may create: · must not touch:
 
+**Environment and boundary** (where applicable): <operations, supported environments, shared and adapter paths, dependency rationale, alternatives and decision reference>
+
 **Acceptance criteria**
+- [ ] For each optional capability, specify measurable results with and without it, including a safe stop where necessary and evidence for each environment.
 - [ ]
 
 **Risk class:** R0 / R1 / R2 — add the matching `risk:` label
