@@ -89,3 +89,22 @@ test('the command line runs end to end', () => {
     ...Object.entries(o).flatMap(([k, v]) => ['--' + k, v])]);
   assert.ok(existsSync(join(o.out, 'report.json')));
 });
+
+test('an approved exclusion of a readable file completes and is listed', () => {
+  const x = fixture();
+  x.policy.scopes = [{ pattern: 'vendor/', kind: 'vendor' }];
+  x.policy.exclusions = [{ pattern: 'vendor/', reason: 'third-party' }];
+  x.profile.paths = [{ pattern: 'vendor/', kind: 'vendor', operation: 'verify', decision: 'D1' }];
+  mkdirSync(join(repo, 'vendor'), { recursive: true });
+  writeFileSync(join(repo, 'vendor/lib.py'), SECRET + '\n');
+  writeFileSync(join(repo, '.neutrality/profile.json'), JSON.stringify(x.profile));
+  git('add', '-A');
+  git('commit', '-qm', 'vendor', '--allow-empty');
+  const policy = save('policy.json', x.policy);
+  Object.assign(x.binding, pins(policy));
+  const r = run({ repo, subject: git('rev-parse', 'HEAD'), policy, binding: save('binding.json', x.binding),
+    environment: 'sandbox', prior: 'pass', out: join(root, 'out') });
+  assert.equal(r.report.completion, 'complete', r.report.stage);
+  assert.deepEqual(r.report.excluded, [{ path: 'vendor/lib.py', reason: 'third-party' }]);
+  assert.ok(r.report.findings.every(f => f.path !== 'vendor/lib.py'));
+});

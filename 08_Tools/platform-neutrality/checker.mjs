@@ -116,7 +116,6 @@ export function check(input) {
   for (const p of blobs.keys()) guard(inventory.has(p), 'inventory');
   for (const [path, { hash }] of inventory) {
     if (skipped.has(path)) {
-      guard(!blobs.has(path), 'exclusion');
       continue;
     }
     const mapping = classifyPath(path, rules);
