@@ -1,6 +1,6 @@
 # AGENTS.md — `standards-design` Operating Rules
 
-Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). These rules bind every AI platform and human contributor under `G01`, `G03`, `H01`, and `H02`, plus `A01`–`E05`. Keep this file ≤ 150 lines (enforced by CI).
+Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). These rules bind every AI platform and human contributor under `G01`, `G03`, `H01`, and `H02`, plus `A01`–`E05`. Keep this file ≤ 150 lines and ≤ 24,000 characters (enforced by CI).
 
 ## 1. Before You Edit
 1. Read the GitHub issue, any existing pull request and `TPL-G01-05` Handoff Note comment, and the linked Governance Records in `05_Records/`. Read live state from GitHub and Git—never from memory (`G01 §5.5.1`).
@@ -120,7 +120,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v4.4.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
+| Standards and versions conformed to | `G01 (v4.5.0)`, `G03 (v1.2.0)`, `H01 (v2.1.0)`, `H02 (v2.0.0)` |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `08_Tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | None |

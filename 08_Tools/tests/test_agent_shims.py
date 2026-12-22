@@ -202,9 +202,9 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             self.assertEqual(len(matches), 1, f"Expected unique template for TPL-G01-{i:02d}")
             tpl_text = matches[0].read_text(encoding="utf-8")
             self.assertIn(
-                "G01 (v4.4)",
+                "G01 (v4.5)",
                 tpl_text,
-                f"{matches[0].name} must be pinned to G01 (v4.4)",
+                f"{matches[0].name} must be pinned to G01 (v4.5)",
             )
 
         for term in ("Antigravity", "/generative_ui", "MCP", "Claude", "Artifacts", "ChatGPT"):
@@ -217,6 +217,11 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             len(lines),
             150,
             f"AGENTS.md must stay <= 150 lines per G01 §5.8.1 (got {len(lines)})",
+        )
+        self.assertLessEqual(
+            len(agents_text),
+            24_000,
+            f"AGENTS.md must stay <= 24,000 characters per G01 §5.8.1 (got {len(agents_text)})",
         )
         self.assertIn("| Rule | Why | Enforced by |", agents_text)
         self.assertIn("### Conformance", agents_text)

@@ -1,10 +1,10 @@
-<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.4). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-01 — AGENTS.md Playbook Skeleton (with Project Profile and Conformance block). Governed by G01 (v4.5). Copy, then replace every <placeholder>. -->
 # AGENTS.md — <Project> Operating Rules
 
 <One sentence: what the project is.>
 
 These rules bind every AI platform and human contributor. The workflow follows Standards Design
-`G01`, `G02`, `G03`, `H01`, and `H02`. This file stays under 150 lines (enforced by CI); put detail in
+`G01`, `G02`, `G03`, `H01`, and `H02`. This file stays within 150 lines and 24,000 characters (enforced by CI); put detail in
 ARCHITECTURE.md, DESIGN.md or docs/adr/.
 
 ## 1. Before You Edit
