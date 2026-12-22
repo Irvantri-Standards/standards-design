@@ -202,9 +202,9 @@ class TestAgentShimsAndSkills(unittest.TestCase):
             self.assertEqual(len(matches), 1, f"Expected unique template for TPL-G01-{i:02d}")
             tpl_text = matches[0].read_text(encoding="utf-8")
             self.assertIn(
-                "G01 (v4.5)",
+                "G01 (v4.6)",
                 tpl_text,
-                f"{matches[0].name} must be pinned to G01 (v4.5)",
+                f"{matches[0].name} must be pinned to G01 (v4.6)",
             )
 
         for term in ("Antigravity", "/generative_ui", "MCP", "Claude", "Artifacts", "ChatGPT"):
