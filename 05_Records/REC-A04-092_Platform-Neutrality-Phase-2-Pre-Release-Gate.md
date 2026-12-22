@@ -5,13 +5,15 @@
 | **Code** | `REC-A04-092` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-22` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A04 (v2.0.0)`, `C02 (v2.0.0)`, `E02 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.5)` |
 | **Expiry Date** | `None` |
 
 ## 1. Review scope and trigger
+
+**Decision (`2026-12-22`).** The Approver passed the gate and closed this record (§6). The text below, including the recommendation to keep it open and the supplements that call the verdict Pending, is the record as it stood before that decision.
 
 **Base update.** This record was drafted as `REC-A04-089` for register v2.8.2. `main` issued that code and register v2.8.2 to v2.8.4 to other changes, so the candidate is now `REC-A04-092` for register v2.8.5. Sections 2, 3, 4.1, 4.2, 4.4 and 6 keep the measurements taken on the earlier base `a9aaf7a`, including its version numbers. Section 4.5 records the merged base.
 
@@ -144,7 +146,12 @@ No new non-conformity was established against approved rules in this scoped revi
 
 ## 6. Closure verification (A04 §§5.2.3 and 5.1.7)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `Pass`, decided by the Approver.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51038684895`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51038684895) on commit `0f76a03` completed with `success` (`A04 §5.1.7`).
 * **Self-re-review:** ChatGPT (Codex) checked scope, candidate versus approved versions, cited subject, test limitations and review actions. This is not an approval, freeze, or authorization.
-* **Approver Sign-Off:** Pending. No decision recorded. The draft PR and passing checks confer no authority to merge, release or activate blocking CI.
+* **Approver Sign-Off:** Hary Irfantri, [comment on PR 297](https://github.com/Irvantri-Standards/standards-design/pull/297#issuecomment-7948451631), posted `2026-12-22T11:11:03Z`:
+
+  > As Approver I approve A01 v6.0.0, G01 v5.0.0, H01 v3.0.0 and Library-Index.md v2.8.5, with their 13 templates and four publications, and I confirm the register in writing. Gate verdict: Pass. The neutrality pilot and the adoption evidence in REC-A04-092 §4.2 follow approval, tracked in #298, and are due before 2027-03-05. I accept that no independent review was run. I also confirm the R2 changes in b1c66e9 and the gate closure that records this sign-off, and authorize their push to draft PR #297. This does not authorize a merge.
+
+* **Follow-up:** the neutrality pilot and the §4.2 adoption evidence are due before `2027-03-05` under [#298](https://github.com/Irvantri-Standards/standards-design/issues/298). The event-driven audit and reference review (§4.4) start on release. The sign-off does not authorize a merge.
+* **Approver:** Hary Irfantri
