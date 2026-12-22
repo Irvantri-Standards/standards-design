@@ -10,8 +10,9 @@ export function digest(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-export const checkerDigest = digest(['contracts.mjs', 'checker.mjs', 'paths.mjs', 'rules.mjs',
-  ...names.map(n => n + '.schema.json')].map(name => [name, read(name)]));
+export const coveredFiles = ['contracts.mjs', 'checker.mjs', 'paths.mjs', 'rules.mjs', 'source.mjs', 'cli.mjs', 'run.mjs',
+  ...names.map(n => n + '.schema.json')];
+export const checkerDigest = digest(coveredFiles.map(name => [name, read(name)]));
 
 export function requireThat(ok, stage) {
   if (!ok) throw new Error(stage);

@@ -1,7 +1,7 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run, pins } from './run.mjs';
@@ -107,4 +107,11 @@ test('an approved exclusion of a readable file completes and is listed', () => {
   assert.equal(r.report.completion, 'complete', r.report.stage);
   assert.deepEqual(r.report.excluded, [{ path: 'vendor/lib.py', reason: 'third-party' }]);
   assert.ok(r.report.findings.every(f => f.path !== 'vendor/lib.py'));
+});
+
+test('the checker digest covers every module that shapes a report', async () => {
+  const { coveredFiles } = await import('./contracts.mjs');
+  const modules = readdirSync(new URL('.', import.meta.url))
+    .filter(n => n.endsWith('.mjs') && !n.endsWith('.test.mjs') && !['fixture.mjs', 'demo.mjs'].includes(n));
+  assert.deepEqual(modules.filter(n => !coveredFiles.includes(n)), []);
 });

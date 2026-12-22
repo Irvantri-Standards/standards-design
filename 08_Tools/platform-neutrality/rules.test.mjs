@@ -39,3 +39,7 @@ test('quoted examples in prose and tests go to review, platform names alone to n
   assert.equal(first('Add .mcp.json in every consumer.', 'content').severity, 'blocking');
   assert.equal(first('Works with Claude and Gemini.', 'content'), undefined);
 });
+
+test('a new historical record that quotes a path goes to review', () => {
+  assert.equal(first("REPO='/home/u/r'", 'history').severity, 'review');
+});

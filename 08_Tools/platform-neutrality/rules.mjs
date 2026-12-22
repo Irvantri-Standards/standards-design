@@ -15,8 +15,8 @@ export function* classify(line, kind) {
   if (kind !== 'adapter' && kind !== 'ci') {
     for (const [rule, pattern, quotable] of RULES) {
       if (!pattern.test(line)) continue;
-      // Tests hold deliberate counter-examples and prose quotes them.
-      const quoted = kind === 'test' || (kind === 'content' && quotable);
+      // Tests hold deliberate counter-examples; prose and records quote them.
+      const quoted = kind === 'test' || kind === 'history' || (kind === 'content' && quotable);
       yield { rule, severity: quoted ? 'review' : 'blocking' };
     }
   }
