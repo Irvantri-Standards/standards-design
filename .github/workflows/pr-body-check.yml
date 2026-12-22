@@ -2,7 +2,7 @@ name: PR body check
 
 # Checks that a pull request body follows the Agent Response form (G01 5.5.5, 5.5.9, 5.5.10):
 # a canonical Platform name, a Status with Done / Not done and why / Next, and a recorded
-# self-re-review. Pull requests opened by Automation are exempt. The PR body is data: the
+# self-re-review, and a head branch named <type>/<issue-number>-<slug> (G01 5.5.2). Pull requests opened by Automation are exempt. The PR body is data: the
 # script reads it from the event payload file and never executes or interpolates it.
 
 on:
