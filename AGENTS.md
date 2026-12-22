@@ -42,6 +42,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 | Keep no session-state or append-only decision files at repo root (`G01 §5.8.10`) | Handoffs live on PR/issue comments; decisions live in `REC-` | `test_agent_shims.py` |
 | Never place raw Archify HTML among controlled library files | Visual deliverables are governed by `B01`–`B05` and `D01`–`D05` | Review |
 | Verify Chromium `@media print` / E2E (`08_Tools/e2e/`) before adopting new CSS in `TPL-E01-*` | Prevents print/browser regressions (`E01`, `D04`) | `browser-e2e.yml`; review |
+| Never auto-invoke global `superpowers` workflow skills (`using-superpowers`, `brainstorming`, `writing-plans`, `finishing-a-development-branch`, etc.); use only vendored `verification-before-completion` by default, and any other `superpowers` skill only when the Owner explicitly names it | Prevents competing hooks/workflows from overriding `G01`/`G03`/`H02` | Review |
 
 ## 4. Controlled Release
 1. Preview and bump with `python3 08_Tools/bump.py <CODE|INDEX> <major|minor|errata> --note "..."` (`--dry-run` first), then refresh any affected `PUB-` manifests and pins (`A01 §5.7.4`–`§5.7.5`).
@@ -105,13 +106,13 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 - `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/`, `.claude/`, `.github/`, `.neutrality/`, `08_Tools/`, `Makefile`, `package.json`, `package-lock.json`, `Library-Index.md`, `05_Records/Records-Index.md`, `07_Documentation/Library-Revision-History.md`, `06_Dependencies/`
 
 ### Pinned third-party tools and skills
-- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response); `archify` and `archify-pr` are vendored third-party skills pinned below, unmodified, and not edited here (re-vendor from the pinned archive instead).
+- **Repo skills (`.agents/skills/`):** `standards-release-gate` (A01/A04 release gate), `update-design-tokens` (D01 token/CSS/PUB-01 sync), `response-form` (`TPL-G01-08` Agent Response); `verification-before-completion`, `archify`, and `archify-pr` are vendored third-party skills pinned below, unmodified, and not edited here (re-vendor from the pinned archive instead).
 - **Global skills (`H02 §5.6.1`; source → Pin):**
 
 | Tool | Source | Pin | Used for |
 | :--- | :--- | :--- | :--- |
 | `modern-web-guidance` (`v0.0.194`, claude.ai plugin catalog) | `github.com/GoogleChrome/modern-web-guidance` | `b31dc0a43ff5d19bcf386a3476a216f3b39a6f55` | web/a11y/print |
-| `superpowers` (`v7.0.2`) | `github.com/obra/superpowers` | `22f0b463e7a5e579904dd6211a520321035526f7` | `verification-before-completion` |
+| `verification-before-completion` (`v7.0.2`, MIT) | `github.com/obra/superpowers`, vendored in `.agents/skills/verification-before-completion/` | `22f0b463e7a5e579904dd6211a520321035526f7` (`sha256:2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3`) | Pre-completion command evidence (no bundled scripts/hooks) |
 | `mattpocock/skills` | `github.com/mattpocock/skills` | `72188b29f453b07d5759c56e303e1542cb1cea92` | `domain-modeling`, `codebase-design`, `tdd`, `diagnosing-bugs`, `writing-for-agents`, `improve-codebase-architecture` |
 | `diagram-design` (`v2.6`) | `github.com/cathrynlavery/diagram-design` | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | `diagram-design` |
 | `vercel-labs/skills` | `github.com/vercel-labs/skills` | `71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862` | `find-skills` |
