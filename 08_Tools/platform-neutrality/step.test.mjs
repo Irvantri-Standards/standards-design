@@ -71,3 +71,19 @@ test('the binding and checker come from the base commit, not the change under te
   assert.equal(done.status, 0, done.stderr);
   assert.deepEqual([report.completion, report.mode], ['complete', 'report-only']);
 });
+
+test('the policy comes from its own pinned revision, apart from the checker', () => {
+  const { dir, x, pinned } = repository('two-pins');
+  const file = join(dir, '08_Tools/platform-neutrality/policy/pilot-v1.json');
+  x.policy.scopes = [{ pattern: 'unused/', kind: 'test' }];
+  json(file, x.policy);
+  const policyRevision = commit(dir);
+  Object.assign(x.binding, pins(file), { checkerRevision: pinned, policyRevision });
+  Object.assign(x.profile, { checkerRevision: pinned, policyRevision, paths: [] });
+  x.profile.environments[0].id = x.profile.operations[0].environment = 'ubuntu-node22';
+  json(join(dir, '.neutrality/binding.json'), x.binding);
+  json(join(dir, '.neutrality/profile.json'), x.profile);
+  const base = commit(dir);
+  const { done, report } = execute(dir, base, base);
+  assert.equal(report.completion, 'complete', done.stdout + report.stage);
+});

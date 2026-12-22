@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   library-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the only environment the neutrality profile claims
     permissions:
       contents: read
       pull-requests: write # CI citation comment (A04 §5.1.7)
@@ -148,7 +148,7 @@ jobs:
           retention-days: 90
 
       # H01 §5.10.2 pilot, report-only (REC-A04-095). The binding comes from the base commit
-      # and the checker and policy from the revision it pins, never from the change under test.
+      # and the checker and policy from the revisions it pins, never from the change under test.
       - name: Neutrality pilot (report-only)
         if: always()
         continue-on-error: true
@@ -159,6 +159,7 @@ jobs:
         run: |
           out="$RUNNER_TEMP/neutrality"
           pin="$RUNNER_TEMP/neutrality-pin"
+          rules="$RUNNER_TEMP/neutrality-policy"
           mkdir -p "$out"
           untrusted() {
             printf '{"prototype":true,"completion":"incomplete","stage":"trust","subject":"%s"}\n' "$GITHUB_SHA" > "$out/report.json"
@@ -168,13 +169,17 @@ jobs:
           [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || untrusted "no base commit"
           git fetch --quiet --depth=1 origin "$BASE_SHA" || untrusted "base commit unavailable"
           git show "$BASE_SHA:.neutrality/binding.json" > "$out/binding.json" 2>/dev/null || untrusted "no binding at base"
-          revision=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).checkerRevision' "$out/binding.json") || untrusted "unreadable binding"
-          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || untrusted "invalid revision"
-          git fetch --quiet --depth=1 origin "$revision" || untrusted "pinned revision unavailable"
-          git worktree add --quiet --detach "$pin" "$revision"
-          tool="$pin/08_Tools/platform-neutrality"
-          node "$tool/run.mjs" --repo "$GITHUB_WORKSPACE" --subject "$GITHUB_SHA" --binding "$out/binding.json" \
-            --policy "$tool/policy/pilot-v1.json" --environment ubuntu-node22 --prior "$PRIOR" --out "$out"
+          checkout() { # <binding field> <directory>
+            revision=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1]))[process.argv[2]]' "$out/binding.json" "$1") || untrusted "unreadable binding"
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || untrusted "invalid $1"
+            git fetch --quiet --depth=1 origin "$revision" || untrusted "$1 unavailable"
+            git worktree add --quiet --detach "$2" "$revision"
+          }
+          checkout checkerRevision "$pin"
+          checkout policyRevision "$rules"
+          node "$pin/08_Tools/platform-neutrality/run.mjs" --repo "$GITHUB_WORKSPACE" --subject "$GITHUB_SHA" \
+            --binding "$out/binding.json" --policy "$rules/08_Tools/platform-neutrality/policy/pilot-v1.json" \
+            --environment ubuntu-node22 --prior "$PRIOR" --out "$out"
 
       - name: Keep neutrality report
         if: always()
