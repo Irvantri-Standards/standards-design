@@ -75,6 +75,15 @@ Not sampled: the other skills in full, the remaining templates, publications, to
 
 The `Due Date` applies the 15-business-day `Major` window (`A04 §5.2.1`) to weekdays from `2026-12-22`.
 
+### 5.1 Closure evidence offered (`A04 §5.2.3`)
+
+Prepared by Claude (Code / Web) on `2026-12-22`. The findings stay `Open` until the Approver inspects this evidence.
+
+| Finding ID | Evidence | Limit |
+| :--- | :--- | :--- |
+| `F-093-01` | `REC-A04-094`, `Approved` and on `main` (`58d0534`), declares `GitHub` with its affected operations, environments, governing clauses, reason, alternative and unsupported scope. | The standards do not link to the record. `A01 §5.3.10` accepts an accepted decision; whether this one is enough is the Approver's judgment. |
+| `F-093-02` | `.agents/skills/standards-release-gate/SKILL.md` §4 and §5 state the required result without the command, label each `gh` command as an informative example with its environment, and give a safe handoff. Mirror regenerated. | Only these two steps were changed. The rest of the skill was not re-sampled. |
+
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Audit Outcome:** 17 standards show no citation impact. Two `Major` findings are open.
