@@ -12,6 +12,7 @@
 
 # CI, repo automation, tooling, and dependencies (H01 §5.4.2)
 /.github/                                @haryirfantri
+/.neutrality/                            @haryirfantri
 /08_Tools/                               @haryirfantri
 /Makefile                                @haryirfantri
 /package.json                            @haryirfantri

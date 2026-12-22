@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "repository": "irvantri-standards/standards-design",
+  "checkerRevision": "0000000000000000000000000000000000000000",
+  "policyRevision": "0000000000000000000000000000000000000000",
+  "policyVersion": "pilot-v1",
+  "expectedMode": "report-only",
+  "environments": [
+    {
+      "id": "ubuntu-node22",
+      "os": "ubuntu-24.04",
+      "runtime": "node22",
+      "host": "none",
+      "runner": "github-hosted"
+    }
+  ],
+  "operations": [
+    {
+      "id": "verify",
+      "environment": "ubuntu-node22",
+      "capability": "repository-read",
+      "optional": false,
+      "acceptance": "Every tracked path is scanned or excluded with a reason."
+    }
+  ],
+  "paths": [
+    {
+      "pattern": "01_Standards/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "02_Assets/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "03_Templates/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "04_Publications/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "07_Documentation/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "05_Records/Records-Index.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "README.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "CONTRIBUTING.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": "Library-Index.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": ".agents/skills/",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
+      "pattern": ".github/workflows/",
+      "operation": "verify",
+      "kind": "ci",
+      "decision": "D1"
+    },
+    {
+      "pattern": "06_Dependencies/",
+      "operation": "verify",
+      "kind": "vendor",
+      "decision": "D1"
+    },
+    {
+      "pattern": "05_Records/",
+      "operation": "verify",
+      "kind": "history",
+      "decision": "D1"
+    },
+    {
+      "pattern": "07_Documentation/Library-Revision-History.md",
+      "operation": "verify",
+      "kind": "history",
+      "decision": "D1"
+    },
+    {
+      "pattern": ".claude/skills/",
+      "operation": "verify",
+      "kind": "generated",
+      "decision": "D1"
+    },
+    {
+      "pattern": ".agents/skills/archify/",
+      "operation": "verify",
+      "kind": "vendor",
+      "decision": "D1"
+    },
+    {
+      "pattern": ".agents/skills/archify-pr/",
+      "operation": "verify",
+      "kind": "vendor",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/tests/",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/checker.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/fixture.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/pairs.json",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/paths.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/rules.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/source.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/cli.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/step.test.mjs",
+      "operation": "verify",
+      "kind": "test",
+      "decision": "D1"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "operation": "verify",
+      "boundary": "repository",
+      "rationale": "No platform dependency is declared for these paths; they are scanned as shared.",
+      "alternative": "Declare an adapter with contract tests.",
+      "authority": "REC-A04-095",
+      "disposition": "isolated"
+    }
+  ],
+  "adapters": [],
+  "waiverRefs": []
+}

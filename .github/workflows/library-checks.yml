@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   library-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the only environment the neutrality profile claims
     permissions:
       contents: read
       pull-requests: write # CI citation comment (A04 §5.1.7)
@@ -145,4 +145,47 @@ jobs:
         with:
           name: irvantri-design-system-${{ github.sha }}
           path: dist/
+          retention-days: 90
+
+      # H01 §5.10.2 pilot, report-only (REC-A04-095). The binding comes from the base commit
+      # and the checker and policy from the revisions it pins, never from the change under test.
+      - name: Neutrality pilot (report-only)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PRIOR: ${{ job.status == 'success' && 'pass' || 'fail' }}
+        run: |
+          out="$RUNNER_TEMP/neutrality"
+          pin="$RUNNER_TEMP/neutrality-pin"
+          rules="$RUNNER_TEMP/neutrality-policy"
+          mkdir -p "$out"
+          untrusted() {
+            printf '{"prototype":true,"completion":"incomplete","stage":"trust","subject":"%s"}\n' "$GITHUB_SHA" > "$out/report.json"
+            echo "neutrality: incomplete, stage trust: $1"
+            exit 0
+          }
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || untrusted "no base commit"
+          git fetch --quiet --depth=1 origin "$BASE_SHA" || untrusted "base commit unavailable"
+          git show "$BASE_SHA:.neutrality/binding.json" > "$out/binding.json" 2>/dev/null || untrusted "no binding at base"
+          checkout() { # <binding field> <directory>
+            revision=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1]))[process.argv[2]]' "$out/binding.json" "$1") || untrusted "unreadable binding"
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || untrusted "invalid $1"
+            git fetch --quiet --depth=1 origin "$revision" || untrusted "$1 unavailable"
+            git worktree add --quiet --detach "$2" "$revision"
+          }
+          checkout checkerRevision "$pin"
+          checkout policyRevision "$rules"
+          node "$pin/08_Tools/platform-neutrality/run.mjs" --repo "$GITHUB_WORKSPACE" --subject "$GITHUB_SHA" \
+            --binding "$out/binding.json" --policy "$rules/08_Tools/platform-neutrality/policy/pilot-v1.json" \
+            --environment ubuntu-node22 --prior "$PRIOR" --out "$out"
+
+      - name: Keep neutrality report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: neutrality-report-${{ github.sha }}
+          path: ${{ runner.temp }}/neutrality/report.json
           retention-days: 90
