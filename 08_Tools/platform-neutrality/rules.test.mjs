@@ -24,12 +24,22 @@ test('workstation paths block in shared code on every operating system', () => {
 });
 
 test('host-only modules block and portable process calls go to review', () => {
-  for (const line of ['import winreg', 'from msvcrt import getch', 'import fcntl',
-    "const x = require('node:child_process')", "import { spawn } from 'child_process';"]) {
+  for (const line of ['import winreg', 'from msvcrt import getch', 'import fcntl']) {
     assert.equal(first(line, 'code')?.severity, 'blocking', line);
     assert.equal(first(line, 'adapter'), undefined, line);
   }
-  assert.equal(first('import subprocess', 'code').severity, 'review');
+  for (const line of ['import subprocess', "const x = require('node:child_process')",
+    "import { spawn } from 'child_process';", "import 'node:child_process';"]) {
+    assert.deepEqual(all(line, 'code'), [{ rule: 'native-import', severity: 'review' }], line);
+  }
+  // A declared adapter or CI file may start a process without a note.
+  for (const kind of ['adapter', 'ci']) assert.equal(first("import 'node:child_process';", kind), undefined, kind);
+});
+
+test('a venv path that also handles the Windows layout is allowed', () => {
+  assert.equal(first('PY := $(if $(wildcard $(VENV)/bin/python3),a,$(VENV)/Scripts/python.exe)', 'code'), undefined);
+  assert.equal(first('\t$(VENV)/bin/python -m pip install x', 'code')?.severity, 'blocking');
+  assert.equal(first('X=/home/u/r $(VENV)/Scripts/python.exe $(VENV)/bin/python', 'code')?.rule, 'fixed-path');
 });
 
 test('quoted examples in prose and tests go to review, platform names alone to nothing', () => {
