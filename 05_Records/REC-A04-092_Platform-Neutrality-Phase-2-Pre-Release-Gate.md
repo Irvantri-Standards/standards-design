@@ -115,6 +115,10 @@ The gate stays Open and the verdict Pending. The §6 CI citation applies to bf96
 
 **Supplement only.** [Commit 2ae544c](https://github.com/Irvantri-Standards/standards-design/commit/2ae544cafd043ac7faec75afa73a66df973ac6e4) changes two candidate templates after a self-review against `H02` v3.0.0. `TPL-H01-02` now names the Repository Owner to enable the sync job. `TPL-G01-07` now limits where a platform without direct access takes the rules from. On 2026-12-22 10:50 UTC, Claude (Code / Web) ran `make check` on the committed tree with the pinned requirements. It passed, with 351 Python tests and zero failing library findings. Report SHA-256 `6493fe371773501b1333d9e547e13ee21c541a97dc2593c2d960d686c6ea9d01`. That local run claims no CI result, browser test or publication review against `H02`. The gate stays Open and the verdict Pending.
 
+### 4.7 Merge of `main` 4e60c9d
+
+**Supplement only.** [Commit fd1ff69](https://github.com/Irvantri-Standards/standards-design/commit/fd1ff697f8366a526fab8102268528333e72eac5) merges `main` 4e60c9d, which adds the branch-name check of [pull request 317](https://github.com/Irvantri-Standards/standards-design/pull/317), with no conflict. It changes `AGENTS.md`, `08_Tools/pr_body_check.py`, its tests and `pr-body-check.yml` as they are on `main`. On 2026-12-22 11:03 UTC, Claude (Code / Web) ran `make check` on the merge commit with the pinned requirements. It passed, with 357 Python tests and zero failing library findings. Report SHA-256 `9724d23e4487108433f48d64d83a1f2e2beb1c19600bf8e5a69a8935c67443a9`. That local run claims no CI result or browser test. The §6 CI citation still applies to 0f76a03. The gate stays Open and the verdict Pending.
+
 ## 5. Non-conformity register (A04 §5.2.2)
 
 No new non-conformity was established against approved rules in this scoped review. The local report recorded zero failing and zero known findings. The missing adoption evidence above remains open work. No finding is closed or waived here. Before promotion, review outstanding Critical and Major findings for release blocks and escalation under A04 §5.2.4.
