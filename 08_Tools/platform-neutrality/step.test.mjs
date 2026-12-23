@@ -1,9 +1,9 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pins } from './run.mjs';
 import { fixture } from './fixture.mjs';
@@ -25,6 +25,7 @@ function repository(name) {
   const dir = join(root, name);
   mkdirSync(join(dir, '.neutrality'), { recursive: true });
   execFileSync('git', ['init', '-q', dir]);
+  git(dir, 'config', 'core.autocrlf', 'false');
   git(dir, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
   git(dir, 'remote', 'add', 'origin', dir);
   cpSync(here, join(dir, '08_Tools/platform-neutrality'), { recursive: true });
@@ -35,10 +36,28 @@ function repository(name) {
   return { dir, x, pinned: commit(dir) };
 }
 
+function findBash() {
+  const probe = spawnSync('bash', ['--version'], { stdio: 'ignore' });
+  if (!probe.error && probe.status === 0) return 'bash';
+  if (process.platform === 'win32') {
+    const gitBin = spawnSync('where.exe', ['git'], { encoding: 'utf8' });
+    const gitExe = gitBin.status === 0 ? gitBin.stdout.split(/\r?\n/)[0]?.trim() : '';
+    const candidates = [
+      gitExe ? join(dirname(dirname(gitExe)), 'bin', 'bash.exe') : '',
+      gitExe ? join(dirname(dirname(gitExe)), 'usr', 'bin', 'bash.exe') : '',
+      join(process.env.LOCALAPPDATA ?? '', 'Programs', 'Git', 'bin', 'bash.exe'),
+      join(process.env.ProgramFiles ?? '', 'Git', 'bin', 'bash.exe'),
+    ].filter(Boolean);
+    for (const c of candidates) if (existsSync(c)) return c;
+  }
+  return 'bash';
+}
+const BASH = findBash();
+
 function execute(dir, base, subject) {
   const temp = mkdtempSync(join(root, 'runner-'));
   const env = { ...process.env, BASE_SHA: base, GITHUB_SHA: subject, PRIOR: 'pass', RUNNER_TEMP: temp, GITHUB_WORKSPACE: dir };
-  const done = spawnSync('bash', ['-eo', 'pipefail', '-c', script], { cwd: dir, env, encoding: 'utf8' });
+  const done = spawnSync(BASH, ['-eo', 'pipefail', '-c', script], { cwd: dir, env, encoding: 'utf8' });
   return { done, report: JSON.parse(readFileSync(join(temp, 'neutrality/report.json'), 'utf8')) };
 }
 
