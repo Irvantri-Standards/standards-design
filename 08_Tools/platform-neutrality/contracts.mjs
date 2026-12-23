@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
-const names = ['binding', 'policy', 'profile', 'report', 'waiver-record', 'trust-manifest'];
+const names = ['binding', 'policy', 'profile', 'report', 'waiver-record', 'trust-manifest', 'verifier-input'];
 const schemas = new Map(names.map(name => [name, JSON.parse(read(name + '.schema.json'))]));
 
 // Digest the fixture's JSON serialization, including object key order.
@@ -10,7 +10,7 @@ export function digest(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-export const coveredFiles = ['contracts.mjs', 'checker.mjs', 'paths.mjs', 'rules.mjs', 'source.mjs', 'waivers.mjs', 'trust.mjs', 'cli.mjs', 'run.mjs',
+export const coveredFiles = ['contracts.mjs', 'checker.mjs', 'paths.mjs', 'rules.mjs', 'source.mjs', 'waivers.mjs', 'trust.mjs', 'verifier.mjs', 'cli.mjs', 'run.mjs',
   ...names.map(n => n + '.schema.json')];
 export const checkerDigest = digest(coveredFiles.map(name => [name, read(name)]));
 
