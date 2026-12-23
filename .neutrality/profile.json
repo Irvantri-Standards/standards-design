@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "repository": "irvantri-standards/standards-design",
-  "checkerRevision": "3099442adf8e1943389cc2e548c6ccae1031f14e",
-  "policyRevision": "3099442adf8e1943389cc2e548c6ccae1031f14e",
+  "checkerRevision": "5140bf167ad76d9c72aff83e3c16f0b0267dcff3",
+  "policyRevision": "5140bf167ad76d9c72aff83e3c16f0b0267dcff3",
   "policyVersion": "pilot-v1",
   "expectedMode": "report-only",
   "environments": [

@@ -43,6 +43,10 @@
     {
       "pattern": "scripts/saf-reference.test.mjs",
       "kind": "test"
+    },
+    {
+      "pattern": "scripts/neutrality.test.mjs",
+      "kind": "test"
     }
   ],
   "exclusions": [],
