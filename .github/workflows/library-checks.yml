@@ -154,7 +154,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha || '') }}
           PRIOR: ${{ job.status == 'success' && 'pass' || 'fail' }}
         run: |
           out="$RUNNER_TEMP/neutrality"
