@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v5.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v6.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
@@ -28,12 +28,13 @@ Mid-task stop: this frame with Checkpoint and Next session; add TPL-G01-05 (Hand
 
 With rich controls disabled, verify that the same inputs, results, evidence, limits, decisions and safe next operation remain available in text. No control grants authority.
 
-Rich and interactive elements (proactive on capable chat surfaces, never a replacement for the text above):
+Rich and interactive elements (proactive on capable chat surfaces; they replace the text above only under single delivery):
 - Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings. Omit extra views on brief factual replies or single-step confirmations.
 - Inline vs. side-panel/standalone: use compact inline views for focused visuals, comparison tables, charts, or lightweight controls inside the conversation; use a side-panel or standalone artifact for multi-tab dashboards, large filterable datasets, or persistent reference views.
 - Terminal/text-only surfaces and GitHub comments: fall back to self-contained plain text or GitHub-Flavored Markdown (GFM) tables, task lists, collapsed <details>, and Mermaid diagrams (no scripts); GitHub comments may link a published view as "Interactive view (optional)".
-- Text first: Verdict, Evidence, and Decision needed stay complete in plain text. The response or comment stays complete if the interactive view or link is absent.
-- Same data in both places: every figure in a chart or interactive view also appears in a table or sentence; digests and SHAs appear in text.
+- Text first (the default): Verdict, Evidence, and Decision needed stay complete in plain text. The response or comment stays complete if the interactive view or link is absent.
+- Single delivery (G01 5.5.10), only on a chat surface that the Project Profile lists: show the view with this complete frame, then write only a short message with the Verdict, any Decision needed (exact action and target), and any material risk or unverified item. Two sentences is the aim; completeness comes first. Write the complete text instead when the view is unavailable or fails, the response asks for more than one decision, H02 5.4.7 requires a warning, the surface is unlisted or unknown, or the Repository Owner asks for the text or reports no view. Never in a GitHub comment or pull request body.
+- Same data in both places: every figure in a chart or interactive view also appears in a table or sentence (under single delivery, in the recoverable complete text); digests and SHAs appear in text.
 - A button, toggle, form, or widget is never an Owner Authorization. A Restricted Action still requires the Repository Owner's named written authorization on the issue or pull request (H02 5.8).
 - Label axes, never carry meaning by color alone, and keep email addresses, storage identifiers, and credentials out of any artifact.
 -->

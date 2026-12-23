@@ -164,6 +164,35 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"G01 §5.5.10 must stay platform-neutral (found {brand})",
             )
 
+        # Complete text is the default; single delivery is a bounded exception (#344).
+        default, _, exception = clause_5_5_10.partition("As an exception,")
+        self.assertIn("the response stays complete without the interactive view", default)
+        self.assertNotIn("single delivery", default)
+        exception = exception.split("> **Informative Note:**", 1)[0]
+        for condition in (
+            "that the Project Profile lists",
+            "carries the complete `TPL-G01-08` content",
+            "SHALL state the Verdict, any Decision needed with its exact action and target",
+            "SHALL remain recoverable in the conversation without the view",
+            "has passed a recorded trial",
+            "SHALL NOT be treated as qualified",
+            "SHALL be removed from the list",
+            "the view is unavailable or fails",
+            "more than one decision",
+            "`H02 §5.4.7` requires a warning",
+            "reports that the view did not appear",
+        ):
+            self.assertIn(condition, exception, f"single delivery must keep the condition: {condition}")
+
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+            ("AGENTS.md", agents),
+            ("TPL-G01-01", tpl_agents),
+            ("TPL-G01-07", tpl_chat),
+        ):
+            self.assertIn("single delivery", text.lower(), f"{label} must name the single-delivery exception")
+
         for label, text in (
             ("TPL-G01-08", tpl_response),
             ("response-form SKILL.md", skill_response),
@@ -202,7 +231,7 @@ class TestAgentShimsAndSkills(unittest.TestCase):
 
     def test_governing_template_pins(self) -> None:
         index = (REPO_ROOT / "Library-Index.md").read_text(encoding="utf-8")
-        for code, version, count in (("G01", "5.0", 11), ("H01", "3.0", 2)):
+        for code, version, count in (("G01", "6.0", 11), ("H01", "3.0", 2)):
             standard, = (REPO_ROOT / "01_Standards").glob(f"*/{code}_*.md")
             section = standard.read_text(encoding="utf-8").split("\n## 7.", 1)[1].split("\n## 8.", 1)[0]
             pin = f"{code} (v{version})"
@@ -218,6 +247,19 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                         row, = (line for line in table.splitlines() if line.startswith(f"| `{name}` |"))
                         self.assertIn(f"| `{pin}` |", row)
                         self.assertIn(matches[0].relative_to(REPO_ROOT).as_posix(), row)
+
+    def test_single_delivery_lists_only_trialled_platforms(self) -> None:
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        profile = agents.split("## 5. Project Profile", 1)[1]
+        rule, = (line for line in profile.splitlines() if line.startswith("- **Single delivery"))
+        listed, excluded = rule.split("All others keep full text", 1)
+        for platform in ("`Claude (Code / Web)`", "`ChatGPT (Web)`", "`Antigravity`"):
+            self.assertIn(platform, listed)
+        for platform in ("`ChatGPT (Codex)`", "`ChatGPT (Work)`", "Claude Code local CLI", "cannot identify"):
+            self.assertNotIn(platform, listed)
+            self.assertIn(platform, excluded)
+        self.assertRegex(listed, r"standards-mcp/blob/[0-9a-f]{40}/docs/host-check\.md")
+        self.assertIn("only a new recorded trial restores it", excluded)
 
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
