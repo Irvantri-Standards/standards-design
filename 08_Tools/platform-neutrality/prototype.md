@@ -46,6 +46,7 @@ The [demonstration](demo.mjs) and [pairs.json](pairs.json) keep the six observat
 Draft design and local building blocks for the post-pilot external trust source live alongside this prototype:
 
 - [option-a-trust-source.md](option-a-trust-source.md) and [option-a-reusable-workflow.yml](option-a-reusable-workflow.yml) — proposed `Irvantri-Standards/.github` reusable workflow and external Trust Manifest architecture (not active).
+- [tier-a2-invocation-verifier.md](tier-a2-invocation-verifier.md), [verifier.mjs](verifier.mjs), and [verifier-input.schema.json](verifier-input.schema.json) — pure Tier A2 invocation verifier contract and CLI (`run.mjs --verify-invocation`).
 - [trust.mjs](trust.mjs) and [trust-manifest.schema.json](trust-manifest.schema.json) — manifest validation and per-repository binding resolution via `run.mjs --trust-manifest` / `--resolve-trust`.
 - [waivers.mjs](waivers.mjs) and [waiver-record.schema.json](waiver-record.schema.json) — live `A04 §5.4` waiver validation from a committed governance revision (`05_Records/Records-Index.md` and `REC-A04-NNN`).
 

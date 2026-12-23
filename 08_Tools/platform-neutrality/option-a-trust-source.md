@@ -2,7 +2,7 @@
 
 [Prototype](prototype.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [REC-A04-095](../../05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md)
 
-> **Status:** Design draft and local tooling for the `2027-01-08` checkpoint. Not active, not a `REC-` approval, and does not enable enforcing mode.
+> **Status:** Design draft and local tooling for the `2027-01-08` checkpoint. On `2026-12-23`, the Repository Owner selected **Tier A2** ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)) as the planning baseline. Not active, not a `REC-` approval, and does not enable enforcing mode.
 
 ## 1. Threat model and pilot gap
 
@@ -18,7 +18,7 @@ Under `REC-A04-095` §3, the report-only pilot reads `.neutrality/binding.json` 
 | Tier | Mechanism | Tamper resistance | Plan dependency |
 | :--- | :--- | :--- | :--- |
 | **Tier A1** (preferred) | GitHub Organization Ruleset `workflows` rule enforcing `Irvantri-Standards/.github/.github/workflows/neutrality-verify.yml` on every repository in scope | Consumer PR cannot remove, skip or rewrite the required workflow | Verify GitHub Enterprise Cloud availability at `2027-01-08` |
-| **Tier A2** (fallback) | SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) in `Irvantri-Standards/.github` (`H01 §5.7.2`) + external Trust Manifest + `R2` `CODEOWNERS` on consumer workflows + optional Cloudflare Worker / GitHub App invocation verifier (`REC-A04-094`) | Strong pin/policy isolation; workflow removal blocked only after an independent invocation verifier confirms the run | Works on Free/Team GitHub plans; verifier required before enforcing mode |
+| **Tier A2** (selected baseline) | SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) in `Irvantri-Standards/.github` (`H01 §5.7.2`) + external Trust Manifest + `R2` `CODEOWNERS` on consumer workflows + independent Cloudflare Worker / GitHub App invocation verifier ([tier-a2-invocation-verifier.md](tier-a2-invocation-verifier.md), [verifier.mjs](verifier.mjs), [verifier-input.schema.json](verifier-input.schema.json); `REC-A04-094`) | Strong pin/policy isolation; workflow removal or spoofing blocked once the verifier check run is required on `main` | Works on Free/Team GitHub plans; verifier required before enforcing mode |
 
 Under both tiers, `H01 §5.7.4` prohibits `pull_request_target` or `workflow_run` from checking out, building or running fork pull request code. The trusted process reads tracked Git blobs strictly as data (`source.mjs`), with read-only permissions (`contents: read`) and no secrets passed to candidate evaluation.
 
