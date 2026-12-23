@@ -51,7 +51,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 
 ## 5. Project Profile (`G01 §5.8.4`)
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions
-- **Package managers (`H01 §5.4.2`):** Python = `pip@26.3` (exact version and hashes in `08_Tools/requirements-pip.txt`), hashed lockfile `08_Tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected and these versions kept in step with the pins by `08_Tools/tests/test_lockfiles.py`
+- **Package managers (`H01 §5.4.2`):** Python = `pip@26.3.1` (exact version and hashes in `08_Tools/requirements-pip.txt`), hashed lockfile `08_Tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected and these versions kept in step with the pins by `08_Tools/tests/test_lockfiles.py`
 - **Vendored paths (`H01`):** `06_Dependencies/`
 - **Neutrality profile (`G01 §5.12`):** `.neutrality/profile.json` · report-only pilot in `library-checks` (`REC-A04-095`)
 - **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 08_Tools/sync_skills.py`
