@@ -96,6 +96,9 @@ class TestPlatformNeutralMcp(unittest.TestCase):
 
         # Screen only assists; copying/controls never authorize
         self.assertIn("authorizes nothing", section.lower())
+        self.assertIn("sends nothing unless the owner taps **add to chat**", section.lower())
+        self.assertIn("never an owner authorization for a merge", section.lower())
+        self.assertIn("never invent a result", section.lower())
         self.assertIn("src/response.ts", section)
 
 
