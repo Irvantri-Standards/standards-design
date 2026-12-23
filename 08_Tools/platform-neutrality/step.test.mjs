@@ -106,3 +106,24 @@ test('the policy comes from its own pinned revision, apart from the checker', ()
   const { done, report } = execute(dir, base, base);
   assert.equal(report.completion, 'complete', done.stdout + report.stage);
 });
+
+test('workflow_dispatch falls back to github.sha only on main', () => {
+  const baseLine = step.split('\n').find(line => line.includes('BASE_SHA:'));
+  assert.ok(baseLine, 'BASE_SHA env mapping missing');
+  assert.ok(baseLine.includes("github.event_name == 'workflow_dispatch'"), baseLine);
+  assert.ok(baseLine.includes("github.ref == 'refs/heads/main'"), baseLine);
+  assert.ok(baseLine.includes('github.sha'), baseLine);
+  const { dir, x, pinned } = repository('dispatch-main');
+  Object.assign(x.binding, pins(join(dir, '08_Tools/platform-neutrality/policy/pilot-v1.json')),
+    { checkerRevision: pinned, policyRevision: pinned });
+  Object.assign(x.profile, { checkerRevision: pinned, policyRevision: pinned, paths: [] });
+  x.profile.environments[0].id = x.profile.operations[0].environment = 'ubuntu-node22';
+  json(join(dir, '.neutrality/binding.json'), x.binding);
+  json(join(dir, '.neutrality/profile.json'), x.profile);
+  const mainSha = commit(dir);
+  const { done, report } = execute(dir, mainSha, mainSha);
+  assert.equal(done.status, 0, done.stderr);
+  assert.deepEqual([report.completion, report.mode], ['complete', 'report-only']);
+  const nonMain = execute(dir, '', mainSha);
+  assert.deepEqual([nonMain.report.completion, nonMain.report.stage], ['incomplete', 'trust']);
+});
