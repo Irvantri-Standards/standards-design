@@ -10,6 +10,13 @@ function git(repoDir, args, input) {
 
 const utf8 = bytes => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
 
+export function readBlob(repoDir, commit, path) {
+  requireThat(/^[0-9a-f]{40}$/.test(commit), 'subject');
+  requireThat(typeof path === 'string' && path.length > 0 && !path.startsWith('/') && !path.startsWith(':')
+    && !path.includes('\0') && !path.split('/').some(seg => seg === '.' || seg === '..'), 'subject');
+  return utf8(git(repoDir, ['show', `${commit}:${path}`]));
+}
+
 export function readTree(repoDir, commit) {
   requireThat(/^[0-9a-f]{40}$/.test(commit), 'subject');
   const tree = utf8(git(repoDir, ['rev-parse', '--verify', commit + '^{tree}'])).trim();

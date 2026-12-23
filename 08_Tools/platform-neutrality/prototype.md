@@ -41,10 +41,18 @@ The [original fixture](https://github.com/Irvantri-Standards/standards-design/bl
 
 The [demonstration](demo.mjs) and [pairs.json](pairs.json) keep the six observations of pull request 297. They are synthetic expectations, not findings about any live repository.
 
+## Option A and live waivers
+
+Draft design and local building blocks for the post-pilot external trust source live alongside this prototype:
+
+- [option-a-trust-source.md](option-a-trust-source.md) and [option-a-reusable-workflow.yml](option-a-reusable-workflow.yml) — proposed `Irvantri-Standards/.github` reusable workflow and external Trust Manifest architecture (not active).
+- [trust.mjs](trust.mjs) and [trust-manifest.schema.json](trust-manifest.schema.json) — manifest validation and per-repository binding resolution via `run.mjs --trust-manifest` / `--resolve-trust`.
+- [waivers.mjs](waivers.mjs) and [waiver-record.schema.json](waiver-record.schema.json) — live `A04 §5.4` waiver validation from a committed governance revision (`05_Records/Records-Index.md` and `REC-A04-NNN`).
+
 ## Limits
 
 - The pilot reads its binding from the pull request base commit. A change that edits the workflow can still bypass it, so enforcing mode needs another trust source first.
 - Line rules do not parse commands or decide meaning, detect every host import, or validate adapter contracts beyond recorded evidence.
 - Only `ubuntu-24.04` with `Node 22` is to be claimed.
-- Waiver approval is not checked against the live governance record.
+- Live `A04 §5.4` waiver validation is implemented in [waivers.mjs](waivers.mjs) and enforced when `profile.waiverRefs` is non-empty; it is not yet wired into the active pilot workflow.
 - A report is not a conformance pass, and no approved standard or workflow is superseded.

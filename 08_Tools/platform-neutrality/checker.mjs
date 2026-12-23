@@ -1,6 +1,7 @@
-import { checkerDigest, digest, requireThat as guard, unique, validDate, validate } from './contracts.mjs';
+import { checkerDigest, digest, requireThat as guard, unique, validate } from './contracts.mjs';
 import { classifyPath } from './paths.mjs';
 import { classify } from './rules.mjs';
+import { verifyWaiverAgainstAuthority } from './waivers.mjs';
 
 function authority({ binding: b, policy, run }) {
   validate('binding', b);
@@ -73,18 +74,21 @@ function inspect(text, path, kind, operation, adapter, evidence, run) {
   return findings;
 }
 
-function applyWaivers({ profile, policy, run }, findings) {
+function applyWaivers({ profile, policy, run, waiverRecords }, findings) {
   const waivers = unique(policy.waivers, 'id');
+  if (waiverRecords != null) guard(Array.isArray(waiverRecords), 'waiver');
+  if (profile.waiverRefs.length > 0) guard(Array.isArray(waiverRecords), 'waiver');
+  const authority = unique(waiverRecords ?? [], 'code');
   for (const id of profile.waiverRefs) {
     const w = waivers.get(id);
-    guard(w && w.repository === run.repository && validDate(run.date) && validDate(w.from)
-      && validDate(w.through) && w.from <= run.date && run.date <= w.through, 'waiver');
+    guard(w && w.repository === run.repository, 'waiver');
+    verifyWaiverAgainstAuthority(w, run.date, authority);
     const matches = findings.filter(f => f.path === w.path && f.rule === w.rule
       && f.operation === w.operation && f.disposition === 'open');
     guard(matches.length > 0, 'waiver');
     for (const f of matches) {
       f.disposition = 'waived';
-      f.waiver = id;
+      f.waiver = w.approval;
     }
   }
 }

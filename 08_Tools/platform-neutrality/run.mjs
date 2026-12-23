@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { checkerDigest, digest, validate } from './contracts.mjs';
 import { parseStrict } from './source.mjs';
+import { resolveTrust } from './trust.mjs';
 
 const cli = fileURLToPath(new URL('cli.mjs', import.meta.url));
 const load = file => parseStrict(readFileSync(file, 'utf8'));
@@ -23,13 +24,17 @@ export function run(options, { child = [process.execPath, cli], limitMs = 300_00
     prior: options.prior, completion: 'incomplete', stage, outcome });
   let binding, report;
   try {
-    binding = load(options.binding);
-    validate('binding', binding);
+    if (options['trust-manifest']) {
+      binding = resolveTrust(load(options['trust-manifest']), options.repository).binding;
+    } else {
+      binding = load(options.binding);
+      validate('binding', binding);
+    }
   } catch {
     report = receipt('unknown', 'trust', 'fail');
   }
   if (!report) {
-    const args = Object.entries(options).flatMap(([k, v]) => ['--' + k, v]);
+    const args = Object.entries(options).filter(([, v]) => v !== undefined).flatMap(([k, v]) => ['--' + k, v]);
     const done = spawnSync(child[0], [...child.slice(1), ...args], { timeout: limitMs, killSignal: 'SIGKILL', stdio: 'ignore' });
     try {
       if (done.status !== 0) throw new Error('execution');
@@ -45,9 +50,11 @@ export function run(options, { child = [process.execPath, cli], limitMs = 300_00
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const names = ['repo', 'subject', 'binding', 'policy', 'environment', 'prior', 'evidence', 'out', 'pins'];
+  const names = ['repo', 'subject', 'binding', 'trust-manifest', 'repository', 'governance-repo',
+    'governance-rev', 'policy', 'environment', 'prior', 'evidence', 'out', 'pins', 'resolve-trust'];
   const { values } = parseArgs({ options: Object.fromEntries(names.map(n => [n, { type: 'string' }])) });
   if (values.pins) console.log(JSON.stringify(pins(values.pins)));
+  else if (values['resolve-trust']) console.log(JSON.stringify(resolveTrust(load(values['resolve-trust']), values.repository)));
   else {
     const { status, report } = run(values);
     console.log(`neutrality: ${report.completion}, stage ${report.stage}, ${report.findings?.length ?? 0} findings, mode ${report.mode}`);

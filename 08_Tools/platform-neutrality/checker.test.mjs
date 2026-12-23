@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixture, pairs, path, repository } from './fixture.mjs';
+import { fixture, pairs, path, repository, waiverAuthority } from './fixture.mjs';
 import { check, supervise } from './checker.mjs';
 import { digest, validate } from './contracts.mjs';
 
@@ -23,8 +23,9 @@ for (const { id, sample, control } of pairs) {
 
 function waive(x) {
   x.profile.waiverRefs.push('W1');
-  x.policy.waivers.push({ id: 'W1', approval: 'test-only', repository, path,
+  x.policy.waivers.push({ id: 'W1', approval: 'REC-A04-999', repository, path,
     operation: 'verify', rule: 'mandatory-host', from: '2026-12-22', through: '2026-12-22' });
+  x.waiverRecords = [waiverAuthority()];
   return bind(x);
 }
 
@@ -86,6 +87,7 @@ for (const mode of ['report-only', 'enforcing']) {
       const w = supervise(waive(x));
       assert.equal(w.completion, 'complete');
       assert.equal(w.findings[0].disposition, 'waived');
+      assert.equal(w.findings[0].waiver, 'REC-A04-999');
       assert.equal(w.outcome, prior);
       x.files[0].text += '\n' + pairs[1].sample.text;
       x.run.inventory[0].hash = digest(x.files[0].text);
