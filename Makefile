@@ -1,6 +1,7 @@
+PYTHON ?= python3
 VENV := .venv
 VENV_PY := $(VENV)/$(if $(filter Windows_NT,$(OS)),Scripts/python.exe,bin/python)
-PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,python3))
+PY := $(if $(wildcard $(VENV)/bin/python3),$(VENV)/bin/python3,$(if $(wildcard $(VENV)/Scripts/python.exe),$(VENV)/Scripts/python.exe,$(PYTHON)))
 
 .PHONY: help setup lint test check build build-check build-dist sync-skills
 
@@ -8,7 +9,7 @@ help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 setup: ## Create .venv and install Python tooling dependencies
-	python3 -m venv $(VENV)
+	$(PYTHON) -m venv $(VENV)
 	$(VENV_PY) -m pip install --require-hashes -r 08_Tools/requirements-pip.txt
 	$(VENV_PY) -m pip install --require-hashes -r 08_Tools/requirements.txt
 
