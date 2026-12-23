@@ -57,6 +57,10 @@
       "kind": "vendor"
     },
     {
+      "pattern": "06_Dependencies/Dependencies-Manifest.md",
+      "kind": "content"
+    },
+    {
       "pattern": "05_Records/",
       "kind": "history"
     },
@@ -487,7 +491,11 @@
       "reason": "historical-record"
     },
     {
-      "pattern": "06_Dependencies/",
+      "pattern": "06_Dependencies/Color-Profiles/",
+      "reason": "third-party-vendored"
+    },
+    {
+      "pattern": "06_Dependencies/Fonts/",
       "reason": "third-party-vendored"
     },
     {

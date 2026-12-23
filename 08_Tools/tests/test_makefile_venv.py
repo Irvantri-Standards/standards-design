@@ -25,6 +25,14 @@ class SetupInterpreterTests(unittest.TestCase):
         for line in self.setup_plan("Linux"):
             self.assertTrue(line.startswith(".venv/bin/python "), line)
 
+    def test_setup_bootstrap_python_is_configurable(self) -> None:
+        default = subprocess.run(["make", "-n", "setup"], cwd=ROOT,
+                                 capture_output=True, text=True, check=True)
+        self.assertIn("python3 -m venv .venv", default.stdout.splitlines())
+        override = subprocess.run(["make", "-n", "setup", "PYTHON=custom-py"], cwd=ROOT,
+                                  capture_output=True, text=True, check=True)
+        self.assertIn("custom-py -m venv .venv", override.stdout.splitlines())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -103,6 +103,12 @@
       "decision": "D1"
     },
     {
+      "pattern": "06_Dependencies/Dependencies-Manifest.md",
+      "operation": "verify",
+      "kind": "content",
+      "decision": "D1"
+    },
+    {
       "pattern": "05_Records/",
       "operation": "verify",
       "kind": "history",
@@ -130,6 +136,12 @@
       "pattern": ".agents/skills/archify-pr/",
       "operation": "verify",
       "kind": "vendor",
+      "decision": "D1"
+    },
+    {
+      "pattern": "08_Tools/",
+      "operation": "verify",
+      "kind": "code",
       "decision": "D1"
     },
     {
