@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.18.0` |
+| **Version** | `v1.19.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v5.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)` |
+| **Governing Standards** | `G01 (v6.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-22` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-23` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v2.0.0` |
-| `G01` | `v5.0.0` |
+| `G01` | `v6.0.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
 | `H01` | `v3.0.0` |
 | `H02` | `v3.0.0` |
-| `Library-Index.md` | `v2.8.6` |
+| `Library-Index.md` | `v2.8.8` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.19.0` | `2026-12-23` | Minor | Synchronized `G01 (v6.0.0)` and `Library-Index.md (v2.8.8)` for single delivery on listed chat surfaces under `G01 §5.5.10`; updated Section 13 (issue `#344`). | Hary Irfantri |
 | `v1.18.0` | `2026-12-22` | Minor | Covered the `H02 (v3.0.0)` rules for `R2` confirmation comments, the two-step warning and repeated instruction, and `R0`/`R1` relayed comments and merge authorization by issue (`§5.4.5`–`§5.4.8`, `§5.8.6`–`§5.8.7`) in the crosswalk, adoption checklist, and Section 14 (issue `#315`). | Hary Irfantri |
 | `v1.17.0` | `2026-12-22` | Minor | Added candidate profile, trusted mode, reporting and waiver guidance and synchronized the source manifest (#296). | Hary Irfantri |
 | `v1.16.0` | `2026-12-22` | Minor | Synchronized `H02 (v3.0.0)` and `Library-Index.md (v2.8.4)` for the two-step rule on agent action for `R2` work (issue `#313`). | Hary Irfantri |
@@ -468,7 +469,7 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ## 13. Proactive Interactive UI in Chat Responses (`G01 §5.5.10`)
 
-G01 v5.0.0 retains the response guidance in §5.5.10. Pair a helpful interactive view with a complete text response on capable surfaces. Without the view, keep the same evidence, decisions and limits in the `TPL-G01-08` text.
+By default, `G01 (v6.0.0) §5.5.10` pairs a helpful interactive view with a complete text response on capable surfaces. Section 13.4 covers the one exception, single delivery. Without the view, keep the same evidence, decisions and limits in the `TPL-G01-08` text.
 
 ### 13.1 When to Pair vs. Stay Plain Text
 - **Compact inline view:** Use when comparing three or more options or items, showing focused numeric data or charts, explaining workflows or architecture, or summarizing multi-item status or findings directly inside the conversation.
@@ -476,7 +477,7 @@ G01 v5.0.0 retains the response guidance in §5.5.10. Pair a helpful interactive
 - **Plain-text only:** Omit extra views on brief factual answers, single-step confirmations, terminal or text-only surfaces, and GitHub issue, pull request, and review comments (use self-contained `GFM` tables, task lists, collapsed `<details>`, and Mermaid diagrams without scripts).
 
 ### 13.2 Non-Negotiable Invariants (`G01 §5.5.10`, `H02 §5.8`)
-1. **Plain-text completeness:** `Verdict`, `Evidence`, and `Decision needed` stay complete in plain text, every charted or interactive figure also appears in text, and the response remains complete if the interactive view is absent.
+1. **Plain-text completeness (default; exception in Section 13.4):** `Verdict`, `Evidence`, and `Decision needed` stay complete in plain text, every charted or interactive figure also appears in text, and the response remains complete if the interactive view is absent.
 2. **Self-contained GitHub record:** GitHub issue, pull request, and review comments stay plain `GFM` without script dependencies.
 3. **No authorization via UI controls:** No button, toggle, form, or widget ever constitutes an `H02 §5.8` Owner Authorization; every Restricted Action still requires the Repository Owner's named written authorization recorded on the issue or pull request.
 
@@ -484,10 +485,21 @@ G01 v5.0.0 retains the response guidance in §5.5.10. Pair a helpful interactive
 
 | Surface | Native Rich / Interactive Mechanism | Typical Usage | Fallback |
 | :--- | :--- | :--- | :--- |
-| **Antigravity** | `/generative_ui` (inline HTML/CSS/SVG widgets and standalone artifacts) and `MCP` Apps (interactive side-pane or inline app UI) | Inline comparison tables, architecture/workflow diagrams, interactive dashboards, or side-pane tool views | Plain-text `TPL-G01-08` always emitted in the chat turn |
-| **Claude (Web / Desktop)** | Claude Artifacts (interactive side-panel views) | Multi-item explorers, interactive visual walkthroughs, structured comparison artifacts | Plain-text `TPL-G01-08` always emitted in the chat turn |
-| **ChatGPT (Web / Work)** | Native interactive views (interactive tables, charts, canvases, and widgets) | Comparable option matrices, numeric trend views, structured review dashboards | Plain-text `TPL-G01-08` always emitted in the chat turn |
+| **Antigravity** | `/generative_ui` (inline HTML/CSS/SVG widgets and standalone artifacts) and `MCP` Apps (interactive side-pane or inline app UI) | Inline comparison tables, architecture/workflow diagrams, interactive dashboards, or side-pane tool views | Plain-text `TPL-G01-08` in the chat turn, except under Section 13.4 |
+| **Claude (Web / Desktop)** | Claude Artifacts (interactive side-panel views) | Multi-item explorers, interactive visual walkthroughs, structured comparison artifacts | Plain-text `TPL-G01-08` in the chat turn, except under Section 13.4 |
+| **ChatGPT (Web / Work)** | Native interactive views (interactive tables, charts, canvases, and widgets) | Comparable option matrices, numeric trend views, structured review dashboards | Plain-text `TPL-G01-08` in the chat turn, except under Section 13.4 |
 | **Terminal / CLI surfaces & GitHub comments** | Plain text and `GFM` (tables, task lists, `<details>`, Mermaid diagrams; no scripts) | CLI sessions (Claude Code CLI, Gemini CLI, Codex CLI) and GitHub issue/PR/review records | Self-contained plain text / `GFM` only |
+
+### 13.4 Single Delivery (`G01 §5.5.10`)
+
+On a chat surface that the repository's Project Profile lists, an interactive view with the complete reply plus a short message may replace the full text. This avoids reading the same reply twice. To adopt it:
+
+1. **Trial each surface.** Send one made-up reply on every surface the Repository Owner uses. Record what the Repository Owner saw: the view appeared, the short message was enough, the full text could be recovered, copying worked, and the conversation still made sense when reopened.
+2. **List only platforms that passed on every surface in use.** Name the surfaces and link the trial record in the Project Profile. Untested surfaces keep complete text.
+3. **Fall back to complete text** when the view fails, more than one decision is asked, `H02 §5.4.7` requires a warning, or the Repository Owner asks for the text or reports no view.
+4. **Remove a platform** when its view stops appearing. A new trial is needed to list it again.
+
+GitHub comments and pull request bodies stay complete. The first trial is recorded in `REC-A04-097`.
 
 ## 14. Confirming and Merging by Risk Class (`H02 §5.4.5`–`§5.4.8`, `§5.8.6`–`§5.8.7`)
 
@@ -514,4 +526,4 @@ This informative section summarizes the `H02 (v3.0.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.18.0` · Compiled `2026-12-22` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.19.0` · Compiled `2026-12-23` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

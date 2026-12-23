@@ -72,11 +72,27 @@ class TestPlatformNeutralMcp(unittest.TestCase):
         self.assertIn("native", step2.lower())
         self.assertIn("interactive", step2.lower())
 
-        # (3) complete TPL-G01-08 plain text always (authoritative record) and no authorization via controls
+        # (3) complete TPL-G01-08 plain text by default (authoritative record) and no authorization via controls
         self.assertIn("TPL-G01-08", step3)
-        self.assertIn("plain text", step3.lower())
+        self.assertIn("complete plain text by default", step3.lower())
+        self.assertIn("unless single delivery applies", step3.lower())
         self.assertIn("authoritative record", step3.lower())
         self.assertIn("authorization", step3.lower())
+
+        # The exception applies only to listed surfaces and names every fallback to complete text (#344)
+        single = section.split("### Single delivery (`G01 §5.5.10`)", 1)[1].lower()
+        for phrase in (
+            "only on a surface listed under **single delivery** in the project profile",
+            "exact action and target",
+            "write the complete text instead",
+            "not listed, or you cannot tell",
+            "unavailable or the call fails",
+            "more than one decision",
+            "`h02 §5.4.7` requires a warning",
+            "did not appear",
+            "github comment or a pull request body",
+        ):
+            self.assertIn(phrase, single)
 
         # Screen only assists; copying/controls never authorize
         self.assertIn("authorizes nothing", section.lower())

@@ -29,13 +29,13 @@ Interactive UI guidance (`G01 §5.5.10`): on chat surfaces with native rich or i
 - **Side-panel / standalone view:** multi-tab dashboards, large filterable or sortable datasets, or persistent reference walkthroughs.
 - **Plain-text only:** brief factual answers, single-step confirmations, terminal/non-UI surfaces, and GitHub issue/PR/review comments (use self-contained GFM tables, `<details>`, task lists, or Mermaid without scripts).
 
-Keep `Verdict`, `Evidence`, and `Decision needed` complete in plain text, repeat every charted or interactive figure in text, and never treat a button, toggle, form, or widget as an Owner Authorization (`H02 §5.8`).
+Unless single delivery applies (below), keep `Verdict`, `Evidence`, and `Decision needed` complete in plain text and repeat every charted or interactive figure in text. Never treat a button, toggle, form, or widget as an Owner Authorization (`H02 §5.8`).
 
 Pull request bodies are checked by `08_Tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.
 
 ## Reply screen (decide for each reply)
 
-The text reply is the record and is always written in full. Also show it as a screen only when the reply does at least one of these:
+The text reply is the record and is written in full unless single delivery applies (below). Also show it as a screen only when the reply does at least one of these:
 
 - asks the Owner to decide something;
 - reports a finished or stopped task;
@@ -47,6 +47,27 @@ Use this priority order:
 
 1. **MCP tool (`standards_agent_response`):** When `standards-mcp` is connected, call `standards_agent_response` with the same content as the text reply. Hosts with MCP Apps render the screen inline automatically; other hosts display the complete text.
 2. **Platform-native interactive UI (`G01 §5.5.10`):** When `standards-mcp` is not connected, use the host's native interactive/visual UI if available.
-3. **Complete plain text always:** Always write the complete `TPL-G01-08` plain text reply as the authoritative record; no screen, button, or copy control grants Owner Authorization.
+3. **Complete plain text by default:** Write the complete `TPL-G01-08` plain text reply as the authoritative record, unless single delivery applies; no screen, button, or copy control grants Owner Authorization.
+
+### Single delivery (`G01 §5.5.10`)
+
+Only on a surface listed under **Single delivery** in the Project Profile (`AGENTS.md` §5), show the screen with the complete reply, then write only a short message instead of the full text. The message states:
+
+- the verdict;
+- any decision needed, with its exact action and target;
+- any material risk or unverified item.
+
+Aim for two sentences, but completeness comes first. The complete text stays recoverable from the tool result.
+
+Write the complete text instead when any of these is true:
+
+- the surface is not listed, or you cannot tell which surface you are on;
+- the screen is unavailable or the call fails;
+- the reply asks for more than one decision;
+- `H02 §5.4.7` requires a warning;
+- the Owner asks for the text or reports that the screen did not appear;
+- you are writing a GitHub comment or a pull request body.
+
+A successful tool call does not show that the Owner saw the screen.
 
 Fields: `platform`, `verdict` {`state`: `answer`, `done`, `partly-done`, `blocked` or `needs-decision`; `text`}, and as needed `task`, `capability`, `verified`, `notVerified`, `decisions` (`question`, `options` of `label`, `reply`, `detail`, `recommended`), `done`, `notDone`, `next`, `checkpoint`, `nextSession`. The schema is `src/response.ts` in `standards-mcp`.
