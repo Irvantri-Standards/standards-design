@@ -103,6 +103,7 @@ The exporter maps sRGB colours to B02 CMYK builds, sets A4 trim and 3 mm bleed, 
 | Build the local design system package | `make build-dist` writes CSS, TypeScript and Tailwind exports plus package metadata to `dist/`. The local default is `@irvantri/design-system`. |
 | Prepare a tarball or publish a package | The manual [package workflow](../.github/workflows/publish-package.yml) defaults to the organization scope `@irvantri-standards`. Check the selected mode before dispatch. |
 | Check reviews and expiring exceptions | [Governance watch](../.github/workflows/governance-watch.yml) runs monthly and supports manual checks. |
+| Check pinned tools for newer versions | Run `python3 08_Tools/pin_watch.py` (needs network access). Governance watch includes it monthly. It compares only; each update needs its own pull request. |
 | Verify the component gallery | After `npm ci` and Chromium setup, run `node 08_Tools/e2e/verify_component_gallery.mjs`. The [browser workflow](../.github/workflows/browser-e2e.yml) checks reflow, keyboard interaction, light and dark themes and accessibility when relevant paths change. |
 
 ## Citing a run in a record

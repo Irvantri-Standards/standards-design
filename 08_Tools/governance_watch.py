@@ -7,11 +7,13 @@ Scans `Library-Index.md`, `08_Tools/known-issues.json`, and `08_Tools/product-in
   * `08_Tools/known-issues.json` entries expired or due within `--waiver-window` days.
   * Scheduled Consistency Review (`Audit` per `G03 §5.1`) cadence (`A04 §5.1.2`: 6 months in Year 1, 12 months thereafter).
   * Product and library inspection cadences declared in `08_Tools/product-inspections.json` (`G03 §5.2.3`).
+  * With `--pins` (needs network access): pinned tools whose source has moved on or could not be checked (`pin_watch.py`).
 
 Usage (from the repository root):
     python3 08_Tools/governance_watch.py
     python3 08_Tools/governance_watch.py --summary watch.md --fail-on-action
     python3 08_Tools/governance_watch.py --date 2027-04-15
+    python3 08_Tools/governance_watch.py --pins
 
 Exit status: 0 when no action is due; 2 with `--fail-on-action` when any item is due or overdue.
 """
@@ -26,6 +28,7 @@ import sys
 from pathlib import Path
 
 import library_register
+import pin_watch
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "Library-Index.md"
@@ -316,16 +319,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--waiver-window", type=int, default=30, help="Lookahead days for waivers & known issues (default: 30)")
     ap.add_argument("--summary", type=Path, help="Write Markdown report to this path")
     ap.add_argument("--fail-on-action", action="store_true", help="Exit 2 when any governance item is due or overdue")
+    ap.add_argument("--pins", action="store_true", help="Also report pinned tools (needs network access)")
     args = ap.parse_args(argv)
 
     today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
     res = analyze(args.index, args.known_issues, inspections_path=args.product_inspections, today=today,
                   review_window=args.review_window, waiver_window=args.waiver_window)
     md = render_markdown(res)
+    action_needed = res["action_needed"]
+    if args.pins:
+        pins = pin_watch.check_all()
+        md = md.rstrip("\n") + "\n\n" + pin_watch.render_markdown(pins)
+        action_needed = action_needed or pin_watch.action_needed(pins)
     print(md)
     if args.summary:
         args.summary.write_text(md, encoding="utf-8")
-    if args.fail_on_action and res["action_needed"]:
+    if args.fail_on_action and action_needed:
         return 2
     return 0
 
