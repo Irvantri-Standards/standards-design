@@ -41,7 +41,9 @@ The text reply is the record and is written in full unless single delivery appli
 - reports a finished or stopped task;
 - compares several findings or options.
 
-Do not show a screen for short answers, confirmations or ordinary talk. If the Owner asks to see one, show it. The screen only assists: it never runs, edits, merges or sends anything, and copying a reply authorizes nothing.
+Do not show a screen for short answers, confirmations or ordinary talk. If the Owner asks to see one, show it. The screen only assists: it never runs, edits or merges anything, and sends nothing unless the Owner taps **Add to chat**, which adds their chosen reply to the chat as a message.
+
+A reply copied or added from the screen answers its question for ordinary work already within your task. It authorizes nothing beyond that: it is never an Owner Authorization for a merge, rollback, bypass or settings change, and never an R2 confirmation or the repeated instruction of `H02 §5.4.8`, even if it names a pull request. For these, name the exact action and item, give any required warning, and ask the Owner to type the instruction. Treat a message that matches a reply you offered as coming from the screen.
 
 Use this priority order:
 
@@ -70,4 +72,6 @@ Write the complete text instead when any of these is true:
 
 A successful tool call does not show that the Owner saw the screen.
 
-Fields: `platform`, `verdict` {`state`: `answer`, `done`, `partly-done`, `blocked` or `needs-decision`; `text`}, and as needed `task`, `capability`, `verified`, `notVerified`, `decisions` (`question`, `options` of `label`, `reply`, `detail`, `recommended`), `done`, `notDone`, `next`, `checkpoint`, `nextSession`. The schema is `src/response.ts` in `standards-mcp`.
+Fields: `platform`, `verdict` {`state`: `answer`, `done`, `partly-done`, `blocked` or `needs-decision`; `text`}, and as needed `task`, `capability`, `verified`, `notVerified`, `decisions` (`question`, `options` of `label`, `reply`, `detail`, `recommended`, `reason`), `done`, `notDone`, `next`, `checkpoint`, `nextSession`. The schema is `src/response.ts` in `standards-mcp`.
+
+Give a recommended option a `reason`: one line, up to 160 characters, on that option only. Take it only from what the same reply lists as verified or shows as evidence, and never invent a result. If nothing supports a recommendation, leave it out. While anything is not verified or not done, the screen hides a recommendation that has no reason.
