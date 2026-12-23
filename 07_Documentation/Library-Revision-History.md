@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.2` | `2026-12-22` | Errata | Synced `G01` (`v4.5.0`, `MINOR`): Issue #302: cap AGENTS.md at 24,000 characters beside the 150-line cap (5.8.1, 5.8.9 item 4, G01-C8); re-pin TPL-G01-01..11 to G01 (v4.5). | Hary Irfantri |
 | `v2.8.1` | `2026-12-20` | Errata | Registered a Pre-Release Gate record: File Maintainability Pre-Release Gate | Hary Irfantri |
 | `v2.8.0` | `2026-12-20` | Minor | Separate governance records and older revisions and synchronize A01, A02 and H01. | Hary Irfantri |
 | `v2.7.0` | `2026-12-20` | Minor | Issue #283: retire Google Drive Distribution Mirror and Cold Archive; sync A01 (v5.0.0), A02 (v6.0.0), A04 (v2.0.0), C02 (v2.0.0), E02 (v2.0.0), PUB-01..PUB-05, and REC-A04-087. | Hary Irfantri |

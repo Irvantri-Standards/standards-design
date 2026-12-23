@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-095` |
 | **Record Type** | Decision Record |
 | **Date** | `2026-12-22` |
-| **Status** | `Open` |
+| **Status** | `Approved` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A04 (v2.0.0)`, `G01 (v5.0.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.5)` |
@@ -46,5 +46,5 @@ The pilot runs report-only and claims only `ubuntu-24.04` with `Node 22`. A pilo
 
 | Role | Name | Date | Decision |
 | :--- | :--- | :--- | :--- |
-| **Owner** | Hary Irfantri | Pending | Pending |
-| **Approver** | Hary Irfantri | Pending | Pending |
+| **Owner** | Hary Irfantri | `2026-12-23` | Approved |
+| **Approver** | Hary Irfantri | `2026-12-23` | Approved |
