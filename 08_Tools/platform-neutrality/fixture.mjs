@@ -30,5 +30,28 @@ export function fixture(sample = pairs[0].control, mode = 'report-only', prior =
   const run = { repository, subject, tree: 'd'.repeat(40), environment: 'sandbox',
     operations: ['verify'], prior, date: '2026-12-22', inventory: [{ path, hash: digest(sample.text) }],
     evidence: [{ id: 'relocation', environment: 'sandbox', subject, result: 'pass' }] };
-  return { binding, policy, profile, run, files: [{ path, text: sample.text }], unreadable: [] };
+  return { binding, policy, profile, run, files: [{ path, text: sample.text }], unreadable: [], waiverRecords: [] };
+}
+
+export function waiverAuthority(overrides = {}) {
+  return {
+    code: 'REC-A04-999',
+    status: 'Approved',
+    date: '2026-12-22',
+    expiry: '2027-01-20',
+    owner: 'Hary Irfantri',
+    approver: 'Hary Irfantri',
+    durationBasis: 'standard',
+    renewalCount: 0,
+    entries: [{
+      id: 'W1',
+      repository,
+      path,
+      operation: 'verify',
+      rule: 'mandatory-host',
+      from: '2026-12-22',
+      through: '2026-12-22',
+    }],
+    ...overrides,
+  };
 }
