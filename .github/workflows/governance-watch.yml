@@ -2,8 +2,10 @@ name: Governance calendar watch
 
 # Monthly check of upcoming standard reviews (A01 §5.6), Scheduled Consistency
 # Reviews (A04 §5.1.2), active waiver expiries (A04 §5.4.9), and known-issues
-# review_by dates. Opens or updates a single `governance-reminder` issue when
-# items are due within the lookahead window, and closes it once resolved.
+# review_by dates, and of pinned tools whose source has moved on or could not be
+# checked (08_Tools/pin_watch.py). Opens or updates a single
+# `governance-reminder` issue when an item needs attention, and closes it once
+# resolved. It never changes a pin.
 
 on:
   schedule:
@@ -34,7 +36,7 @@ jobs:
         id: watch
         run: |
           set +e
-          python3 08_Tools/governance_watch.py --summary watch.md --fail-on-action
+          python3 08_Tools/governance_watch.py --pins --summary watch.md --fail-on-action
           rc=$?
           set -e
           cat watch.md >> "$GITHUB_STEP_SUMMARY"
@@ -61,5 +63,5 @@ jobs:
         if: steps.watch.outputs.action_needed == 'false'
         run: |
           for NUM in $(gh issue list --label governance-reminder --state open --json number --jq '.[].number'); do
-            gh issue close "$NUM" --comment "All governance reviews, waivers, and known issues are current (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            gh issue close "$NUM" --comment "All governance reviews, waivers, known issues, and pinned tools are current (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
           done

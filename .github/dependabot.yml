@@ -5,20 +5,18 @@ updates:
     schedule:
       interval: "monthly"
     labels:
-      - "dependencies"
-      - "ci"
+      - "risk:R2"
 
   - package-ecosystem: "pip"
-    directory: "/tools"
+    directory: "/08_Tools"
     schedule:
       interval: "monthly"
     labels:
-      - "dependencies"
-      - "tools"
+      - "risk:R2"
 
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "monthly"
     labels:
-      - "dependencies"
+      - "risk:R2"
