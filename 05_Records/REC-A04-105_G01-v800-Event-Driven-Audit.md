@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-105` |
 | **Record Type** | Event-Driven Audit |
 | **Date** | `2026-12-24` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A04 (v2.0.0)`, `G01 (v8.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.10)` |
@@ -63,10 +63,10 @@ The other 22 standards cite no `G01` clause.
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-105-01` | `TPL-G01-03`, `.github/pull_request_template.md` | `G01 §5.5.9` / `G01-C5` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-105-02` | `TPL-G01-08` | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-105-03` | `PUB-05` §13.3 | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-105-04` | `TPL-G01-08`, `response-form` skill | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
+| `F-105-01` | `TPL-G01-03`, `.github/pull_request_template.md` | `G01 §5.5.9` / `G01-C5` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-105-02` | `TPL-G01-08` | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-105-03` | `PUB-05` §13.3 | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-105-04` | `TPL-G01-08`, `response-form` skill | Editorial, `G01 §5.5.10` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
 
 **Severity.** Each defect sits in a template or guidance, and the governing clause is clear or can be met today. None changes what a `SHALL` clause requires. This follows the rating rule of `REC-A04-102` §4.
 
@@ -79,13 +79,13 @@ The other 22 standards cite no `G01` clause.
 
 No clause changes under this record. The remediation needs its own issue and version increments.
 
-### 4.2 Evidence Offered for `REC-A04-102`
+### 4.2 Evidence for `REC-A04-102`
 
-`§5.5.10` and `G01-C5` now both require complete text with or without a view (`F-102-04`). `TPL-G01-08` now describes the authorization record as `H02 §5.8.3` does (`F-102-07`). This audit confirms the wording at `cfaaeb3`. Both findings stay `Open` in `REC-A04-102` until the Approver accepts the evidence.
+`§5.5.10` and `G01-C5` now both require complete text with or without a view (`F-102-04`). `TPL-G01-08` now describes the authorization record as `H02 §5.8.3` does (`F-102-07`). This audit confirms the wording at `cfaaeb3`. The Approver closed both findings under `REC-A04-102` §6. They are counted only in that audit.
 
-### 4.3 Evidence Offered for Closure
+### 4.3 Evidence Accepted for Closure
 
-[Issue #376](https://github.com/Irvantri-Standards/standards-design/issues/376) addresses `F-105-01` through `F-105-04`. [REC-A04-107 §4](REC-A04-107_G01-Audit-Remediation-Pre-Release-Gate.md#4-section-6-manual--targeted-verification) records the template checks, rendered list, publication corrections and status label comparison for register `v2.8.12`. All four findings remain `Open` pending the Approver’s decision.
+[Issue #376](https://github.com/Irvantri-Standards/standards-design/issues/376) addresses `F-105-01` through `F-105-04`. [REC-A04-107 §4](REC-A04-107_G01-Audit-Remediation-Pre-Release-Gate.md#4-section-6-manual--targeted-verification) records the template checks, rendered list, publication corrections and status label comparison for register `v2.8.12`. The Approver accepted the evidence for all four findings on `2026-12-24` (Section 6).
 
 ## 5. Not Covered
 
@@ -96,7 +96,12 @@ No clause changes under this record. The remediation needs its own issue and ver
 
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
-* **Audit Outcome:** 4 findings: 0 `Critical`, 0 `Major`, 4 `Minor`. All `Open`.
+* **Audit Outcome:** 4 findings: 0 `Critical`, 0 `Major`, 4 `Minor`. All `Closed` on `2026-12-24`.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51511016287`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51511016287) on commit `d5d06ce` completed with `success` (`A04 §5.1.7`).
-* **Closure:** This record stays `Open` until the Approver accepts closure evidence for every finding.
+* **Closure decision (`2026-12-24`).** Hary Irfantri accepted the evidence in §4.3 and `REC-A04-107` §4 for `F-105-01` through `F-105-04`. [#377](https://github.com/Irvantri-Standards/standards-design/pull/377) delivered the corrections in [register-v2.8.12](https://github.com/Irvantri-Standards/standards-design/tree/register-v2.8.12) at `fd99b72`.
+* **Accepted limitations.** The checks cover template fields, rendered examples and written guidance. Section 5 exclusions still apply, including physical copy and paste, screen readers and GitHub rendering. The separate rollout checks in [#370](https://github.com/Irvantri-Standards/standards-design/issues/370) remain outside this decision.
+* **Decision source.** ChatGPT (Codex) recorded the Approver’s instruction in the session on `2026-12-24` under `A04 §5.2.3` and `G03 §5.7.5`.
+
+> I accept the closure evidence for all eleven REC-A04-102 findings and all four REC-A04-105 findings, including the documented limitations.
+
 * **Approver:** Hary Irfantri

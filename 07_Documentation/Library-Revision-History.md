@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.8` | `2026-12-23` | Errata | Synced `G01` (`v6.0.0`, `MAJOR`): single delivery of Agent Responses on listed, trialled chat surfaces (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.20.0)` and `PUB-05 (v1.19.0)`, and registered `REC-A04-097` and `REC-A04-098` (issue `#344`). | Hary Irfantri |
 | `v2.8.7` | `2026-12-23` | Errata | Record Owner and Approver sign-off on REC-A04-095 (Open -> Approved; #298) | Hary Irfantri |
 | `v2.8.6` | `2026-12-22` | Errata | Synced PUB-05 (v1.18.0, MINOR): cover H02 (v3.0.0) R2 confirmation and merge rules (issue #315). | Hary Irfantri |
 | `v2.8.5` | `2026-12-22` | Errata | Approve A01 v6.0.0, G01 v5.0.0 and H01 v3.0.0 with 13 template pins, four publication builds under closed gate `REC-A04-092` (#296) | Hary Irfantri |

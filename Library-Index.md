@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Register** | `Library-Index.md` *(Uncoded master register)* |
 | **Entity** | Irvantri Standards |
-| **Version** | `v2.8.12` |
+| **Version** | `v2.8.13` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-11-20` |
 | **Last Updated** | `2026-12-24` |
@@ -250,8 +250,8 @@ Where two controlled items conflict, precedence resolves strictly from top to bo
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.13` | `2026-12-24` | Errata | Recorded Approver acceptance of all 11 findings in REC-A04-102 (#366, #368, #369) and all 4 in REC-A04-105 (#373, #376), including the documented limitations. | Hary Irfantri |
 | `v2.8.12` | `2026-12-24` | Errata | Issue #376: corrected G01 templates and PUB-05 guidance and refreshed publication manifests. | Hary Irfantri |
 | `v2.8.11` | `2026-12-24` | Errata | Synced `A02` (`v6.2.0`), `B05` (`v1.3.0`), `E01` (`v2.8.0`), `H02` (`v3.1.0`) and errata of `A01`, `D01`, `D03`, `E04`, `E05`, `G02` and `G03` behind six findings of `REC-A04-102`; updated `PUB-01`–`PUB-05` (issue `#368`). | Hary Irfantri |
 | `v2.8.10` | `2026-12-24` | Errata | Synced `G01` (`v8.0.0`, `MAJOR`): Issue #370: require complete mobile-first responses, autonomous composition and Owner overrides. Retire mandatory screens and single delivery (§5.5.10, G01-C5). | Hary Irfantri |
 | `v2.8.9` | `2026-12-24` | Errata | Synced `G01` (`v7.0.0`, `MAJOR`): reply screen with every Agent Response in chat where a reply-screen tool is connected (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.21.0)` and `PUB-05 (v1.20.0)`, and registered `REC-A04-100` and `REC-A04-101` (issue `#362`). | Hary Irfantri |
-| `v2.8.8` | `2026-12-23` | Errata | Synced `G01` (`v6.0.0`, `MAJOR`): single delivery of Agent Responses on listed, trialled chat surfaces (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.20.0)` and `PUB-05 (v1.19.0)`, and registered `REC-A04-097` and `REC-A04-098` (issue `#344`). | Hary Irfantri |
