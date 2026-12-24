@@ -116,8 +116,8 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 | `diagram-design` (`v2.6`) | `github.com/cathrynlavery/diagram-design` | `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` | `diagram-design` |
 | `vercel-labs/skills` | `github.com/vercel-labs/skills` | `71e158fd4abf3aa2f1c9d51d06e83d74a1cfa862` | `find-skills` |
 | `security-audit-skill` | `github.com/cloudflare/security-audit-skill` | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `security-audit` |
-| `archify` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify/` | `sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877` | `archify` |
-| `archify-pr` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify-pr/` | `sha256:f3217ea7b1e1e46b5a12bc0439a25482a22b9e952e90a52ef85593fe6d3f5a3f` | `archify-pr` |
+| `archify` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify/` | `sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877` | `archify`; on every platform, set `ARCHIFY_UPDATE_CHECK_DISABLED=1` and `ARCHIFY_UPDATE_NOTICE_DISABLED=1` before running it (`H02 §5.6.4`) |
+| `archify-pr` (`3.3.5`, Apache-2.0) | `archify.si` (`.well-known/agent-skills`), vendored in `.agents/skills/archify-pr/` | `sha256:f3217ea7b1e1e46b5a12bc0439a25482a22b9e952e90a52ef85593fe6d3f5a3f` | `archify-pr`; set the same two variables, as it runs `archify` |
 
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
