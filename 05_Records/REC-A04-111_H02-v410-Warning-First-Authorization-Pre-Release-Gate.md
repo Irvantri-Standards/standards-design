@@ -22,7 +22,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v2.0.0) §
 | PUB-05 | Explain the two authorization procedures | v1.24.0 candidate |
 | AGENTS.md, TPL-G01-01, TPL-G01-07 | Synchronize guidance with the candidate clauses | Candidate diff |
 
-**Trigger.** The Owner accepted the evaluation in #397 for drafting. Release classification and formal adoption await Approver review.
+**Trigger.** The Owner accepted the evaluation in #397 for drafting. The Owner confirmed the Minor release classification on #400. Formal adoption awaits Approver review.
 
 ## 2. Method
 
@@ -57,7 +57,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v2.0.0) §
 | Eligibility and evidence | H02-C5 | Pass | A proactive warning applies only to eligible changes. Prior Owner requests still require repetition. Missing evidence and security or authority changes cannot use the proactive route. |
 | Merge control | H02-C8 | Pass | A changed base or effective diff with an unchanged head stops execution. Check status and protections are revalidated, and a relayed confirmation cannot authorize merge. |
 | Guidance alignment | H02-C5, H02-C8 | Pass | Checked both platform templates, AGENTS.md and PUB-05 §14 for the two procedures and separate merge evidence. |
-| Version classification | A01 §5.5.3–§5.5.4 | Pending | The candidate expands authorization options but also adds warning and merge evidence requirements. Approver to confirm Minor versus Major before release. |
+| Version classification | A01 §5.5.3–§5.5.4 | Confirmed | The [Owner confirmed the Minor v4.1.0 classification](https://github.com/Irvantri-Standards/standards-design/issues/400#issuecomment-8033142782). Release approval remains pending. |
 
 ## 5. Non-Conformity Register (`A04 (v2.0.0) §5.2.2`)
 
@@ -66,6 +66,6 @@ None.
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pending`.
-* **Automated Check:** Local candidate working tree on base `c50d22b` passed measured library checks (0 failing, 0 known). Exact candidate CI commit and run pending.
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51586630634`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51586630634) on commit `8b6c2e8` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Pending explicit Approver decision and an authorized release merge.
 * **Approver:** Hary Irfantri
