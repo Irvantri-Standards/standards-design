@@ -82,6 +82,16 @@ Reviewed by Claude (Code / Web) on `2026-12-24`. This is not an independent revi
 
 No clause changes under this record. Each remediation needs its own issue and version increment.
 
+### 4.2 Closure Evidence Offered (`A04 §5.2.3`)
+
+Prepared by Claude (Code / Web) on `2026-12-24` in [#369](https://github.com/Irvantri-Standards/standards-design/issues/369). The findings stay `Open` until the Approver inspects and accepts this evidence after the change is on `main`.
+
+| Finding ID | Evidence | Limit |
+| :--- | :--- | :--- |
+| `F-102-01` | `.agents/skills/standards-release-gate/SKILL.md` §6 requires an audit issue in the same session as every `MAJOR` release, with the start date. `test_agent_shims.py` checks that the step stays. | It is an instruction to agents. No check detects a missing audit issue. |
+| `F-102-05` | The Gemini (Task) block in `AGENTS.md` §5 states the `R2` warning and repeated instruction. `test_agent_shims.py` checks the line. | It takes effect in Gemini only after the Repository Owner pastes the updated block there. |
+| `F-102-11` | §2 of the same skill lists `PUB-01` to `PUB-05`. `test_agent_shims.py` compares the range with `04_Publications/`. | None. |
+
 ## 5. Not Covered
 
 `TPL-G01-09` to `TPL-G01-11`, `TPL-G02-*` and `TPL-H01-*` were checked by script only. `PUB-01` was searched for retired terms, not read. Live GitHub settings were not checked. `G01 §5.12` and `H01 §5.10` are not assessed before their Conformance Date of `2027-03-05`.

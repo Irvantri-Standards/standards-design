@@ -306,6 +306,26 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{forbidden} must not exist per G01 §5.8.10",
             )
 
+    def test_gemini_block_states_the_r2_rule(self) -> None:
+        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        block = agents.split("**Gemini (Task)**", 1)[1].split("```", 2)[1]
+        rule = next(line for line in block.splitlines() if line.startswith("- R2:"))
+        for phrase in (
+            "Owner writes the confirmation", "even by number", "first warn", "show the change and risk",
+            "only when they instruct you again in chat", "unchanged action and item",
+            "Quote both instructions with times and platform", "§5.8.7",
+        ):
+            self.assertIn(phrase, rule)
+
+    def test_release_gate_skill_covers_publications_and_major_audit(self) -> None:
+        skill = (REPO_ROOT / ".agents/skills/standards-release-gate/SKILL.md").read_text(encoding="utf-8")
+        publications = sorted(p.name[:6] for p in (REPO_ROOT / "04_Publications").glob("PUB-*"))
+        self.assertIn(f"(`{publications[0]}`–`{publications[-1]}`)", skill)
+        audit = skill.split("## 6. Audit Issue after a `MAJOR` Release", 1)[1]
+        self.assertIn("in the same session", audit)
+        self.assertIn("within 15 business days", audit)
+        self.assertIn("the start date", audit)
+
     def test_agents_skills_and_claude_mirror(self) -> None:
         agents_skills = REPO_ROOT / ".agents" / "skills"
         claude_skills = REPO_ROOT / ".claude" / "skills"

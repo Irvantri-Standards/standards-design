@@ -5,7 +5,8 @@ description: >-
   standards-design: bump.py version increments, PUB-01..PUB-05 manifest
   sync, build_readme.py / build_tokens_css.py rebuilds, make check,
   REC-A04 Pre-Release Gate scaffolding, PR CI citation (--cite-ci),
-  squash-merge, and register-vX.Y.Z release tag verification (tag-release.yml).
+  squash-merge, register-vX.Y.Z release tag verification (tag-release.yml),
+  and the audit issue that every MAJOR release needs.
 ---
 
 # Standards Design Controlled Release Gate (`A01` / `A04`)
@@ -25,7 +26,7 @@ Use this playbook whenever modifying controlled library files (`Library-Index.md
    python3 08_Tools/bump.py <CODE> <major|minor|errata> --note "..." --dry-run
    ```
 2. Apply bumps. When bumping multiple standards in one release, pass `--no-index-bump` on each standard and bump `INDEX` once at the end so `Library-Index.md` increments cleanly once.
-3. Refresh every `PUB-` build manifest listed by `bump.py` (`PUB-01`–`PUB-04`), including header Version/Date, Precedence Notice, build manifest tables, Revision History rows, colophons, and `Library-Index.md` Section 6.
+3. Refresh every `PUB-` build manifest listed by `bump.py` (`PUB-01`–`PUB-05`), including header Version/Date, Precedence Notice, build manifest tables, Revision History rows, colophons, and `Library-Index.md` Section 6.
 4. Rebuild generated files (never hand-edit):
    ```bash
    python3 08_Tools/build_tokens_css.py   # if AST-D01-01 changed
@@ -63,3 +64,13 @@ Whenever `Library-Index.md` changes version, the squash-merge to protected `main
 gh api "repos/Irvantri-Standards/standards-design/actions/workflows/tag-release.yml/runs?per_page=1" \
   --jq '.workflow_runs[0]|[.id,.head_sha[0:7],.status,.conclusion]|@tsv'
 ```
+
+## 6. Audit Issue after a `MAJOR` Release (`A04 §5.1.2`)
+
+If the release raised any standard to a new `MAJOR` version, open its Event-Driven Audit issue in the same session, right after the merge. One issue may cover several standards released together. State in it:
+
+- each standard, its new version and its release date;
+- the start date: the audit must be initiated within 15 business days of the release;
+- the scope: the changed clauses, and the event-driven review of standards that reference them (`A01 §5.6.3`).
+
+Link the issue in the task report. If you cannot open issues, report this step as not done and hand it off with the start date.
