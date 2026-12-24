@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[1]
+SCHEMA = TOOLS / "inspection" / "ledger.schema.json"
 FRAMEWORK = Path(__file__).resolve().parent / "fixtures" / "inspection"
 sys.path.insert(0, str(TOOLS))
 
@@ -129,7 +130,7 @@ class Synthetic:
             "lineage": [], "limitations": ["Synthetic inspection contract test"],
         }
         self.catalog = canonical(catalog)
-        run["schemaRef"] = self.add("schema", framework("ledger.schema.json"))
+        run["schemaRef"] = self.add("schema", SCHEMA.read_bytes())
         run["definitionRef"] = self.add("catalog", self.catalog)
         self.freeze()
         self.baseline = self.add("baseline", canonical(run))
@@ -266,7 +267,7 @@ class Synthetic:
         trust = canonical({"process": "synthetic-process", "verifiers": [{
             "id": "synthetic-verifier", "method": "synthetic-test", "from": TIME, "until": TIME,
         }], "receipts": self.receipts, "history": self.history})
-        payloads = {"schema": framework("ledger.schema.json"), "catalog": self.catalog,
+        payloads = {"schema": SCHEMA.read_bytes(), "catalog": self.catalog,
                     "ledger": canonical(self.run), "resolver": canonical({"entries": list(self.entries.values())}),
                     "trust": trust}
         for name, path in paths.items():
