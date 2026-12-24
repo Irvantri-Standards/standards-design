@@ -14,7 +14,7 @@
 
 ## 1. Context
 
-`A01 (v3.0.1) §5.9.3` and `A02 (v4.1.0) §5.5.1` cap the active controlled library tree at `01_Standards/` through `06_Dependencies/`, while `A02 §2.2` excludes `tools/` and does not cover `docs/`. In practice, `tools/` is already an `R2` path in `.github/CODEOWNERS` governing controlled builds and verification evidence (`H01`, `A04`), and pull requests `#241`, `#243`, and `#245` established a nested-README navigation pattern across `README.md`, `CONTRIBUTING.md`, `docs/contributor-handbook.html`, and `tools/`. Because GitHub is the public Authoring Repository (`A01 §5.9.1`) and Google Drive (`Standards Design`, folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) is the private one-way backup Distribution Mirror (`A01 §5.9.3`), promoting documentation and tooling into `07_Documentation/` and `08_Tools/` keeps the backup complete under one controlled-layer rule.
+`A01 (v3.0.1) §5.9.3` and `A02 (v4.1.0) §5.5.1` cap the active controlled library tree at `01_Standards/` through `06_Dependencies/`, while `A02 §2.2` excludes `tools/` and does not cover `docs/`. In practice, `tools/` is already an `R2` path in `.github/CODEOWNERS` governing controlled builds and verification evidence (`H01`, `A04`), and pull requests `#241`, `#243`, and `#245` established a nested-README navigation pattern across `README.md`, `CONTRIBUTING.md`, `docs/contributor-handbook.html`, and `tools/`. Because GitHub is the public Authoring Repository (`A01 §5.9.1`) and Google Drive (`Standards Design`, folder ID `[removed]`) is the private one-way backup Distribution Mirror (`A01 §5.9.3`), promoting documentation and tooling into `07_Documentation/` and `08_Tools/` keeps the backup complete under one controlled-layer rule.
 
 ## 2. Decision
 
@@ -75,3 +75,5 @@ Revisit this decision if any of the following occurs:
 | **Approver** | Hary Irfantri | `2026-12-14` | Approved |
 
 Merging the release pull request that adds this record records Approver sign-off (`A01 §5.9.2`).
+
+> **Redaction, 2026-12-24 (#364):** the retired Google Drive mirror's folder ID was removed (`G03 §5.6.5`). The record is otherwise unchanged.
