@@ -1,41 +1,99 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v7.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
-**Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
+<!-- TPL-G01-08 — Agent Response. Governed by G01 (v8.0). -->
+# Agent Response · G01 §5.5.10
 
-**Task:** <issue or task reference; omit when none>
+Start with the answer, outcome or goal. Use the Owner’s requested format where supplied. Otherwise choose the shortest structure that preserves the information the reader needs. Omit internal pattern names and empty sections.
 
-**Verdict:** <one sentence: the answer, or the run outcome (`Done` / `Partly done` / `Blocked` / `Needs your decision`) with the reason; say whether the task stays open>
+## Common starting points
 
-**Capability:** <only when starting work or blocked: the operation, how it was checked, and the limit; otherwise omit>
+These examples are optional. A response may use any other structure that satisfies the applicable requirements below.
 
-**Evidence:**
-- Verified: <what was checked and how; link, digest, SHA, or command>
-- Not verified: <what was not checked, and why>
+| Pattern | Default reading order |
+| --- | --- |
+| Conversation | Direct response → useful context or focused question |
+| Quick answer | Answer → basis → material unknowns |
+| Progress | Current state → what changed → next action |
+| Decision | Verdict → incomplete checks and risks → decision needed → details |
+| Completion | Outcome → limitations → evidence and deliverables → status |
+| Blocked | Blocked operation → cause and impact → safe way forward |
+| Handoff | State → remaining work and why → checkpoint → next session |
 
-**Decision needed:** <omit when none. One line per action, naming the exact action, its target in plain words, and your recommended option with a brief rationale. A recommendation is not an authorization.>
+## Building a different pattern
 
-**Done / Not done and why / Next:** <omit for a plain answer. One line each. Identify delivered outputs and their repository-native or authorized fallback locations under Done; where external, record access requirements and relevant integrity references without exposing restricted identifiers. When blocked, name the operation and the missing capability, and say if another platform is needed.>
+Choose a reading order suited to the task. For instance, a troubleshooting guide might use **Symptom → Likely cause → Diagnostic step → Expected result**. Distinguish a proposed diagnosis from a confirmed finding. If the same guide asks the Owner to choose a fix, insert the risks and decision at the point of choice. No second template is needed.
 
-**Checkpoint:** <only for an unfinished stop: exact branch, SHA, pull request, patch, or artifact; associated issue/PR reference, retrievable location, access requirements and integrity reference where relevant, fallback limitation if repository delivery is unavailable>
+## Visual guidance
 
-**Next session:** <only at a completion boundary (after an issue, PR, or chain completes) or a Checkpoint: a ready-to-paste 1–2 line kickoff prompt naming AGENTS.md, the repository, and the next issue, PR, or checkpoint; otherwise omit>
+Choose the simplest presentation that makes the answer easier to use. Structure and visualization are independent. An audit might use a table, a short sequence of labeled changes or prose. The following are starting points.
 
-<!-- Variants: keep the frame and add the lines below.
-Answer (to a question): sources read; confidence and unknowns; take no action that was not asked for.
-Order acknowledgement (before work): the scope restated in one line; what will not be touched; any Owner Authorization still needed.
-Task report (after work): the pull request or issue link; the files or areas changed; the checks run and their results, failures stated plainly; the remaining risks; and Next session when a PR, issue, or chain completes.
-Review: the head SHA reviewed; what was reproduced; discrepancies; the exact line "This is / is not an approval, freeze, or authorization."
-Mid-task stop: this frame with Checkpoint and Next session; add TPL-G01-05 (Handoff Note) only where the state is complex.
+| Reader’s question | Possible presentation |
+| --- | --- |
+| What changed? | Before and after values, a delta or a labeled diff |
+| How do the options compare? | Narrow table or matched bullets |
+| What depends on what? | Short ordered explanation or diagram with a text equivalent |
+| What remains uncertain? | A labeled warning directly above the affected choice |
+| How much is complete? | Count and total, optionally paired with a bar |
 
-With rich controls disabled, verify that the same inputs, results, evidence, limits, decisions and safe next operation remain available in text. No control grants authority.
+Use another technique whenever it serves the request better. Keep labels close to values. State what counts mean and distinguish missing information from zero. Keep the conclusion legible on a narrow screen. A self-contained list or table can do double duty as the visual and its text equivalent.
 
-Rich and interactive elements (proactive on capable chat surfaces; they replace the text above only under single delivery):
-- Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings.
-- Reply screen (G01 5.5.10): on a chat surface where a reply-screen tool is connected, show it once with every response to the Repository Owner, including short answers and confirmations. A short answer uses only the fields it needs. If the tool is unavailable or fails, write the complete text.
-- Inline vs. side-panel/standalone: use compact inline views for focused visuals, comparison tables, charts, or lightweight controls inside the conversation; use a side-panel or standalone artifact for multi-tab dashboards, large filterable datasets, or persistent reference views.
-- Terminal/text-only surfaces and GitHub comments: fall back to self-contained plain text or GitHub-Flavored Markdown (GFM) tables, task lists, collapsed <details>, and Mermaid diagrams (no scripts); GitHub comments may link a published view as "Interactive view (optional)".
-- Text first (the default): Verdict, Evidence, and Decision needed stay complete in plain text. The response or comment stays complete if the interactive view or link is absent.
-- Single delivery (G01 5.5.10), only on a chat surface that the Project Profile lists: show the view with this complete frame, then write only a short message with the Verdict, any Decision needed (exact action and target), and any material risk or unverified item. Two sentences is the aim; completeness comes first. Write the complete text instead when the view is unavailable or fails, the response asks for more than one decision, H02 5.4.7 requires a warning, the surface is unlisted or unknown, or the Repository Owner asks for the text or reports no view. Never in a GitHub comment or pull request body.
-- Same data in both places: every figure in a chart or interactive view also appears in a table or sentence (under single delivery, in the recoverable complete text); digests and SHAs appear in text.
-- A button, toggle, form, or widget is never an Owner Authorization. A Restricted Action still requires the Repository Owner's named written authorization on the issue or pull request (H02 5.8).
-- Label axes, never carry meaning by color alone, and keep email addresses, storage identifiers, and credentials out of any artifact.
--->
+If a requested visual cannot render, preserve its information in a readable form and briefly flag any material limitation. A chart, button or diagram cannot replace required evidence, warnings, decisions or authorization.
+
+Use self-contained GFM on GitHub and readable plain text in terminals. In chat, native views are optional. Keep complete mobile-first Markdown with or without them.
+
+## Reusable fields
+
+**Use the following fields as needed.** Combine related information and avoid repeating facts. A plain answer may be one sentence. Preserve mandatory record headings where the destination requires them.
+
+~~~~markdown
+### <State> — <answer or outcome>
+
+<Relevant scope, impact or capability limit.>
+
+> **Failed** — <observed failure and consequence>
+>
+> **Not verified** — <missing check, reason and uncertainty>
+>
+> **Not done** — <unfinished work, reason and effect>
+
+**Decision needed — <action and target>**
+
+1. **<Recommended option>** — <reason and tradeoff>
+
+```
+<exact reply to paste>
+```
+
+2. **<Alternative>** — <reason and tradeoff>
+
+```
+<exact reply to paste>
+```
+
+Choosing an option does not grant Owner Authorization.
+
+**Verified** — <evidence, method, result and reference>
+**Done** — <work delivered and location>
+**Not done and why** — <remaining work and reason, or none>
+**Next** — <actor and next safe action, or closed>
+
+**Checkpoint** — <retrievable revision, patch or artifact>
+
+**Next session**
+
+```
+Read AGENTS.md in <repository>.
+Resume <issue or PR> at <checkpoint>.
+<next safe action>
+```
+
+<Task> · <canonical platform> · <capability if relevant>
+~~~~
+
+## Required additions by situation
+
+- **Acknowledgement or start.** Identify scope, exclusions, Task, operation, capability check, limits and any outstanding authorization.
+- **Decision.** Recommend an option with reasons and tradeoffs. Give the relevant warning before each independent choice. Present one required action directly when there is no meaningful alternative. For a Restricted Action, give the governing clause, action, target, risk and fallback. Before an agent-permitted action, record the Owner’s exact authorization, time and platform in a comment on the relevant issue or PR under H02 §5.8.3. Never offer a chat reply as a substitute for that record.
+- **Task report.** State all three status items, even when nothing remains. Include changed areas, issue or PR, check outcomes, evidence and delivery location under §5.5.11. In chat, a limitation already stated above a decision can satisfy the corresponding status item. Preserve all required fields in a PR.
+- **Review.** Include exact head SHA, reproduced results, discrepancies and an explicit statement of approval, freeze and authorization status. For an advisory review use “This is not an approval, freeze, or authorization.”
+- **Unfinished stop.** Preserve a real Checkpoint with retrieval details, access requirements, integrity reference and any fallback limitation. Record it under §5.5.7. Link a complex `TPL-G01-05` Handoff Note without duplicating its detail.
+- **Next session.** At a Checkpoint or completion of an issue, PR or chain, supply a paste-ready kickoff naming `AGENTS.md`, repository and next issue, PR or checkpoint. If the chain is closed, direct the next session to confirm closure and await new scope.
+- **Attribution.** Include the canonical platform and associated task on formal reports, reviews, decisions, blocked reports and handoffs. The footer is optional when that information already appears elsewhere. Omit routine metadata on conversation and quick answers. Keep material capability limits near the outcome.
