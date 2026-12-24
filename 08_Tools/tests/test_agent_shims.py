@@ -195,9 +195,10 @@ class TestAgentShimsAndSkills(unittest.TestCase):
         block = agents.split("**Gemini (Task)**", 1)[1].split("```", 2)[1]
         rule = next(line for line in block.splitlines() if line.startswith("- R2:"))
         for phrase in (
-            "Owner writes the confirmation", "even by number", "first warn", "show the change and risk",
-            "only when they instruct you again in chat", "unchanged action and item",
-            "Quote both instructions with times and platform", "§5.8.7",
+            "writes R2 confirmations by default", "complete warning and wait for a repeated instruction",
+            "eligible proactive warning under H02 §5.4.7.1", "one subsequent Owner instruction in the same chat",
+            "Record the warning and applicable instructions with UTC times and platform",
+            "separate authorization and revalidation", "§5.8.7",
         ):
             self.assertIn(phrase, rule)
 
