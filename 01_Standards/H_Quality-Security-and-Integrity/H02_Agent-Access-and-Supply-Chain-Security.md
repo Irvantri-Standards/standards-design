@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H02` |
-| **Version** | `v3.0.0` |
+| **Version** | `v3.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -180,7 +180,7 @@ From the Conformance Date (`2.3`), a repository conforms to `H02` if and only if
 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
-| `H02-C1` | One identity model is recorded in an `Accepted` Decision Record and the profile (`5.1.1`); the separate-identity model is used wherever agents may merge `R0` or another person has write access or reviews (`5.1.2`); and under that model the profile names every agent identity, and no sampled commit made through the Repository Owner's account carries a `Co-Authored-By:` trailer naming an agent platform and no sampled pull request opened through it names one in its body (`5.1.3`). | Profile review, Repository audit, PR sample |
+| `H02-C1` | One identity model is recorded in an `Accepted` Decision Record and the profile (`5.1.1`); the separate-identity model is used where `Agents may merge` has the value `R0 only` or another person has write access or reviews (`5.1.2`); and under that model the profile names every agent identity, and no sampled commit made through the Repository Owner's account carries a `Co-Authored-By:` trailer naming an agent platform and no sampled pull request opened through it names one in its body (`5.1.3`). | Profile review, Repository audit, PR sample |
 | `H02-C2` | One credentials approach is recorded in an `Accepted` Decision Record and the profile (`5.2.1`); under per-platform tokens, each platform has its own token limited to selected repositories, with its permissions in the profile (`5.2.2`), granting only Contents, Pull requests, Issues, Metadata read, and Workflows and Actions only for platforms whose profile entry states they edit workflows or start runs, no Administration or account or organization permission, or a classic token within `5.2.3` (`5.2.3`), and expiring within 90 days (`5.2.4`), as shown on the token settings page of the account or organization that issued it; under existing sign-ins, the Decision Record states the trade-off (`5.2.5`). | Profile review, Repository audit |
 | `H02-C3` | Every exposed agent credential was revoked and has an issue recording the revocation date and whether the approach holds, without the credential (`5.2.6`); and every sampled pull request that adds a platform-table row states whether the credentials approach holds, with a new Decision Record where it does not (`5.2.6`). | Repository audit, PR sample |
 | `H02-C4` | Secret scanning and push protection are enabled (`5.3.1`); and no secret-scanning alert opened before the audited period is still open, and every closed alert was closed as revoked or as a false positive (`5.3.2`). | Repository audit |
@@ -199,6 +199,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.1.0` | `2026-12-24` | Minor | Issue #368: aligned H02-C1 with 5.1.2 by naming the value R0 only (F-102-03). | Hary Irfantri |
 | `v3.0.0` | `2026-12-22` | Major | Issue #313: two-step warning and repeated instruction before an agent posts an R2 confirmation or merges an R2 pull request (5.4.5, 5.4.7, 5.4.8, 5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
 | `v2.1.0` | `2026-12-22` | Minor | Issue #311: the Repository Owner writes R2 confirmations (5.4.5); delegated comments for R0/R1 (5.4.6); R0/R1 merge authorization by issue (5.8.6); R2 merge authorization names the pull request (5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): new terms Owner Authorization and Restricted Action; new `5.8` (stop and report, per-action authorization never taken from Untrusted Input, recording before acting, guides for owner-only actions, quoting untrusted instructions); `5.7.1` now reserves to the Repository Owner only setting and ruleset changes that weaken protection, collaborators, secrets, webhooks, apps, deploy keys, and agent credentials, and new `5.7.3` permits other setting and ruleset changes on authorization; `H02-C7` updated and `H02-C8` added. | Hary Irfantri |

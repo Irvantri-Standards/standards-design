@@ -111,7 +111,7 @@
         throw err;
       }
     }
-    throw new Error('This browser cannot decompress PDF 1.5 cross-reference streams. Use a current browser or tools/pdf_finish.py.');
+    throw new Error('This browser cannot decompress PDF 1.5 cross-reference streams. Use a current browser or 08_Tools/pdf_finish.py.');
   }
 
   function unapplyPngPredictor(data, columns, colors, bpc) {

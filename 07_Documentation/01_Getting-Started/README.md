@@ -40,7 +40,7 @@ flowchart LR
   A["1. Issue<br/>Define result, files & risk"] --> B["2. Branch<br/>Start from current main"]
   B --> C["3. Check<br/>Test change & inspect diff"]
   C --> D["4. Review<br/>Record evidence & resolve findings"]
-  D --> E["5. Merge<br/>Verify merge commit & mirror"]
+  D --> E["5. Merge<br/>Verify merge commit & tag"]
 ```
 
 ### Worked example: repair a README link
@@ -104,4 +104,3 @@ Find the first failing stage and record what you observed before repairing:
 - **Broken relative link:** Resolve it from the referring file's directory, check case sensitivity and anchor spelling, and test the rendered destination on GitHub.
 - **PR body check fails:** Compare against the [PR template](../../.github/pull_request_template.md)—confirm the exact canonical `Platform:` field, all three `Status` fields (`Done`, `Not done and why`, `Next`), and a recorded self-re-review.
 - **Local checks pass but CI fails:** Compare tested SHA, tool versions, OS differences (Windows vs. Ubuntu), and the first failing command; attach the run link and a redacted excerpt.
-- **Drive mirror reports an unverified result:** Stop and follow [Release and Publication](../05_Release-and-Publication/README.md) without retrying or editing Drive by hand.

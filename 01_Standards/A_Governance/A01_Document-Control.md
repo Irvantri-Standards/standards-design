@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v6.0.0` |
+| **Version** | `v6.0.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -145,7 +145,7 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 
 **5.4.3** Every Master Asset (`AST-`) and Executable Template (`TPL-`) in `Library-Index.md` SHALL hold exactly one of four controlled status values: `Planned`, `Approved`, `Sync Required`, or `Deprecated`.
 
-**5.4.4** A reserved series (`F`, `G`, or `H`) SHALL remain inactive until activated by the Approver. Activation SHOULD occur only when a recurring operational risk, repeat client requirement, or cross-project failure justifies formal company-wide rules.
+**5.4.4** A reserved series (`F`) SHALL remain inactive until activated by the Approver. Activation SHOULD occur only when a recurring operational risk, repeat client requirement, or cross-project failure justifies formal company-wide rules.
 
 **5.4.5** Every Compiled Publication (`PUB-`) in `Library-Index.md` SHALL hold exactly one of four controlled status values: `Planned`, `Approved`, `Sync Required`, or `Deprecated`.
 
@@ -251,6 +251,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.0.1` | `2026-12-24` | Errata | Issue #368: corrected the reserved-series list in 5.4.4 to F only (F-102-10). | Hary Irfantri |
 | `v6.0.0` | `2026-12-22` | Major | Define shared content neutrality, fallback information and declared dependencies (#296) | Hary Irfantri |
 | `v5.1.0` | `2026-12-20` | Minor | Define the linked Library Index continuations. | Hary Irfantri |
 | `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |

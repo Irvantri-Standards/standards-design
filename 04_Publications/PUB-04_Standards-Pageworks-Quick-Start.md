@@ -6,16 +6,16 @@
 | **Title** | Standards Pageworks Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.1` |
+| **Version** | `v1.4.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.3)`, `E05 (v2.2.3)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-20` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-24` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -33,8 +33,8 @@ A formal document is a list of **sections**: the cover, distribution list, conte
 4. Read the checks. Each section shows its own checks under its text, and the outline shows a count beside each section; **Export** lists every check grouped by section. Each blocking item states what to change; press **Show** or **Fix** to select the line or field it refers to.
 5. Changes autosave in this browser (IndexedDB); the status reads **Saved in this browser**. Documents are not synced, so use **Save copy** (`.pageworks.json`) or **Export Markdown** (`.md`) to back up, share, or move a document, and **Open saved copy** to bring it back (`E01 §5.5.6`).
 6. Press **Export** and follow its steps:
-   * **Digital PDF** for screen, email and office printing. **Step 1:** print to PDF; in the print dialog choose **Save as PDF**, `A4`, with margins set to **None**. **Step 2:** **Finish the PDF** you saved to add bookmarks, title, author and `en-US` language offline in the browser, with no Python step required (`E05 §5.9.2`; `tools/pdf_finish.py` remains available for command-line workflows).
-   * **Commercial press** appears only for an `Approved` document going to a commercial printer. Check the `3 mm` bleed and crop marks with **Press Preview** first, then export **Press HTML**. The Owner converts the exported press sheet with `tools/press_export.py`, and an Owner color proof precedes any press run (`E01 §5.3.4`, `E03 §5.4.3`).
+   * **Digital PDF** for screen, email and office printing. **Step 1:** print to PDF; in the print dialog choose **Save as PDF**, `A4`, with margins set to **None**. **Step 2:** **Finish the PDF** you saved to add bookmarks, title, author and `en-US` language offline in the browser, with no Python step required (`E05 §5.9.2`; `08_Tools/pdf_finish.py` remains available for command-line workflows).
+   * **Commercial press** appears only for an `Approved` document going to a commercial printer. Check the `3 mm` bleed and crop marks with **Press Preview** first, then export **Press HTML**. The Owner converts the exported press sheet with `08_Tools/press_export.py`, and an Owner color proof precedes any press run (`E01 §5.3.4`, `E03 §5.4.3`).
 
 ## 3. The Five Most Common Export Blocks
 
@@ -66,17 +66,18 @@ Table: Common export blocks and their fixes
 | :--- | :--- |
 | `C03` | `v1.0.1` |
 | `C04` | `v1.0.2` |
-| `E01` | `v2.7.2` |
+| `E01` | `v2.8.0` |
 | `E02` | `v2.0.0` |
 | `E03` | `v1.1.1` |
-| `E04` | `v2.4.2` |
-| `E05` | `v2.2.2` |
-| `Library-Index.md` | `v2.7.0` |
+| `E04` | `v2.4.3` |
+| `E05` | `v2.2.3` |
+| `Library-Index.md` | `v2.8.11` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.2` | `2026-12-24` | Errata | Synchronized the source manifest to `Library-Index.md (v2.8.11)` and corrected two `08_Tools/` paths (issue `#368`). | Hary Irfantri |
 | `v1.4.1` | `2026-12-20` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E02 (v2.0.0)` and `Library-Index.md (v2.7.0)` and removed the retired `99_Archive/` note in Section 1 (issue `#283`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-13` | Minor | Retitled to "Standards Pageworks Quick-Start" and renamed the file to `PUB-04_Standards-Pageworks-Quick-Start.md`, so the title matches the content (issue 232). | Hary Irfantri |
 | `v1.3.5` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |

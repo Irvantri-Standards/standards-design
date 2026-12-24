@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E05` |
-| **Version** | `v2.2.2` |
+| **Version** | `v2.2.3` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-06` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -238,7 +238,7 @@ Raw `HTML` in the body SHALL render as literal text.
 ### 5.9 Page Furniture & PDF Structure
 **5.9.1** The running header MAY display the current Heading 1 text at `8 pt` in **Text Muted** within the `E01 §5.2` header region. Where displayed, the Heading 1 text SHALL fit within that running-header slot; a Heading 1 that overflows the slot SHALL cause an Export Block (`E01 §5.5.5`).
 
-**5.9.2** Digital and press `PDF` exports SHALL contain bookmarks for Headings 1–3 and appendices. They SHALL set the document title and author properties from the cover title and Owner fields and the language to `en-US` (`C01 §5.6.1`). Where the browser print dialog does not write these, the author SHALL finish the digital `PDF` before distribution using either the `HTML` Authoring Master's built-in **Finish digital PDF** control (offline in the browser) or `tools/pdf_finish.py`; `tools/press_export.py` sets them on the press file.
+**5.9.2** Digital and press `PDF` exports SHALL contain bookmarks for Headings 1–3 and appendices. They SHALL set the document title and author properties from the cover title and Owner fields and the language to `en-US` (`C01 §5.6.1`). Where the browser print dialog does not write these, the author SHALL finish the digital `PDF` before distribution using either the `HTML` Authoring Master's built-in **Finish digital PDF** control (offline in the browser) or `08_Tools/pdf_finish.py`; `08_Tools/press_export.py` sets them on the press file.
 
 **5.9.3** An `HTML` Authoring Master SHALL list every active Export Block in an Accessible Rich Internet Applications (`ARIA`) Live Region (`D04 §5.3.2`), each naming the element and the fix (`E01 §5.5.5`). Cover metadata and Revision History entries SHALL reject unreplaced zero placeholders (`v0.0.0` version strings per `E02 §5.1.4` and `REC-A04-000` waiver identifiers per `E02 §5.3.5`) with an Export Block.
 
@@ -268,6 +268,7 @@ None. **Standards Pageworks** (`REC-A03-001`, `E01 §5.5.12`) renders formal doc
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.3` | `2026-12-24` | Errata | Issue #368: corrected the tools paths in 5.9.2 to 08_Tools (F-102-02). | Hary Irfantri |
 | `v2.2.2` | `2026-12-06` | Errata | Aligned formal document part unit names in Clauses 5.8.1 and 5.8.2 (`Distribution List`, `Table of Contents`, `Back Page`) to Title Case for consistency with Standards Pageworks nomenclature. | Hary Irfantri |
 | `v2.2.1` | `2026-11-29` | Errata | Updated Section 7 Linked Artifacts note to cite Standards Pageworks (REC-A03-001, E01 §5.5.12) superseding retired TPL-E01-06 per REC-A04-027. | Hary Irfantri |
 | `v2.2.0` | `2026-11-29` | Minor | Codified GOV-01 HTML Authoring Master validation and Export Block rules across Clauses 5.2.4, 5.6.2–5.6.4, 5.7.1–5.7.2, 5.8.3, 5.9.1, and 5.9.3 (allowed link schemes, PNG/JPEG/SVG format and URI allowlist, active/external SVG rejection, 300 ppi raster width capping, reserved DOM anchor IDs, 26-appendix cap, running-header Heading 1 overflow block, and v0.0.0/REC-A04-000 placeholder rejection), aligned Section 6 criteria E05-C2 and E05-C6–E05-C9, and refreshed citing publications (REC-A04-024). | Hary Irfantri |

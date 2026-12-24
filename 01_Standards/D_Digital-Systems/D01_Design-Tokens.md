@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D01` |
-| **Version** | `v1.4.0` |
+| **Version** | `v1.4.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-07` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -107,12 +107,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.4)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark` + `themes.irvantri`, `space.9`, Motion Tokens, digital control/tint tokens, and Paired Ink Tokens per `5.2.4`–`5.2.5`) generating `CSS` custom properties |
-| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.4)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `[data-theme="irvantri"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
+| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.4)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `[data-theme="irvantri"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `08_Tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.1` | `2026-12-24` | Errata | Issue #368: corrected the tools path in Section 7 to 08_Tools (F-102-02). | Hary Irfantri |
 | `v1.4.0` | `2026-12-07` | Minor | Extend 5.2.1 and 5.2.5 to cover digital control/strong-tint and Irvantri tokens; add bg-control, bg-control-hover, bg-tint-strong, and paired ink tokens and re-pin AST-D01-01/02 to D01 (v1.4). | Hary Irfantri |
 | `v1.3.0` | `2026-12-03` | Minor | Extended Clause 5.2.3 for approved optional [data-theme="irvantri"] theme and synced AST-D01-01/02 with 3-tier elevation, mandatory 2 px focus ring, compact heights, and B03 v3.0 UI scale. | Hary Irfantri |
 | `v1.2.0` | `2026-11-30` | Minor | Added Motion Tokens (5.2.4: 150/250/150 ms durations within the B05 §5.4.1 300 ms cap, easing curves, 0ms under prefers-reduced-motion, no transition: all) and Paired Ink Tokens (5.2.5: on-brand-primary, on-status-danger, and on-status-*-bg in light and dark, 4.5:1 verified); defined both terms, added B05 to Section 3, extended D01-C2, and re-pinned AST-D01-01 and AST-D01-02 to D01 (v1.2), per REC-A04-030. No existing SHALL or HEX value changed. | Hary Irfantri |

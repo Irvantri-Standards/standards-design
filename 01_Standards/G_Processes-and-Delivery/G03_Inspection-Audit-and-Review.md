@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G03` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.2.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-16` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -116,7 +116,7 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 **5.2.2** Each repository-backed product adopting this standard SHALL declare its inspection cadence in the Conformance block of its `AGENTS.md`, in the form `Inspection cadence: <period>`. Where the Repository Owner has not declared a cadence, the default is annually. Non-repository subjects SHALL record their next review cadence in Section 10 of their inspection report.
 
-**5.2.3** A declared cadence SHALL be enforceable. Each product adopting this standard SHALL register its declared cadence, last inspection date, and baseline record in `tools/product-inspections.json` inside the Authoring Repository (`A01 §5.9.1`) so `tools/governance_watch.py` reports any due and unmet inspection cadence.
+**5.2.3** A declared cadence SHALL be enforceable. Each product adopting this standard SHALL register its declared cadence, last inspection date, and baseline record in `08_Tools/product-inspections.json` inside the Authoring Repository (`A01 §5.9.1`) so `08_Tools/governance_watch.py` reports any due and unmet inspection cadence.
 
 > **Informative Note:** `TPL-G01-01` includes the `Inspection cadence` row in its Conformance block for repositories adopting `G03`.
 
@@ -151,7 +151,7 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 | `Required` | A measurable deviation from a mandated metric or an `Approved` `SHALL` / `SHALL NOT` breach without `Blocking` criteria | Newly introduced `SHALL` / `SHALL NOT` breaches require closure or waiver before release (`A04 §5.4.1`); pre-existing `Major` defects surfaced on an already-released subject block release once overdue (`A04 §5.2.4`) | Per `A04 §5.2.1` (`Major`: 15 business days; `Minor`: 30 calendar days) |
 | `Advisory` | Editorial, nomenclature, usability, maintainability, visual, or process improvement with no functional, normative `SHALL` / `SHALL NOT`, legal, or security impact | Does not block release | 30 calendar days, or Repository Owner discretion |
 
-> **Informative Note:** `A04 (v1.3.0) §5.4.1` codifies the distinction between newly introduced pull-request non-conformities and pre-existing `Major` defects surfaced during a periodic inspection of an already-released subject.
+> **Informative Note:** `A04 §5.4.1` codifies the distinction between newly introduced pull-request non-conformities and pre-existing `Major` defects surfaced during a periodic inspection of an already-released subject.
 
 **5.5.3** Every finding SHALL carry exactly one `Classification`:
 * `Non-Conformity` — the item fails a `SHALL` or `SHALL NOT` clause of an `Approved` standard without an active waiver, or is a `Minor` non-conformity defined by `A04 §5.2.1` (including an undocumented deviation from a `SHOULD` or `SHOULD NOT` clause per `A04 §5.4.2`, an editorial defect in a controlled item, or an overdue review). `A04 §5.2.1` severity, `SLA`, waiver, and escalation rules apply unchanged.
@@ -250,7 +250,7 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 
 **5.8.4** An inspection SHALL be registered as a Governance Record (`REC-G03-` or `REC-A04-`) in `Library-Index.md` Section 7 when it changes a standard, produces or closes a waiver, establishes a precedent reused by another offering, or is a subject's first conforming baseline inspection. Routine product-local inspections remain solely in the product repository.
 
-> **Informative Note:** Under `A04 (v1.3.0) §5.2.1`–`§5.2.3`, routine product-local inspection findings live and close in the product report while `Critical` findings, waivers, cross-standard conflicts, and qualifying baselines live in `05_Records/`.
+> **Informative Note:** Under `A04 §5.2.1`–`§5.2.3`, routine product-local inspection findings live and close in the product report while `Critical` findings, waivers, cross-standard conflicts, and qualifying baselines live in `05_Records/`.
 
 ### 5.9 Remediation Planning
 **5.9.1** A report's remediation plan SHALL assign one concern per `PR` and SHALL conform to `G01 §5.5`: branch `<type>/<issue#>-<slug>`, a named Risk Class, a named platform, and a closing keyword reflecting the actual outcome. Non-repository subjects SHALL state non-`PR` remediation tasks with named owners and due dates.
@@ -303,7 +303,7 @@ From the Conformance Date (`2.3`), all quality-assessment activities conform to 
 | `G03-C8` | Every machine-detectable finding states a proposed check ID, target workflow (or `N/A` per profile), and pass/fail criterion, and under the Repository-Backed Profile lands in a `PR`-blocking workflow (`H01 §5.6.1`) in the same release cycle or carries an Approver-signed `Accepted Risk` (`5.10.1`–`5.10.4`). | Check and `PR` audit |
 | `G03-C9` | Where the existing subject already violates a newly automated criterion, the check ships with a shrinking baseline or ratchet and does not fail the build on day one solely for pre-existing violations (`5.10.5`). | Workflow history audit |
 | `G03-C10` | Every `Closed` finding carries objective closure evidence stating the criterion and measurement (`5.6.4`, `5.11.1`). | Inspection report / `REC-` audit |
-| `G03-C11` | Every repository-backed product adopting `G03` declares its inspection cadence in its `AGENTS.md` Conformance block and registers it in `tools/product-inspections.json` so `tools/governance_watch.py` alerts on overdue cadences (`5.2.2`, `5.2.3`). | Repository and manifest audit |
+| `G03-C11` | Every repository-backed product adopting `G03` declares its inspection cadence in its `AGENTS.md` Conformance block and registers it in `08_Tools/product-inspections.json` so `08_Tools/governance_watch.py` alerts on overdue cadences (`5.2.2`, `5.2.3`). | Repository and manifest audit |
 | `G03-C12` | Every inspection meeting `5.8.4` is registered in `Library-Index.md` Section 7 on the same calendar date, and artifact locations and naming match `5.8.2` (`A04 §5.5.2`). | Register audit |
 | `G03-C13` | For every inspection using multi-platform execution, delegated `CI` execution, or off-repository `restricted` evidence: each batch discloses its canonical platform, mode, verified tool/browser versions, and baseline deltas (`5.3.5`); execution rests on an Approver run authorization over active registered platforms with unaccepted raw execution manifests and per-finding `5.7.5` remediation-author independence (`5.7.7`); and public tracked files and `CI` logs reference `restricted` evidence solely by opaque handle, `SHA-256` digest, byte length, media type, and access requirement with zero private storage locators or public artifact leaks (`5.6.5`). | Report, batch manifest, and workflow audit |
 
@@ -319,6 +319,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.1` | `2026-12-24` | Errata | Issue #368: corrected the tools paths in 5.2.3 and G03-C11 to 08_Tools (F-102-02) and dropped old A04 version pins from two notes (F-102-09). | Hary Irfantri |
 | `v1.2.0` | `2026-12-16` | Minor | Issues #277 and #278: codify platform-neutral Inspector execution under Approver run authorization with per-batch attribution and per-finding 5.7.5 closure independence (5.3.5, 5.7.7), opaque-handle restricted-evidence handoff with public CI fail-closed guard (5.6.5), and additive conformance check G03-C13; re-pin TPL-G03-01 to G03 (v1.2). | Hary Irfantri |
 | `v1.1.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |
 | `v1.0.0` | `2026-12-07` | Major | Initial approved baseline of `G03` (Inspection, Audit & Review) following validation across Draft Pilot 1 (`standards-pageworks` UI inspection) and Draft Pilot 2 (`PUB-05` non-UI inspection, promoted to `REC-G03-001`), setting Conformance Date `2027-03-07`, promoting `TPL-G03-01` to `Approved` (`G03 (v1.0)`), and aligning with `A04 (v1.3.0)` (`REC-A04-044`, `REC-A04-045`). | Hary Irfantri |

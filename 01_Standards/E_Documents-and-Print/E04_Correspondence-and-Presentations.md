@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E04` |
-| **Version** | `v2.4.2` |
+| **Version** | `v2.4.3` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-13` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -29,7 +29,7 @@ This standard applies to:
 ### 2.2 Out of Scope
 This standard does not govern:
 * Multi-page formal report covers, metadata panels, or running headers and footers (governed by `E01`).
-* Non-approved document banners, watermarks, or archive filename suffixes (governed by `E02`).
+* Non-approved document banners, watermarks, or the preservation of historical revisions (governed by `E02`).
 * Commercial press bleed, ink limits, or vendor color proofing procedures (governed by `E03`).
 * System-generated Comma-Separated Values (`CSV`) exports and automated data feeds produced by software systems (governed by `D05`).
 * Corporate website footers, navigation bars, or digital product interfaces (governed by `D02` and `D03`).
@@ -166,6 +166,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.4.3` | `2026-12-24` | Errata | Issue #368: removed the retired archive suffixes from the scope note in 2.2 (F-102-08). | Hary Irfantri |
 | `v2.4.2` | `2026-12-13` | Errata | Corrected the Standards Pageworks repository path to Irvantri-Standards/standards-pageworks in 5.4.6 (issue #212). | Hary Irfantri |
 | `v2.4.1` | `2026-12-03` | Errata | Updated Standards Pageworks repository location to haryirfantri/standards-pageworks in §5.4.6. | Hary Irfantri |
 | `v2.4.0` | `2026-11-29` | Minor | Designated Standards Pageworks (REC-A03-001) as authoritative 16:9 presentation authoring environment (5.4.6), extended E04-C4, removed TPL-E04-02 from Governs, and deprecated TPL-E04-02 to 99_Archive/ per REC-A04-027. | Hary Irfantri |

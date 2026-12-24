@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `D03` |
-| **Version** | `v2.2.0` |
+| **Version** | `v2.2.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-03` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-05-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -138,12 +138,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.2)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors, including the `5.2.5`–`5.2.6`, `5.3.4`–`5.3.5`, and `5.6` components and `D02 §5.4` shell feedback classes |
-| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.2)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `tools/e2e/verify_component_gallery.mjs` |
+| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.2)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `08_Tools/e2e/verify_component_gallery.mjs` |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.2.1` | `2026-12-24` | Errata | Issue #368: corrected the tools path in Section 7 to 08_Tools (F-102-02). | Hary Irfantri |
 | `v2.2.0` | `2026-12-03` | Minor | Extended Clause 5.1.2 for Desktop Compact Density height tiers and added Section 5.7 Subtle Custom Scrollbars (AST-D03-01). | Hary Irfantri |
 | `v2.1.0` | `2026-11-30` | Minor | Added Custom Listbox (5.2.5), input Error/Disabled/Read-only and leading-icon states (5.2.6), sticky table headers in scroll regions (5.3.4), Interactive Badges (5.3.5), and Section 5.6 Modal Dialogs & Command Palette (5.6.1–5.6.3); defined Command Palette, Custom Listbox, and Interactive Badge; added D01 to Section 3; added D03-C6; and re-pinned AST-D03-01 and AST-D03-02 to D03 (v2.1), per REC-A04-030. Radii stay 4 px and pills stay prohibited (B04 §5.2.2). | Hary Irfantri |
 | `v2.0.1` | `2026-11-28` | Errata | Registered `AST-D03-01` (`Component-Kit.css`) and `AST-D03-02` (`Component-Gallery.html`) in the `Governs` header and Section 7 per `A01 §5.2.8`, `§5.5.7`, and `REC-A04-016`. | Hary Irfantri |

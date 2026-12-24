@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `B05` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-11-27` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-03-22` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -71,7 +71,7 @@ For terms shared across the library, refer to `C02`, `B01`, and `B04`. For the p
 > **Informative Note:** The Small-Format Symbol is a `B01` mark, not a `UI` icon. Its stroke widths follow `B01 §5.3.5`, so the uniform `1.5 px` or `2 px` stroke rule in Clause `5.1.1` does not apply to it.
 
 ### 5.2 Technical Schematics & Data Charts
-**5.2.1** Technical schematics and architecture diagrams SHALL use straight or orthogonal connectors (`90°` bends) (`C04 §5.3.2`), consistent node styling, and legible labels (`B03 §5.2.2`).
+**5.2.1** Technical schematics and architecture diagrams SHALL use straight or orthogonal connectors (`90°` bends) (`C04 §5.3.2`), consistent node styling, and labels of at least `9 pt` in print or `12 px` on screen at the displayed size.
 
 **5.2.2** Data charts SHALL label axes and series explicitly (`C04 §5.4.2`, `§5.4.4`) and SHALL NOT rely on color alone to distinguish data series (`B02 §5.5.2`).
 
@@ -94,7 +94,7 @@ A visual asset, diagram, chart, interface, or publication conforms to `B05` if a
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `B05-C1` | `UI` icons align to `16 px`, `20 px`, or `24 px` grids with uniform `1.5 px` or `2 px` strokes (`5.1.1`), use `SVG`/`PNG` masters (`5.1.2`), and avoid `B01` mark substitution or over-compressed detail (`5.1.3`). Brand symbols rendered from `16 px` to below `28 px` use `AST-B01-17` or `AST-B01-18` (`5.1.4`). | Icon & asset audit |
-| `B05-C2` | Technical schematics use orthogonal/straight connectors and clear labels (`5.2.1`), and data charts pair color with non-color series cues (`5.2.2`). | Diagram & chart review |
+| `B05-C2` | Technical schematics use orthogonal/straight connectors and labels of at least `9 pt` in print or `12 px` on screen (`5.2.1`), and data charts pair color with non-color series cues (`5.2.2`). | Diagram & chart review |
 | `B05-C3` | Diagrams and charts contain zero internal codenames or promotional hype (`5.2.3`). | Content & glossary audit |
 | `B05-C4` | Photography and illustrations match objective editorial tone (`5.3.1`), preserve contrast and rights clearance (`5.3.2`), and avoid third-party non-affiliation claims (`A03 §5.6.2`). | Visual & rights inspection |
 | `B05-C5` | Motion transitions avoid flashing above three flashes per second or unpausable erratic movement (`5.4.1`) and honor reduced-motion preferences (`5.4.2`). | Interaction & `D04` audit |
@@ -109,6 +109,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-24` | Minor | Issue #368: set a minimum label size of 9 pt in print or 12 px on screen for diagrams (5.2.1, B05-C2; F-102-06). | Hary Irfantri |
 | `v1.2.0` | `2026-11-27` | Minor | Added `5.1.4` requiring the registered `B01 (v2.1.0)` Small-Format Symbol (`AST-B01-17`, `AST-B01-18`) for brand symbols rendered from `16 px` to below `28 px`, with an informative note separating it from `UI` icon stroke rules, and extended `B05-C1`. | Hary Irfantri |
 | `v1.1.0` | `2026-11-25` | Minor | Replaced subjective motion qualifiers in `5.4.1` with a recommended `300 ms` duration cap and objective `SHALL NOT` limits on flashing (`> 3` flashes per second) and unpausable erratic movement (`B05-C5`), restored Section 3 normative reference parity (added `D02`, removed six unused references and obsolete pre-approval note), split 30+ word sentences in `5.1.1` and `5.3.1`–`5.3.2`, and confirmed `D03 (v2.0.0)` alignment per `REC-A04-005` (`F-08`, `F-09`, `F-10`). | Hary Irfantri |
 | `v1.0.0` | `2026-11-22` | Major | Initial approved baseline of `B05` (Iconography, Diagrams & Visuals), locking the `16 px`–`24 px` icon grid and stroke rules, schematic and data chart accessibility rules, editorial photography/illustration standards, and reduced-motion requirements. | Hary Irfantri |
