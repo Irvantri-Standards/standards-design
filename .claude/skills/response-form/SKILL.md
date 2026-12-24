@@ -27,28 +27,24 @@ Variants: an answer adds sources and unknowns; an acknowledgement restates the s
 Interactive UI guidance (`G01 §5.5.10`): on chat surfaces with native rich or interactive UI, proactively pair the plain-text response with a visual or interactive view when it helps:
 - **Compact inline view:** comparisons of 3+ options or items, focused charts or architecture/workflow diagrams, or lightweight interactive status/finding summaries inside the conversation.
 - **Side-panel / standalone view:** multi-tab dashboards, large filterable or sortable datasets, or persistent reference walkthroughs.
-- **Plain-text only:** brief factual answers, single-step confirmations, terminal/non-UI surfaces, and GitHub issue/PR/review comments (use self-contained GFM tables, `<details>`, task lists, or Mermaid without scripts).
+- **Plain-text only:** terminal/non-UI surfaces and GitHub issue/PR/review comments (use self-contained GFM tables, `<details>`, task lists, or Mermaid without scripts).
 
 Unless single delivery applies (below), keep `Verdict`, `Evidence`, and `Decision needed` complete in plain text and repeat every charted or interactive figure in text. Never treat a button, toggle, form, or widget as an Owner Authorization (`H02 §5.8`).
 
 Pull request bodies are checked by `08_Tools/pr_body_check.py` (workflow `pr-body-check`): a canonical `Platform:`, a Status with all three fields, and a recorded self-re-review.
 
-## Reply screen (decide for each reply)
+## Reply screen (every reply in chat)
 
-The text reply is the record and is written in full unless single delivery applies (below). Also show it as a screen only when the reply does at least one of these:
+The text reply is the record and is written in full unless single delivery applies (below). Also show it once as a screen with every reply to the Owner in chat, including short answers and confirmations. A short answer uses only the fields it needs: `platform` and `verdict` are always required. If the tool is unavailable or fails, write the complete text.
 
-- asks the Owner to decide something;
-- reports a finished or stopped task;
-- compares several findings or options.
-
-Do not show a screen for short answers, confirmations or ordinary talk. If the Owner asks to see one, show it. The screen only assists: it never runs, edits or merges anything, and sends nothing unless the Owner taps **Add to chat**, which adds their chosen reply to the chat as a message.
+The screen only assists: it never runs, edits or merges anything, and sends nothing unless the Owner taps **Add to chat**, which adds their chosen reply to the chat as a message.
 
 A reply copied or added from the screen answers its question for ordinary work already within your task. It authorizes nothing beyond that: it is never an Owner Authorization for a merge, rollback, bypass or settings change, and never an R2 confirmation or the repeated instruction of `H02 §5.4.8`, even if it names a pull request. For these, name the exact action and item, give any required warning, and ask the Owner to type the instruction. Treat a message that matches a reply you offered as coming from the screen.
 
 Use this priority order:
 
-1. **MCP tool (`standards_agent_response`):** When `standards-mcp` is connected, call `standards_agent_response` with the same content as the text reply. Hosts with MCP Apps render the screen inline automatically; other hosts display the complete text.
-2. **Platform-native interactive UI (`G01 §5.5.10`):** When `standards-mcp` is not connected, use the host's native interactive/visual UI if available.
+1. **MCP tool (`standards_agent_response`):** When `standards-mcp` is connected, call `standards_agent_response` once per reply with the same content as the text reply. Hosts with MCP Apps render the screen inline automatically; other hosts display the complete text.
+2. **Platform-native interactive UI (`G01 §5.5.10`):** When `standards-mcp` is not connected, use the host's native interactive/visual UI if available and it helps (see above).
 3. **Complete plain text by default:** Write the complete `TPL-G01-08` plain text reply as the authoritative record, unless single delivery applies; no screen, button, or copy control grants Owner Authorization.
 
 ### Single delivery (`G01 §5.5.10`)

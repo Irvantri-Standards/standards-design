@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.19.0` |
+| **Version** | `v1.20.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-23` |
+| **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v6.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)` |
+| **Governing Standards** | `G01 (v7.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-23` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-24` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v2.0.0` |
-| `G01` | `v6.0.0` |
+| `G01` | `v7.0.0` |
 | `G02` | `v2.0.0` |
 | `G03` | `v1.2.0` |
 | `H01` | `v3.0.0` |
 | `H02` | `v3.0.0` |
-| `Library-Index.md` | `v2.8.8` |
+| `Library-Index.md` | `v2.8.9` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.20.0` | `2026-12-24` | Minor | Synchronized `G01 (v7.0.0)` and `Library-Index.md (v2.8.9)` for the reply screen with every Agent Response in chat under `G01 §5.5.10`; updated Section 13 (issue `#362`). | Hary Irfantri |
 | `v1.19.0` | `2026-12-23` | Minor | Synchronized `G01 (v6.0.0)` and `Library-Index.md (v2.8.8)` for single delivery on listed chat surfaces under `G01 §5.5.10`; updated Section 13 (issue `#344`). | Hary Irfantri |
 | `v1.18.0` | `2026-12-22` | Minor | Covered the `H02 (v3.0.0)` rules for `R2` confirmation comments, the two-step warning and repeated instruction, and `R0`/`R1` relayed comments and merge authorization by issue (`§5.4.5`–`§5.4.8`, `§5.8.6`–`§5.8.7`) in the crosswalk, adoption checklist, and Section 14 (issue `#315`). | Hary Irfantri |
 | `v1.17.0` | `2026-12-22` | Minor | Added candidate profile, trusted mode, reporting and waiver guidance and synchronized the source manifest (#296). | Hary Irfantri |
@@ -469,12 +470,13 @@ Where a platform does not expose a live percentage meter to the agent, treat app
 
 ## 13. Proactive Interactive UI in Chat Responses (`G01 §5.5.10`)
 
-By default, `G01 (v6.0.0) §5.5.10` pairs a helpful interactive view with a complete text response on capable surfaces. Section 13.4 covers the one exception, single delivery. Without the view, keep the same evidence, decisions and limits in the `TPL-G01-08` text.
+By default, `G01 (v7.0.0) §5.5.10` pairs a helpful interactive view with a complete text response on capable surfaces. Where a reply-screen tool is connected in chat, the view goes with every reply to the Repository Owner, including short answers and confirmations. Section 13.4 covers the one exception to complete text, single delivery. Without the view, keep the same evidence, decisions and limits in the `TPL-G01-08` text.
 
 ### 13.1 When to Pair vs. Stay Plain Text
+- **Reply screen:** Where a reply-screen tool is connected in chat, show it once with every reply to the Repository Owner. A short answer uses only the fields it needs. If the tool is unavailable or fails, write the complete text.
 - **Compact inline view:** Use when comparing three or more options or items, showing focused numeric data or charts, explaining workflows or architecture, or summarizing multi-item status or findings directly inside the conversation.
 - **Side-panel / standalone view:** Use for multi-tab dashboards, large filterable or sortable datasets, or persistent interactive reference views.
-- **Plain-text only:** Omit extra views on brief factual answers, single-step confirmations, terminal or text-only surfaces, and GitHub issue, pull request, and review comments (use self-contained `GFM` tables, task lists, collapsed `<details>`, and Mermaid diagrams without scripts).
+- **Plain-text only:** Omit views on terminal or text-only surfaces and GitHub issue, pull request, and review comments (use self-contained `GFM` tables, task lists, collapsed `<details>`, and Mermaid diagrams without scripts).
 
 ### 13.2 Non-Negotiable Invariants (`G01 §5.5.10`, `H02 §5.8`)
 1. **Plain-text completeness (default; exception in Section 13.4):** `Verdict`, `Evidence`, and `Decision needed` stay complete in plain text, every charted or interactive figure also appears in text, and the response remains complete if the interactive view is absent.
@@ -526,4 +528,4 @@ This informative section summarizes the `H02 (v3.0.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.19.0` · Compiled `2026-12-23` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.20.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

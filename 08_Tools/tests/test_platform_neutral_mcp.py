@@ -41,7 +41,7 @@ class TestPlatformNeutralMcp(unittest.TestCase):
         skill_path = REPO_ROOT / ".agents/skills/response-form/SKILL.md"
         text = skill_path.read_text(encoding="utf-8")
 
-        heading = "## Reply screen (decide for each reply)"
+        heading = "## Reply screen (every reply in chat)"
         self.assertIn(heading, text)
         section = text.split(heading, 1)[1]
 
@@ -66,6 +66,7 @@ class TestPlatformNeutralMcp(unittest.TestCase):
         # (1) standards_agent_response MCP tool when connected
         self.assertIn("standards_agent_response", step1)
         self.assertIn("connected", step1.lower())
+        self.assertIn("once per reply", step1.lower())
 
         # (2) platform-native interactive UI (G01 §5.5.10)
         self.assertIn("G01 §5.5.10", step2)

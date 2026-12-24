@@ -1,4 +1,4 @@
-<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v6.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-03 — Pull Request Template (save as .github/pull_request_template.md). Governed by G01 (v7.0). Copy, then replace every <placeholder>. -->
 Refs #<issue>
 <!-- Use Closes only for an issue completed by this PR. -->
 

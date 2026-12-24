@@ -1,4 +1,4 @@
-<!-- TPL-G01-05 — Handoff Note (post as a comment on the PR, or on the issue if there is no PR yet). Governed by G01 (v6.0). Copy, then replace every <placeholder>. -->
+<!-- TPL-G01-05 — Handoff Note (post as a comment on the PR, or on the issue if there is no PR yet). Governed by G01 (v7.0). Copy, then replace every <placeholder>. -->
 **Handoff — <date>, <platform>**
 - State: <what exists; exact branch, SHA, pull request, patch, or artifact; retrievable location, associated issue/PR reference, applicable access requirements and integrity reference; no restricted identifiers in public comments>
 - Capability gap: <environment, unsupported operation, safe stop or fallback, preserved limits and authority>
