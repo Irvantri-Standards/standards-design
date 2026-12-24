@@ -68,11 +68,16 @@ def check(args):
                 diagnostics.add("SCHEMA", pointer)
                 continue
             if value.get("kind") != kind:
-                diagnostics.add("SCHEMA", pointer)
+                diagnostics.add("SCHEMA", pointer + "/kind")
             elif not isinstance(value.get("schemaVersion"), str) or value["schemaVersion"] not in versions:
-                diagnostics.add("VERSION", pointer)
-            elif not contract.check(value):
-                diagnostics.add("SCHEMA", pointer)
+                diagnostics.add("VERSION", pointer + "/schemaVersion")
+            else:
+                name = kind
+                if kind == "definitions" and value["schemaVersion"] == VERSION:
+                    name = "v2Catalog"
+                location = contract.error_pointer(value, name)
+                if location is not None:
+                    diagnostics.add("SCHEMA", pointer + location)
         if diagnostics.code:
             return diagnostics, None
         resolver = Resolver(contract, args.root,

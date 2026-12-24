@@ -334,13 +334,44 @@ class Contract:
             instant(value)
             return True
 
+        self.fields: set[str] = set()
+        pending = [schema]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, dict):
+                self.fields.update(node.get("properties", {}))
+                pending.extend(node.values())
+            elif isinstance(node, list):
+                pending.extend(node)
         self.schema = schema
         self.validator = Draft202012Validator(schema, registry=Registry(), format_checker=formats)
 
-    def check(self, value, name=None):
+    def validator_for(self, name):
         validator = self.validator
         if name:
             validator = validator.evolve(schema={
                 "$defs": self.schema["$defs"], "$ref": "#/$defs/" + name
             })
-        return validator.is_valid(value)
+        return validator
+
+    def check(self, value, name=None):
+        return self.validator_for(name).is_valid(value)
+
+    def error_pointer(self, value, name):
+        """Return a schema-owned location, never a message or an input-defined key."""
+        error = next(self.validator_for(name).iter_errors(value), None)
+        if error is None:
+            return None
+        while error.context:
+            error = max(error.context, key=lambda child: len(child.absolute_path))
+        parts = list(error.absolute_path)
+        if error.validator == "required" and isinstance(error.instance, dict):
+            missing = [key for key in error.validator_value if key not in error.instance]
+            parts.extend(missing[:1])
+        # The pinned schema has no pattern properties. Stop at arbitrary map keys.
+        location = ""
+        for part in parts:
+            if isinstance(part, str) and part not in self.fields:
+                break
+            location += "/" + str(part).replace("~", "~0").replace("/", "~1")
+        return location

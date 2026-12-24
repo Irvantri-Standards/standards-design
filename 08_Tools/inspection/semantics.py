@@ -95,7 +95,9 @@ class Inspection:
             return None
         try:
             value = marked_facts(raw, marker) if marker else strict_json(raw)
-            if not self.need(self.contract.check(value, schema), "SCHEMA", pointer):
+            location = self.contract.error_pointer(value, schema)
+            if location is not None:
+                self.d.add("SCHEMA", pointer + location)
                 return None
             self.record_links(ref["sha256"], value)
             if checks:
