@@ -30,3 +30,50 @@ The validator emits JSON diagnostics to stdout. The renderer revalidates its inp
 Resolution is offline. The resolver maps typed references to files and, when provided, Git namespaces to directories of loose objects under the explicit local root. The trust digest must come from the independently approved bootstrap process. The tools check the supplied bytes and receipt bindings. Actual role authority, independent access, evidence retention, and decisions depend on the process that verified them. See the [pilot trust and resolver format](https://github.com/Irvantri-Standards/standards-pageworks/blob/de14e0b51cda67ff4bb889cd00ea51c6442da142/scripts/inspection/README.md#local-material-and-trust).
 
 `make check` runs the ported structural, semantic, canonicalization, and rendering tests and the command-line checks for draft UI and publication examples. The canonicalization test exercises the Node available to the repository check. The local fixtures contain illustrative or synthetic inputs.
+
+## Preparing a run
+
+For a schema failure, read the diagnostic pointer relative to the ledger, or after
+`/definitionRef` relative to the catalog. For example, `/rows/0/definition/method`
+identifies the first row's method. Unexpected keys are reported at their containing
+object. Inspect the input locally to see the value.
+
+Before freezing the Plan, list each distinct `rows[].definition.method` in
+`policy.methods`. Matching is verbatim, including case, punctuation and whitespace.
+For example, use `["PDF box measurement"]` for a row with method
+`PDF box measurement`. A draft preview can succeed before this list is complete.
+Freeze and finalized validation check every row.
+
+### Windows checkouts and packed Git objects
+
+Use a trusted local repository with the required objects already available and
+Git 2.45 or newer with `--no-lazy-fetch`. From this repository's root, replace
+COMMIT with the full lowercase commit ID and supply repository-relative paths
+using forward slashes. Choose a fresh output directory under the authorized root.
+
+```sh
+python -m 08_Tools.inspection.prepare_git ../subject COMMIT bundle docs/schema.json docs/catalog.json
+```
+
+The helper reads committed bytes through Git's binary batch interface, including
+packed objects. It avoids CRLF conversion by bypassing the working tree.
+Use `bundle/blob-0` as the schema and `bundle/blob-1` as the catalog in this
+example. The numbers follow argument order. Map resolver entries to those files
+and the raw commit payload at `bundle/commit`. Set the repository namespace in
+`gitObjects` to `bundle/objects` relative to the root. Reuse this directory for
+the same commit and selected blobs. It contains the commit, trees for inventory
+checks and only the requested regular-file blobs. Keep the bundle private.
+If preparation fails, check object availability, size limits and path spelling.
+Keep the original digests and verify the exported bytes against their pins.
+
+## Reporting an accepted gap
+
+Apply G03 §5.11.4 to findings. With zero findings or all findings closed,
+the recommendation is `Proceed`. An `Insufficient` assurance assessment still
+describes the coverage gap. When both occur, cite the Repository Owner's
+recorded acceptance of the gap in the Report, identifying the affected rows,
+missing evidence and decision reference. For example, “Row UI-07 lacks a device
+measurement. The Repository Owner accepted that gap in decision EXAMPLE-1.”
+Obtain the decision before issuing such a report. The reviewer verifies the
+citation against the decision. A successful validation alone cannot establish
+Owner acceptance. Apply blocking and conditional findings as usual.
