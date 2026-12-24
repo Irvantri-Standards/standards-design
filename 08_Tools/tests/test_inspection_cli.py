@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from inspection_fixtures import FRAMEWORK, TOOLS, draft_catalog, example
+from inspection_fixtures import SCHEMA, TOOLS, draft_catalog, example
 
 from inspection.inspection_core import VERSION, canonical
 
@@ -30,7 +30,7 @@ class InspectionCLI(unittest.TestCase):
         catalog.write_bytes(canonical(draft_catalog(run)))
         ledger.write_bytes(canonical(run))
         return (
-            "--mode", "draft", "--schema", FRAMEWORK / "ledger.schema.json",
+            "--mode", "draft", "--schema", SCHEMA,
             "--catalog", catalog, "--ledger", ledger,
         )
 

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from inspection_fixtures import FRAMEWORK, Synthetic, example, framework
+from inspection_fixtures import SCHEMA, Synthetic, example
 
 from inspection.inspection_core import Contract, Failure
 from inspection.local_git import Objects
@@ -15,7 +15,7 @@ from inspection.validate import check
 
 class PilotTests(unittest.TestCase):
     def test_schema_locations(self):
-        contract = Contract(framework("ledger.schema.json"))
+        contract = Contract(SCHEMA.read_bytes())
         run = example()
         definition = run["rows"][0]["definition"]
         definition["method"] = {"private": "sensitive"}
@@ -57,7 +57,7 @@ class PilotTests(unittest.TestCase):
                 return subprocess.check_output(["git", "-c", "core.autocrlf=true", *args], cwd=repo)
 
             git("init", "-q")
-            schema = (FRAMEWORK / "ledger.schema.json").read_bytes()
+            schema = SCHEMA.read_bytes()
             (repo / "schema.json").write_bytes(schema.replace(b"\n", b"\r\n"))
             git("add", "schema.json")
             git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",

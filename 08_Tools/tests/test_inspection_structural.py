@@ -3,6 +3,7 @@ import unittest
 
 from inspection_fixtures import (
     HASH,
+    SCHEMA,
     TIME,
     artifact,
     example,
@@ -86,7 +87,19 @@ class Structural(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         runtime()
-        cls.contract = Contract(framework("ledger.schema.json"))
+        cls.contract = Contract(SCHEMA.read_bytes())
+
+    @staticmethod
+    def technical_run(requires_build):
+        run = frozen(True)
+        row = run["rows"][0]
+        row["definition"].update(contextKind="technical", requiresBuild=requires_build)
+        row["context"] = {"path": "synthetic", "symbol": "synthetic", "environment": "synthetic",
+                          "tool": "synthetic", "version": "1"}
+        return run
+
+    def test_technical_context_without_build_dependency(self):
+        self.assertTrue(self.contract.check(self.technical_run(False)))
 
     def test_migrated_26_plus_4(self):
         ui, pub, passed, failed = frozen(), frozen(True), executed(), executed("Fail")
@@ -94,10 +107,6 @@ class Structural(unittest.TestCase):
         false_flags = copy.deepcopy(missing_build)
         for row in false_flags["rows"]:
             row["definition"]["requiresBuild"] = False
-        technical = copy.deepcopy(pub)
-        technical["rows"][0]["definition"].update(contextKind="technical", requiresBuild=True)
-        technical["rows"][0]["context"] = {"path": "synthetic", "symbol": "synthetic",
-                                           "environment": "synthetic", "tool": "synthetic", "version": "1"}
         row = ("rows", 0)
         attempt = row + ("attempts", 0)
         evidence = attempt + ("result", "evidence", 0)
@@ -116,7 +125,7 @@ class Structural(unittest.TestCase):
             ("frozen UI", ui, True), ("UI no build", missing_build, False),
             ("UI false flags", false_flags, False),
             ("SHA no URL", mutate(ui, ("pins", "build", "url"), DELETE), False),
-            ("technical build", technical, False), ("portable no build", pub, True),
+            ("technical build", self.technical_run(True), False), ("portable no build", pub, True),
             ("empty fixture pins", mutate(pub, ("fixturePins",), []), False),
             ("example freeze", mutate(ui, ("exampleOnly",), True), False),
             ("retired freeze", mutate(ui, row + ("definition", "lifecycle"), "retired"), False),

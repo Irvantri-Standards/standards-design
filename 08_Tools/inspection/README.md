@@ -10,15 +10,15 @@
 
 # Inspection ledger tooling
 
-This port uses the `0.2.0-pilot` contract. Its source is the [Pageworks validator and renderer](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/scripts/inspection) at `de14e0b51cda67ff4bb889cd00ea51c6442da142`. The [pilot schema and contract](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/docs/audits/framework) describe the inputs. The copy of the schema under `08_Tools/tests/fixtures/inspection/` is a test fixture. Standards Design [#361](https://github.com/Irvantri-Standards/standards-design/issues/361) tracks the release of the optional G03 method.
+This port uses the `0.2.0-pilot` contract. Its source is the [Pageworks validator and renderer](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/scripts/inspection) at `de14e0b51cda67ff4bb889cd00ea51c6442da142`. The [pilot schema and contract](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/docs/audits/framework) describe the inputs. The [shared candidate schema](ledger.schema.json) preserves the pilot bytes and format identifiers. It is a draft for [the optional method](../../07_Documentation/99_Plans/specs/2026-12-24-inspection-method.md). Standards Design [#361](https://github.com/Irvantri-Standards/standards-design/issues/361) tracks the release of the optional G03 method.
 
 Use Python 3.12 and install the locked packages with `make setup`. From the repository root, pass the exact pilot schema, the catalog selected by the Ledger, and the Ledger.
 
 ```sh
 python -m 08_Tools.inspection.validate --mode draft \
-  --schema path/to/ledger.schema.json --catalog path/to/catalog.json --ledger path/to/ledger.json
+  --schema 08_Tools/inspection/ledger.schema.json --catalog path/to/catalog.json --ledger path/to/ledger.json
 python -m 08_Tools.inspection.render --mode draft \
-  --schema path/to/ledger.schema.json --catalog path/to/catalog.json --ledger path/to/ledger.json
+  --schema 08_Tools/inspection/ledger.schema.json --catalog path/to/catalog.json --ledger path/to/ledger.json
 ```
 
 Use the environment provisioned by `make setup`, such as `.venv/bin/python` on POSIX or `.venv/Scripts/python.exe` on Windows. For `--mode freeze` or `--mode finalized`, also supply an authorized local `--root`, the `--resolver` and `--trust` files, and the independently obtained `--trust-sha256`. Plan and Report references resolve under that root.
