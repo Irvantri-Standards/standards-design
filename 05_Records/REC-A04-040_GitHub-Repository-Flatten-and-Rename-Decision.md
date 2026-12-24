@@ -14,7 +14,7 @@
 
 ## 1. Context
 
-The Authoring Repository (`A01 §5.9.1`) today nests every controlled item one level inside a `Standards Design/` directory on `main`, inside the GitHub repository `haryirfantri/irvantri-standards`. The Google Drive Distribution Mirror (`A01 §5.9.3`) is already flat: its root folder, itself named `Standards Design` (folder ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`), holds `01_Standards/` through `06_Dependencies/` directly, with no further nesting. The GitHub side carries a redundant directory layer that the Drive side does not.
+The Authoring Repository (`A01 §5.9.1`) today nests every controlled item one level inside a `Standards Design/` directory on `main`, inside the GitHub repository `haryirfantri/irvantri-standards`. The Google Drive Distribution Mirror (`A01 §5.9.3`) is already flat: its root folder, itself named `Standards Design` (folder ID `[removed]`), holds `01_Standards/` through `06_Dependencies/` directly, with no further nesting. The GitHub side carries a redundant directory layer that the Drive side does not.
 
 The Repository Owner proposed (`2026-12-06`) renaming the GitHub repository to `standards-design` and moving every file out of `Standards Design/` to the repository root, deleting that directory, so the two sides of the hybrid architecture (`A01 §5.9`) match. This record captures that decision, what it changes and does not change, and what it requires of `A01` and `A02` as a result.
 
@@ -33,7 +33,7 @@ The Repository Owner proposed (`2026-12-06`) renaming the GitHub repository to `
 
 | Item | Stays as-is | Why |
 | :--- | :--- | :--- |
-| The name "Standards Design" | Remains the short name of the `Irvantri Standards Design System` Tier 2 offering (`C02 §5.3.2`) and the name of the Google Drive Distribution Mirror folder, unchanged ID `17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin` (`A01 §5.9.3`) | The decision moves where files sit in the GitHub tree; it does not retire or rename the offering or the Drive mirror |
+| The name "Standards Design" | Remains the short name of the `Irvantri Standards Design System` Tier 2 offering (`C02 §5.3.2`) and the name of the Google Drive Distribution Mirror folder, unchanged ID `[removed]` (`A01 §5.9.3`) | The decision moves where files sit in the GitHub tree; it does not retire or rename the offering or the Drive mirror |
 | Git history | Preserved with `git mv`, not delete-and-recreate, so `git log --follow` and blame survive the move | `A01 §5.7.2` (Git history as canonical record) |
 | `05_Records/` content already written | Historical records that narrate "Standards Design" as the prior GitHub subfolder or as the pre-unification Drive fork (e.g. `REC-A04-016`) are not rewritten | `A04 §5.5.3` (terminal records immutable) |
 | `99_Archive/` on Drive | Untouched; the flatten is a working-tree and Authoring Repository change only | `A01 §5.9.3` |
@@ -83,3 +83,5 @@ Revisit this decision when any of the following occurs:
 | **Approver** | Hary Irfantri | `2026-12-06` | Approved |
 
 Merging the pull request that adds this record records Approver sign-off (`A01 §5.9.2`).
+
+> **Redaction, 2026-12-24 (#364):** the retired Google Drive mirror's folder ID was removed (`G03 §5.6.5`). The record is otherwise unchanged.

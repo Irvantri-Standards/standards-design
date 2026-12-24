@@ -18,7 +18,7 @@ This record gates the unification of the diverged Google Drive (`Standards Desig
 ### Resolved Fork Conflicts (Approver Decisions, `2026-11-28`)
 1. **Control Boundary Color (`B02`, `E05`, `AST-D01`, `TPL-E01`):** Standardized interactive input/button borders and `E05` document strokes on existing **Text Muted** (`#5F6C7E`, `5.34:1` on white, `5.10:1` on Canvas Subtle; `40, 20, 0, 60` `CMYK`), retiring **Border Strong** (`#64748B`) while retaining all other `B02 §5.6.1` fixed `ISO` Coated v2 `CMYK` builds.
 2. **Governance Record Code Collisions (`REC-A04-008`, `REC-A04-009`):** Retained GitHub's `REC-A04-008`–`REC-A04-015` intact (linked to live commits and `CI` runs), moved Drive's pre-unification `REC-A04-008` and `REC-A04-009` records into Google Drive `99_Archive/` as historical provenance (`A02 §5.6.2`), and consolidated unification verification under `REC-A04-016`.
-3. **Hybrid Repository & Archive Split (`A01 §5.7`, `§5.9`; `A02 §5.5`, `§5.6`):** Renamed the GitHub library root from `Unified Operating Library/` to `Standards Design/`, designated GitHub `main` as the Authoring Repository of Record (retiring `98_Drafts/` and removing the `32 MB` `99_Archive/` directory from Git's working tree in favor of native Git history and tags), and designated Google Drive (`17-hTsw-2MIT-SzA6pRgzocpKTy1vwYin`) as the one-way Distribution Mirror and append-only `99_Archive/` Cold Archive.
+3. **Hybrid Repository & Archive Split (`A01 §5.7`, `§5.9`; `A02 §5.5`, `§5.6`):** Renamed the GitHub library root from `Unified Operating Library/` to `Standards Design/`, designated GitHub `main` as the Authoring Repository of Record (retiring `98_Drafts/` and removing the `32 MB` `99_Archive/` directory from Git's working tree in favor of native Git history and tags), and designated Google Drive (`[removed]`) as the one-way Distribution Mirror and append-only `99_Archive/` Cold Archive.
 
 ### Gated Items
 * **Normative Standards:** `A01 (v2.0.0)`, `A02 (v2.0.0)`, `B02 (v2.0.0)`, `C02 (v1.2.0)`, `E05 (v2.0.0)`, `D01 (v1.0.4)`, `D03 (v2.0.1)`, and `ERRATA` rename sweeps (`A04 v1.2.1`, `B01 v2.1.1`, `C01 v1.1.2`, `C04 v1.0.2`, `E01 v2.6.1`, `E02 v1.1.1`, `E03 v1.1.1`, `E04 v2.3.1`).
@@ -59,3 +59,5 @@ None (`0` open findings). All prior draft findings from Drive's non-binding `REC
 
 * **Gate Verdict:** `Pass` — Approved for merge to `main` and one-way publish to Google Drive (`Standards Design`).
 * **Approver:** Hary Irfantri (`2026-11-28`)
+
+> **Redaction, 2026-12-24 (#364):** the retired Google Drive mirror's folder ID was removed (`G03 §5.6.5`). The record is otherwise unchanged.
