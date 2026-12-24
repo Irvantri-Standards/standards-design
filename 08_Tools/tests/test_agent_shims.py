@@ -253,9 +253,15 @@ class TestAgentShimsAndSkills(unittest.TestCase):
         profile = agents.split("## 5. Project Profile", 1)[1]
         rule, = (line for line in profile.splitlines() if line.startswith("- **Single delivery"))
         listed, excluded = rule.split("All others keep full text", 1)
-        for platform in ("`Claude (Code / Web)`", "`ChatGPT (Web)`", "`Antigravity`"):
+        for platform in ("`Claude (Code / Web)`", "`ChatGPT (Web)`"):
             self.assertIn(platform, listed)
-        for platform in ("`ChatGPT (Codex)`", "`ChatGPT (Work)`", "Claude Code local CLI", "cannot identify"):
+        for platform in (
+            "`Antigravity`",
+            "`ChatGPT (Codex)`",
+            "`ChatGPT (Work)`",
+            "Claude Code local CLI",
+            "cannot identify",
+        ):
             self.assertNotIn(platform, listed)
             self.assertIn(platform, excluded)
         self.assertRegex(listed, r"standards-mcp/blob/[0-9a-f]{40}/docs/host-check\.md")
