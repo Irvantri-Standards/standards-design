@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A01` |
-| **Version** | `v6.0.0` |
+| **Version** | `v6.0.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -251,6 +251,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.0.1` | `2026-12-24` | Errata | Issue #368: corrected the reserved-series list in 5.4.4 to F only (F-102-10). | Hary Irfantri |
 | `v6.0.0` | `2026-12-22` | Major | Define shared content neutrality, fallback information and declared dependencies (#296) | Hary Irfantri |
 | `v5.1.0` | `2026-12-20` | Minor | Define the linked Library Index continuations. | Hary Irfantri |
 | `v5.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive Distribution Mirror and 99_Archive/ Cold Archive; Git history and annotated release tags serve as sole historical record. | Hary Irfantri |

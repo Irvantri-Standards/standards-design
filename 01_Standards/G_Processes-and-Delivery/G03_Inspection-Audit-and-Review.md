@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G03` |
-| **Version** | `v1.2.0` |
+| **Version** | `v1.2.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-16` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-07` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -319,6 +319,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.2.1` | `2026-12-24` | Errata | Issue #368: corrected the tools paths in 5.2.3 and G03-C11 to 08_Tools (F-102-02) and dropped old A04 version pins from two notes (F-102-09). | Hary Irfantri |
 | `v1.2.0` | `2026-12-16` | Minor | Issues #277 and #278: codify platform-neutral Inspector execution under Approver run authorization with per-batch attribution and per-finding 5.7.5 closure independence (5.3.5, 5.7.7), opaque-handle restricted-evidence handoff with public CI fail-closed guard (5.6.5), and additive conformance check G03-C13; re-pin TPL-G03-01 to G03 (v1.2). | Hary Irfantri |
 | `v1.1.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |
 | `v1.0.0` | `2026-12-07` | Major | Initial approved baseline of `G03` (Inspection, Audit & Review) following validation across Draft Pilot 1 (`standards-pageworks` UI inspection) and Draft Pilot 2 (`PUB-05` non-UI inspection, promoted to `REC-G03-001`), setting Conformance Date `2027-03-07`, promoting `TPL-G03-01` to `Approved` (`G03 (v1.0)`), and aligning with `A04 (v1.3.0)` (`REC-A04-044`, `REC-A04-045`). | Hary Irfantri |

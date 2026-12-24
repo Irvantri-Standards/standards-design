@@ -6,16 +6,16 @@
 | **Title** | Standards Pageworks Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.1` |
+| **Version** | `v1.4.2` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.7.2)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.2)`, `E05 (v2.2.2)` |
+| **Governing Standards** | `C03 (v1.0.1)`, `C04 (v1.0.2)`, `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.3)`, `E05 (v2.2.3)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-20` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-04`) is an informative reference copy compiled on `2026-12-24` from **Standards Design**. Active normative standards prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -66,17 +66,18 @@ Table: Common export blocks and their fixes
 | :--- | :--- |
 | `C03` | `v1.0.1` |
 | `C04` | `v1.0.2` |
-| `E01` | `v2.7.2` |
+| `E01` | `v2.8.0` |
 | `E02` | `v2.0.0` |
 | `E03` | `v1.1.1` |
-| `E04` | `v2.4.2` |
-| `E05` | `v2.2.2` |
-| `Library-Index.md` | `v2.7.0` |
+| `E04` | `v2.4.3` |
+| `E05` | `v2.2.3` |
+| `Library-Index.md` | `v2.8.11` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.2` | `2026-12-24` | Errata | Synchronized the source manifest to `Library-Index.md (v2.8.11)` and corrected two `08_Tools/` paths (issue `#368`). | Hary Irfantri |
 | `v1.4.1` | `2026-12-20` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E02 (v2.0.0)` and `Library-Index.md (v2.7.0)` and removed the retired `99_Archive/` note in Section 1 (issue `#283`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-13` | Minor | Retitled to "Standards Pageworks Quick-Start" and renamed the file to `PUB-04_Standards-Pageworks-Quick-Start.md`, so the title matches the content (issue 232). | Hary Irfantri |
 | `v1.3.5` | `2026-12-13` | Errata | Corrected the compile dates in the precedence notice, build-manifest caption and colophon to the registered date, and the colophon version (inspection finding, issue 230). | Hary Irfantri |

@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.6` | `2026-12-22` | Errata | Synced PUB-05 (v1.18.0, MINOR): cover H02 (v3.0.0) R2 confirmation and merge rules (issue #315). | Hary Irfantri |
 | `v2.8.5` | `2026-12-22` | Errata | Approve A01 v6.0.0, G01 v5.0.0 and H01 v3.0.0 with 13 template pins, four publication builds under closed gate `REC-A04-092` (#296) | Hary Irfantri |
 | `v2.8.4` | `2026-12-22` | Errata | Synced `H02` (`v3.0.0`, `MAJOR`): Issue #313: two-step warning and repeated instruction for agent action on R2 work. | Hary Irfantri |
 | `v2.8.3` | `2026-12-22` | Errata | Synced `G01` (`v4.6.0`, `MINOR`) and `H02` (`v2.1.0`, `MINOR`): Issue #311: Owner confirmation and merge authorization by Risk Class; re-pin TPL-G01-01..11 to G01 (v4.6). | Hary Irfantri |

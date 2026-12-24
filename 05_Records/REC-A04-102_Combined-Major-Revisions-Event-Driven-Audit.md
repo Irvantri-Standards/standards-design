@@ -92,6 +92,21 @@ Prepared by Claude (Code / Web) on `2026-12-24` in [#369](https://github.com/Irv
 | `F-102-05` | The Gemini (Task) block in `AGENTS.md` §5 states the `R2` warning and repeated instruction. `test_agent_shims.py` checks the line. | It takes effect in Gemini only after the Repository Owner pastes the updated block there. |
 | `F-102-11` | §2 of the same skill lists `PUB-01` to `PUB-05`. `test_agent_shims.py` compares the range with `04_Publications/`. | None. |
 
+### 4.3 Closure Evidence Offered for Issue #368 (`A04 §5.2.3`)
+
+Prepared by Claude (Code / Web) on `2026-12-24` in [#368](https://github.com/Irvantri-Standards/standards-design/issues/368). The findings stay `Open` until the Approver inspects and accepts this evidence after the change is on `main`.
+
+| Finding ID | Evidence | Limit |
+| :--- | :--- | :--- |
+| `F-102-02` | `G03 (v1.2.1)`, `E05 (v2.2.3)`, `E01 (v2.8.0)`, `D01 (v1.4.1)`, `D03 (v2.2.1)`, `TPL-G01-01`, `PUB-04 (v1.4.2)`, `PUB-05 (v1.21.1)` and `Library-Index.md` name `08_Tools/`. A text search finds the old path only in history, test data, older-revision support and the migration note of `A02 §5.5.1`. | `standards-pageworks/AGENTS.md` still has the old path and changes in its own repository. |
+| `F-102-03` | `H02-C1` in `H02 (v3.1.0)` names the value `R0 only`, as `§5.1.2` does. | None. |
+| `F-102-04` | `G01 (v8.0.0)` `§5.5.10` and `G01-C5` both require complete text with or without a view (#372). `REC-A04-105` §4.2 confirms the wording. | Behavior on every host is not shown. |
+| `F-102-06` | `E01 (v2.8.0) §5.2.1` sets `8 pt` for running headers and footers and `7 pt` for a header status banner. `B05 (v1.3.0) §5.2.1` sets `9 pt` in print or `12 px` on screen for diagram labels. The Repository Owner chose these values on `2026-12-24` ("Use current sizes"). | Sizes in use were read from the `standards-pageworks` styles at `a8dfab9` and from tracked `SVG` files, not measured in an exported `PDF`. |
+| `F-102-07` | `TPL-G01-08` describes the authorization record as `H02 §5.8.3` does (#372). `REC-A04-105` §4.2 confirms the wording. | None. |
+| `F-102-08` | `Library-Index.md` Section 4, `G02 (v2.0.1) §2.1`, `E04 (v2.4.3) §2.2` and documentation chapters 1, 2 and 4 no longer describe the mirror or archive suffixes as current. The stale register text was in Section 4, not Section 3. | None. |
+| `F-102-09` | `PUB-05 (v1.21.1)` §11 and two notes in `G03 (v1.2.1)` cite `A04` without a version. | None. |
+| `F-102-10` | `A02 (v6.2.0) §5.5.1` and `A02-C5` state the two layers as active. `A01 (v6.0.1) §5.4.4` lists only series `F` as reserved. | None. |
+
 ## 5. Not Covered
 
 `TPL-G01-09` to `TPL-G01-11`, `TPL-G02-*` and `TPL-H01-*` were checked by script only. `PUB-01` was searched for retired terms, not read. Live GitHub settings were not checked. `G01 §5.12` and `H01 §5.10` are not assessed before their Conformance Date of `2027-03-05`.

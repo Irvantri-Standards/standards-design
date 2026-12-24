@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `A02` |
-| **Version** | `v6.1.0` |
+| **Version** | `v6.2.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-20` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-02-20` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -214,6 +214,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v6.2.0` | `2026-12-24` | Minor | Issue #368: stated the 07_Documentation and 08_Tools layers as active after the finished migration (5.5.1, A02-C5; F-102-10). | Hary Irfantri |
 | `v6.1.0` | `2026-12-20` | Minor | Assign stable paths to the uncoded Library Index continuations. | Hary Irfantri |
 | `v6.0.0` | `2026-12-20` | Major | Issue #283: retire Google Drive mirror layout, Drive-only 90-99 directories, and 99_Archive/ filename suffixes (A01 v5.0.0). | Hary Irfantri |
 | `v5.0.0` | `2026-12-14` | Major | Define controlled layer naming and nested README requirements (REC-A04-078, issue #246). | Hary Irfantri |

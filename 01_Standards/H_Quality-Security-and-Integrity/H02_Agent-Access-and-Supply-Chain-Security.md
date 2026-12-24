@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H02` |
-| **Version** | `v3.0.0` |
+| **Version** | `v3.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -199,6 +199,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.1.0` | `2026-12-24` | Minor | Issue #368: aligned H02-C1 with 5.1.2 by naming the value R0 only (F-102-03). | Hary Irfantri |
 | `v3.0.0` | `2026-12-22` | Major | Issue #313: two-step warning and repeated instruction before an agent posts an R2 confirmation or merges an R2 pull request (5.4.5, 5.4.7, 5.4.8, 5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
 | `v2.1.0` | `2026-12-22` | Minor | Issue #311: the Repository Owner writes R2 confirmations (5.4.5); delegated comments for R0/R1 (5.4.6); R0/R1 merge authorization by issue (5.8.6); R2 merge authorization names the pull request (5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): new terms Owner Authorization and Restricted Action; new `5.8` (stop and report, per-action authorization never taken from Untrusted Input, recording before acting, guides for owner-only actions, quoting untrusted instructions); `5.7.1` now reserves to the Repository Owner only setting and ruleset changes that weaken protection, collaborators, secrets, webhooks, apps, deploy keys, and agent credentials, and new `5.7.3` permits other setting and ruleset changes on authorization; `H02-C7` updated and `H02-C8` added. | Hary Irfantri |

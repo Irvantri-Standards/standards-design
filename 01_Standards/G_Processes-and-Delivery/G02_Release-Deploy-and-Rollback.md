@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G02` |
-| **Version** | `v2.0.0` |
+| **Version** | `v2.0.1` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-05` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -175,6 +175,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.0.1` | `2026-12-24` | Errata | Issue #368: removed the retired Distribution Mirror from 2.1 (F-102-08). | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may perform a Production Rollback on an Owner Authorization naming the Regression Issue and the deployment to roll back to (`5.6.2`, `5.8.1`); `G02-C6` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
 | `v1.0.0` | `2026-12-05` | Major | Initial approved baseline of `G02` (Release, Deploy & Rollback), the deployed-app profile of Series `G`: deploy source, Preview Deployments, Build Manifest, Live Smoke, regression reporting, the incident sequence with manual Production Rollback by the Repository Owner, the Rollback Runbook, and automatic rollback only by Decision Record, ported from Part A5 Stage 4, A6, C7, and C10 of the standalone Multi-Platform AI-Assisted Development Standard (v2.1). | Hary Irfantri |
 | `v0.1.0` | `2026-12-05` | Pre-Release | Initial draft porting the deploy, smoke, and rollback rules of the standalone development standard into `A01` anatomy, with checks `G02-C1`–`G02-C8` and templates `TPL-G02-01`–`TPL-G02-03`. | Hary Irfantri |

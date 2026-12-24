@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `E01` |
-| **Version** | `v2.7.2` |
+| **Version** | `v2.8.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-13` |
+| **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-05-23` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -76,7 +76,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 **5.1.3** Cover and document metadata panels SHALL record `Version` in `vMAJOR.MINOR.ERRATA` format (`A01 §5.5.1`) and `Status` using exact `C02 §5.4.1` controlled status strings without informal synonyms (`C02 §5.4.2`). Metadata dates SHALL use International Organization for Standardization (`ISO`) 8601 format (`YYYY-MM-DD`) (`A01 §5.2.7`, `C04 §5.1.1`).
 
 ### 5.2 Running Headers, Footers & Pagination
-**5.2.1** Running headers and footers SHALL align to the `4 mm` print Base Unit grid (`B04 §5.1.2`, `C04 §5.3.2`) and maintain `B02 §5.5.1` contrast and `B03 §5.2.2` legibility rules.
+**5.2.1** Running headers and footers SHALL align to the `4 mm` print Base Unit grid (`B04 §5.1.2`, `C04 §5.3.2`) and maintain `B02 §5.5.1` contrast. Running header and footer text SHALL be at least `8 pt`, except that a status banner in the running header (`E02 §5.3.1`) SHALL be at least `7 pt`. The Endorsement Line inside a lockup follows `B03 §5.2.5`.
 
 **5.2.2** Formal documents SHALL display the verbatim Endorsement Line `A member of Irvantri Group` (`A03 §5.2.1`, `§5.3.3`). Documents SHALL also display `© [YYYY] Irvantri Standards Pte. Ltd. All rights reserved.` (`A03 §5.6.1`) on the cover, colophon, or running header or footer.
 
@@ -140,7 +140,7 @@ A formal document or layout template conforms to `E01` if and only if all of the
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
 | `E01-C1` | Cover applies `B01` lockup and Clear Space rules, optional horizontal or `4 mm` vertical spine `24%` / `76%` accent bar (`5.1.1`), the `B03` Display Typeface and `en-US` text without codenames (`5.1.2`), and `vMAJOR.MINOR.ERRATA`, `C02` status, and `YYYY-MM-DD` metadata (`5.1.3`). | Cover & metadata audit |
-| `E01-C2` | Running headers and footers align to `4 mm` increments and meet contrast and size rules (`5.2.1`), preserve `A member of Irvantri Group` and `© [YYYY] Irvantri Standards Pte. Ltd. All rights reserved.` (`5.2.2`), and include page numbers without blank fields (`5.2.3`). | Header, footer & pagination check |
+| `E01-C2` | Running headers and footers align to `4 mm` increments, meet contrast rules and use text of at least `8 pt`, or `7 pt` in a header status banner (`5.2.1`), preserve `A member of Irvantri Group` and `© [YYYY] Irvantri Standards Pte. Ltd. All rights reserved.` (`5.2.2`), and include page numbers without blank fields (`5.2.3`). | Header, footer & pagination check |
 | `E01-C3` | Formal layout templates are registered as `TPL-E01` in `Library-Index.md` and Section 7 pinned to `E01 (vMAJOR.MINOR)` (`5.3.1`), maintain paired Print and Digital editions (`5.3.2`), and any `HTML` authoring template suppresses controls in `@media print` while referencing `06_Dependencies/Fonts/` and vector `AST-B01` marks (`5.3.3`). Any `HTML` master serving as the Print edition provides a press export with `3 mm` Bleed, crop marks, fixed `B02` `CMYK` builds, and `PDF/X-4` output that stops on unmapped colors (`5.3.4`). | Template & register audit |
 | `E01-C4` | Digital distribution `PDF` files use exact A4 trim without bleed or crop marks (`5.4.1`), or A4 within `±0.5 mm` for `HTML` authoring master exports declaring an A4 `@page` size (`5.4.5`), apply exact `B02` `sRGB` palette values (`5.4.2`), and embed licensed `B03` fonts, selectable text, and vector `AST-B01` marks or `≥ 300 DPI` lossless `PNG` derivatives for Cloud-Native Office File exports (`5.4.3`, `5.4.4`). | Digital `PDF` preflight audit |
 | `E01-C5` | New or revised page templates are `HTML` Authoring Masters with a press export where they serve print (`5.5.1`); any native companion file matches `B02`/`B03` values and `±0.5 mm` positions (`5.5.2`); colors and type come from `AST-D01-01` custom properties with no literal colors (`5.5.3`); fields have visible labels, placeholders, and enforced character limits (`5.5.4`); overflow is named and blocks export (`5.5.5`); a Filled Copy restores every value and unsaved changes trigger a warning (`5.5.6`); a Press Preview sits beside the press export (`5.5.7`); the file makes zero remote requests and embeds byte-identical fonts and inline marks (`5.5.8`); the interface passes `D04` keyboard, accessible name, and Live Region checks (`5.5.9`); the gate record holds the measured export evidence (`5.5.10`); any master that accepts free body content renders it to `E05` with the running header and footer on every page after the cover except the back page (`5.5.11`); and **Standards Pageworks** meets `5.5.3`–`5.5.7`, `5.5.9`, `5.5.11`, offline `PWA` operation using canonical tokens and marks, and retired Filled Copy import (`5.5.12`). | Template, app, network, checksum & accessibility audit |
@@ -161,6 +161,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.0` | `2026-12-24` | Minor | Issue #368: set a minimum text size of 8 pt for running headers and footers, and 7 pt for a header status banner (5.2.1, E01-C2; F-102-06); corrected two tools paths in notes (F-102-02). | Hary Irfantri |
 | `v2.7.2` | `2026-12-13` | Errata | Corrected the Standards Pageworks repository path to Irvantri-Standards/standards-pageworks in Section 4 and 5.5.12, and restated the retired TPL-E01-03 press export note in the past tense (issue #212). | Hary Irfantri |
 | `v2.7.1` | `2026-12-03` | Errata | Updated Standards Pageworks repository location to haryirfantri/standards-pageworks in Section 4 and §5.5.12. | Hary Irfantri |
 | `v2.7.0` | `2026-11-29` | Minor | Designated Standards Pageworks (REC-A03-001) as authoritative interactive authoring environment (5.5.12), extended E01-C5, updated Governs to None, and deprecated TPL-E01-03 and TPL-E01-06 to 99_Archive/ per REC-A04-027. | Hary Irfantri |
