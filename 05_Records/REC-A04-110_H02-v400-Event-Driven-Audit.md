@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-110` |
 | **Record Type** | Event-Driven Audit |
 | **Date** | `2026-12-24` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.1)`, `A04 (v2.0.0)`, `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v4.0.0)`, `Library-Index.md (v2.8.15)` |
@@ -47,10 +47,22 @@ REC-A04-109 §4 identified historical evidence gaps. The [#390 review](https://g
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-110-01` | `TPL-G01-03` | Editorial alignment with `H02 (v4.0.0) §5.6.3` / `H02-C6` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
+| `F-110-01` | `TPL-G01-03` | Editorial alignment with `H02 (v4.0.0) §5.6.3` / `H02-C6` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
 
 “Bundled scripts read” omits the pre-installation statement, Pin and digest or full SHA, scan justification, scanned scripts, patterns, findings and unreviewed content. The prompt permits added detail and changes no obligation. No deficient tool PR was established. Apply the 30-calendar-day editorial window under A04 §5.2.1. In a separate change, test the revised prompt against a no-script addition and a mixed full-read and scan review.
 
 ## 6. Closure Verification
 
-Pending Approver review and CI evidence. The Reviewer or Approver must record objective evidence here before closing F-110-01 under A04 §5.2.3.
+The [audit approval](https://github.com/Irvantri-Standards/standards-design/pull/393#issuecomment-8032056432) covered initiation only. The measurements in §4 describe the pre-correction files.
+
+**F-110-01 remediation.** [#395](https://github.com/Irvantri-Standards/standards-design/pull/395) addressed #394 in [TPL-G01-03 lines 29–39](https://github.com/Irvantri-Standards/standards-design/blob/a0b4fc22dcfd46dc25a7e974a13109b52d1c47d3/03_Templates/TPL-G01-03_Pull-Request-Template.md#L29-L39). [Library checks](https://github.com/Irvantri-Standards/standards-design/actions/runs/51580710667) are separate from the manual checks below.
+
+**Author verification, 2026-12-24.** ChatGPT (Codex) compared the tree tested at `e0fb973af243f2547a165c6761be5d865429c2e2` with merged `a0b4fc22dcfd46dc25a7e974a13109b52d1c47d3` and found no difference. All four PR checks passed. The author filled the merged template with synthetic examples against H02 §5.6.3 and H02-C6.
+
+| Case | Observed result |
+| :--- | :--- |
+| No tool change | Removing the conditional block leaves a single negative answer. |
+| Addition without scripts | Tool, Pin and full commit SHA remain visible alongside `none` for bundled scripts. |
+| Mixed review | The declaration covers review before installation. The example lists full reads of install.py and cli.py, explains scanning a 20,000-line generated helper, lists patterns for all five behavior groups, confirms contextual review of every match, records a home-directory match and states no content went unreviewed. The guidance reserves all three mandatory groups for full reading. |
+
+**Disposition under A04 §5.2.3.** Closure of the sole finding and this audit takes effect only on merge following explicit Approver confirmation of this evidence on [#396](https://github.com/Irvantri-Standards/standards-design/issues/396) or its linked PR. The author’s tests alone do not authorize closure.
