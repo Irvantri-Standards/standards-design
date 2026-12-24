@@ -6,7 +6,7 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.21.1` |
+| **Version** | `v1.21.2` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
@@ -41,12 +41,13 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `G03` | `v1.2.1` |
 | `H01` | `v3.0.0` |
 | `H02` | `v3.1.0` |
-| `Library-Index.md` | `v2.8.11` |
+| `Library-Index.md` | `v2.8.12` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.21.2` | `2026-12-24` | Errata | Corrected chat formats and Mermaid text equivalents in §13.3 and updated the manifest to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
 | `v1.21.1` | `2026-12-24` | Errata | Synchronized `G02 (v2.0.1)`, `G03 (v1.2.1)`, `H02 (v3.1.0)` and `Library-Index.md (v2.8.11)`, and corrected two `08_Tools/` paths and an old `A04` pin (issue `#368`). | Hary Irfantri |
 | `v1.21.0` | `2026-12-24` | Minor | Synchronized `G01 (v8.0.0)` and `Library-Index.md (v2.8.10)` for complete mobile-first Agent Responses (issue `#370`). | Hary Irfantri |
 | `v1.20.0` | `2026-12-24` | Minor | Synchronized `G01 (v7.0.0)` and `Library-Index.md (v2.8.9)` for the reply screen with every Agent Response in chat under `G01 §5.5.10`; updated Section 13 (issue `#362`). | Hary Irfantri |
@@ -488,10 +489,10 @@ Controls and copied suggestions grant no authority. Before an agent-permitted Re
 
 | Surface | Native Rich / Interactive Mechanism | Typical Usage | Required text |
 | :--- | :--- | :--- | :--- |
-| **Antigravity** | `/generative_ui` (inline HTML/CSS/SVG widgets and standalone artifacts) | Inline comparison tables, architecture/workflow diagrams, interactive dashboards, or side-pane tool views | Plain-text `TPL-G01-08` in the chat turn |
-| **Claude (Web / Desktop)** | Claude Artifacts (interactive side-panel views) | Multi-item explorers, interactive visual walkthroughs, structured comparison artifacts | Plain-text `TPL-G01-08` in the chat turn |
-| **ChatGPT (Web / Work)** | Native interactive views (interactive tables, charts, canvases, and widgets) | Comparable option matrices, numeric trend views, structured review dashboards | Plain-text `TPL-G01-08` in the chat turn |
-| **Terminal / CLI surfaces & GitHub comments** | Plain text and `GFM` (tables, task lists, `<details>`, Mermaid diagrams; no scripts) | CLI sessions (Claude Code CLI, Gemini CLI, Codex CLI) and GitHub issue/PR/review records | Self-contained plain text / `GFM` only |
+| **Antigravity** | `/generative_ui` (inline HTML/CSS/SVG widgets and standalone artifacts) | Inline comparison tables, architecture/workflow diagrams, interactive dashboards, or side-pane tool views | Complete mobile-first Markdown or equivalent plain text in chat (`TPL-G01-08`) |
+| **Claude (Web / Desktop)** | Claude Artifacts (interactive side-panel views) | Multi-item explorers, interactive visual walkthroughs, structured comparison artifacts | Complete mobile-first Markdown or equivalent plain text in chat (`TPL-G01-08`) |
+| **ChatGPT (Web / Work)** | Native interactive views (interactive tables, charts, canvases, and widgets) | Comparable option matrices, numeric trend views, structured review dashboards | Complete mobile-first Markdown or equivalent plain text in chat (`TPL-G01-08`) |
+| **Terminal / CLI surfaces & GitHub comments** | Plain text in terminals and self-contained `GFM` on GitHub (tables, task lists, `<details>`, Mermaid diagrams with a text equivalent). Scripts are excluded. | CLI sessions (Claude Code CLI, Gemini CLI, Codex CLI) and GitHub issue/PR/review records | Keep the full meaning in text even when a diagram cannot render. |
 
 ## 14. Confirming and Merging by Risk Class (`H02 §5.4.5`–`§5.4.8`, `§5.8.6`–`§5.8.7`)
 
@@ -518,4 +519,4 @@ This informative section summarizes the `H02 (v3.1.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.21.1` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.21.2` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

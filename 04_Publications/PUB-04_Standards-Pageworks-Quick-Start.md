@@ -6,7 +6,7 @@
 | **Title** | Standards Pageworks Quick-Start |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.4.2` |
+| **Version** | `v1.4.3` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
@@ -71,12 +71,13 @@ Table: Common export blocks and their fixes
 | `E03` | `v1.1.1` |
 | `E04` | `v2.4.3` |
 | `E05` | `v2.2.3` |
-| `Library-Index.md` | `v2.8.11` |
+| `Library-Index.md` | `v2.8.12` |
 
 ### 5.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.4.3` | `2026-12-24` | Errata | Updated the manifest to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
 | `v1.4.2` | `2026-12-24` | Errata | Synchronized the source manifest to `Library-Index.md (v2.8.11)` and corrected two `08_Tools/` paths (issue `#368`). | Hary Irfantri |
 | `v1.4.1` | `2026-12-20` | Errata | Synchronized governing standards and Section 5.1 source manifest to `E02 (v2.0.0)` and `Library-Index.md (v2.7.0)` and removed the retired `99_Archive/` note in Section 1 (issue `#283`). | Hary Irfantri |
 | `v1.4.0` | `2026-12-13` | Minor | Retitled to "Standards Pageworks Quick-Start" and renamed the file to `PUB-04_Standards-Pageworks-Quick-Start.md`, so the title matches the content (issue 232). | Hary Irfantri |
