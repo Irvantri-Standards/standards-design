@@ -107,7 +107,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `AST-D01-01` | Design Tokens Master Schema (`JSON`) | `02_Assets/AST-D01-01_Design-Tokens.json` | `D01 (v1.4)` | `Approved` | Canonical single-source design token schema (light default + `themes.dark` + `themes.irvantri`, `space.9`, Motion Tokens, digital control/tint tokens, and Paired Ink Tokens per `5.2.4`–`5.2.5`) generating `CSS` custom properties |
-| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.4)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `[data-theme="irvantri"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
+| `AST-D01-02` | Design Tokens Stylesheet (`CSS`) | `02_Assets/AST-D01-02_Design-Tokens.css` | `D01 (v1.4)` | `Approved` | `CSS` custom properties (`:root`, `[data-theme="dark"]`, `[data-theme="irvantri"]`, `prefers-color-scheme: dark`, and `prefers-reduced-motion: reduce`) generated from `AST-D01-01` by `08_Tools/build_tokens_css.py` (`5.3.1`); regenerate, never edit by hand |
 
 ## 8. Revision History
 

@@ -1,12 +1,12 @@
 # Lockfile for the Python ecosystem (H01 §5.4.2): every direct and transitive
 # dependency pinned exactly, with hashes. Install with the pinned pip:
-#   python -m pip install --require-hashes -r tools/requirements.txt
+#   python -m pip install --require-hashes -r 08_Tools/requirements.txt
 # pypdf 7.4.2 has no dependencies on Python >= 3.11.
 pypdf==7.4.2 \
     --hash=sha256:50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7 \
     --hash=sha256:f1051628b0743fbbb547b7d2a2cfac8a66dafd038605502b8a0f5fd815ce9f59
 
-# Lint and type check for tools/ (H01 §5.4.3): ruff, and mypy with its
+# Lint and type check for 08_Tools/ (H01 §5.4.3): ruff, and mypy with its
 # dependencies. Hashes cover every published file of each version, so the
 # same lockfile installs on Linux CI and on Windows and macOS checkouts.
 ruff==0.17.8 \

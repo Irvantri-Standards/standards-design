@@ -21,7 +21,7 @@ The [Library Index](../../Library-Index.md) registers all active normative stand
 | [04_Publications](../../04_Publications/) | Informative compiled guides | `PUB-01`–`PUB-05` synthesized from active standards |
 | [05_Records](../../05_Records/) | Permanent governance evidence | Decision records, consistency reviews, waivers, and Pre-Release Gates (`REC-`) |
 | [06_Dependencies](../../06_Dependencies/Dependencies-Manifest.md) | Third-party binary dependencies | Checksummed fonts, ICC color profiles, and licences |
-| [07_Documentation](../README.md) & [08_Tools](../../08_Tools/README.md) | Contributor docs and verification tooling | Chapter guides, `99_Plans/`, linters, builders, checkers, and Drive mirror scripts |
+| [07_Documentation](../README.md) & [08_Tools](../../08_Tools/README.md) | Contributor docs and verification tooling | Chapter guides, `99_Plans/`, linters, builders, and checkers |
 | GitHub-only root files | Platform and agent entrypoints | [README.md](../../README.md), [CONTRIBUTING.md](../../CONTRIBUTING.md), [AGENTS.md](../../AGENTS.md), [Makefile](../../Makefile), and [.github/workflows](../../.github/workflows/) |
 
 ## 2. Authority and precedence (`A01 §5.1.4`)

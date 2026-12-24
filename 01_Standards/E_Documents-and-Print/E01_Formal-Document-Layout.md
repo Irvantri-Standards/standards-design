@@ -91,7 +91,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 
 **5.3.4** An `HTML` authoring master (`5.3.3`) MAY serve as both the Print and Digital edition required by Clause `5.3.2` when it provides a press export from the same layout geometry. The press export SHALL add a `3 mm` Bleed and `3 mm`-offset crop marks (`E03 §5.1.4`). The press export SHALL replace each `sRGB` fill with its fixed `B02 §5.1.1` or `§5.6.1` `CMYK` build without automated conversion (`E03 §5.3.1`). The press export SHALL deliver `PDF/X-4` with embedded `B03` fonts (`E03 §5.4.1`). A color without a fixed `B02` `CMYK` build SHALL stop the press export.
 
-> **Informative Note:** A press layout sheet exported from an `HTML` authoring master (as the retired `TPL-E01-03` did with its "Export press PDF" control) is a `230 mm × 317 mm` sheet in `sRGB`. Running `tools/press_export.py` on that sheet writes the `PDF/X-4` file and runs the library-checks preflight.
+> **Informative Note:** A press layout sheet exported from an `HTML` authoring master (as the retired `TPL-E01-03` did with its "Export press PDF" control) is a `230 mm × 317 mm` sheet in `sRGB`. Running `08_Tools/press_export.py` on that sheet writes the `PDF/X-4` file and runs the library-checks preflight.
 
 ### 5.4 Digital Distribution PDF Profile
 **5.4.1** Formal documents and compiled publications (`PUB-`) distributed digitally as `PDF` files SHALL use exact A4 (`210 mm × 297 mm`) trim dimensions (`C04 §5.3.2`). Digital `PDF` files SHALL omit print bleed extensions, slug areas, and crop marks.
@@ -127,7 +127,7 @@ For terms shared across the library, refer to `C02`, `A01`, `A02`, `B01`, `B03`,
 
 **5.5.10** The Pre-Release Gate record (`A04 §5.1.5`) for an `HTML` Authoring Master SHALL cite measured evidence (`A04 §5.1.6`) from exports made at the release commit. The evidence SHALL include a digital `PDF` preflight against Section `5.4`. Where Clause `5.3.4` applies, it SHALL include a press `PDF` with its `PDF/X-4` preflight output, TrimBox and BleedBox sizes, and `CMYK` ink table. It SHALL also include results for Clauses `5.5.3`–`5.5.9`.
 
-> **Informative Note:** The `html-master` check in `tools/library_checks.py` measures Clauses `5.5.3`, `5.5.4`, and `5.5.6`–`5.5.9` statically for every `HTML` template pinned to `E01 (v2.5)` or later. Overflow blocking (`5.5.5`), restoring a Filled Copy (`5.5.6`), and keyboard operation (`5.5.9`) need a browser run recorded in the gate record.
+> **Informative Note:** The `html-master` check in `08_Tools/library_checks.py` measures Clauses `5.5.3`, `5.5.4`, and `5.5.6`–`5.5.9` statically for every `HTML` template pinned to `E01 (v2.5)` or later. Overflow blocking (`5.5.5`), restoring a Filled Copy (`5.5.6`), and keyboard operation (`5.5.9`) need a browser run recorded in the gate record.
 
 **5.5.11** A page-based `TPL-E01` master that accepts free body content SHALL render that content to `E05`. It SHALL apply the running header and footer (`5.2`) to every page after the cover except the back page. This includes pages that hold a rotated landscape table (`E05 §5.4.8`) and intentionally blank pages (`E05 §5.8.7`).
 

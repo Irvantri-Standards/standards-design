@@ -145,7 +145,7 @@ For terms shared across the library, refer to `C02`. For the purposes of this st
 
 **5.4.3** Every Master Asset (`AST-`) and Executable Template (`TPL-`) in `Library-Index.md` SHALL hold exactly one of four controlled status values: `Planned`, `Approved`, `Sync Required`, or `Deprecated`.
 
-**5.4.4** A reserved series (`F`, `G`, or `H`) SHALL remain inactive until activated by the Approver. Activation SHOULD occur only when a recurring operational risk, repeat client requirement, or cross-project failure justifies formal company-wide rules.
+**5.4.4** A reserved series (`F`) SHALL remain inactive until activated by the Approver. Activation SHOULD occur only when a recurring operational risk, repeat client requirement, or cross-project failure justifies formal company-wide rules.
 
 **5.4.5** Every Compiled Publication (`PUB-`) in `Library-Index.md` SHALL hold exactly one of four controlled status values: `Planned`, `Approved`, `Sync Required`, or `Deprecated`.
 

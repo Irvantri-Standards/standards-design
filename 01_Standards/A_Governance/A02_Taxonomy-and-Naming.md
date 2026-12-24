@@ -153,7 +153,7 @@ For terms shared across the library, refer to `C02` and `A01`. For the purposes 
 └── 08_Tools/
 ```
 
-Layers `07_Documentation/` and `08_Tools/` SHALL become active at the migration cutover described in `REC-A04-078`. Until then, the existing `docs/` and `tools/` paths remain in use.
+Layers `07_Documentation/` and `08_Tools/` SHALL be active. They replaced the former `docs/` and `tools/` paths (`REC-A04-078`, `REC-A04-080`).
 
 `99_Archive/` SHALL NOT be stored in the Authoring Repository working tree; Git commit history and annotated release tags preserve all prior revisions (`A01 §5.7.2`).
 
@@ -197,7 +197,7 @@ A controlled file, folder, or citation conforms to `A02` if and only if all of t
 | `A02-C2` | No newly assigned code duplicates any active or `Deprecated` code recorded in `Library-Index.md` (`5.3.2`). | Register history check |
 | `A02-C3` | Active filename follows `CODE_Title-Words.ext`, or `CODE_Title-Words` (active Cloud-Native Office Files with format declared per `5.4.6`), with zero spaces or prohibited characters (`5.4.1`–`5.4.3`, `5.4.6`). | Path lint / regex audit |
 | `A02-C4` | Every folder and file title slug conforms to English Title Case rules and preserves uppercase acronyms (`5.4.4`). | Path inspection |
-| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact Authoring Repository directory layout defined in `5.5.1`–`5.5.2`, with no reserved `90`–`99` root directory in GitHub. Documentation and tooling paths, hubs and READMEs conform to `5.5.5`–`5.5.7` after cutover. | Repository tree check |
+| `A02-C5` | Active files carry no version suffix (`5.4.5`) and reside in the exact Authoring Repository directory layout defined in `5.5.1`–`5.5.2`, with no reserved `90`–`99` root directory in GitHub. Documentation and tooling paths, hubs and READMEs conform to `5.5.5`–`5.5.7`. | Repository tree check |
 | `A02-C6` | No `99_Archive/` directory or filename-suffixed archive copy exists in the Authoring Repository; historical revisions and `Deprecated` items are preserved in Git commit history and annotated release tags (`5.6.1`). | Git & repository tree check |
 | `A02-C7` | Cross-references match `[CODE] §[Clause]`, `[CODE] (vX.Y.Z) §[Clause]`, or `[CODE] (vX.Y)` syntax (`5.7.1`–`5.7.2`), and external bibliographic citations follow `C04` (`5.7.4`). | Document review |
 | `A02-C8` | Series `A`–`H` boundaries are preserved, `I`–`Z` remain unallocated, no reserved `F` folder exists prior to activation, `Library-Index.md` and `Dependencies-Manifest.md` remain uncoded, and internal references use bare codes (`5.1`, `5.2.4`–`5.2.5`, `5.5.3`). | Repository & register audit |

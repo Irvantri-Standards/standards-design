@@ -29,7 +29,7 @@ This standard applies to:
 ### 2.2 Out of Scope
 This standard does not govern:
 * Multi-page formal report covers, metadata panels, or running headers and footers (governed by `E01`).
-* Non-approved document banners, watermarks, or archive filename suffixes (governed by `E02`).
+* Non-approved document banners, watermarks, or the preservation of historical revisions (governed by `E02`).
 * Commercial press bleed, ink limits, or vendor color proofing procedures (governed by `E03`).
 * System-generated Comma-Separated Values (`CSV`) exports and automated data feeds produced by software systems (governed by `D05`).
 * Corporate website footers, navigation bars, or digital product interfaces (governed by `D02` and `D03`).

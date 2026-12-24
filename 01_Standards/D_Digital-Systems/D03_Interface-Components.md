@@ -138,7 +138,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `AST-D03-01` | Component Kit Stylesheet (`CSS`) | `02_Assets/AST-D03-01_Component-Kit.css` | `D03 (v2.2)` | `Approved` | Component stylesheet consuming `--is-*` custom properties from `AST-D01-02` with zero raw hexadecimal colors, including the `5.2.5`–`5.2.6`, `5.3.4`–`5.3.5`, and `5.6` components and `D02 §5.4` shell feedback classes |
-| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.2)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `tools/e2e/verify_component_gallery.mjs` |
+| `AST-D03-02` | Component Gallery (`HTML`) | `02_Assets/AST-D03-02_Component-Gallery.html` | `D03 (v2.2)` | `Approved` | Reference gallery rendering every `AST-D03-01` component and state, verified by `08_Tools/e2e/verify_component_gallery.mjs` |
 
 ## 8. Revision History
 

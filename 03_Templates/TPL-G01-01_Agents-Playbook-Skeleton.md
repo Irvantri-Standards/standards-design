@@ -108,5 +108,5 @@ enforced only by review says `review` in its enforcement column.
 | --- | --- |
 | Standards and versions conformed to | <exact approved versions verified for G01, G02 if applicable, G03, H01 and H02. List candidates separately.> |
 | Deployed-app clauses marked `N/A` | <clause IDs, or "none"; give the reason for each> |
-| Inspection cadence | <declared period per G03 §5.2.2, e.g. annually, mirrored in standards-design/tools/product-inspections.json; or "N/A"> |
+| Inspection cadence | <declared period per G03 §5.2.2, e.g. annually, mirrored in standards-design/08_Tools/product-inspections.json; or "N/A"> |
 | Active waivers | <`REC-A04-NNN` — clause waived — expiry YYYY-MM-DD; or "none"> |

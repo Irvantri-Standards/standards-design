@@ -19,7 +19,7 @@ This standard establishes how a repository whose `main` branch deploys automatic
 ## 2. Scope & Applicability
 
 ### 2.1 In Scope
-This standard applies to every repository under the `haryirfantri` GitHub account or any Irvantri organization in which an AI agent creates branches, commits, or pull requests. The whole standard is the deployed-app profile: every clause in Section 5 applies only to repositories in the Deployed-App Profile (`C02`) and is read as opening with "Where the repository deploys to production, …". A repository outside the profile marks `G02` `N/A` in its Conformance block (`G01 §5.8.5`) with its reason and needs no waiver. The Authoring Repository (`A01 §5.9.1`) does not deploy: its release, the register tag and the publication to the Distribution Mirror, is governed by `A01 §5.9`, not by this standard.
+This standard applies to every repository under the `haryirfantri` GitHub account or any Irvantri organization in which an AI agent creates branches, commits, or pull requests. The whole standard is the deployed-app profile: every clause in Section 5 applies only to repositories in the Deployed-App Profile (`C02`) and is read as opening with "Where the repository deploys to production, …". A repository outside the profile marks `G02` `N/A` in its Conformance block (`G01 §5.8.5`) with its reason and needs no waiver. The Authoring Repository (`A01 §5.9.1`) does not deploy: its release, a merge into `main` with the matching register tag, is governed by `A01 §5.9`, not by this standard.
 
 ### 2.2 Out of Scope
 This standard does not govern:
