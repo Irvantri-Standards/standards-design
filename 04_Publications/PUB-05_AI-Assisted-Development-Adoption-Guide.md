@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.21.2` |
+| **Version** | `v1.22.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.2.1)`, `H01 (v3.0.0)`, `H02 (v3.1.0)` |
+| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v3.1.0)` |
 
 ---
 
@@ -38,15 +38,16 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `E02` | `v2.0.0` |
 | `G01` | `v8.0.0` |
 | `G02` | `v2.0.1` |
-| `G03` | `v1.2.1` |
+| `G03` | `v1.3.0` |
 | `H01` | `v3.0.0` |
 | `H02` | `v3.1.0` |
-| `Library-Index.md` | `v2.8.12` |
+| `Library-Index.md` | `v2.8.14` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.22.0` | `2026-12-24` | Minor | Explain optional inspection planning and coverage in §11. Refresh `G03 (v1.3.0)` and `Library-Index.md (v2.8.14)` (#361). | Hary Irfantri |
 | `v1.21.2` | `2026-12-24` | Errata | Corrected chat formats and Mermaid text equivalents in §13.3 and updated the manifest to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
 | `v1.21.1` | `2026-12-24` | Errata | Synchronized `G02 (v2.0.1)`, `G03 (v1.2.1)`, `H02 (v3.1.0)` and `Library-Index.md (v2.8.11)`, and corrected two `08_Tools/` paths and an old `A04` pin (issue `#368`). | Hary Irfantri |
 | `v1.21.0` | `2026-12-24` | Minor | Synchronized `G01 (v8.0.0)` and `Library-Index.md (v2.8.10)` for complete mobile-first Agent Responses (issue `#370`). | Hary Irfantri |
@@ -94,7 +95,7 @@ The ruleset and secret-scanning clauses apply as written, so a repository in sco
 
 ### 2.2 The Conformance Date
 
-`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.2.1)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
+`G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.3.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
 
 **Adoption planning (G01 §5.12 and H01 §5.10).** Before 2027-03-05 an authorized pilot may report findings without changing any existing result. A pilot cannot establish conformance. Enforcement applies from that date unless an applicable A04 §5.4 waiver covers the deviation. Check approval, scope, operation, path, rule and expiry. Neither this guide nor the calendar date activates a workflow.
 
@@ -405,7 +406,7 @@ These happened in Standards Pageworks while running the standalone standard. The
 
 ## 11. Adopting `G03` — Inspections Across Products and Deliverables
 
-Repositories and teams adopt `G03 (v1.2.1)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
+Repositories and teams adopt `G03 (v1.3.0)` alongside `G01`, `G02`, `H01`, and `H02` in three steps:
 
 ### Step 1: Classify the activity and select a Subject Profile
 1. Route every quality-assessment activity under `G03 §5.1.1`–`§5.1.3`: `Inspection` (`G03`, criteria catalog), `Audit` (`A04`, Section 6 checks of `Approved` standards), `Review` (`G01`, single change or artifact), `Verification` (`H01`, automated `CI`), or `Gate` (`A04 §5.1.5`, `H01 §5.1`, `G02 §5.4`).
@@ -416,9 +417,11 @@ Repositories and teams adopt `G03 (v1.2.1)` alongside `G01`, `G02`, `H01`, and `
 3. Do not encode the Activity type in directory names (`G03 §5.8.3`), and define or reference the subject-owned `Defect Class` taxonomy (or `General`, `G03 §5.5.4`).
 
 ### Step 2: Declare cadence in `AGENTS.md` and register centrally
-1. Add `G03 (v1.2.1)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
+1. Add `G03 (v1.3.0)` and `Inspection cadence: <period>` (default `annually`) to the Conformance block in `AGENTS.md` (`TPL-G01-01`, `G03 §5.2.2`).
 2. Register the product or subject's `cadence`, `last_inspection`, `next_review`, and `baseline_record` in `standards-design/08_Tools/product-inspections.json` so the central `08_Tools/governance_watch.py` run alerts when inspections approach or pass due (`G03 §5.2.3`, `H01 §5.2.2`).
 3. Initiate out-of-cycle inspections within 15 business days on event triggers (`MAJOR` standard revision implemented by the subject, `Blocking` finding, cross-standard conflict, or security incident), before qualifying releases, or on Owner request (`G03 §5.2.1`).
+
+**Optional inspection planning and coverage (`G03 §5.12`).** A report can conform without a Ledger. To compare planned and completed coverage, pin the released tools and schema, use the subject’s criteria catalog and start with a targeted Plan. Explain any comprehensive scope. Freeze the approved scope before execution, record results in the Ledger and summarize gaps in the existing Report. Keep sanitized evidence in Git and apply §5.12.5–§5.12.7 to storage, retention and gap acceptance.
 
 ### Step 3: Report with `TPL-G03-01`, converge automation, and close cleanly
 1. Structure every report with YAML Ain't Markup Language (`YAML`) frontmatter and the fixed ten sections of `TPL-G03-01` (`G03 §5.8.1`), recording named `Inspector`, `Inspection Reviewer`, and `Approver` (`G03 §5.7.1`), `Scope in` / `Scope out` (`G03 §5.3.1`), and version-pinned citations per `A02 §5.7.2` (`G03 §5.4.2`).
@@ -519,4 +522,4 @@ This informative section summarizes the `H02 (v3.1.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.21.2` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.22.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
