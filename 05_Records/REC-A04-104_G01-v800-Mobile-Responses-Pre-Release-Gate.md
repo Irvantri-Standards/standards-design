@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-104` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-24` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A04 (v2.0.0)`, `G01 (v8.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.10)` |
@@ -65,7 +65,7 @@ No new unresolved automated failures. PR #371 resolved #369 on main at `8e86150`
 
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** Local checks passed. Gate open pending integration review, CI evidence and Owner review.
-* **Automated Check:** `python3 08_Tools/library_checks.py` measured the registered v2.8.10 working tree based on main `8e86150` with verdict `PASS` (0 failing, 0 known). Cite the `CI` run URL once pull request checks pass (`A04 §5.1.7`).
+* **Gate Verdict:** `Pass`. Closure takes effect only when the Approver signs off through the authorized release merge.
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51507453099`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51507453099) on commit `da2a2dc` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
