@@ -89,6 +89,6 @@ No clause changes under this record. Each remediation needs its own issue and ve
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Audit Outcome:** 11 findings: 6 `Major`, 5 `Minor`, 0 `Critical`. All `Open`.
-* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) citation is pending until the pull request's `library-checks` run completes (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51501802021`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51501802021) on commit `85f04e5` completed with `success` (`A04 §5.1.7`).
 * **Closure:** This record stays `Open` until the Approver accepts closure evidence for every finding.
 * **Approver:** Hary Irfantri
