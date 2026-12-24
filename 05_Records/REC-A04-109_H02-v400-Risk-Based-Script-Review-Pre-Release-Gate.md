@@ -87,6 +87,6 @@ None.
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Gate Verdict:** `Pass` locally, except for the unit test named in Section 2. The proposed `Closed` status takes effect only on the authorized release merge after `CI` verification.
-* **Automated Check:** `python3 08_Tools/library_checks.py` measured commit `3b13960` with verdict `PASS` (0 failing, 0 known). Cite the `CI` run URL once pull request checks pass (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51567759073`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51567759073) on commit `ce6483e` completed with `success` (`A04 §5.1.7`).
 * **Approver Sign-Off:** Merging the release pull request records Approver sign-off (`A01 §5.9.2`).
 * **Approver:** Hary Irfantri
