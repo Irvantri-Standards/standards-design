@@ -168,6 +168,23 @@ class TestAgentShimsAndSkills(unittest.TestCase):
         default, _, exception = clause_5_5_10.partition("As an exception,")
         self.assertIn("the response stays complete without the interactive view", default)
         self.assertNotIn("single delivery", default)
+        # The reply screen goes with every chat response, short answers included (#362).
+        for phrase in (
+            "SHALL show that view once with every Agent Response to the Repository Owner",
+            "including short answers and confirmations",
+            "Where that tool is unavailable or fails, the agent SHALL write the complete plain-text response",
+        ):
+            self.assertIn(phrase, default)
+        for label, text in (
+            ("TPL-G01-08", tpl_response),
+            ("response-form SKILL.md", skill_response),
+            ("AGENTS.md", agents),
+            ("TPL-G01-01", tpl_agents),
+            ("TPL-G01-07", tpl_chat),
+        ):
+            self.assertIn("including short answers and confirmations", text, f"{label} must cover every reply")
+            for old_rule in ("not short answers", "not for short answers", "Omit extra views"):
+                self.assertNotIn(old_rule, text, f"{label} must not exempt short answers")
         exception = exception.split("> **Informative Note:**", 1)[0]
         for condition in (
             "that the Project Profile lists",
@@ -231,7 +248,7 @@ class TestAgentShimsAndSkills(unittest.TestCase):
 
     def test_governing_template_pins(self) -> None:
         index = (REPO_ROOT / "Library-Index.md").read_text(encoding="utf-8")
-        for code, version, count in (("G01", "6.0", 11), ("H01", "3.0", 2)):
+        for code, version, count in (("G01", "7.0", 11), ("H01", "3.0", 2)):
             standard, = (REPO_ROOT / "01_Standards").glob(f"*/{code}_*.md")
             section = standard.read_text(encoding="utf-8").split("\n## 7.", 1)[1].split("\n## 8.", 1)[0]
             pin = f"{code} (v{version})"

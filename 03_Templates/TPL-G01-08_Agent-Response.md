@@ -1,4 +1,4 @@
-<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v6.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
+<!-- TPL-G01-08 — Agent Response (use for every answer, order acknowledgement, task report, or review addressed to the Repository Owner, in chat or in a GitHub comment). Governed by G01 (v7.0). Copy the frame, keep only the lines the kind needs, then replace every <placeholder>. -->
 **Platform:** <canonical platform name from the `AGENTS.md` Platforms table (attribution, not assignment)>
 
 **Task:** <issue or task reference; omit when none>
@@ -29,7 +29,8 @@ Mid-task stop: this frame with Checkpoint and Next session; add TPL-G01-05 (Hand
 With rich controls disabled, verify that the same inputs, results, evidence, limits, decisions and safe next operation remain available in text. No control grants authority.
 
 Rich and interactive elements (proactive on capable chat surfaces; they replace the text above only under single delivery):
-- Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings. Omit extra views on brief factual replies or single-step confirmations.
+- Capable chat surfaces: proactively pair the plain-text response with a native visual or interactive view (comparison table, chart, diagram, checklist, or interactive explorer) when comparing options or items, presenting numeric data, explaining workflows or architecture, or reviewing multi-item status or findings.
+- Reply screen (G01 5.5.10): on a chat surface where a reply-screen tool is connected, show it once with every response to the Repository Owner, including short answers and confirmations. A short answer uses only the fields it needs. If the tool is unavailable or fails, write the complete text.
 - Inline vs. side-panel/standalone: use compact inline views for focused visuals, comparison tables, charts, or lightweight controls inside the conversation; use a side-panel or standalone artifact for multi-tab dashboards, large filterable datasets, or persistent reference views.
 - Terminal/text-only surfaces and GitHub comments: fall back to self-contained plain text or GitHub-Flavored Markdown (GFM) tables, task lists, collapsed <details>, and Mermaid diagrams (no scripts); GitHub comments may link a published view as "Interactive view (optional)".
 - Text first (the default): Verdict, Evidence, and Decision needed stay complete in plain text. The response or comment stays complete if the interactive view or link is absent.
