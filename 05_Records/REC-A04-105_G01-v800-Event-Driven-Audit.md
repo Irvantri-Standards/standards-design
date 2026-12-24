@@ -93,6 +93,6 @@ No clause changes under this record. The remediation needs its own issue and ver
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
 * **Audit Outcome:** 4 findings: 0 `Critical`, 0 `Major`, 4 `Minor`. All `Open`.
-* **Automated Check:** `make check` passed locally with zero failing findings. The continuous integration (`CI`) run is cited after the pull request runs (`A04 §5.1.7`).
+* **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51511016287`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51511016287) on commit `d5d06ce` completed with `success` (`A04 §5.1.7`).
 * **Closure:** This record stays `Open` until the Approver accepts closure evidence for every finding.
 * **Approver:** Hary Irfantri
