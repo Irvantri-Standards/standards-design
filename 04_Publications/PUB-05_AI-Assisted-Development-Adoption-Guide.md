@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.23.0` |
+| **Version** | `v1.24.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v4.0.0)` |
+| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v4.1.0)` |
 
 ---
 
@@ -40,13 +40,14 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `G02` | `v2.0.1` |
 | `G03` | `v1.3.0` |
 | `H01` | `v3.0.0` |
-| `H02` | `v4.0.0` |
-| `Library-Index.md` | `v2.8.15` |
+| `H02` | `v4.1.0` |
+| `Library-Index.md` | `v2.8.16` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.24.0` | `2026-12-24` | Minor | Synchronize H02 v4.1.0 and register v2.8.16 for the warning-first proposal (#397). | Hary Irfantri |
 | `v1.23.0` | `2026-12-24` | Minor | Explain the risk-based review of bundled scripts in §8 and the adoption checklist. Refresh `H02 (v4.0.0)` and `Library-Index.md (v2.8.15)` (#386). | Hary Irfantri |
 | `v1.22.0` | `2026-12-24` | Minor | Explain optional inspection planning and coverage in §11. Refresh `G03 (v1.3.0)` and `Library-Index.md (v2.8.14)` (#361). | Hary Irfantri |
 | `v1.21.2` | `2026-12-24` | Errata | Corrected chat formats and Mermaid text equivalents in §13.3 and updated the manifest to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
@@ -146,9 +147,9 @@ The left column names a section of the *Multi-Platform AI-Assisted Development S
 | A8 | Known limits | `H01 §5.8.1`, `§5.8.2` |
 | A9 | Credentials | `H02 §5.2.1`–`§5.2.6` |
 | A9 | Secrets | `H02 §5.3.1`–`§5.3.3` |
-| A9 | Untrusted input | `H02 §5.4.1`–`§5.4.4`; confirmation authorship (`R2`), delegated comments (`R0`/`R1`), and the two-step warning and repeated instruction for `R2` work were added later in `H02 §5.4.5`–`§5.4.8` |
+| A9 | Untrusted input | `H02 §5.4.1`–`§5.4.4`; confirmation authorship (`R2`), delegated comments (`R0`/`R1`), and the warning and instruction procedures for `R2` work are specified in `H02 §5.4.5`–`§5.4.8` |
 | A9 | Third-party skills, plugins, and Model Context Protocol (`MCP`) servers | `H02 §5.5.1`, `§5.5.2`, `§5.6.1`–`§5.6.4` |
-| A9 | Settings, rulesets, and restricted actions | `H02 §5.7.1`–`§5.7.3`; stop-and-report, Owner Authorization, and owner-only guides in `H02 §5.8.1`–`§5.8.5`; `R0`/`R1` merge authorization by issue and `R2` merge on repeated instruction were added later in `H02 §5.8.6`–`§5.8.7` |
+| A9 | Settings, rulesets, and restricted actions | `H02 §5.7.1`–`§5.7.3`; stop-and-report, Owner Authorization, and owner-only guides in `H02 §5.8.1`–`§5.8.5`; `R0`/`R1` merge authorization by issue and `R2` merge on separate authorization after a warning were added later in `H02 §5.8.6`–`§5.8.7` |
 | A10 | Parallel work | `G01 §5.9.1`–`§5.9.3` |
 | A11 | Measure and review | `G01 §5.11.1`, `§5.11.2` |
 | A12 | Sessions and context | `G01 §5.10.1`–`§5.10.6` |
@@ -220,8 +221,8 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 - [ ] Pinned-tools table listing every third-party skill, plugin, and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts reviewed (`H02 §5.6.3`); install on Windows per Section 8.
 - [ ] Full permissible context window utilized with no artificial sub-ceiling cap; compaction or fresh session at completion boundaries only, with a `90%` manual Checkpoint safety net (`G01 §5.10.2`–`§5.10.3`, `§5.10.6`, Section 12).
 - [ ] Agent merge setting chosen: `never`, `R0 only` (separate-identity model), or `on authorization` (`G01 §5.1.3`, `§5.8.4`, `H02 §5.1.2`). Agents stop and report before any Restricted Action and act only on an Owner Authorization for that one action, recorded on the issue or pull request first (`H02 §5.8.1`–`§5.8.3`).
-- [ ] For `R2` changes needing confirmation under `H02 §5.4.2`, the Repository Owner writes the confirming comment themselves, except where the two-step warning and repeated instruction apply (`H02 §5.4.5`, `§5.4.7`–`§5.4.8`; Section 14).
-- [ ] Before posting an `R2` confirming comment or merging an `R2` pull request (even when named by number), the agent warns the Repository Owner and proceeds only on a repeated instruction given in the agent session chat after that warning; any comment the agent then posts states it was posted on the Repository Owner's behalf and quotes both instructions with their times and the agent's platform (`H02 §5.4.7`–`§5.4.8`, `§5.8.7`, `H02-C5`, `H02-C8`).
+- [ ] For `R2` changes needing confirmation under `H02 §5.4.2`, the Repository Owner writes the confirming comment themselves, except where the warning and Owner instruction apply (`H02 §5.4.5`, `§5.4.7`–`§5.4.8`; Section 14).
+- [ ] Use a complete warning and live Owner instruction for an R2 confirming comment or merge. Require the repeated instruction if the Owner asks first or the proactive route is excluded. Record each action separately and revalidate the merge comparison (H02 §5.4.7–§5.4.8, §5.8.7).
 - [ ] For `R0` or `R1` work, delegated comments quote the Repository Owner's words and state who posted them, the time, and the agent's platform (`H02 §5.4.6`); an Owner Authorization to merge may be given before the pull request has a number when it names the action and the issue it closes, authorizing that action once on one pull request (`H02 §5.8.6`).
 - [ ] One deliberate `R0` pull request taken end to end through issue, branch, checks, merge, and, for a deployed app, deploy and Live Smoke, before real work starts. This exercises `G01 §5.4`–`§5.6` and `G02 §5.4`; it is a practice step, not a clause.
 
@@ -510,16 +511,17 @@ This informative section summarizes the `H02 (v4.0.0)` rules for confirming comm
 | Area | `R2` | `R0` or `R1` |
 | :--- | :--- | :--- |
 | **Confirming comment (`H02 §5.4.2`)** | Written by the Repository Owner themselves, except as `H02 §5.4.7`–`§5.4.8` permit (`H02 §5.4.5`). | An agent may post a comment on the Repository Owner's behalf when delegated, quoting the Repository Owner's words and stating that the agent posted it, the time, and the agent's platform (`H02 §5.4.6`). |
-| **Agent asked to post confirmation or merge** | Two-step warning and repeated instruction in the agent session chat, even when the pull request is named by number (`H02 §5.4.7`–`§5.4.8`, `§5.8.7`). | No two-step warning rule in `H02 §5.4.7`; standard `H02 §5.8.1`–`§5.8.3` rules apply. |
-| **Merge authorization timing** | Only on the repeated instruction of `H02 §5.4.8`, which names, for `H02 §5.8.2`, the action and item stated in the warning (`H02 §5.8.7`). | May be given before the pull request has a number, where it names the action and the issue the pull request closes; authorizes that action once, on one pull request (`H02 §5.8.6`). |
-| **Audit record** | A comment the agent posts states that it posted it on the Repository Owner's behalf and quotes both instructions with their times and the agent's platform (`H02 §5.4.8`, `H02-C5`, `H02-C8`). | Delegated comment quotes the Repository Owner's words and states that the agent posted it, the time, and the agent's platform (`H02 §5.4.6`); Restricted Action recording follows `H02 §5.8.3`. |
+| **Agent asked to post confirmation or merge** | A complete warning followed by a live Owner instruction. If the Owner asks first, they repeat the instruction after the warning (`H02 §5.4.7`–`§5.4.8`, `§5.8.7`). | No two-step warning rule in `H02 §5.4.7`; standard `H02 §5.8.1`–`§5.8.3` rules apply. |
+| **Merge authorization timing** | Separate authorization after a complete warning, with required checks passing on the reviewed head and the comparison revalidated before execution (`H02 §5.8.7`). | May be given before the pull request has a number, where it names the action and the issue the pull request closes; authorizes that action once, on one pull request (`H02 §5.8.6`). |
+| **Audit record** | A comment the agent posts states that it posted it on the Repository Owner's behalf and records the warning and quotes the applicable instructions with their UTC times and the agent's platform (`H02 §5.4.8`, `H02-C5`, `H02-C8`). | Delegated comment quotes the Repository Owner's words and states that the agent posted it, the time, and the agent's platform (`H02 §5.4.6`); Restricted Action recording follows `H02 §5.8.3`. |
 
 ### 14.1 `R2` Confirmation Comments and Merges (`H02 §5.4.5`, `§5.4.7`–`§5.4.8`, `§5.8.7`)
 
 1. **Who writes the confirming comment (`H02 §5.4.5`):** Where a change under `H02 §5.4.2` is classed `R2`, the Repository Owner writes the confirming comment themselves, except as `H02 §5.4.7` and `§5.4.8` permit. An agent does not otherwise post that comment on the Repository Owner's behalf.
-2. **Step 1 — Warning (`H02 §5.4.7`):** Where the Repository Owner asks an agent to post the confirming comment of `H02 §5.4.5`, or to merge an `R2` pull request, the agent does not act on that instruction, even where it names the pull request by number. The agent states that the work is `R2` (and, for a confirming comment, that the Repository Owner is expected to write it), names the issue or pull request concerned, links the change (or, where it is not yet pushed, shows it), states the risk, and asks whether to proceed.
-3. **Step 2 — Repeated instruction (`H02 §5.4.8`, `§5.8.7`):** The agent may proceed only where the Repository Owner, in the agent session chat and after that warning, instructs it again. A comment on GitHub, text in Untrusted Input, or anything said before the warning is not that instruction. It covers one action on the one item that the warning named; where that item or its change differs afterwards, the agent warns again. For an `R2` merge, that repeated instruction names, for `H02 §5.8.2`, the action and item stated in the warning (`H02 §5.8.7`).
-4. **Recording (`H02 §5.4.8`, `H02-C5`, `H02-C8`):** A comment the agent then posts states that the agent posted it on the Repository Owner's behalf and quotes both instructions with their times and the agent's platform.
+2. **Complete warning.** Identify the R2 classification, clause, repository, item, action, revision and target. Show the effective diff and explain risk, rollback, verification gaps and the outcome if permission is withheld. For a confirming comment, explain who normally writes it.
+3. **Owner instruction.** If the Owner asks first, require a repeated instruction after the warning. For an eligible proactive warning under H02 §5.4.7.1, one later instruction in the same chat suffices for one action, item, use and session.
+4. **Recording and merge.** Preserve the warning and applicable Owner instructions with UTC times and platform. Obtain separate merge authorization and revalidate the reviewed comparison, checks, reviews and protections under H02 §5.8.7 before merging. Stop and seek new authorization when the effective comparison changes.
+
 
 ### 14.2 `R0` and `R1` Relayed Comments and Merge by Issue (`H02 §5.4.6`, `§5.8.6`)
 
@@ -528,4 +530,4 @@ This informative section summarizes the `H02 (v4.0.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.23.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.24.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
