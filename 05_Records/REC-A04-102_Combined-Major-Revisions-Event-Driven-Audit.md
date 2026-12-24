@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-102` |
 | **Record Type** | Event-Driven Audit |
 | **Date** | `2026-12-24` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.0)`, `A02 (v6.1.0)`, `A04 (v2.0.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `C02 (v2.0.0)`, `D04 (v2.0.0)`, `E02 (v2.0.0)`, `E05 (v2.2.2)`, `G01 (v7.0.0)`, `G02 (v2.0.0)`, `G03 (v1.2.0)`, `H01 (v3.0.0)`, `H02 (v3.0.0)`, `Library-Index.md (v2.8.9)` |
@@ -52,17 +52,17 @@ Reviewed by Claude (Code / Web) on `2026-12-24`. This is not an independent revi
 
 | Finding ID | Affected Item | Violated Clause / Check ID | Severity | Assigned Owner | Due Date | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `F-102-01` | Audit process | `A04 §5.1.2` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-02` | `G03`, `E05`, `E01`, `D01`, `D03`, `TPL-G01-01`, `PUB-04`, `PUB-05`, `Library-Index.md` | `A02 §5.5.1`; `G03 §5.2.3`, `G03-C11`; `E05 §5.9.2` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-03` | `H02` | `H02 §5.1.2` / `H02-C1` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-04` | `G01` | `G01 §5.5.10` / `G01-C5` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-05` | `AGENTS.md`, Gemini (Task) block | `H02 §5.4.7`, `§5.8.7` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-06` | `E01`, `B05` | `E01 §5.2.1`, `B05 §5.2.1` | `Major` | Hary Irfantri | `2027-01-14` | `Open` |
-| `F-102-07` | `TPL-G01-08` | `H02 §5.8.3` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-102-08` | `Library-Index.md` Section 3, `G02`, `E04`, documentation chapters 1, 2 and 4 | `A01 §5.9.3` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-102-09` | `PUB-05`, `G03` | Editorial | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-102-10` | `A01`, `A02` | Editorial | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
-| `F-102-11` | `standards-release-gate` skill | `A01 §5.7.5` | `Minor` | Hary Irfantri | `2027-01-23` | `Open` |
+| `F-102-01` | Audit process | `A04 §5.1.2` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-02` | `G03`, `E05`, `E01`, `D01`, `D03`, `TPL-G01-01`, `PUB-04`, `PUB-05`, `Library-Index.md` | `A02 §5.5.1`; `G03 §5.2.3`, `G03-C11`; `E05 §5.9.2` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-03` | `H02` | `H02 §5.1.2` / `H02-C1` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-04` | `G01` | `G01 §5.5.10` / `G01-C5` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-05` | `AGENTS.md`, Gemini (Task) block | `H02 §5.4.7`, `§5.8.7` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-06` | `E01`, `B05` | `E01 §5.2.1`, `B05 §5.2.1` | `Major` | Hary Irfantri | `2027-01-14` | `Closed` |
+| `F-102-07` | `TPL-G01-08` | `H02 §5.8.3` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-102-08` | `Library-Index.md` Section 3, `G02`, `E04`, documentation chapters 1, 2 and 4 | `A01 §5.9.3` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-102-09` | `PUB-05`, `G03` | Editorial | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-102-10` | `A01`, `A02` | Editorial | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
+| `F-102-11` | `standards-release-gate` skill | `A01 §5.7.5` | `Minor` | Hary Irfantri | `2027-01-23` | `Closed` |
 
 **Severity.** A defect that changes what a `SHALL` clause or a Section 6 check requires, read literally, is `Major`. One that sits in notes or guidance, where the governing rule is clear elsewhere, is `Minor`. The subagents proposed `Minor` for `F-102-02` to `F-102-05`; this record rates them higher, because `Minor` requires zero normative impact (`A04 §5.2.1`).
 
@@ -82,9 +82,9 @@ Reviewed by Claude (Code / Web) on `2026-12-24`. This is not an independent revi
 
 No clause changes under this record. Each remediation needs its own issue and version increment.
 
-### 4.2 Closure Evidence Offered (`A04 §5.2.3`)
+### 4.2 Closure Evidence Accepted (`A04 §5.2.3`)
 
-Prepared by Claude (Code / Web) on `2026-12-24` in [#369](https://github.com/Irvantri-Standards/standards-design/issues/369). The findings stay `Open` until the Approver inspects and accepts this evidence after the change is on `main`.
+Prepared by Claude (Code / Web) on `2026-12-24` in [#369](https://github.com/Irvantri-Standards/standards-design/issues/369). The Approver accepted this evidence on `2026-12-24` (Section 6).
 
 | Finding ID | Evidence | Limit |
 | :--- | :--- | :--- |
@@ -92,13 +92,13 @@ Prepared by Claude (Code / Web) on `2026-12-24` in [#369](https://github.com/Irv
 | `F-102-05` | The Gemini (Task) block in `AGENTS.md` §5 states the `R2` warning and repeated instruction. `test_agent_shims.py` checks the line. | It takes effect in Gemini only after the Repository Owner pastes the updated block there. |
 | `F-102-11` | §2 of the same skill lists `PUB-01` to `PUB-05`. `test_agent_shims.py` compares the range with `04_Publications/`. | None. |
 
-### 4.3 Closure Evidence Offered for Issue #368 (`A04 §5.2.3`)
+### 4.3 Closure Evidence Accepted for Issue #368 (`A04 §5.2.3`)
 
-Prepared by Claude (Code / Web) on `2026-12-24` in [#368](https://github.com/Irvantri-Standards/standards-design/issues/368). The findings stay `Open` until the Approver inspects and accepts this evidence after the change is on `main`.
+Prepared by Claude (Code / Web) on `2026-12-24` in [#368](https://github.com/Irvantri-Standards/standards-design/issues/368). The Approver accepted this evidence on `2026-12-24` (Section 6).
 
 | Finding ID | Evidence | Limit |
 | :--- | :--- | :--- |
-| `F-102-02` | `G03 (v1.2.1)`, `E05 (v2.2.3)`, `E01 (v2.8.0)`, `D01 (v1.4.1)`, `D03 (v2.2.1)`, `TPL-G01-01`, `PUB-04 (v1.4.2)`, `PUB-05 (v1.21.1)` and `Library-Index.md` name `08_Tools/`. A text search finds the old path only in history, test data, older-revision support and the migration note of `A02 §5.5.1`. | `standards-pageworks/AGENTS.md` still has the old path and changes in its own repository. |
+| `F-102-02` | `G03 (v1.2.1)`, `E05 (v2.2.3)`, `E01 (v2.8.0)`, `D01 (v1.4.1)`, `D03 (v2.2.1)`, `TPL-G01-01`, `PUB-04 (v1.4.2)`, `PUB-05 (v1.21.1)` and `Library-Index.md` name `08_Tools/`. A text search finds the old path only in history, test data, older-revision support and the migration note of `A02 §5.5.1`. | Resolved downstream in [Pageworks #346](https://github.com/Irvantri-Standards/standards-pageworks/pull/346) at `de14e0b`. All four active references now point to `08_Tools/product-inspections.json`. |
 | `F-102-03` | `H02-C1` in `H02 (v3.1.0)` names the value `R0 only`, as `§5.1.2` does. | None. |
 | `F-102-04` | `G01 (v8.0.0)` `§5.5.10` and `G01-C5` both require complete text with or without a view (#372). `REC-A04-105` §4.2 confirms the wording. | Behavior on every host is not shown. |
 | `F-102-06` | `E01 (v2.8.0) §5.2.1` sets `8 pt` for running headers and footers and `7 pt` for a header status banner. `B05 (v1.3.0) §5.2.1` sets `9 pt` in print or `12 px` on screen for diagram labels. The Repository Owner chose these values on `2026-12-24` ("Use current sizes"). | Sizes in use were read from the `standards-pageworks` styles at `a8dfab9` and from tracked `SVG` files, not measured in an exported `PDF`. |
@@ -113,7 +113,12 @@ Prepared by Claude (Code / Web) on `2026-12-24` in [#368](https://github.com/Irv
 
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
-* **Audit Outcome:** 11 findings: 6 `Major`, 5 `Minor`, 0 `Critical`. All `Open`.
+* **Audit Outcome:** 11 findings: 6 `Major`, 5 `Minor`, 0 `Critical`. All `Closed` on `2026-12-24`.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51501802021`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51501802021) on commit `85f04e5` completed with `success` (`A04 §5.1.7`).
-* **Closure:** This record stays `Open` until the Approver accepts closure evidence for every finding.
+* **Closure decision (`2026-12-24`).** Hary Irfantri accepted the evidence in §4.2 for `F-102-01`, `F-102-05` and `F-102-11` and in §4.3 for the other eight findings. The merged corrections are [#371](https://github.com/Irvantri-Standards/standards-design/pull/371), [#372](https://github.com/Irvantri-Standards/standards-design/pull/372) and [#375](https://github.com/Irvantri-Standards/standards-design/pull/375).
+* **Accepted limitations.** The audit process relies on agents opening the issue. Installation of the Gemini instructions, behavior on every host and text sizes in exported PDFs remain unverified. The original scope exclusions in Section 5 still apply.
+* **Decision source.** ChatGPT (Codex) recorded the Approver’s instruction in the session on `2026-12-24` under `A04 §5.2.3` and `G03 §5.7.5`.
+
+> I accept the closure evidence for all eleven REC-A04-102 findings and all four REC-A04-105 findings, including the documented limitations.
+
 * **Approver:** Hary Irfantri
