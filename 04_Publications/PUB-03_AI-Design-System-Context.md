@@ -320,14 +320,14 @@ components:
 | **Deployment Filename** | `DESIGN.md` *(for Superdesign, Google Stitch, external repositories, and coding agents)* |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.7.1` |
+| **Version** | `v1.7.2` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Source Standards** | `A01 (v6.0.1)`, `A02 (v6.2.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.3.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C04 (v1.0.2)`, `D01 (v1.4.1)`, `D02 (v2.1.0)`, `D03 (v2.2.1)`, `D04 (v2.0.0)`, `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E04 (v2.4.3)`, `E05 (v2.2.3)` |
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-24` from **Standards Design** (`Library-Index.md (v2.8.11)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-03`) is an informative Artificial Intelligence (`AI`) design and authoring context compiled on `2026-12-24` from **Standards Design** (`Library-Index.md (v2.8.12)`). Active normative standards (`A01`–`E05`) and `02_Assets/AST-D01-01_Design-Tokens.json` prevail in the event of any conflict between this publication and an underlying standard.
 
 ---
 
@@ -597,7 +597,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers & Assets** | `Library-Index.md (v2.8.11)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | Register in review, others approved |
+| **Master Registers & Assets** | `Library-Index.md (v2.8.12)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`) | Register in review, others approved |
 | **Series A — Governance** | `A01 (v6.0.1)`, `A02 (v6.2.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)` | Approved |
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.3.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C04 (v1.0.2)` | `Approved` |
@@ -608,6 +608,7 @@ When compiling HyperText Markup Language (`HTML`) and Cascading Style Sheets (`C
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.7.2` | `2026-12-24` | Errata | Updated the precedence notice and Table 5 to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
 | `v1.7.1` | `2026-12-24` | Errata | Synchronized source standards and Table 5 to `Library-Index.md (v2.8.11)` (issue `#368`). | Hary Irfantri |
 | `v1.7.0` | `2026-12-22` | Minor | Added shared drafting and text fallback guidance and synchronized Appendix C with the A01 candidate (#296). | Hary Irfantri |
 | `v1.6.7` | `2026-12-20` | Errata | Updated source manifest references for the Library Index continuations and file maintainability policy. | Hary Irfantri |

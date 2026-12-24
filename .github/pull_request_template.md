@@ -6,6 +6,9 @@
 <!-- Files changed and why (one line each). Explain anything outside the issue's scope. -->
 
 ## Verification
+
+- **Self-re-review:** Reviewed commit `<full SHA>` — <result and any corrections or unresolved findings>.
+
 <!-- Commands run locally (`make check`, unit tests, E2E, manual checks) and measured results. -->
 
 ## Risk

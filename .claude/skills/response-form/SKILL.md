@@ -76,7 +76,7 @@ A new presentation in a single answer does not change the shared template, autho
 
 Write self-contained GFM on GitHub and plain text in terminals. At checkpoints and completion boundaries include a Next session kickoff. For a restricted action, stop and identify the clause, action, target, risk and fallback. Recommendations, copied replies and controls grant no authorization. Before acting, quote the live Owner authorization with its time and your platform in an issue or PR comment (H02 §5.8.3). Keep the separate R2 warning, repeated instruction and confirmation rules.
 
-A short chat summary does not replace the required GitHub record. In a PR body, retain the primary canonical `Platform:` field, contributor attribution, all three Status fields and recorded self-re-review result under §§5.1.5 and 5.5.8–5.5.9. Use the repository PR template and check against `08_Tools/pr_body_check.py`. Never claim a review pass that has not happened.
+In a chat report, you may omit the labels if all three status items are clear. In a pull request, keep the labels **Done**, **Not done and why** and **Next**. In a PR body, retain the primary canonical `Platform:` field, contributor attribution, all three Status fields and recorded self-re-review result under §§5.1.5 and 5.5.8–5.5.9. Use the repository PR template and check against `08_Tools/pr_body_check.py`. Never claim a review pass that has not happened.
 
 ## Worked examples
 

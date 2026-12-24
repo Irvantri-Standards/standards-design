@@ -83,6 +83,10 @@ No clause changes under this record. The remediation needs its own issue and ver
 
 `§5.5.10` and `G01-C5` now both require complete text with or without a view (`F-102-04`). `TPL-G01-08` now describes the authorization record as `H02 §5.8.3` does (`F-102-07`). This audit confirms the wording at `cfaaeb3`. Both findings stay `Open` in `REC-A04-102` until the Approver accepts the evidence.
 
+### 4.3 Evidence Offered for Closure
+
+[Issue #376](https://github.com/Irvantri-Standards/standards-design/issues/376) addresses `F-105-01` through `F-105-04`. [REC-A04-107 §4](REC-A04-107_G01-Audit-Remediation-Pre-Release-Gate.md#4-section-6-manual--targeted-verification) records the template checks, rendered list, publication corrections and status label comparison for register `v2.8.12`. All four findings remain `Open` pending the Approver’s decision.
+
 ## 5. Not Covered
 
 * Fresh sessions on a phone, a text-only client and a session without the reply-screen tool. These belong to [#370](https://github.com/Irvantri-Standards/standards-design/issues/370).

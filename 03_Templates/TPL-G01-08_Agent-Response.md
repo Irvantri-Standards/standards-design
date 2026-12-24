@@ -70,10 +70,10 @@ Use self-contained GFM on GitHub and readable plain text in terminals. In chat, 
 
 Choosing an option does not grant Owner Authorization.
 
-**Verified** — <evidence, method, result and reference>
-**Done** — <work delivered and location>
-**Not done and why** — <remaining work and reason, or none>
-**Next** — <actor and next safe action, or closed>
+- **Verified** — <evidence, method, result and reference>
+- **Done** — <work delivered and location>
+- **Not done and why** — <remaining work and reason, or none>
+- **Next** — <actor and next safe action, or closed>
 
 **Checkpoint** — <retrievable revision, patch or artifact>
 
@@ -92,7 +92,7 @@ Resume <issue or PR> at <checkpoint>.
 
 - **Acknowledgement or start.** Identify scope, exclusions, Task, operation, capability check, limits and any outstanding authorization.
 - **Decision.** Recommend an option with reasons and tradeoffs. Give the relevant warning before each independent choice. Present one required action directly when there is no meaningful alternative. For a Restricted Action, give the governing clause, action, target, risk and fallback. Before an agent-permitted action, record the Owner’s exact authorization, time and platform in a comment on the relevant issue or PR under H02 §5.8.3. Never offer a chat reply as a substitute for that record.
-- **Task report.** State all three status items, even when nothing remains. Include changed areas, issue or PR, check outcomes, evidence and delivery location under §5.5.11. In chat, a limitation already stated above a decision can satisfy the corresponding status item. Preserve all required fields in a PR.
+- **Task report.** State all three status items, even when nothing remains. Include changed areas, issue or PR, check outcomes, evidence and delivery location under §5.5.11. In chat, a limitation already stated above a decision can satisfy the corresponding status item. In a chat report, you may omit the labels if all three status items are clear. In a pull request, keep the labels **Done**, **Not done and why** and **Next**.
 - **Review.** Include exact head SHA, reproduced results, discrepancies and an explicit statement of approval, freeze and authorization status. For an advisory review use “This is not an approval, freeze, or authorization.”
 - **Unfinished stop.** Preserve a real Checkpoint with retrieval details, access requirements, integrity reference and any fallback limitation. Record it under §5.5.7. Link a complex `TPL-G01-05` Handoff Note without duplicating its detail.
 - **Next session.** At a Checkpoint or completion of an issue, PR or chain, supply a paste-ready kickoff naming `AGENTS.md`, repository and next issue, PR or checkpoint. If the chain is closed, direct the next session to confirm closure and await new scope.
