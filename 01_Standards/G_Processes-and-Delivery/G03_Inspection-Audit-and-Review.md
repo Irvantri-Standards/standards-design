@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G03` |
-| **Version** | `v1.2.1` |
+| **Version** | `v1.3.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-07` |
@@ -287,9 +287,62 @@ For *Approver*, *Author*, *Owner*, *Repository Owner*, *Change Reviewer*, *Autom
 | No blocking condition above holds, **and** at least one finding is `Open` (pre-existing in-`SLA` `Required`, or `Advisory`), `Waived`, `Accepted Risk`, or awaiting `Protected-Area Authorization` | `Proceed with conditions` |
 | Every finding is `Closed`, or zero findings were recorded | `Proceed` |
 
+### 5.12 Optional Inspection Planning & Coverage
+
+**5.12.1** An Inspector MAY use this method to show how planned coverage
+compares with work completed. An inspection without a Ledger can conform under
+§§5.1–5.11. Clauses 5.12.2–5.12.7 apply only when the Inspector elects this method. Existing reports require no conversion.
+
+**5.12.2** Each run SHALL have three artifacts linked by run identifier and
+scope revision. The Plan defines intended coverage. The Ledger records execution.
+The Report presents the assessment in the ten sections of TPL-G03-01 (§5.8).
+A product repository SHALL pin a released method version, retain its runs in
+that repository and use the shared schema and tools without a permanent fork.
+
+**5.12.3** The Inspector SHALL default to a small targeted run and SHALL
+explain in the Plan why any comprehensive run is needed. Before execution,
+the Inspector SHALL identify the subject revision, applicable criteria,
+included and excluded scope with reasons, methods, fixtures and evidence
+requirements. The Inspector SHALL reconcile selected rows with the subject's
+criteria catalog, record the Approver’s scope decision and freeze the Plan and
+matching Ledger scope. See the [Plan and validation guidance](../../08_Tools/inspection/README.md). Scope widening requires a revised Plan and renewed
+approval before the re-run (§5.3.4).
+
+**5.12.4** Each subject SHALL maintain its own criteria catalog. Each Ledger
+row SHALL identify its criterion, method and context using the [shared schema](../../08_Tools/inspection/ledger.schema.json) from the pinned release.
+Use `ui` for an interface state, `publication` for a location in a deliverable
+and `technical` for a code or tool check. The Inspector SHALL record each
+row's applicability, attempts, results and evidence as applicable, identify
+unexecuted rows and link failures to findings. A missing result SHALL NOT
+count as a pass.
+
+**5.12.5** The Inspector SHALL keep sanitized evidence in Git and SHALL NOT
+use Google Drive for new inspection evidence. If evidence cannot be sanitized,
+the row SHALL be `Blocked` unless the Repository Owner has authorized a private
+store. The opaque handle, transfer and public workflow restrictions of §5.6.5
+still apply. Private storage authorization alone does not establish a pass.
+
+**5.12.6** The Repository Owner SHALL preserve evidence until
+the latest applicable deadline below. While an applicable review or closure
+is pending, retain the evidence. For multiple related items, use the last
+closure.
+
+- 15 months after run finalization.
+- 90 days after the next applicable periodic review.
+- 90 days after closure of any related finding, waiver or appeal.
+
+**5.12.7** Using the validation tools from the same release, the Inspector SHALL validate the Ledger against the pinned schema,
+catalog and Plan at freeze and against the Report at finalization. The Report
+SHALL disclose coverage gaps and assurance separately from the recommendation
+derived under §5.11.4. When assurance is `Insufficient` and §5.11.4 yields
+`Proceed`, the Inspector SHALL cite the Repository Owner's recorded acceptance
+of the gap before issuing the Report. Identify the affected rows, missing
+evidence and decision reference. Gap acceptance SHALL NOT override a finding,
+waiver requirement or release condition.
+
 ## 6. Conformance & Verification
 
-From the Conformance Date (`2.3`), all quality-assessment activities conform to `G03-C1`, and **Inspections** conform to `G03` if and only if `G03-C1` through `G03-C13` pass (with clauses outside the subject's `Subject Profile` marked `N/A` in Section 2 `Method`):
+From the Conformance Date (`2.3`), all quality-assessment activities conform to `G03-C1`, and **Inspections** conform to `G03` if and only if `G03-C1` through `G03-C13` pass and, only when the Inspector elects the method in `5.12`, `G03-C14` also passes (with clauses outside the subject's `Subject Profile` marked `N/A` in Section 2 `Method`):
 
 | Check ID | Verification Criterion | Method |
 | :--- | :--- | :--- |
@@ -306,6 +359,7 @@ From the Conformance Date (`2.3`), all quality-assessment activities conform to 
 | `G03-C11` | Every repository-backed product adopting `G03` declares its inspection cadence in its `AGENTS.md` Conformance block and registers it in `08_Tools/product-inspections.json` so `08_Tools/governance_watch.py` alerts on overdue cadences (`5.2.2`, `5.2.3`). | Repository and manifest audit |
 | `G03-C12` | Every inspection meeting `5.8.4` is registered in `Library-Index.md` Section 7 on the same calendar date, and artifact locations and naming match `5.8.2` (`A04 §5.5.2`). | Register audit |
 | `G03-C13` | For every inspection using multi-platform execution, delegated `CI` execution, or off-repository `restricted` evidence: each batch discloses its canonical platform, mode, verified tool/browser versions, and baseline deltas (`5.3.5`); execution rests on an Approver run authorization over active registered platforms with unaccepted raw execution manifests and per-finding `5.7.5` remediation-author independence (`5.7.7`); and public tracked files and `CI` logs reference `restricted` evidence solely by opaque handle, `SHA-256` digest, byte length, media type, and access requirement with zero private storage locators or public artifact leaks (`5.6.5`). | Report, batch manifest, and workflow audit |
+| `G03-C14` | For runs using `5.12` only, verify the method pin, subject catalog, approved scope, matching Plan, Ledger and ten-section Report, freeze and finalized validation results, evidence storage and retention deadlines, and any required gap acceptance (`5.12.1`–`5.12.7`). Other runs omit this check without a report entry. | Inspect run artifacts, validation results and decisions |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04 §5.4`.
 
@@ -313,12 +367,13 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Code | Artifact | File | Pinned Version | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TPL-G03-01` | Inspection Report Template | `03_Templates/TPL-G03-01_Inspection-Report-Template.md` | `G03 (v1.2)` | `Approved` | YAML-fronted ten-section inspection report with `5.5.5` finding schema, `5.5.8` tiered summary table, and optional `5.3.5` / `5.6.5` multi-platform attribution and opaque evidence-handle guidance (`5.8.1`, backward-compatible with `G03 (v1.0)` reports) |
+| `TPL-G03-01` | Inspection Report Template | `03_Templates/TPL-G03-01_Inspection-Report-Template.md` | `G03 (v1.3)` | `Approved` | YAML-fronted ten-section inspection report with optional `5.12` coverage guidance, `5.5.5` finding schema, `5.5.8` tiered summary table, and optional `5.3.5` / `5.6.5` multi-platform attribution and opaque evidence-handle guidance (`5.8.1`, backward-compatible with `G03 (v1.0)` reports) |
 
 ## 8. Revision History
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.3.0` | `2026-12-24` | Minor | Add optional inspection planning and coverage (#361). | Hary Irfantri |
 | `v1.2.1` | `2026-12-24` | Errata | Issue #368: corrected the tools paths in 5.2.3 and G03-C11 to 08_Tools (F-102-02) and dropped old A04 version pins from two notes (F-102-09). | Hary Irfantri |
 | `v1.2.0` | `2026-12-16` | Minor | Issues #277 and #278: codify platform-neutral Inspector execution under Approver run authorization with per-batch attribution and per-finding 5.7.5 closure independence (5.3.5, 5.7.7), opaque-handle restricted-evidence handoff with public CI fail-closed guard (5.6.5), and additive conformance check G03-C13; re-pin TPL-G03-01 to G03 (v1.2). | Hary Irfantri |
 | `v1.1.0` | `2026-12-10` | Minor | Issue 110: codify self-re-review default with a bounded two-pass independent-review escalation trigger for Inspection roles, preserving 5.7.5 closure confirmation (5.7.6) | Hary Irfantri |

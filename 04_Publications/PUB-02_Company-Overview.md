@@ -6,12 +6,12 @@
 | **Title** | Irvantri Standards Company Overview |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v2.22.2` |
+| **Version** | `v2.23.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `A01 (v6.0.1)`, `A02 (v6.2.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.3.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.1)`, `D02 (v2.1.0)`, `D03 (v2.2.1)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.3)`, `E05 (v2.2.3)`, `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.2.1)`, `H01 (v3.0.0)`, `H02 (v3.1.0)` |
+| **Governing Standards** | `A01 (v6.0.1)`, `A02 (v6.2.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)`, `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.3.0)`, `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)`, `D01 (v1.4.1)`, `D02 (v2.1.0)`, `D03 (v2.2.1)`, `D04 (v2.0.0)`, `D05 (v1.1.1)`, `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.3)`, `E05 (v2.2.3)`, `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v3.1.0)` |
 
 ---
 
@@ -99,7 +99,7 @@ The library has `28` approved standards across seven active series (`Library-Ind
 | **Series D** | Digital Systems & Interfaces | `Active` | `D01`–`D05` (Design tokens, responsive shells and navigation, interface components, accessibility and usability, generated outputs and exports) |
 | **Series E** | Formal Documents & Print | `Active` | `E01`–`E05` (Formal document layout, versioning and draft marking, print and production specifications, correspondence and presentations, document body elements) |
 | **Series F** | Systems & Engineering | `Reserved` | Activated when operational need justifies formal company-wide rules (`A01 §5.4.4`) |
-| **Series G** | Processes & Delivery | `Active` | `G01`–`G03` (Change workflow and roles; release, deploy, and rollback; inspection, audit, and review), with Conformance Dates `2027-03-05` (`G01`–`G02`) and `2027-03-07` (`G03`) |
+| **Series G** | Processes & Delivery | `Active` | `G01`–`G03` (Change workflow and roles; release, deploy, and rollback; inspection, audit, and review with optional coverage planning), with Conformance Dates `2027-03-05` (`G01`–`G02`) and `2027-03-07` (`G03`) |
 | **Series H** | Quality, Security & Information Integrity | `Active` | `H01`–`H02` (Verification gates and continuous integration (`CI`); agent access and supply-chain security), in force for repositories in scope from the Conformance Date `2027-03-05` |
 
 ---
@@ -146,13 +146,13 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Series / Layer | Source Items and Exact Versions | Status |
 | :--- | :--- | :--- |
-| **Master Registers, Assets & Templates** | `Library-Index.md (v2.8.12)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | Register in review, others approved |
+| **Master Registers, Assets & Templates** | `Library-Index.md (v2.8.14)`, `Dependencies-Manifest.md (v2.1.1)`, `AST-B01-01`–`AST-B01-16` (`B01 (v2.0)`), `AST-B01-17`–`AST-B01-23` (`B01 (v2.1)`), `AST-B01-24` (`B01 (v2.2)`), `AST-D01-01`–`AST-D01-02` (`D01 (v1.4)`), `AST-D03-01`–`AST-D03-02` (`D03 (v2.2)`), `TPL-E04-01` (`E04 (v2.0)`), `TPL-E04-03` (`E04 (v2.0)`) | Register in review, others approved |
 | **Series A — Governance** | `A01 (v6.0.1)`, `A02 (v6.2.0)`, `A03 (v1.4.0)`, `A04 (v2.0.0)` | Approved |
 | **Series B — Visual Foundations** | `B01 (v2.2.0)`, `B02 (v2.3.0)`, `B03 (v3.0.0)`, `B04 (v1.3.0)`, `B05 (v1.3.0)` | `Approved` |
 | **Series C — Verbal Standards** | `C01 (v1.1.2)`, `C02 (v2.0.0)`, `C03 (v1.0.1)`, `C04 (v1.0.2)` | `Approved` |
 | **Series D — Digital Systems** | `D01 (v1.4.1)`, `D02 (v2.1.0)`, `D03 (v2.2.1)`, `D04 (v2.0.0)`, `D05 (v1.1.1)` | `Approved` |
 | **Series E — Documents & Print** | `E01 (v2.8.0)`, `E02 (v2.0.0)`, `E03 (v1.1.1)`, `E04 (v2.4.3)`, `E05 (v2.2.3)` | `Approved` |
-| **Series G — Processes & Delivery** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.2.1)` | Approved |
+| **Series G — Processes & Delivery** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)` | Approved |
 | **Series H — Quality, Security & Information Integrity** | `H01 (v3.0.0)`, `H02 (v3.1.0)` | Approved |
 | **Compiled Publications** | `PUB-01 (v2.2.21)` (`04_Publications/PUB-01_Brand-and-Design-System-Guide.html`) | `Approved` |
 
@@ -162,6 +162,7 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.23.0` | `2026-12-24` | Minor | Describe the optional coverage method in Series G. Refresh `G03 (v1.3.0)` and `Library-Index.md (v2.8.14)` (#361). | Hary Irfantri |
 | `v2.22.2` | `2026-12-24` | Errata | Updated the manifest to `Library-Index.md (v2.8.12)` and `PUB-01 (v2.2.21)` (#376). | Hary Irfantri |
 | `v2.22.1` | `2026-12-24` | Errata | Synchronized the source manifest to `Library-Index.md (v2.8.11)` and `PUB-01 (v2.2.20)`, and corrected the `PUB-01` status shown there (issue `#368`). | Hary Irfantri |
 | `v2.22.0` | `2026-12-24` | Minor | Synchronized `G01 (v8.0.0)` and `Library-Index.md (v2.8.10)` for complete mobile-first Agent Responses (issue `#370`). | Hary Irfantri |
@@ -219,4 +220,4 @@ Synthesized from the **Brand and Design System Guide** (`PUB-01`) and active Ser
 
 ---
 
-`PUB-02` · `v2.22.2` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-02` · `v2.23.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

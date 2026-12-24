@@ -10,9 +10,39 @@
 
 # Inspection ledger tooling
 
-This port uses the `0.2.0-pilot` contract. Its source is the [Pageworks validator and renderer](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/scripts/inspection) at `de14e0b51cda67ff4bb889cd00ea51c6442da142`. The [pilot schema and contract](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/docs/audits/framework) describe the inputs. The [shared candidate schema](ledger.schema.json) preserves the pilot bytes and format identifiers. It is a draft for [the optional method](../../07_Documentation/99_Plans/specs/2026-12-24-inspection-method.md). Standards Design [#361](https://github.com/Irvantri-Standards/standards-design/issues/361) tracks the release of the optional G03 method.
+## Pinning the method
 
-Use Python 3.12 and install the locked packages with `make setup`. From the repository root, pass the exact pilot schema, the catalog selected by the Ledger, and the Ledger.
+For [G03 v1.3.0 §5.12](../../01_Standards/G_Processes-and-Delivery/G03_Inspection-Audit-and-Review.md), pin `register-v2.8.14` and its resolved commit. Use the [schema](ledger.schema.json), validator, renderer and locked dependencies from that checkout. Keep runs and the subject catalog in the product repository. The [Pageworks pilot](https://github.com/Irvantri-Standards/standards-pageworks/tree/de14e0b51cda67ff4bb889cd00ea51c6442da142/docs/audits/framework) supplied the original contract. The schema's pilot description and `0.2.0-pilot` format identifier remain for byte compatibility. G03 governs the method.
+
+## Plan starter
+
+Use these prompts in the Plan. No separate registered form is needed.
+
+| Field | What to record |
+| --- | --- |
+| Run and scope | Run ID, scope revision, subject profile and revision, objective, targeted scope or comprehensive rationale |
+| Inventory | Catalog and schema pins, rows included, exclusions and reasons, coverage limits |
+| Execution | Methods, environment, fixtures, evidence requirements, storage and retention arrangements |
+| Authority | Roles, approval reference and scope change history |
+
+## Plan and Report facts
+
+Include one fenced JSON block in each Markdown artifact
+between the matching markers below. Replace the example values in the
+[Plan facts example](../tests/fixtures/inspection/example-plan-facts.md)
+with the run's actual facts. Keep the Plan's own digest outside its contents.
+The Ledger references the approved Plan bytes. Validation does not grant approval.
+
+| Artifact | Opening marker | Schema definition | Closing marker |
+| --- | --- | --- | --- |
+| Plan | `<!-- inspection-plan-facts:0.2.0-pilot -->` | `v2PlanFacts` | `<!-- /inspection-plan-facts -->` |
+| Report | `<!-- inspection-report-facts:0.2.0-pilot -->` | `v2ReportFacts` | `<!-- /inspection-report-facts -->` |
+
+In the Report, put the facts in section 4 of [TPL-G03-01](../../03_Templates/TPL-G03-01_Inspection-Report-Template.md). Match the finalized Ledger’s scope, assurance, gaps and findings. The renderer produces a coverage view. Keep the full ten-section Report.
+
+## Validate and render
+
+Use Python 3.12 and install the locked packages with `make setup`. From the repository root, pass the pinned schema, the catalog selected by the Ledger, and the Ledger.
 
 ```sh
 python -m 08_Tools.inspection.validate --mode draft \

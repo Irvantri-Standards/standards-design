@@ -1,6 +1,6 @@
 ---
 template: TPL-G03-01
-governed_by: G03 (v1.2)
+governed_by: G03 (v1.3)
 inspection_id: "<PRODUCT>-INSP-<YYYYMMDD>-<NN>"
 activity: Inspection
 subject_type: "<Product / Document / Publication / Asset / API / Service / Workflow / Repository / Other>"
@@ -17,7 +17,7 @@ release_recommendation: "<Proceed / Proceed with conditions / Blocked>"
 draft_pilot: false
 ---
 
-<!-- TPL-G03-01 — Inspection Report Template. Governed by G03 (v1.2) (backward-compatible with G03 (v1.0) reports).
+<!-- TPL-G03-01 — Inspection Report Template. Governed by G03 (v1.3) (backward-compatible with G03 (v1.0) reports).
      Copy into a repository-backed product as docs/audits/YYYY-MM-DD-<scope>-inspection-report.md
      (or into 05_Records/ for Authoring Repository inspections, or alongside the deliverable for
      Non-Repository Deliverable Profiles) and replace every <placeholder>.
@@ -51,6 +51,8 @@ draft_pilot: false
 
 ## 2. Method
 
+> **Optional coverage method (`G03 §5.12`).** Only for runs using this method, give the run ID, scope revision and pinned method version. Reference the approved Plan and Ledger. See the [Plan and validation guidance](../08_Tools/inspection/README.md).
+
 * **Subjects inspected:** `<file, artifact, endpoint, or component list with commit or version>`
 * **Applicable environments:** `<viewports, devices, operating systems, runtimes, themes, print conditions, or "not applicable">`
 * **Interfaces and states:** `<routes, APIs, datasets, configurations, editor states, document parts, or "not applicable">`
@@ -72,6 +74,8 @@ draft_pilot: false
 > Cite Standards Design rules as `[CODE] (vMAJOR.MINOR.ERRATA) §[Clause]` (`A02 §5.7.2`). Non-`Approved` standards MAY be cited only as informative guidance or as a marked draft pilot (`G03 §5.4.3`).
 
 ## 4. Summary
+
+> **Only for runs using `G03 §5.12`.** Compare planned and completed coverage. Identify unresolved rows, assurance and its rationale. Include the Report facts block. For `Insufficient` assurance with `Proceed`, cite the Repository Owner’s recorded acceptance, affected rows and missing evidence before issuing the Report. Apply §5.11.4 independently.
 
 | Priority | Count |
 | :--- | ---: |
