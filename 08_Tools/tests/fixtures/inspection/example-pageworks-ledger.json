@@ -1,0 +1,575 @@
+{
+  "kind": "run",
+  "runId": "EXAMPLE-ONLY-PAGEWORKS",
+  "revision": 1,
+  "exampleOnly": true,
+  "activity": "Inspection",
+  "subjectProfile": "Repository-Backed",
+  "scopeMode": "targeted",
+  "state": "draft",
+  "schemaVersion": "0.2.0-pilot",
+  "scopeRevision": 1,
+  "catalogFormatVersion": "0.1.0-pilot",
+  "schemaRef": {
+    "kind": "artifact",
+    "namespace": "synthetic-example",
+    "revision": "illustrative-only",
+    "objectId": "candidate-schema",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "label": "Illustrative unresolved identity; never execution evidence"
+  },
+  "definitionRef": {
+    "kind": "git-file",
+    "namespace": "github.com/Irvantri-Standards/standards-pageworks",
+    "revision": "3ea7d16f75232de855d2ae8b23ecfb95093f7fcd",
+    "commit": "3ea7d16f75232de855d2ae8b23ecfb95093f7fcd",
+    "path": "docs/audits/framework/coverage-definitions.json",
+    "sha256": "78c9c08f6a70ec49f8059535c0d15da30da77e8ebcb408733e2bd9922651c3d5"
+  },
+  "planRef": {
+    "kind": "artifact",
+    "namespace": "synthetic-example",
+    "revision": "illustrative-only",
+    "objectId": "unapproved-plan",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "label": "Illustrative unresolved identity; never execution evidence"
+  },
+  "pins": {
+    "subjectRef": {
+      "kind": "artifact",
+      "namespace": "synthetic-example",
+      "revision": "illustrative-only",
+      "objectId": "subject",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "label": "Illustrative unresolved identity; never execution evidence"
+    },
+    "criteriaRefs": [
+      {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "criterion",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      }
+    ]
+  },
+  "roles": {
+    "inspector": {
+      "principalId": "UNASSIGNED",
+      "authorityRef": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "authority",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "capabilityRefs": [
+        {
+          "kind": "artifact",
+          "namespace": "synthetic-example",
+          "revision": "illustrative-only",
+          "objectId": "capability",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "label": "Illustrative unresolved identity; never execution evidence"
+        }
+      ]
+    },
+    "reviewer": {
+      "principalId": "UNASSIGNED",
+      "authorityRef": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "authority",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "capabilityRefs": [
+        {
+          "kind": "artifact",
+          "namespace": "synthetic-example",
+          "revision": "illustrative-only",
+          "objectId": "capability",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "label": "Illustrative unresolved identity; never execution evidence"
+        }
+      ]
+    },
+    "approver": {
+      "principalId": "UNASSIGNED",
+      "authorityRef": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "authority",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "capabilityRefs": [
+        {
+          "kind": "artifact",
+          "namespace": "synthetic-example",
+          "revision": "illustrative-only",
+          "objectId": "capability",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "label": "Illustrative unresolved identity; never execution evidence"
+        }
+      ]
+    }
+  },
+  "policy": {
+    "policyRefs": [
+      {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "adr-0026",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      }
+    ],
+    "assessmentTime": "2026-12-09T00:00:00Z",
+    "methods": [
+      "Illustrative; choose and approve before freeze"
+    ],
+    "allowedContextDigests": [
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    "evidenceRequirements": "Resolve actual sanitized bytes and relevant trace before execution.",
+    "accessRequirements": "Independent reviewer retrieval unverified.",
+    "retentionRequirements": "ADR 0026 E7; no backend adopted.",
+    "sanitizationRequirements": "Synthetic only; no private locators.",
+    "qualifiedGapPolicy": "ADR 0026 E3; no gap acceptance in this example.",
+    "samplingLimitations": "Planning illustration; no approved scope."
+  },
+  "fixturePins": [],
+  "exclusions": [],
+  "rows": [
+    {
+      "id": "R02-T1:a",
+      "definition": {
+        "id": "R02-T1",
+        "group": "R02",
+        "inventory": [
+          "file:scripts/check-static.mjs"
+        ],
+        "subject": "check-static.mjs · SPACE_TOKEN_UTIL_RE / DEFINED_SPACE_TOKENS",
+        "state": "Run scoped static check on pinned checkout; inspect each token-aware spacing check count.",
+        "criterion": {
+          "source": "scripts/check-static.mjs",
+          "version": "3ceb4ba3391fc8a498c305738962a6823b21d855",
+          "ref": "3ceb4ba3391fc8a498c305738962a6823b21d855",
+          "clause": "named T1 check",
+          "kind": "subject-local",
+          "expectation": "Zero unresolved spacing utility tokens; actual executed output."
+        },
+        "method": "actual command and CI run logs",
+        "fixtureIds": [],
+        "contextKind": "technical",
+        "criticality": "high",
+        "trace": {
+          "findingIds": [],
+          "checkIds": [
+            "T1"
+          ]
+        },
+        "lifecycle": "active",
+        "mandatory": true,
+        "requiresBuild": false
+      },
+      "overrides": [],
+      "context": {
+        "path": "scripts/check-static.mjs",
+        "symbol": "T1",
+        "environment": "Illustrative environment; not executed",
+        "tool": "node",
+        "version": "TBD"
+      },
+      "applicability": {
+        "status": "applicable",
+        "rationale": "Illustrative candidate only; not approved applicability."
+      },
+      "fixtureVariant": {
+        "id": "illustrative",
+        "fixtureIds": [
+          "unresolved-corpus"
+        ]
+      },
+      "disposition": "Pending",
+      "attempts": []
+    },
+    {
+      "id": "S02-sticky/search-479:a",
+      "definition": {
+        "id": "S02-sticky/search-479",
+        "group": "S02",
+        "inventory": [
+          "file:src/components/WorkspaceLaunchpadHeader.tsx",
+          "file:src/utils/launchpadMorph.ts"
+        ],
+        "subject": "Workspace Topbar · #library-search",
+        "state": "Scroll #main-workspace to sticky endpoint at 479×640.",
+        "criterion": {
+          "source": "D02",
+          "version": "v2.1.0",
+          "ref": "3d81f13b4d2ac60dfa33bbda03c21d05d6a3ea5b",
+          "clause": "5.1.2",
+          "kind": "normative",
+          "expectation": "Placeholder text fits native text viewport after padding/decorations; capture actual text and ancestor bounds."
+        },
+        "method": "Browser DOM and interaction trace on manifest-pinned build",
+        "fixtureIds": [
+          "populated"
+        ],
+        "contextKind": "ui",
+        "criticality": "high",
+        "trace": {
+          "findingIds": [
+            "PW-INSP-20261207-F02"
+          ],
+          "checkIds": [
+            "T4"
+          ]
+        },
+        "lifecycle": "active",
+        "mandatory": true,
+        "requiresBuild": true
+      },
+      "overrides": [],
+      "context": {
+        "route": "/",
+        "locator": "#library-search",
+        "host": "Workspace",
+        "state": "collapsed",
+        "browser": "TBD at freeze",
+        "os": "TBD at freeze",
+        "viewport": {
+          "width": 479,
+          "height": 640
+        },
+        "theme": "light",
+        "input": "keyboard",
+        "scale": "100%"
+      },
+      "applicability": {
+        "status": "applicable",
+        "rationale": "Illustrative candidate only; not approved applicability."
+      },
+      "fixtureVariant": {
+        "id": "illustrative",
+        "fixtureIds": [
+          "populated"
+        ]
+      },
+      "disposition": "Pending",
+      "attempts": []
+    },
+    {
+      "id": "S05-focus/tab-workspace:a",
+      "definition": {
+        "id": "S05-focus/tab-workspace",
+        "group": "S05",
+        "inventory": [
+          "file:src/components/WorkspaceAssetsView.tsx",
+          "file:src/components/AssetInspectDialog.tsx"
+        ],
+        "subject": "Workspace · Figures Inspect",
+        "state": "open, cycle forward at 390×844 in Dark; corroborate at 1440×900 if container differs.",
+        "criterion": {
+          "source": "D03",
+          "version": "v2.2.0",
+          "ref": "3d81f13b4d2ac60dfa33bbda03c21d05d6a3ea5b",
+          "clause": "5.6.1",
+          "kind": "normative",
+          "expectation": "Tab wraps within the dialog."
+        },
+        "method": "Browser DOM and interaction trace on manifest-pinned build",
+        "fixtureIds": [
+          "figures"
+        ],
+        "contextKind": "ui",
+        "criticality": "high",
+        "trace": {
+          "findingIds": [
+            "PW-INSP-20261207-F10"
+          ],
+          "checkIds": []
+        },
+        "lifecycle": "active",
+        "mandatory": true,
+        "requiresBuild": true
+      },
+      "overrides": [],
+      "context": {
+        "route": "/",
+        "locator": "#pw-asset-inspect-dialog",
+        "host": "Workspace",
+        "state": "Open, cycle forward",
+        "browser": "TBD at freeze",
+        "os": "TBD at freeze",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "theme": "dark",
+        "input": "keyboard",
+        "scale": "100%"
+      },
+      "applicability": {
+        "status": "applicable",
+        "rationale": "Illustrative candidate only; not approved applicability."
+      },
+      "fixtureVariant": {
+        "id": "illustrative",
+        "fixtureIds": [
+          "figures"
+        ]
+      },
+      "disposition": "Pending",
+      "attempts": []
+    },
+    {
+      "id": "X02-digital/geometry:a",
+      "definition": {
+        "id": "X02-digital/geometry",
+        "group": "X02",
+        "inventory": [
+          "file:src/components/DocumentExportPanel.tsx",
+          "file:src/utils/exportFiles.ts",
+          "file:src/components/A4PageFrame.tsx"
+        ],
+        "subject": "Digital A4 · #btn-print-digital-pdf",
+        "state": "Clean Approved fixture, whole output; capture printed PDF.",
+        "criterion": {
+          "source": "E01",
+          "version": "v2.7.1",
+          "ref": "3d81f13b4d2ac60dfa33bbda03c21d05d6a3ea5b",
+          "clause": "5.4.5",
+          "kind": "normative",
+          "expectation": "Every MediaBox is 210×297 mm within ±0.5 mm."
+        },
+        "method": "Measure the named preview or captured output, record artifact and tool version",
+        "fixtureIds": [
+          "document"
+        ],
+        "contextKind": "publication",
+        "criticality": "high",
+        "trace": {
+          "findingIds": [],
+          "checkIds": []
+        },
+        "lifecycle": "active",
+        "mandatory": true,
+        "requiresBuild": true
+      },
+      "overrides": [],
+      "context": {
+        "artifact": "Synthetic A4 PDF example",
+        "edition": "Digital",
+        "pageOrSlide": "1",
+        "format": "PDF",
+        "measurementTool": "TBD"
+      },
+      "applicability": {
+        "status": "applicable",
+        "rationale": "Illustrative candidate only; not approved applicability."
+      },
+      "fixtureVariant": {
+        "id": "illustrative",
+        "fixtureIds": [
+          "document"
+        ]
+      },
+      "disposition": "Pending",
+      "attempts": []
+    }
+  ],
+  "inventory": [
+    {
+      "id": "file:scripts/check-static.mjs",
+      "subject": "scripts/check-static.mjs",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "R02",
+      "protection": {
+        "protected": false,
+        "finalized": false,
+        "changeRisk": "R2"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "R02-T1:a"
+      ]
+    },
+    {
+      "id": "file:src/components/WorkspaceLaunchpadHeader.tsx",
+      "subject": "src/components/WorkspaceLaunchpadHeader.tsx",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-1",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "S02",
+      "protection": {
+        "protected": true,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "S02-sticky/search-479:a"
+      ]
+    },
+    {
+      "id": "file:src/utils/launchpadMorph.ts",
+      "subject": "src/utils/launchpadMorph.ts",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-2",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "S02",
+      "protection": {
+        "protected": true,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "S02-sticky/search-479:a"
+      ]
+    },
+    {
+      "id": "file:src/components/WorkspaceAssetsView.tsx",
+      "subject": "src/components/WorkspaceAssetsView.tsx",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-3",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "S05",
+      "protection": {
+        "protected": false,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "S05-focus/tab-workspace:a"
+      ]
+    },
+    {
+      "id": "file:src/components/AssetInspectDialog.tsx",
+      "subject": "src/components/AssetInspectDialog.tsx",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-4",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "S05",
+      "protection": {
+        "protected": false,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "S05-focus/tab-workspace:a"
+      ]
+    },
+    {
+      "id": "file:src/components/DocumentExportPanel.tsx",
+      "subject": "src/components/DocumentExportPanel.tsx",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-5",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "X02",
+      "protection": {
+        "protected": false,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "X02-digital/geometry:a"
+      ]
+    },
+    {
+      "id": "file:src/utils/exportFiles.ts",
+      "subject": "src/utils/exportFiles.ts",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-6",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "C02",
+      "protection": {
+        "protected": false,
+        "finalized": false,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "X02-digital/geometry:a"
+      ]
+    },
+    {
+      "id": "file:src/components/A4PageFrame.tsx",
+      "subject": "src/components/A4PageFrame.tsx",
+      "reference": {
+        "kind": "artifact",
+        "namespace": "synthetic-example",
+        "revision": "illustrative-only",
+        "objectId": "inventory-7",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "label": "Illustrative unresolved identity; never execution evidence"
+      },
+      "group": "D04",
+      "protection": {
+        "protected": false,
+        "finalized": true,
+        "changeRisk": "R1"
+      },
+      "scope": "in",
+      "rationale": "Illustrative targeted scope; not approved/frozen.",
+      "rowIds": [
+        "X02-digital/geometry:a"
+      ]
+    }
+  ]
+}
