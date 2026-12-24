@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.22.0` |
+| **Version** | `v1.23.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v3.1.0)` |
+| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v4.0.0)` |
 
 ---
 
@@ -40,13 +40,14 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `G02` | `v2.0.1` |
 | `G03` | `v1.3.0` |
 | `H01` | `v3.0.0` |
-| `H02` | `v3.1.0` |
-| `Library-Index.md` | `v2.8.14` |
+| `H02` | `v4.0.0` |
+| `Library-Index.md` | `v2.8.15` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.23.0` | `2026-12-24` | Minor | Explain the risk-based review of bundled scripts in §8 and the adoption checklist. Refresh `H02 (v4.0.0)` and `Library-Index.md (v2.8.15)` (#386). | Hary Irfantri |
 | `v1.22.0` | `2026-12-24` | Minor | Explain optional inspection planning and coverage in §11. Refresh `G03 (v1.3.0)` and `Library-Index.md (v2.8.14)` (#361). | Hary Irfantri |
 | `v1.21.2` | `2026-12-24` | Errata | Corrected chat formats and Mermaid text equivalents in §13.3 and updated the manifest to `Library-Index.md (v2.8.12)` (#376). | Hary Irfantri |
 | `v1.21.1` | `2026-12-24` | Errata | Synchronized `G02 (v2.0.1)`, `G03 (v1.2.1)`, `H02 (v3.1.0)` and `Library-Index.md (v2.8.11)`, and corrected two `08_Tools/` paths and an old `A04` pin (issue `#368`). | Hary Irfantri |
@@ -216,7 +217,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 
 **Practice**
 - [ ] Platform table with entry file, Capability Codes, reason, and last-verified date (`G01 §5.2.5`), re-verified at least every three months (`G01 §5.11.2`).
-- [ ] Pinned-tools table listing every third-party skill, plugin, and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts read (`H02 §5.6.3`); install on Windows per Section 8.
+- [ ] Pinned-tools table listing every third-party skill, plugin, and `MCP` server with source and Pin (`H02 §5.5.1`, `§5.6.1`) (a remote `MCP` server may show its address and `remote`, `H02 §5.6.2`), each with its bundled scripts reviewed (`H02 §5.6.3`); install on Windows per Section 8.
 - [ ] Full permissible context window utilized with no artificial sub-ceiling cap; compaction or fresh session at completion boundaries only, with a `90%` manual Checkpoint safety net (`G01 §5.10.2`–`§5.10.3`, `§5.10.6`, Section 12).
 - [ ] Agent merge setting chosen: `never`, `R0 only` (separate-identity model), or `on authorization` (`G01 §5.1.3`, `§5.8.4`, `H02 §5.1.2`). Agents stop and report before any Restricted Action and act only on an Owner Authorization for that one action, recorded on the issue or pull request first (`H02 §5.8.1`–`§5.8.3`).
 - [ ] For `R2` changes needing confirmation under `H02 §5.4.2`, the Repository Owner writes the confirming comment themselves, except where the two-step warning and repeated instruction apply (`H02 §5.4.5`, `§5.4.7`–`§5.4.8`; Section 14).
@@ -310,9 +311,14 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\<name>" -Targ
 This junction lives in the user profile, not in a repository. Repository skills are different: they are copied by a sync script, never linked (`G01 §5.8.7`).
 
 1. [ ] Download the source at its Pin, a full commit SHA or an exact immutable version, into an empty folder; for example `gh api repos/<owner>/<repo>/tarball/<sha>` (`H02 §4`, `§5.5.1`).
-2. [ ] Read every bundled script before installing (`H02 §5.6.3`).
+2. [ ] Review every bundled script before installing (`H02 §5.6.3`). Read each one in full. Where that is not practicable, state why and scan the rest, but still read in full:
+   - install scripts, hooks and entry points;
+   - scripts an agent is told to run;
+   - the tool's own code that starts processes, updates the tool, loads its settings or sends data out.
+
+   Scan for process starts, network calls, dynamic code, credential and home-folder access, and destructive deletes, and read every match in context.
 3. [ ] Copy only the skill folders needed.
-4. [ ] Record each skill's source and Pin in the Project Profile's pinned-tools table of every repository where an agent uses it (`H02 §5.6.1`); the pull request that adds it lists the scripts read, or `none` (`H02 §5.6.3`).
+4. [ ] Record each skill's source and Pin in the Project Profile's pinned-tools table of every repository where an agent uses it (`H02 §5.6.1`); the pull request that adds it, or changes its Pin, records the Pin, a package digest or full commit SHA, the scripts read and scanned, the scan patterns, the findings and anything that could not be reviewed, or states `none` where it bundles no scripts (`H02 §5.6.3`).
 5. [ ] Silence a tool's update notice only once it is listed with a Pin (`H02 §5.6.4`).
 
 To upgrade, replace the folder and update the Pin in a pull request that changes no other tool's Pin (`H02 §5.5.2`).
@@ -499,7 +505,7 @@ Controls and copied suggestions grant no authority. Before an agent-permitted Re
 
 ## 14. Confirming and Merging by Risk Class (`H02 §5.4.5`–`§5.4.8`, `§5.8.6`–`§5.8.7`)
 
-This informative section summarizes the `H02 (v3.1.0)` rules for confirming comments under `H02 §5.4.2` and pull request merges by Risk Class (`G01 §5.3`). It restates no requirement beyond `H02`; read the cited clauses before relying on this summary.
+This informative section summarizes the `H02 (v4.0.0)` rules for confirming comments under `H02 §5.4.2` and pull request merges by Risk Class (`G01 §5.3`). It restates no requirement beyond `H02`; read the cited clauses before relying on this summary.
 
 | Area | `R2` | `R0` or `R1` |
 | :--- | :--- | :--- |
@@ -522,4 +528,4 @@ This informative section summarizes the `H02 (v3.1.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.22.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.23.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

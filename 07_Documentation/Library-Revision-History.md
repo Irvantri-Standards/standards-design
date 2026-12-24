@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.10` | `2026-12-24` | Errata | Synced `G01` (`v8.0.0`, `MAJOR`): Issue #370: require complete mobile-first responses, autonomous composition and Owner overrides. Retire mandatory screens and single delivery (§5.5.10, G01-C5). | Hary Irfantri |
 | `v2.8.9` | `2026-12-24` | Errata | Synced `G01` (`v7.0.0`, `MAJOR`): reply screen with every Agent Response in chat where a reply-screen tool is connected (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.21.0)` and `PUB-05 (v1.20.0)`, and registered `REC-A04-100` and `REC-A04-101` (issue `#362`). | Hary Irfantri |
 | `v2.8.8` | `2026-12-23` | Errata | Synced `G01` (`v6.0.0`, `MAJOR`): single delivery of Agent Responses on listed, trialled chat surfaces (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.20.0)` and `PUB-05 (v1.19.0)`, and registered `REC-A04-097` and `REC-A04-098` (issue `#344`). | Hary Irfantri |
 | `v2.8.7` | `2026-12-23` | Errata | Record Owner and Approver sign-off on REC-A04-095 (Open -> Approved; #298) | Hary Irfantri |

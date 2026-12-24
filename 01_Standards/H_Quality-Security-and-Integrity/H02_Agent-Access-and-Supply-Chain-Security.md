@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H02` |
-| **Version** | `v3.1.0` |
+| **Version** | `v4.0.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-24` |
 | **Next Review** | `2027-06-05` |
@@ -132,7 +132,14 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.6.2** A third-party `MCP` server that the agent reaches over the network rather than running locally MAY be listed with its address and `remote` in place of a Pin. Its output is Untrusted Input.
 
-**5.6.3** The pull request that adds a third-party skill, plugin, or `MCP` server to the pinned-tools table, or changes its Pin, SHALL state in its body that every script bundled with it at that Pin was read before installation, and SHALL list those scripts or state `none`.
+**5.6.3** The pull request that adds a third-party skill, plugin, or `MCP` server to the pinned-tools table, or changes its Pin, SHALL state in its body that every script bundled with it at that Pin was reviewed before installation, or state `none`. Each script SHALL be read in full, except as follows. Where the pull request states why a full read is not practicable, a script MAY instead be scanned if it is not:
+* an install script, hook, or entry point;
+* a script that an agent is told to run; or
+* first-party code of the tool that starts processes, updates the tool, loads its settings, or sends data out.
+
+The scan SHALL cover process starts, network calls, dynamic code, credential and home-folder access, and destructive deletes, and every match SHALL be read in context. The pull request SHALL record the Pin, a package digest or full commit SHA, the scripts read and scanned, the scan patterns, the findings, and any bundled content that could not be reviewed.
+
+> **Informative Note:** A scan can miss behavior written to avoid it. The Pin and the digest limit that risk to the reviewed version; they do not remove it. First-party code is the code that the tool's own project wrote, as opposed to the third-party libraries bundled with it.
 
 **5.6.4** A setting that disables a tool's update check or update notice SHALL be applied only to a tool that the pinned-tools table lists with a Pin.
 
@@ -185,7 +192,7 @@ From the Conformance Date (`2.3`), a repository conforms to `H02` if and only if
 | `H02-C3` | Every exposed agent credential was revoked and has an issue recording the revocation date and whether the approach holds, without the credential (`5.2.6`); and every sampled pull request that adds a platform-table row states whether the credentials approach holds, with a new Decision Record where it does not (`5.2.6`). | Repository audit, PR sample |
 | `H02-C4` | Secret scanning and push protection are enabled (`5.3.1`); and no secret-scanning alert opened before the audited period is still open, and every closed alert was closed as revoked or as a false positive (`5.3.2`). | Repository audit |
 | `H02-C5` | No sampled pull request contains a change that its issue does not request and that traces to an instruction in Untrusted Input (`5.4.1`); and every sampled agent pull request that changes a `CI` workflow or a profile R2 path states, for each session or each push, whether it read Untrusted Input, stating that it did where the Author could not determine this, and, where it did, links a Repository Owner comment that confirms the change and predates its push (`5.4.2`, `5.4.3`). For an `R2` change, a linked comment that states an agent posted it also quotes both instructions of `5.4.8` with their times. | PR sample |
-| `H02-C6` | Every third-party skill, plugin, and `MCP` server is listed in the profile with its source and a Pin, or as `remote` with its address for a network `MCP` server, and every repository file that installs or configures one references that Pin (`5.5.1`, `5.6.1`); sampled pin-change pull requests change one tool's Pin and update the table (`5.5.2`) and state that the bundled scripts were read, listing them or `none` (`5.6.3`); and every setting that silences an update notice names a pinned tool (`5.6.4`). | Profile review, Repository audit, PR sample |
+| `H02-C6` | Every third-party skill, plugin, and `MCP` server is listed in the profile with its source and a Pin, or as `remote` with its address for a network `MCP` server, and every repository file that installs or configures one references that Pin (`5.5.1`, `5.6.1`); sampled pin-change pull requests change one tool's Pin and update the table (`5.5.2`) and state that every bundled script was reviewed before installation, or `none`, with each script read in full or, where the pull request states why a full read is not practicable and `5.6.3` permits it, scanned for the behaviors that `5.6.3` names with every match read in context, and with the Pin, digest or commit SHA, scripts read and scanned, scan patterns, findings, and content not reviewed recorded (`5.6.3`); and every setting that silences an update notice names a pinned tool (`5.6.4`). | Profile review, Repository audit, PR sample |
 | `H02-C7` | No repository setting or ruleset change that weakens protection, no collaborator, secret, webhook, app, or deploy-key change, and no agent credential created, changed, or revoked in the audited period was made by an agent (`5.7.1`); under the separate-identity model no agent identity holds the admin or maintain role and no agent GitHub App holds Administration (`5.7.2`); and every other setting or ruleset change made by an agent has an Owner Authorization recorded before it (`5.7.3`, `5.8.3`). | Ruleset audit, Repository audit |
 | `H02-C8` | Every sampled Restricted Action taken by an agent (a merge, a Production Rollback, an Incident Bypass, or a setting or ruleset change) has, on its issue or pull request, a comment that predates the action, quotes an Owner Authorization naming that action and its item, and states its time and the agent's platform, and no recorded Owner Authorization covers more than one action (`5.8.2`, `5.8.3`). For an `R2` merge, the record quotes both instructions of `5.4.8` (`5.8.7`). | PR sample, Repository audit |
 
@@ -199,6 +206,7 @@ None.
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v4.0.0` | `2026-12-24` | Major | Issue #386: risk-based review of bundled scripts (5.6.3): high-risk scripts are read in full, other scripts may be scanned with every match read in context where a full read is not practicable, and the review is recorded; H02-C6 updated. | Hary Irfantri |
 | `v3.1.0` | `2026-12-24` | Minor | Issue #368: aligned H02-C1 with 5.1.2 by naming the value R0 only (F-102-03). | Hary Irfantri |
 | `v3.0.0` | `2026-12-22` | Major | Issue #313: two-step warning and repeated instruction before an agent posts an R2 confirmation or merges an R2 pull request (5.4.5, 5.4.7, 5.4.8, 5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
 | `v2.1.0` | `2026-12-22` | Minor | Issue #311: the Repository Owner writes R2 confirmations (5.4.5); delegated comments for R0/R1 (5.4.6); R0/R1 merge authorization by issue (5.8.6); R2 merge authorization names the pull request (5.8.7); H02-C5 and H02-C8 updated. | Hary Irfantri |
