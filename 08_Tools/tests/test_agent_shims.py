@@ -113,142 +113,45 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                 f"{label} must include conditional Next session kickoff guidance",
             )
 
-        for label, text in (
-            ("TPL-G01-08", tpl_response),
-            ("response-form SKILL.md", skill_response),
-        ):
-            self.assertIn(
-                "**Next session:**",
-                text,
-                f"{label} must define the **Next session:** field",
-            )
-            self.assertIn(
-                "A recommendation is not an authorization",
-                text,
-                f"{label} must preserve that a recommendation is not an authorization",
-            )
+            self.assertIn("authorization", text.lower())
+            self.assertIn("gfm", text.lower())
 
-    def test_proactive_interactive_ui_alignment(self) -> None:
-        g01 = (
-            REPO_ROOT
-            / "01_Standards"
-            / "G_Processes-and-Delivery"
-            / "G01_Change-Workflow-and-Roles.md"
-        ).read_text(encoding="utf-8")
-        tpl_response = (
-            REPO_ROOT / "03_Templates" / "TPL-G01-08_Agent-Response.md"
-        ).read_text(encoding="utf-8")
-        skill_response = (
-            REPO_ROOT / ".agents" / "skills" / "response-form" / "SKILL.md"
-        ).read_text(encoding="utf-8")
-        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        tpl_agents = (
-            REPO_ROOT / "03_Templates" / "TPL-G01-01_Agents-Playbook-Skeleton.md"
-        ).read_text(encoding="utf-8")
-        tpl_chat = (
-            REPO_ROOT / "03_Templates" / "TPL-G01-07_Chat-Platform-Instruction.txt"
-        ).read_text(encoding="utf-8")
-        pub05 = (
-            REPO_ROOT / "04_Publications" / "PUB-05_AI-Assisted-Development-Adoption-Guide.md"
-        ).read_text(encoding="utf-8")
+    def test_complete_responses_and_owner_control(self) -> None:
+        standard, = (REPO_ROOT / "01_Standards").glob("*/G01_*.md")
+        text = standard.read_text(encoding="utf-8")
+        clause = text.split("**5.5.10**", 1)[1].split("**5.5.11**", 1)[0]
+        check = next(line for line in text.splitlines() if line.startswith("| `G01-C5`"))
+        for phrase in ("autonomously choose", "create response patterns", "create visualizations",
+                       "more specific", "most recent applicable", "current response",
+                       "immediately before", "readable text equivalent", "without requiring a tool",
+                       "SHALL NOT represent", "H02 §5.8", "plain text", "GitHub-Flavored Markdown"):
+            self.assertIn(phrase, clause)
+        for phrase in ("without a rendered view", "risks precede", "Owner presentation instructions",
+                       "No interactive control counts", "Checkpoint", "self-re-review", "5.5.11"):
+            self.assertIn(phrase, check)
+        for term in ("Antigravity", "Claude", "ChatGPT", "MCP", "single delivery", "reply screen"):
+            self.assertNotIn(term.lower(), (clause + check).lower())
 
-        clause_5_5_10 = g01.split("**5.5.10**", 1)[1].split("**5.5.11**", 1)[0]
-        self.assertIn("SHOULD", clause_5_5_10, "G01 §5.5.10 must use SHOULD for native interactive UI")
-        self.assertIn("plain text", clause_5_5_10, "G01 §5.5.10 must preserve plain-text completeness")
-        self.assertIn("GFM", clause_5_5_10, "G01 §5.5.10 must preserve self-contained GFM on GitHub")
-        self.assertIn("SHALL NOT count as an Owner Authorization", clause_5_5_10)
-        for brand in ("Antigravity", "Claude", "ChatGPT", "MCP"):
-            self.assertNotIn(
-                brand,
-                clause_5_5_10,
-                f"G01 §5.5.10 must stay platform-neutral (found {brand})",
-            )
+    def test_restricted_action_record(self) -> None:
+        template = (REPO_ROOT / "03_Templates/TPL-G01-08_Agent-Response.md").read_text(encoding="utf-8")
+        for phrase in ("Before an agent-permitted action", "exact authorization, time and platform",
+                       "comment on the relevant issue or PR", "H02 §5.8.3", "does not grant Owner Authorization"):
+            self.assertIn(phrase, template)
 
-        # Complete text is the default; single delivery is a bounded exception (#344).
-        default, _, exception = clause_5_5_10.partition("As an exception,")
-        self.assertIn("the response stays complete without the interactive view", default)
-        self.assertNotIn("single delivery", default)
-        # The reply screen goes with every chat response, short answers included (#362).
-        for phrase in (
-            "SHALL show that view once with every Agent Response to the Repository Owner",
-            "including short answers and confirmations",
-            "Where that tool is unavailable or fails, the agent SHALL write the complete plain-text response",
-        ):
-            self.assertIn(phrase, default)
-        for label, text in (
-            ("TPL-G01-08", tpl_response),
-            ("response-form SKILL.md", skill_response),
-            ("AGENTS.md", agents),
-            ("TPL-G01-01", tpl_agents),
-            ("TPL-G01-07", tpl_chat),
-        ):
-            self.assertIn("including short answers and confirmations", text, f"{label} must cover every reply")
-            for old_rule in ("not short answers", "not for short answers", "Omit extra views"):
-                self.assertNotIn(old_rule, text, f"{label} must not exempt short answers")
-        exception = exception.split("> **Informative Note:**", 1)[0]
-        for condition in (
-            "that the Project Profile lists",
-            "carries the complete `TPL-G01-08` content",
-            "SHALL state the Verdict, any Decision needed with its exact action and target",
-            "SHALL remain recoverable in the conversation without the view",
-            "has passed a recorded trial",
-            "SHALL NOT be treated as qualified",
-            "SHALL be removed from the list",
-            "the view is unavailable or fails",
-            "more than one decision",
-            "`H02 §5.4.7` requires a warning",
-            "reports that the view did not appear",
-        ):
-            self.assertIn(condition, exception, f"single delivery must keep the condition: {condition}")
-
-        for label, text in (
-            ("TPL-G01-08", tpl_response),
-            ("response-form SKILL.md", skill_response),
-            ("AGENTS.md", agents),
-            ("TPL-G01-01", tpl_agents),
-            ("TPL-G01-07", tpl_chat),
-        ):
-            self.assertIn("single delivery", text.lower(), f"{label} must name the single-delivery exception")
-
-        for label, text in (
-            ("TPL-G01-08", tpl_response),
-            ("response-form SKILL.md", skill_response),
-            ("AGENTS.md", agents),
-            ("TPL-G01-01", tpl_agents),
-            ("TPL-G01-07", tpl_chat),
-        ):
-            lowered = text.lower()
-            self.assertIn(
-                "proactively pair",
-                lowered,
-                f"{label} must state proactive pairing of native interactive UI on capable chat surfaces",
-            )
-            self.assertIn(
-                "gfm",
-                lowered,
-                f"{label} must preserve self-contained GFM for GitHub comments",
-            )
-            self.assertIn(
-                "authorization",
-                lowered,
-                f"{label} must preserve that interactive controls are never an Owner Authorization",
-            )
-
-        for label, text in (
-            ("TPL-G01-08", tpl_response),
-            ("response-form SKILL.md", skill_response),
-        ):
-            lowered = text.lower()
-            self.assertIn("inline", lowered, f"{label} must describe compact inline views")
-            self.assertIn("side-panel", lowered, f"{label} must describe side-panel/standalone views")
-            self.assertIn("terminal", lowered, f"{label} must describe terminal/non-UI fallback")
-
-        for term in ("Antigravity", "/generative_ui", "MCP", "Claude", "Artifacts", "ChatGPT"):
-            self.assertIn(term, pub05, f"PUB-05 must map {term} in informative platform guidance")
+    def test_response_examples_preserve_changed_checks(self) -> None:
+        skill = (REPO_ROOT / ".agents/skills/response-form/SKILL.md").read_text(encoding="utf-8")
+        rows = re.findall(r"^\| ([^|]+) \| (Passed|Failed) \| (Passed|Failed) \|$", skill, re.MULTILINE)
+        self.assertEqual(len(rows), 4)
+        for run in (1, 2):
+            self.assertEqual(sum(row[run] == "Passed" for row in rows), 3)
+        changes = {name.lower(): (old, new) for name, old, new in rows if old != new}
+        self.assertEqual(changes, {"copy labels": ("Failed", "Passed"), "phone wrapping": ("Passed", "Failed")})
+        self.assertIn("copy labels recovering, phone wrapping newly failing", skill)
+        self.assertIn("The next update returns to brief", skill)
 
     def test_governing_template_pins(self) -> None:
         index = (REPO_ROOT / "Library-Index.md").read_text(encoding="utf-8")
-        for code, version, count in (("G01", "7.0", 11), ("H01", "3.0", 2)):
+        for code, version, count in (("G01", "8.0", 11), ("H01", "3.0", 2)):
             standard, = (REPO_ROOT / "01_Standards").glob(f"*/{code}_*.md")
             section = standard.read_text(encoding="utf-8").split("\n## 7.", 1)[1].split("\n## 8.", 1)[0]
             pin = f"{code} (v{version})"
@@ -264,25 +167,6 @@ class TestAgentShimsAndSkills(unittest.TestCase):
                         row, = (line for line in table.splitlines() if line.startswith(f"| `{name}` |"))
                         self.assertIn(f"| `{pin}` |", row)
                         self.assertIn(matches[0].relative_to(REPO_ROOT).as_posix(), row)
-
-    def test_single_delivery_lists_only_trialled_platforms(self) -> None:
-        agents = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        profile = agents.split("## 5. Project Profile", 1)[1]
-        rule, = (line for line in profile.splitlines() if line.startswith("- **Single delivery"))
-        listed, excluded = rule.split("All others keep full text", 1)
-        for platform in ("`Claude (Code / Web)`", "`ChatGPT (Web)`"):
-            self.assertIn(platform, listed)
-        for platform in (
-            "`Antigravity`",
-            "`ChatGPT (Codex)`",
-            "`ChatGPT (Work)`",
-            "Claude Code local CLI",
-            "cannot identify",
-        ):
-            self.assertNotIn(platform, listed)
-            self.assertIn(platform, excluded)
-        self.assertRegex(listed, r"standards-mcp/blob/[0-9a-f]{40}/docs/host-check\.md")
-        self.assertIn("only a new recorded trial restores it", excluded)
 
     def test_agents_md_g01_conformance_and_no_status_files(self) -> None:
         agents_text = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
