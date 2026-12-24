@@ -5,7 +5,7 @@
 | **Code** | `REC-A04-111` |
 | **Record Type** | Pre-Release Gate |
 | **Date** | `2026-12-24` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A01 (v6.0.1)`, `A04 (v2.0.0)`, `H02 (v4.1.0)`, `Library-Index.md (v2.8.16)` |
@@ -13,7 +13,7 @@
 
 ## 1. Review Scope & Trigger
 
-This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v2.0.0) §5.1.2`, `§5.1.5`) for the items below, proposed for release with `Library-Index.md (v2.8.16)`:
+This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v2.0.0) §5.1.2`, `§5.1.5`) for the items below, released with `Library-Index.md (v2.8.16)`:
 
 | Item | Change | Version Gated |
 | :--- | :--- | :--- |
@@ -22,7 +22,7 @@ This Governance Record (`REC-`) documents the Pre-Release Gate (`A04 (v2.0.0) §
 | PUB-05 | Explain the two authorization procedures | v1.24.0 candidate |
 | AGENTS.md, TPL-G01-01, TPL-G01-07 | Synchronize guidance with the candidate clauses | Candidate diff |
 
-**Trigger.** The Owner accepted the evaluation in #397 for drafting. The Owner confirmed the Minor release classification on #400. Formal adoption awaits Approver review.
+**Trigger.** The Owner accepted the evaluation in #397 for drafting. The Owner confirmed the Minor release classification on #400. The Approver signed off on #401 before the release merge.
 
 ## 2. Method
 
@@ -65,7 +65,9 @@ None.
 
 ## 6. Closure Verification (`A04 (v2.0.0) §5.2.3`, `§5.1.7`)
 
-* **Gate Verdict:** `Pending`.
+* **Gate Verdict:** `PASS`.
 * **Automated Check:** `python3 08_Tools/library_checks.py` passed with zero failing findings. The continuous integration (`CI`) `library-checks` run [`51586630634`](https://github.com/Irvantri-Standards/standards-design/actions/runs/51586630634) on commit `8b6c2e8` completed with `success` (`A04 §5.1.7`).
-* **Approver Sign-Off:** Pending explicit Approver decision and an authorized release merge.
+* **Final CI:** All four checks passed on `ae2755ea73859680294f1e48a0a8ba6e3bf2cc44`, including [library-checks run 51586991673](https://github.com/Irvantri-Standards/standards-design/actions/runs/51586991673).
+* **Approver Sign-Off:** The [Owner approved the release and authorized the squash merge of #401](https://github.com/Irvantri-Standards/standards-design/pull/401#issuecomment-8033271437) before the merge.
+* **Release verification:** Merge `674e5e5712f58ae2b4208ee77fafb318e9917a37` matches the tested head's tree. [Tag run 51587419346](https://github.com/Irvantri-Standards/standards-design/actions/runs/51587419346) succeeded. The annotated `register-v2.8.16` tag resolves to the squash commit.
 * **Approver:** Hary Irfantri
