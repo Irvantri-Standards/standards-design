@@ -5,13 +5,13 @@ import { parseStrict } from '../source.mjs';
 import { resolveTrust } from '../trust.mjs';
 import { verifyInvocation } from '../verifier.mjs';
 
-export const CHECK_NAME = 'neutrality-invocation-verifier';
+export const CHECK_NAME = 'standards-neutrality';
 const API = 'https://api.github.com';
 const SHA = /^[0-9a-f]{40}$/;
 const MiB = 1024 ** 2;
 const LIMITS = { webhook: 5 * MiB, json: 5 * MiB, zip: 2 * MiB, report: 2 * MiB, log: 5 * MiB };
-const PINS = ['TARGET_REPOSITORY', 'TRUST_MANIFEST_REPO', 'TRUST_MANIFEST_REV', 'TRUST_MANIFEST_PATH',
-  'EXPECTED_WORKFLOW_REPO', 'EXPECTED_WORKFLOW_PATH', 'EXPECTED_WORKFLOW_SHA', 'EXPECTED_JOB_NAME'];
+const PINS = ['TARGET_REPOSITORIES', 'TRUST_MANIFEST_REPO', 'TRUST_MANIFEST_REV', 'TRUST_MANIFEST_PATH',
+  'EXPECTED_WORKFLOW_REPO', 'EXPECTED_WORKFLOW_PATH', 'EXPECTED_WORKFLOW_SHAS', 'EXPECTED_JOB_NAME'];
 const ACTIONS = {
   workflow_run: ['completed'],
   pull_request: ['opened', 'synchronize', 'reopened'],
@@ -20,9 +20,12 @@ const ACTIONS = {
 };
 
 const need = (ok, reason) => { if (!ok) throw new Error(reason); };
+const list = value => String(value ?? '').split(',').map(v => v.trim()).filter(Boolean);
 
 export function configured(env) {
-  return PINS.every(k => env[k]) && SHA.test(env.TRUST_MANIFEST_REV) && SHA.test(env.EXPECTED_WORKFLOW_SHA)
+  const shas = list(env.EXPECTED_WORKFLOW_SHAS); // The current revision and, during a rotation, the previous one.
+  return PINS.every(k => env[k]) && SHA.test(env.TRUST_MANIFEST_REV)
+    && shas.length >= 1 && shas.length <= 2 && shas.every(s => SHA.test(s)) && list(env.TARGET_REPOSITORIES).length > 0
     && Boolean(env.GITHUB_APP_PRIVATE_KEY && env.GITHUB_WEBHOOK_SECRET);
 }
 
@@ -128,8 +131,9 @@ function referenced(run) {
 }
 
 export async function evaluate(env, gh, repository, subject) {
+  const accepted = list(env.EXPECTED_WORKFLOW_SHAS);
   const expected = { repository: env.EXPECTED_WORKFLOW_REPO.toLowerCase(), path: env.EXPECTED_WORKFLOW_PATH,
-    revision: env.EXPECTED_WORKFLOW_SHA, jobName: env.EXPECTED_JOB_NAME };
+    revision: accepted[0], jobName: env.EXPECTED_JOB_NAME };
   let binding = null;
   const notes = [];
   try {
@@ -141,10 +145,10 @@ export async function evaluate(env, gh, repository, subject) {
 
   let invocation = { subject }, report = null, evidence = {};
   try {
-    const list = await gh.json(`/repos/${repository}/actions/runs?head_sha=${subject}&event=pull_request&per_page=100`);
-    const runs = list.workflow_runs.filter(r => r.head_sha === subject && r.event === 'pull_request');
+    const found = await gh.json(`/repos/${repository}/actions/runs?head_sha=${subject}&event=pull_request&per_page=100`);
+    const runs = found.workflow_runs.filter(r => r.head_sha === subject && r.event === 'pull_request');
     const trusts = r => referenced(r).some(w => w.repository.toLowerCase() === expected.repository
-      && w.path === expected.path && w.sha === expected.revision);
+      && w.path === expected.path && accepted.includes(w.sha));
     const newest = rows => rows.toSorted((a, b) => b.id - a.id)[0];
     const run = newest(runs.filter(trusts));
     if (run ? run.status !== 'completed' : !runs.length || runs.some(r => r.status !== 'completed')) return { pending: true };
@@ -169,9 +173,11 @@ export async function evaluate(env, gh, repository, subject) {
         const name = `neutrality-report-${subject}`;
         const log = readJobLog((await gh.download(`/repos/${repository}/actions/jobs/${job.id}/logs`, LIMITS.log)).toString(), name);
         const called = log.workflow;
-        if (!called || called.repository !== expected.repository || called.path !== expected.path || called.revision !== expected.revision) {
+        if (!called || called.repository !== expected.repository || called.path !== expected.path || !accepted.includes(called.revision)) {
           notes.push('job: not started from the pinned workflow');
         } else {
+          // The verifier still needs this exact revision among the run's referenced workflows.
+          expected.revision = called.revision;
           invocation.checkJob = { name: expected.jobName, status: state(job.status), conclusion: ending(job.conclusion) };
           need(log.artifactId && log.digest, 'report: no single upload in the job log');
           const artifact = await gh.json(`/repos/${repository}/actions/artifacts/${log.artifactId}`);
@@ -226,7 +232,7 @@ export async function verifySubject(env, { appId, installationId, repository, su
 export function route(env, event, body) {
   if (!Object.hasOwn(ACTIONS, event) || !ACTIONS[event].includes(body.action)) return null;
   const repository = body.repository?.full_name;
-  if (String(repository).toLowerCase() !== env.TARGET_REPOSITORY.toLowerCase()) return null;
+  if (!list(env.TARGET_REPOSITORIES).some(r => r.toLowerCase() === String(repository).toLowerCase())) return null;
   if (event === 'workflow_run' && body.workflow_run.event !== 'pull_request') return null;
   if (event === 'check_run' && body.check_run.name !== CHECK_NAME) return null;
   const subject = event === 'pull_request' ? body.pull_request.head.sha : body[event].head_sha;

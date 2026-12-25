@@ -2,7 +2,7 @@
 
 [Option A design](option-a-trust-source.md) · [Prototype](prototype.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [REC-A04-094](../../05_Records/REC-A04-094_GitHub-and-Cloudflare-Platform-Dependency-Decision.md)
 
-> **Status:** Design specification and local pure verifier module (`verifier.mjs`, `verifier-input.schema.json`) for the **Tier A2** direction selected by the Repository Owner on `2026-12-23` ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)). Not deployed, no GitHub App installed, no ruleset changed, and enforcing mode is not enabled.
+> **Status:** Design specification and local pure verifier module (`verifier.mjs`, `verifier-input.schema.json`) for the **Tier A2** direction selected by the Repository Owner on `2026-12-23` ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)). Deployed for the report-only pilot as the Worker and GitHub App `standards-neutrality` ([issue #388](https://github.com/Irvantri-Standards/standards-design/issues/388)). No ruleset requires its check, and enforcing mode is not enabled.
 
 ## 1. Why Tier A2 needs an independent invocation verifier
 
@@ -10,7 +10,7 @@ Under Tier A2, consumer repositories call the SHA-pinned reusable workflow ([opt
 
 An independent **GitHub App** backed by a **Cloudflare Worker** (`REC-A04-094`) closes that gap:
 
-- Each repository's `main` Ruleset requires the check run `neutrality-invocation-verifier` with the expected source set strictly to that GitHub App (not GitHub Actions).
+- Each repository's `main` Ruleset requires the check run `standards-neutrality` with the expected source set strictly to that GitHub App (not GitHub Actions).
 - A pull request editing consumer workflows cannot emit, spoof or suppress the App's check run.
 - The Worker resolves the trusted binding from `standards-design` at its own deployed `TRUST_MANIFEST_REV` and evaluates [verifier.mjs](verifier.mjs) against GitHub API metadata plus the downloaded `report.json` artifact.
 
@@ -30,7 +30,7 @@ An invalid or missing `binding` always fails closed as `verdict: "untrusted"`, `
 
 Request only these repository permissions on the `Irvantri-Standards` GitHub App:
 
-- **Checks:** `Read & write` (publishes `neutrality-invocation-verifier` check runs)
+- **Checks:** `Read & write` (publishes `standards-neutrality` check runs)
 - **Actions:** `Read-only` (reads `workflow_run`, `referenced_workflows`, jobs, and artifact ZIP)
 - **Contents:** `Read-only` (reads `trust-manifest.json` from `standards-design` at `TRUST_MANIFEST_REV`)
 - **Metadata:** `Read-only` (required baseline)
@@ -40,7 +40,7 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 ## 4. Cloudflare Worker runtime contract
 
 1. **Webhook ingress:** Verify `X-Hub-Signature-256` using HMAC-SHA256 in constant time before parsing JSON. Subscribe only to `workflow_run` (`completed`), `pull_request` (`opened`, `synchronize`, `reopened`), and `check_suite` (`rerequested`).
-2. **Immutable Worker pins:** Deploy `TRUST_MANIFEST_REV`, `TRUST_MANIFEST_PATH`, `EXPECTED_WORKFLOW_REPO`, `EXPECTED_WORKFLOW_PATH`, `EXPECTED_WORKFLOW_SHA`, and `EXPECTED_JOB_NAME` as Worker configuration outside every consumer repository.
+2. **Immutable Worker pins:** Deploy `TRUST_MANIFEST_REV`, `TRUST_MANIFEST_PATH`, `EXPECTED_WORKFLOW_REPO`, `EXPECTED_WORKFLOW_PATH`, `EXPECTED_WORKFLOW_SHAS`, `EXPECTED_JOB_NAME`, and `TARGET_REPOSITORIES` as Worker configuration outside every consumer repository. `EXPECTED_WORKFLOW_SHAS` holds the current workflow commit and, only while consumers rotate, the previous one. The previous commit verifies only while the repository's binding is unchanged.
 3. **Secrets custody (`H02 §5.8`):** Store the GitHub App private key and webhook secret strictly as Owner-managed Cloudflare Worker secrets. Agents never request, view or handle credential values.
 4. **Bounded artifact read:** Fetch `neutrality-report-<head_sha>` with an explicit byte ceiling (default 2 MiB), parse strictly via `parseStrict` (no duplicate keys), and validate with `validate('report', report)`.
 5. **Fail-closed availability:** If GitHub API, `standards-design`, or artifact download fails, emit a `failedStage: "trust"` / `"report"` check run (`failure` in enforcing mode, `neutral` in report-only mode). Never emit a synthetic `success` on error.
@@ -51,8 +51,8 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 ## 5. Rollout sequence
 
 1. Create `Irvantri-Standards/standards-hub` and commit the approved reusable workflow (`neutrality-verify.yml`) referencing an immutable `TRUST_MANIFEST_REV`.
-2. Commit `trust-manifest.json` enrolling the 5 pilot repositories (`standards-design`, `standards-mcp`, `standards-array-framework`, `standards-pageworks`, `standards-bridgeworks`).
+2. Commit `trust-manifest.json` enrolling the active pilot repositories (`standards-design`, `standards-array-framework`, `standards-pageworks`). `standards-mcp` and `standards-bridgeworks` are archived.
 3. Deploy the Cloudflare Worker and install the GitHub App in **report-only** mode (`conclusion: "neutral"` on incomplete runs, `"success"` on verified runs).
-4. Collect complete report-only runs across all 5 repositories (target `2027-02-05`).
+4. Collect complete report-only runs across all enrolled repositories (target `2027-02-05`).
 5. Complete the `2027-02-19` readiness review (`REC-A04-095` §4).
-6. Only on separate Owner authorization (`H02 §5.8`), add `neutrality-invocation-verifier` (expected source = GitHub App) to each `main` Ruleset and rotate `trust-manifest.json` entries from `report-only` to `enforcing` (`2027-03-05` conformance target).
+6. Only on separate Owner authorization (`H02 §5.8`), add `standards-neutrality` (expected source = GitHub App) to each `main` Ruleset and rotate `trust-manifest.json` entries from `report-only` to `enforcing` (`2027-03-05` conformance target).

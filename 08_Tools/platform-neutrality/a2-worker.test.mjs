@@ -14,9 +14,9 @@ import { fixture, pairs } from './fixture.mjs';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048,
   privateKeyEncoding: { type: 'pkcs1', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
 const REPO = 'Example/fixture', WF = '.github/workflows/neutrality-verify.yml', PIN = '1'.repeat(40), SUBJECT = 'c'.repeat(40);
-const env = { TARGET_REPOSITORY: REPO, TRUST_MANIFEST_REPO: 'Example/library', TRUST_MANIFEST_REV: '2'.repeat(40),
+const env = { TARGET_REPOSITORIES: `Example/second, ${REPO}`, TRUST_MANIFEST_REPO: 'Example/library', TRUST_MANIFEST_REV: '2'.repeat(40),
   TRUST_MANIFEST_PATH: 'tools/trust-manifest.json', EXPECTED_WORKFLOW_REPO: 'Example/.github', EXPECTED_WORKFLOW_PATH: WF,
-  EXPECTED_WORKFLOW_SHA: PIN, EXPECTED_JOB_NAME: 'neutrality', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_WEBHOOK_SECRET: 'synthetic' };
+  EXPECTED_WORKFLOW_SHAS: PIN, EXPECTED_JOB_NAME: 'neutrality', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_WEBHOOK_SECRET: 'synthetic' };
 const NAME = `neutrality-report-${SUBJECT}`;
 const sha256 = b => createHash('sha256').update(b).digest('hex');
 
@@ -80,7 +80,7 @@ const outcome = async (change, sample, vars = env) => {
 test('valid evidence publishes success on the exact head and names the run, attempt and report subject', async () => {
   const { check, calls } = await outcome();
   assert.deepEqual([check.name, check.head_sha, check.status, check.conclusion, check.external_id],
-    ['neutrality-invocation-verifier', SUBJECT, 'completed', 'success', '42.2.7']);
+    ['standards-neutrality', SUBJECT, 'completed', 'success', '42.2.7']);
   for (const text of ['Run attempt: `2`', `Report subject: \`${SUBJECT}\``, 'Paths scanned: `1 of 1`']) assert.ok(check.output.summary.includes(text), text);
   const scope = JSON.parse(calls[0].init.body);
   assert.deepEqual(scope, { repositories: ['fixture'], permissions: { actions: 'read', checks: 'write', contents: 'read' } });
@@ -91,6 +91,16 @@ test('an open blocking finding is counted without changing the report-only concl
   const { check } = await outcome({}, pairs[0].sample);
   assert.equal(check.conclusion, 'success');
   assert.ok(check.output.summary.includes('Open blocking findings: `1`'));
+});
+
+test('a rotation accepts the current and the previous workflow revision, each only for its own job', async () => {
+  const OLD = '5'.repeat(40), both = { ...env, EXPECTED_WORKFLOW_SHAS: `${PIN},${OLD}` };
+  const old = { run: { referenced_workflows: [{ path: `Example/.github/${WF}@${OLD}`, sha: OLD }] }, log: { uses: `Example/.github/${WF}@${OLD}` } };
+  assert.equal((await outcome({}, undefined, both)).check.conclusion, 'success');
+  assert.equal((await outcome(old, undefined, both)).check.conclusion, 'success');
+  assert.equal((await outcome(old)).check.output.title, 'incomplete at stage provenance');
+  const crossed = await outcome({ log: old.log }, undefined, both);
+  assert.equal(crossed.check.output.title, 'incomplete at stage provenance');
 });
 
 const bad = {
@@ -183,7 +193,11 @@ test('the webhook refuses unsigned, unconfigured and irrelevant deliveries', asy
     assert.deepEqual(await send(body), [202, 1]);
     assert.deepEqual(await send(body, { secret: 'wrong' }), [401, 0]);
     assert.deepEqual(await send(body, { path: '/' }), [404, 0]);
-    assert.deepEqual(await send(body, { vars: { ...env, EXPECTED_WORKFLOW_SHA: '' } }), [503, 0]);
+    assert.deepEqual(await send(body, { vars: { ...env, EXPECTED_WORKFLOW_SHAS: '' } }), [503, 0]);
+    for (const shas of ['main', `${PIN},main`, [PIN, '5'.repeat(40), '6'.repeat(40)].join()]) {
+      assert.deepEqual(await send(body, { vars: { ...env, EXPECTED_WORKFLOW_SHAS: shas } }), [503, 0], shas);
+    }
+    assert.deepEqual(await send({ ...body, repository: { full_name: 'Example/second' } }), [202, 1]);
     assert.deepEqual(await send({ ...body, action: 'closed' }), [202, 0]);
     assert.deepEqual(await send({ ...body, repository: { full_name: 'Example/other' } }), [202, 0]);
     assert.deepEqual(await send({ action: 'completed', repository: body.repository, installation: { id: 8 },
