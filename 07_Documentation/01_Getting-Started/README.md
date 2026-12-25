@@ -104,3 +104,18 @@ Find the first failing stage and record what you observed before repairing:
 - **Broken relative link:** Resolve it from the referring file's directory, check case sensitivity and anchor spelling, and test the rendered destination on GitHub.
 - **PR body check fails:** Compare against the [PR template](../../.github/pull_request_template.md)—confirm the exact canonical `Platform:` field, all three `Status` fields (`Done`, `Not done and why`, `Next`), and a recorded self-re-review.
 - **Local checks pass but CI fails:** Compare tested SHA, tool versions, OS differences (Windows vs. Ubuntu), and the first failing command; attach the run link and a redacted excerpt.
+
+## 5. Repository ownership, enforcement, and retirement
+
+| If you need to change… | Start in… | What to change |
+| --- | --- | --- |
+| A rule, threshold, neutrality policy, or `edition_watch.py` | [Standards Design](https://github.com/Irvantri-Standards/standards-design) | The governing standard, controlled policy, or tool and its verification evidence. |
+| A shared workflow (`neutrality-verify.yml` or `edition-watch.yml`) | [Standards Hub](https://github.com/Irvantri-Standards/standards-hub) | The reusable implementation and caller documentation. Callers opt in separately by commit SHA. |
+| Document editing, figures, preflight, or PDF output | [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) | Application behavior and regression tests. |
+| Array semantics or draft reference cases | [Standards Array Framework](https://github.com/Irvantri-Standards/standards-array-framework) | The draft specification (`v0.5.0`), catalog, or runner. Passing draft cases does not confer approval. |
+
+**Neutrality enforcement.** The `standards-neutrality` GitHub App (App ID `6388447`) publishes a required check on the default branch (`main`) of [Design](https://github.com/Irvantri-Standards/standards-design/rules/30490549), [Pageworks](https://github.com/Irvantri-Standards/standards-pageworks/rules/30501250), and [SAF](https://github.com/Irvantri-Standards/standards-array-framework/rules/30490263). [Hub's neutrality ruleset](https://github.com/Irvantri-Standards/standards-hub/rules/30486934) targets `enforcing-test` for rehearsals. See [REC-A04-113](../../05_Records/REC-A04-113_Enforcing-Neutrality-Mode-Decision.md) for the enforcing-mode decision.
+
+**Retirement and archiving.** [Bridgeworks](https://github.com/Irvantri-Standards/standards-bridgeworks) and [MCP](https://github.com/Irvantri-Standards/standards-mcp) are retired and archived; exclude both from new integrations. *Retirement* is the Owner decision ending development and support, separate from GitHub *archiving* (making a repository read-only as the Owner's final step). [G01 v8.1.0 §5.13](../../01_Standards/G_Processes-and-Delivery/G01_Change-Workflow-and-Roles.md) governs retirements decided after `2026-12-25` (see [REC-A04-115](../../05_Records/REC-A04-115_Repository-Retirement-Rules-Decision.md)): record the Owner's decision, place notices below both `README.md` and `AGENTS.md` titles, close or move open work, search other repositories for stale references, keep pre- and post-shutdown Hosted Service evidence in a writable repository, and archive last.
+
+**Key routes:** [Contributing](../../CONTRIBUTING.md) · [Repository rules](../../AGENTS.md) · [Governance and Records](../04_Governance-and-Records/README.md) · [Tools & Library Checks](../../08_Tools/README.md)
