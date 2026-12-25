@@ -52,8 +52,10 @@ function github(change = {}, sample = pairs[0].control) {
   const json = v => new Response(JSON.stringify(v));
   const fetcher = async (url, init = {}) => {
     calls.push({ url, init });
+    if (![undefined, 'follow', 'manual'].includes(init.redirect)) throw new TypeError('redirect mode unsupported in Workers');
     const p = url.replace('https://api.github.com', '');
     if (change.fail && p.includes(change.fail)) return new Response('no', { status: 502 });
+    if (p.startsWith('https://storage') && change.redirected) return new Response(null, { status: 302, headers: { location: 'https://elsewhere.example/' } });
     if (p.startsWith('https://storage')) return new Response(p.endsWith('log') ? jobLog({ digest, ...change.log }) : change.zip ?? file);
     if (p.endsWith('/access_tokens')) return json({ token: 'synthetic-token' });
     if (p.includes('/contents/')) return new Response(change.manifestText ?? JSON.stringify(manifest));
@@ -101,6 +103,7 @@ const bad = {
   'look-alike job from another workflow': [{ log: { uses: `Example/fixture/.github/workflows/fake.yml@refs/heads/x (${PIN})` } }, 'execution'],
   'artifact replaced after upload': [{ artifact: { digest: `sha256:${'0'.repeat(64)}` } }, 'report'],
   'artifact from another run': [{ artifact: { workflow_run: { id: 41, head_sha: SUBJECT } } }, 'report'],
+  'storage redirects elsewhere': [{ redirected: true }, 'execution'],
   'expired artifact': [{ artifact: { expired: true } }, 'report'],
   'downloaded bytes differ': [{ zip: zip('{}') }, 'report'],
   'report for another commit': [{ report: { subject: 'e'.repeat(40) } }, 'report'],
@@ -201,6 +204,9 @@ test('the built modules use no files or processes and give the same result', asy
     assert.ok(!/node:(fs|child_process)/.test(text), name);
     writeFileSync(join(out, name), text);
   }
+  const entry = await import(pathToFileURL(join(out, 'index.mjs')));
+  assert.deepEqual(Object.keys(entry), ['default']);
+  assert.equal(typeof entry.default.fetch, 'function');
   const built = await import(pathToFileURL(join(out, 'a2-worker.mjs')));
   assert.equal((await built.verifySubject(env, ask, github().fetcher)).conclusion, 'success');
   assert.equal((await built.verifySubject(env, ask, github({ report: { missingCount: 1 } }).fetcher)).conclusion, 'neutral');

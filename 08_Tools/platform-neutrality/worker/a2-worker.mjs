@@ -108,7 +108,7 @@ function client(token, fetcher) {
       if (res.status < 300) return bounded(res.body, limit);
       const url = new URL(res.headers.get('location'));
       need(url.protocol === 'https:', 'redirect');
-      const file = await fetcher(url.href, { redirect: 'error' });
+      const file = await fetcher(url.href, { redirect: 'manual' }); // Workers reject 'error'. A redirect fails the next line.
       need(file.status === 200, `download ${file.status}`);
       return bounded(file.body, limit);
     },
