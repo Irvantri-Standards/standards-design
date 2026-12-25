@@ -6,16 +6,16 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.24.0` |
+| **Version** | `v1.25.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-24` |
+| **Effective Date** | `2026-12-25` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.0.0)`, `H02 (v4.1.0)` |
+| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.1.0)`, `H02 (v4.1.0)` |
 
 ---
 
-> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-24` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
+> **Precedence Notice (`A01 §5.1.4`, `§5.7.5`):** This compiled publication (`PUB-05`) is an informative Artificial Intelligence (`AI`)-assisted development adoption guide compiled on `2026-12-25` from **Standards Design**. It restates no requirement and adds none. Active normative standards (`G01`, `G02`, `G03`, `H01`, `H02`, and the `A`–`C` standards they cite) prevail in the event of any conflict between this guide and an underlying standard. Every checklist item names the clause it comes from; read that clause before relying on the item.
 
 ---
 
@@ -39,14 +39,15 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `G01` | `v8.0.0` |
 | `G02` | `v2.0.1` |
 | `G03` | `v1.3.0` |
-| `H01` | `v3.0.0` |
+| `H01` | `v3.1.0` |
 | `H02` | `v4.1.0` |
-| `Library-Index.md` | `v2.8.16` |
+| `Library-Index.md` | `v2.8.17` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.25.0` | `2026-12-25` | Minor | Synchronized `H01 (v3.1.0)` and `Library-Index.md (v2.8.17)` and explained the Independent Neutrality Check in Sections 2, 4 and 7 (issue `#419`). | Hary Irfantri |
 | `v1.24.0` | `2026-12-24` | Minor | Synchronize H02 v4.1.0 and register v2.8.16 for the warning-first proposal (#397). | Hary Irfantri |
 | `v1.23.0` | `2026-12-24` | Minor | Explain the risk-based review of bundled scripts in §8 and the adoption checklist. Refresh `H02 (v4.0.0)` and `Library-Index.md (v2.8.15)` (#386). | Hary Irfantri |
 | `v1.22.0` | `2026-12-24` | Minor | Explain optional inspection planning and coverage in §11. Refresh `G03 (v1.3.0)` and `Library-Index.md (v2.8.14)` (#361). | Hary Irfantri |
@@ -99,7 +100,7 @@ The ruleset and secret-scanning clauses apply as written, so a repository in sco
 
 `G01`, `G02`, `H01`, and `H02` carry the same Conformance Date in `§2.3`: `2027-03-05`, and `G03 (v1.3.0)` carries Conformance Date `2027-03-07`. Before each Conformance Date, nonconformity with those standards is not a finding under `A04`. After it, each repository in scope is audited against `G01 §6`, `G02 §6`, `G03 §6`, `H01 §6`, and `H02 §6`.
 
-**Adoption planning (G01 §5.12 and H01 §5.10).** Before 2027-03-05 an authorized pilot may report findings without changing any existing result. A pilot cannot establish conformance. Enforcement applies from that date unless an applicable A04 §5.4 waiver covers the deviation. Check approval, scope, operation, path, rule and expiry. Neither this guide nor the calendar date activates a workflow.
+**Adoption planning (G01 §5.12 and H01 §5.10).** Before 2027-03-05 an authorized pilot may report findings without changing any existing result. A pilot cannot establish conformance. Enforcement applies from that date unless an applicable A04 §5.4 waiver covers the deviation. Check approval, scope, operation, path, rule and expiry. Neither this guide nor the calendar date activates a workflow. A repository may enforce through an Independent Neutrality Check, published by a GitHub App and required in addition to the Verify Check (`H01 §5.10.7`).
 
 A suggested order of work before the Conformance Date:
 
@@ -183,7 +184,7 @@ Each item names the clause it comes from. Items marked **(deployed app)** apply 
 **Repository Owner: settings**
 - [ ] Squash merge as the only merge method; delete head branches after merge (`H01 §5.2.1`).
 - [ ] Secret scanning and push protection on (`H02 §5.3.1`).
-- [ ] Active `main` Ruleset: pull request before merging, no force push, no deletion, Required Checks from GitHub Actions, up-to-date branch or merge queue, squash only (`H01 §5.1.1`).
+- [ ] Active `main` Ruleset: pull request before merging, no force push, no deletion, Required Checks from GitHub Actions, up-to-date branch or merge queue, squash only (`H01 §5.1.1`). An Independent Neutrality Check, where used, is required from its own App in addition (`H01 §5.10.7`).
 - [ ] Approving review and code-owner review set to match the identity model (`H01 §5.1.2`).
 - [ ] No bypass actor other than the Repository Owner (`H01 §5.1.3`).
 - [ ] Ruleset requires the Verify Check, and the E2E Check **(deployed app)** (`H01 §5.3.1`).
@@ -288,7 +289,7 @@ The Static Policy Gate is one deterministic script, run by the check command loc
 - [ ] No lockfile of another package manager for the same ecosystem outside the vendored paths (`H01 §5.4.2`).
 - [ ] Deploy tool pinned to an exact version **(deployed app)** (item 2 of `H01 §5.4.6`, `G02 §5.1.3`).
 - [ ] Each project rule whose `Enforced by` cell names the gate is checked, and the failure message names the rule (item 3 of `H01 §5.4.6`, `G01 §5.8.3`).
-- [ ] Item 4 of H01 §5.4.6 and §5.10. Select the trusted mode from an independent immutable policy before reading the proposed profile. Pin the checker. Record the exact commit, revisions, environment, mode, inventory, exclusions, findings, waiver evidence, completion and decision. Treat missing or mismatched profiles, invalid policies or waivers, incomplete coverage, absent reports and checker errors as incomplete in a pilot. Preserve existing outcomes. In enforcing mode these failures and unwaived blocking findings fail verification. Route ambiguous references to review.
+- [ ] Item 4 of H01 §5.4.6 and §5.10. Select the trusted mode from an independent immutable policy before reading the proposed profile. Pin the checker. Record the exact commit, revisions, environment, mode, inventory, exclusions, findings, waiver evidence, completion and decision. Treat missing or mismatched profiles, invalid policies or waivers, incomplete coverage, absent reports and checker errors as incomplete in a pilot. Preserve existing outcomes. In enforcing mode these failures and unwaived blocking findings fail verification, or fail the Independent Neutrality Check where one is used (`H01 §5.10.7`). Route ambiguous references to review.
 - [ ] Doc checks: paths quoted in `AGENTS.md`, `ARCHITECTURE.md`, and Shims exist; relative links resolve; `§` references in `AGENTS.md` to its own sections resolve; `AGENTS.md` within 150 lines and 24,000 characters; the Decision Record index is complete; Shims import `AGENTS.md`; skill copies match `.agents/skills/` (`G01 §5.8.9`, run by `H01 §5.4.7`). Ignoring line endings when comparing skill copies avoids false failures on Windows checkouts.
 - [ ] After a build: Build Manifest present with `sha`, `branch`, and `builtAt` **(deployed app)** (`H01 §5.5.1`), and gzipped Bundle Budgets met **(deployed app)** (`H01 §5.5.2`).
 
@@ -530,4 +531,4 @@ This informative section summarizes the `H02 (v4.0.0)` rules for confirming comm
 
 ---
 
-`PUB-05` · `v1.24.0` · Compiled `2026-12-24` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.25.0` · Compiled `2026-12-25` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group

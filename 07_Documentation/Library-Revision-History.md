@@ -6,6 +6,7 @@
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v2.8.12` | `2026-12-24` | Errata | Issue #376: corrected G01 templates and PUB-05 guidance and refreshed publication manifests. | Hary Irfantri |
 | `v2.8.11` | `2026-12-24` | Errata | Synced `A02` (`v6.2.0`), `B05` (`v1.3.0`), `E01` (`v2.8.0`), `H02` (`v3.1.0`) and errata of `A01`, `D01`, `D03`, `E04`, `E05`, `G02` and `G03` behind six findings of `REC-A04-102`; updated `PUB-01`–`PUB-05` (issue `#368`). | Hary Irfantri |
 | `v2.8.10` | `2026-12-24` | Errata | Synced `G01` (`v8.0.0`, `MAJOR`): Issue #370: require complete mobile-first responses, autonomous composition and Owner overrides. Retire mandatory screens and single delivery (§5.5.10, G01-C5). | Hary Irfantri |
 | `v2.8.9` | `2026-12-24` | Errata | Synced `G01` (`v7.0.0`, `MAJOR`): reply screen with every Agent Response in chat where a reply-screen tool is connected (`5.5.10`); re-pinned `TPL-G01-01`–`TPL-G01-11`, updated `PUB-02 (v2.21.0)` and `PUB-05 (v1.20.0)`, and registered `REC-A04-100` and `REC-A04-101` (issue `#362`). | Hary Irfantri |
