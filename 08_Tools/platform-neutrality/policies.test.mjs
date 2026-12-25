@@ -10,12 +10,23 @@ const dir = fileURLToPath(new URL('./policy/', import.meta.url));
 
 const load = prefix => readdirSync(dir).filter(f => f.startsWith(prefix)).map(f => parseStrict(readFileSync(join(dir, f), 'utf8')));
 
-test('every policy file is a pilot policy or the enforcing standards-hub policy', () => {
+test('every policy file is a pilot or an enforcing policy', () => {
   assert.equal(load('pilot-').length + load('enforcing-').length, readdirSync(dir).length);
-  const [hub, ...others] = load('enforcing-');
-  validate('policy', hub);
-  assert.deepEqual([hub.repository, hub.mode, hub.waivers, hub.exclusions, others],
-    ['irvantri-standards/standards-hub', 'enforcing', [], [], []]);
+});
+
+test('each enforcing policy is valid, has no waiver and differs from its pilot policy only in the mode', () => {
+  const pilots = new Map(load('pilot-').map(p => [p.repository, p]));
+  const policies = load('enforcing-');
+  for (const p of policies) {
+    validate('policy', p);
+    assert.equal(p.mode, 'enforcing');
+    assert.deepEqual(p.waivers, []);
+    const pilot = pilots.get(p.repository);
+    if (pilot) assert.deepEqual({ ...p, mode: 'report-only' }, pilot);
+    else assert.deepEqual([p.repository, p.exclusions, p.excludeUnreadable], ['irvantri-standards/standards-hub', [], []]);
+  }
+  assert.deepEqual(policies.map(p => p.repository).sort(), ['standards-array-framework', 'standards-design',
+    'standards-hub', 'standards-pageworks'].map(r => 'irvantri-standards/' + r));
 });
 
 test('each pilot policy is valid, report-only and names one repository', () => {

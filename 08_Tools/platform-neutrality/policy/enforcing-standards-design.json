@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "repository": "irvantri-standards/standards-design",
+  "mode": "enforcing",
+  "policyVersion": "pilot-v1",
+  "scopes": [
+    {
+      "pattern": "01_Standards/",
+      "kind": "content"
+    },
+    {
+      "pattern": "02_Assets/",
+      "kind": "content"
+    },
+    {
+      "pattern": "03_Templates/",
+      "kind": "content"
+    },
+    {
+      "pattern": "04_Publications/",
+      "kind": "content"
+    },
+    {
+      "pattern": "07_Documentation/",
+      "kind": "content"
+    },
+    {
+      "pattern": "05_Records/Records-Index.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "README.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "CONTRIBUTING.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "Library-Index.md",
+      "kind": "content"
+    },
+    {
+      "pattern": ".agents/skills/",
+      "kind": "content"
+    },
+    {
+      "pattern": ".github/workflows/",
+      "kind": "ci"
+    },
+    {
+      "pattern": "06_Dependencies/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": "06_Dependencies/Dependencies-Manifest.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "05_Records/",
+      "kind": "history"
+    },
+    {
+      "pattern": "07_Documentation/Library-Revision-History.md",
+      "kind": "history"
+    },
+    {
+      "pattern": ".claude/skills/",
+      "kind": "generated"
+    },
+    {
+      "pattern": ".agents/skills/archify/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": ".agents/skills/archify-pr/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": "08_Tools/tests/",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/checker.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/fixture.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/pairs.json",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/paths.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/rules.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/source.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/cli.test.mjs",
+      "kind": "test"
+    },
+    {
+      "pattern": "08_Tools/platform-neutrality/step.test.mjs",
+      "kind": "test"
+    }
+  ],
+  "exclusions": [
+    {
+      "pattern": "05_Records/REC-A03-001_Standards-Pageworks-Tier-3-Sub-Brand-Approval.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-001_Initial-Consistency-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-002_Series-C-Milestone-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-003_Series-B-Milestone-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-004_Series-D-and-E-Milestone-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-005_Full-Library-Audit-and-D02-Event-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-006_B01-v2-Event-Driven-Audit.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-007_B03-v2-Typography-Migration-Audit.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-008_B01-Lockup-and-PNG-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-009_Retrospective-Pre-Release-Gate-for-Templates-Tokens-and-Publications.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-010_B02-E01-E03-E04-Revision-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-011_B01-Favicon-and-App-Icon-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-012_B05-and-Publications-Refresh-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-013_Print-Cover-Retirement-and-Press-Export-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-014_HTML-Authoring-Master-Profile-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-015_Document-Master-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-016_GitHub-Drive-Unification-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-017_Document-Master-Author-Guidance-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-018_PUB-01-CSS-Download-Filename-Errata-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-019_Publication-Index-Citation-Sync-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-020_Client-Side-PDF-Finishing-and-Governance-Upkeep-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-021_Dark-Mode-and-Design-System-Parity-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-022_TPL-E01-06-Comprehensive-Hardening-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-023_TPL-E01-06-Security-and-Conformance-Event-Driven-Audit.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-024_E05-v220-Export-Block-Codification-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-025_TPL-E04-02-Presentation-Master-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-026_Standards-Pageworks-Tier-3-Approval-and-Design-System-Package-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-027_Standards-Pageworks-v10-Output-Parity-Gate-and-Legacy-Template-Retirement.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-029_PUB-04-Sectioned-Editor-Quick-Start-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-030_Stitch-Design-System-Ideas-Adoption-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-031_Standards-Pageworks-Phase-1-Equilibrium-Reconciliation-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-033_Standards-Pageworks-Repository-Path-Errata-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-034_Series-G-and-H-Activation.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-035_A02-v300-Event-Driven-Review.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-036_Series-G-and-H-Activation-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-037_Authoring-Repository-Identity-Model-and-Credentials-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-038_Owner-Authorization-for-Agent-Restricted-Actions-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-039_Owner-Authorization-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-040_GitHub-Repository-Flatten-and-Rename-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-041_Tier-3-Endorsed-Sub-Brand-Lockup-and-Pageworks-Asset-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-042_Tier-3-Endorsed-Sub-Brand-Lockup-and-Pageworks-Asset-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-043_B02-v23-and-D01-v14-Low-Brightness-Control-Tokens-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-044_Inspection-Audit-and-Review-Standardization-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-045_G03-v100-and-A04-v130-Promotion-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-046_G01-v210-Canonical-Platform-Naming-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-047_Self-Re-Review-Default-and-Independent-Review-Escalation-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-048_G01-v220-and-G03-v110-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-049_Agent-Response-Form-and-Optional-Interactive-Elements-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-050_G01-v230-Agent-Response-Form-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-051_ChatGPT-Surface-Registration-and-Attribution-Transition-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-052_G01-v240-Platform-Capability-Assessment-Templates-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-053_G01-v300-Capability-Based-Routing-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-054_Platform-Assessment-Harness-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-055_Platform-Capability-Registry-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-056_CI-Evidence-and-Artifact-Retention-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-057_Deterministic-Regeneration-Patch-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-058_Library-Checks-Evidence-Manifest-and-Retention-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-059_Release-Record-Preparation-Patch-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-060_Drive-Publication-Research-and-Read-Only-Prototype-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-061_ChatGPT-Web-Platform-Registration-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-062_Exact-SHA-Verification-and-Category-Routing-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-063_Claude-Authoring-Eligibility-Waiver-Issues-146-147.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-064_Exact-SHA-Verification-Trust-Boundary-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-066_Progressive-Capability-Revision-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-067_Claude-Authoring-Eligibility-Waiver-Issue-157.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-068_Repository-First-Delivery-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-070_Read-Only-Drive-Drift-Workflow-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-071_Automatic-Drive-Publication-Activation-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-072_Journal-Folder-Inside-The-Mirror-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-073_Repository-Path-Errata-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-074_Retired-Template-Tooling-Removal-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-075_Script-Library-Removal-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-076_Inspection-Findings-Errata-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-077_Record-Closure-and-PUB-04-Retitle-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-078_Documentation-and-Tools-Controlled-Layers-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-079_Controlled-Documentation-and-Tools-Layers-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-080_Controlled-Documentation-and-Tools-Layers-Migration-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-081_Retire-HTML-Contributor-Handbook-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-082_Assessment-Evidence-Reuse-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-083_Consolidated-Platform-Registry-Pilot-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-084_Context-Window-Standardization-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-085_G03-v120-Platform-Neutral-Execution-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-086_Proactive-Interactive-UI-Response-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-087_Google-Drive-Mirror-Retirement-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-088_File-Maintainability-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-089_AGENTSmd-Size-Cap-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-090_Owner-Approval-by-Risk-Class-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-091_Repeated-Instruction-for-R2-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-092_Platform-Neutrality-Phase-2-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-093_A01-G01-and-H01-Major-Revisions-Event-Driven-Audit.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-094_GitHub-and-Cloudflare-Platform-Dependency-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-A04-096_PUB-05-H02-R2-Rules-Pre-Release-Gate.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "05_Records/REC-G03-001_PUB-05-Baseline-Inspection.md",
+      "reason": "historical-record"
+    },
+    {
+      "pattern": "06_Dependencies/Color-Profiles/",
+      "reason": "third-party-vendored"
+    },
+    {
+      "pattern": "06_Dependencies/Fonts/",
+      "reason": "third-party-vendored"
+    },
+    {
+      "pattern": "07_Documentation/Library-Revision-History.md",
+      "reason": "historical-log"
+    },
+    {
+      "pattern": ".claude/skills/",
+      "reason": "generated-mirror"
+    },
+    {
+      "pattern": ".agents/skills/archify/",
+      "reason": "third-party-vendored"
+    },
+    {
+      "pattern": ".agents/skills/archify-pr/",
+      "reason": "third-party-vendored"
+    }
+  ],
+  "excludeUnreadable": [
+    "binary"
+  ],
+  "waivers": []
+}

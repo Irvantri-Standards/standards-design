@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "repository": "irvantri-standards/standards-pageworks",
+  "mode": "enforcing",
+  "policyVersion": "pilot-v1",
+  "scopes": [
+    {
+      "pattern": ".agents/skills/",
+      "kind": "content"
+    },
+    {
+      "pattern": "AGENTS.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "ARCHITECTURE.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "CLAUDE.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "DESIGN.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "GEMINI.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "GLOSSARY.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "PRD.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "README.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "ROADMAP.md",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/adr/",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/assets/",
+      "kind": "content"
+    },
+    {
+      "pattern": "docs/superpowers/",
+      "kind": "content"
+    },
+    {
+      "pattern": ".github/workflows/",
+      "kind": "ci"
+    },
+    {
+      "pattern": "docs/audits/",
+      "kind": "history"
+    },
+    {
+      "pattern": ".claude/skills/",
+      "kind": "generated"
+    },
+    {
+      "pattern": ".agents/skills/archify/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": ".agents/skills/archify-pr/",
+      "kind": "vendor"
+    },
+    {
+      "pattern": "scripts/inspection/tests/",
+      "kind": "test"
+    },
+    {
+      "pattern": "tests/",
+      "kind": "test"
+    }
+  ],
+  "exclusions": [
+    {
+      "pattern": ".claude/skills/",
+      "reason": "generated-mirror"
+    },
+    {
+      "pattern": ".agents/skills/archify/",
+      "reason": "third-party-vendored"
+    },
+    {
+      "pattern": ".agents/skills/archify-pr/",
+      "reason": "third-party-vendored"
+    }
+  ],
+  "excludeUnreadable": [
+    "binary"
+  ],
+  "waivers": []
+}
