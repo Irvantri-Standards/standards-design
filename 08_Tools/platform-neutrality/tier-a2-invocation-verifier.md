@@ -6,7 +6,7 @@
 
 ## 1. Why Tier A2 needs an independent invocation verifier
 
-Under Tier A2, consumer repositories call the SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) hosted in `Irvantri-Standards/.github`. Because a GitHub Free/Team plan does not provide Organization Ruleset `workflows` enforcement, a pull request could edit `.github/workflows/` to delete the call, swap the reusable workflow SHA, or spoof a passing job name.
+Under Tier A2, consumer repositories call the SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) hosted in `Irvantri-Standards/standards-hub`. Because a GitHub Free/Team plan does not provide Organization Ruleset `workflows` enforcement, a pull request could edit `.github/workflows/` to delete the call, swap the reusable workflow SHA, or spoof a passing job name.
 
 An independent **GitHub App** backed by a **Cloudflare Worker** (`REC-A04-094`) closes that gap:
 
@@ -44,12 +44,13 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 3. **Secrets custody (`H02 §5.8`):** Store the GitHub App private key and webhook secret strictly as Owner-managed Cloudflare Worker secrets. Agents never request, view or handle credential values.
 4. **Bounded artifact read:** Fetch `neutrality-report-<head_sha>` with an explicit byte ceiling (default 2 MiB), parse strictly via `parseStrict` (no duplicate keys), and validate with `validate('report', report)`.
 5. **Fail-closed availability:** If GitHub API, `standards-design`, or artifact download fails, emit a `failedStage: "trust"` / `"report"` check run (`failure` in enforcing mode, `neutral` in report-only mode). Never emit a synthetic `success` on error.
-6. **CLI parity:** Local rehearsals and CI harnesses invoke the exact same logic via:
+6. **Report provenance:** [worker/a2-worker.mjs](worker/a2-worker.mjs) accepts a report only when the job log's runner-printed `Uses:` line names the pinned workflow and commit, and the artifact ID and digest in that log match the downloaded artifact. Job names alone prove nothing. Build the deployable modules with `node 08_Tools/platform-neutrality/worker/a2-worker-build.mjs <directory>`.
+7. **CLI parity:** Local rehearsals and CI harnesses invoke the exact same logic via:
    `node 08_Tools/platform-neutrality/run.mjs --verify-invocation <bundle.json>`
 
 ## 5. Rollout sequence
 
-1. Create `Irvantri-Standards/.github` and commit the approved reusable workflow (`neutrality-verify.yml`) referencing an immutable `TRUST_MANIFEST_REV`.
+1. Create `Irvantri-Standards/standards-hub` and commit the approved reusable workflow (`neutrality-verify.yml`) referencing an immutable `TRUST_MANIFEST_REV`.
 2. Commit `trust-manifest.json` enrolling the 5 pilot repositories (`standards-design`, `standards-mcp`, `standards-array-framework`, `standards-pageworks`, `standards-bridgeworks`).
 3. Deploy the Cloudflare Worker and install the GitHub App in **report-only** mode (`conclusion: "neutral"` on incomplete runs, `"success"` on verified runs).
 4. Collect complete report-only runs across all 5 repositories (target `2027-02-05`).

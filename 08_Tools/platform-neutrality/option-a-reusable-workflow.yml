@@ -1,6 +1,6 @@
 # Reference Option A organization reusable workflow (NOT active).
 # Target location after Owner authorization:
-#   Irvantri-Standards/.github/.github/workflows/neutrality-verify.yml
+#   Irvantri-Standards/standards-hub/.github/workflows/neutrality-verify.yml
 # See 08_Tools/platform-neutrality/option-a-trust-source.md (#298).
 name: Neutrality verify (Option A reference)
 
