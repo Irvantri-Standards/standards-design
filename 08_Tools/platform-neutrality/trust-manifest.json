@@ -53,6 +53,23 @@
         "kind": "standards-design",
         "path": "08_Tools/platform-neutrality/policy/pilot-standards-pageworks.json"
       }
+    },
+    {
+      "repository": "irvantri-standards/standards-hub",
+      "binding": {
+        "schemaVersion": 1,
+        "repository": "irvantri-standards/standards-hub",
+        "checkerRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
+        "policyRevision": "b2843ed02a09487bac813ec13acf7f6e8aa0116e",
+        "checkerDigest": "3a9c5e3f86a45022cfd6c48d55fdc987d4b8863d793a7e5a670418bb217beaee",
+        "policyDigest": "93b53d8dafc591e06a3ca5c2d6529b270c17dbd9382d3edcf7965bcbbfcb6e36",
+        "mode": "enforcing",
+        "approval": "REC-A04-095"
+      },
+      "policySource": {
+        "kind": "standards-design",
+        "path": "08_Tools/platform-neutrality/policy/enforcing-standards-hub.json"
+      }
     }
   ]
 }
