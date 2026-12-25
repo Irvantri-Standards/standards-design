@@ -1,0 +1,80 @@
+name: Recorded editions watch
+
+# Reports repositories whose recorded edition of a standard is behind the
+# approved one (#445). The comparison runs in the shared read-only workflow in
+# standards-hub. This workflow keeps one open `standards-lag` issue while a
+# finding needs attention and closes it once every record is current. When the
+# comparison fails, the issue stays as it is. Never a Required Check (H01 §5.6.1).
+# Manual runs only until the daily schedule is added.
+
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "Test with past commits: space-separated Irvantri-Standards/<repository>=<full SHA>. The next run without this closes the issue."
+        type: string
+        default: ""
+
+# H01 §5.7.1: read-only at the top level; write scopes are granted per job.
+permissions:
+  contents: read
+
+concurrency:
+  group: edition-watch
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    permissions:
+      contents: read
+    uses: Irvantri-Standards/standards-hub/.github/workflows/edition-watch.yml@f2590abbdcbcd134dee7527bd4db7d1e40fa230b # standards-hub#16
+    with:
+      at: ${{ inputs.at || '' }}
+
+  issue:
+    needs: compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # standards-lag issue
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      ACTION_NEEDED: ${{ needs.compare.outputs.action_needed }}
+      REPORT: ${{ needs.compare.outputs.report }}
+      TEST_RUN: ${{ inputs.at != '' && inputs.at != null }}
+    steps:
+      - name: Open, update or close the standards-lag issue
+        run: |
+          marker() { grep -o '<!-- edition-watch: [0-9a-f]* -->' || true; }
+          open=$(gh issue list --label standards-lag --state open --json number --jq '.[].number')
+          number=${open%%$'\n'*}
+
+          case "$ACTION_NEEDED" in
+            false)
+              for n in $open; do
+                gh issue close "$n" --comment "No repository is behind by a major or minor edition, and every record is readable ($RUN_URL)."
+              done
+              exit 0 ;;
+            true) ;;
+            *) echo "The comparison returned no result."; exit 1 ;;
+          esac
+
+          if [ "$TEST_RUN" = true ]; then
+            printf '**Test run:** some repositories were read at past commits.\n\n' > body.md
+          fi
+          printf '%s\n' "$REPORT" >> body.md
+          if [ -z "$(marker < body.md)" ]; then echo "The report is incomplete."; exit 1; fi
+
+          if [ -z "$number" ]; then
+            gh label create standards-lag --color 074C96 --description "A recorded edition of a standard is behind" 2>/dev/null || true
+            gh issue create --title "A repository is behind an approved standard" --label standards-lag --assignee haryirfantri --body-file body.md
+            exit 0
+          fi
+
+          before=$(gh issue view "$number" --json body --jq .body | marker)
+          gh issue edit "$number" --body-file body.md
+          if [ "$before" != "$(marker < body.md)" ]; then
+            gh issue comment "$number" --body "The findings changed. The table in the description is up to date ($RUN_URL)."
+          fi
