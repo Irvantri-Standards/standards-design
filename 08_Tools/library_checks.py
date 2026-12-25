@@ -1306,6 +1306,14 @@ def _check_pub_file(rep: Report, c: dict, pcode: str, fpath: str, compiled_date:
         _check_internal_manifest(rep, c, pcode, parsed, refs, reg_idx)
 
 
+def _check_pub_notes(rep: Report, c: dict, pcode: str, version: str | None, notes: str) -> None:
+    """A version that opens the Notes cell must be the registered one; later mentions are free text."""
+    m = re.match(r"(?:(?:Major|Minor|Errata)\s+)?`?(v\d+\.\d+\.\d+)\b", notes)
+    if m and version and m.group(1) != version:
+        rep.fail(c, f"pub-manifest.notes-version:{pcode}",
+                 f"{pcode} Notes open with `{m.group(1)}`, but the registered version is `{version}` (A01 §5.7.5).")
+
+
 def check_pub_manifests(rep: Report):
     c = rep.check("pub-manifest", "Compiled publication manifests cite current source standards and precedence notice",
                   ["A01-C10", "A01 §5.7.5"])
@@ -1337,7 +1345,9 @@ def check_pub_manifests(rep: Report):
             rep.fail(c, f"pub-manifest.index-ahead:{pcode}",
                      f"{pcode} Source Manifest cites `Library-Index.md ({reg_idx})`, ahead of live `{live_index_ver}`.")
         vm = re.search(r"\(`?(v\d+\.\d+\.\d+)`?", cells[1])
-        _check_pub_file(rep, c, pcode, fpath, compiled_date, refs, reg_idx, vm.group(1) if vm else None)
+        pub_version = vm.group(1) if vm else None
+        _check_pub_notes(rep, c, pcode, pub_version, cells[6] if len(cells) > 6 else "")
+        _check_pub_file(rep, c, pcode, fpath, compiled_date, refs, reg_idx, pub_version)
     c["summary"] = f"{checked_pubs} publications checked ({checked_refs} source standard references verified)"
 
 
