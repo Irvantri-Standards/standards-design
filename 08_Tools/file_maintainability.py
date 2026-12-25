@@ -6,12 +6,13 @@ import subprocess
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 
+ROOT = Path(__file__).resolve().parent.parent
 SOURCE = {".c", ".cpp", ".css", ".go", ".html", ".js", ".jsx", ".mjs", ".py", ".rs",
           ".sh", ".sql", ".ts", ".tsx", ".vue"}
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args])
+    return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
 def matches(path, patterns):
@@ -88,7 +89,7 @@ def changed_paths(base, head):
 def inventory(policy):
     paths = git("ls-files", "-z").decode("utf-8", "surrogateescape").split("\0")
     for name in paths:
-        path = Path(name)
+        path = ROOT / name
         if name and not path.is_symlink() and path.is_file():
             finding = measure(name, path.read_bytes(), policy)
             if finding and finding["severity"] in ("review", "critical", "generated"):
@@ -136,6 +137,10 @@ def main():
     policy = json.loads(args.policy.read_text(encoding="utf-8"))
     try:
         results = list(inventory(policy) if args.inventory else review(args.base, args.head, policy))
+    except FileNotFoundError as exc:
+        if exc.filename != "git":
+            raise
+        parser.exit(2, "Missing required runtime: git is not available on PATH. Install Git and retry.\n")
     except subprocess.CalledProcessError as exc:
         parser.exit(2, f"File maintainability comparison unavailable: {exc}\n")
     print(json.dumps(results, indent=2, sort_keys=True))

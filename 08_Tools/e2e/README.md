@@ -20,6 +20,7 @@ Install the pinned Node.js dependencies and Playwright Chromium binary once, the
 npm ci
 npx playwright install chromium
 node 08_Tools/e2e/verify_component_gallery.mjs
+node --test 08_Tools/e2e/portability.test.mjs
 ```
 
-The script checks responsive reflow (`320 px` and `1280 px`), keyboard navigation, modal and Command Palette dialogs, light/dark/Irvantri themes, and `axe-core` accessibility rules. The [browser E2E workflow](../../.github/workflows/browser-e2e.yml) runs this script automatically when browser assets or E2E files change.
+The script checks responsive reflow (`320 px` and `1280 px`), keyboard navigation, modal and Command Palette dialogs, light/dark/Irvantri themes, and `axe-core` accessibility rules. The second command repeats the check from a relocated checkout, and confirms that it stops when Playwright is missing. The [browser E2E workflow](../../.github/workflows/browser-e2e.yml) runs both automatically when browser assets or E2E files change.

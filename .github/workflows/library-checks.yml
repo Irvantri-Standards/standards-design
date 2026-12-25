@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   library-checks:
-    runs-on: ubuntu-24.04 # the only environment the neutrality profile claims
+    runs-on: ubuntu-24.04 # claimed in .neutrality/profile.json
     permissions:
       contents: read
       pull-requests: write # CI citation comment (A04 §5.1.7)
@@ -27,6 +27,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
 
       - name: Install pinned pip and locked dependencies (H01 §5.4.2)
         run: |

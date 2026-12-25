@@ -12,6 +12,20 @@
       "runtime": "node22",
       "host": "none",
       "runner": "github-hosted"
+    },
+    {
+      "id": "ubuntu-python312-node22",
+      "os": "ubuntu-24.04",
+      "runtime": "python3.12-node22",
+      "host": "none",
+      "runner": "github-hosted"
+    },
+    {
+      "id": "ubuntu-chromium",
+      "os": "ubuntu-24.04",
+      "runtime": "node22-chromium",
+      "host": "none",
+      "runner": "github-hosted"
     }
   ],
   "operations": [
@@ -21,6 +35,27 @@
       "capability": "repository-read",
       "optional": false,
       "acceptance": "Every tracked path is scanned or excluded with a reason."
+    },
+    {
+      "id": "library-checks",
+      "environment": "ubuntu-python312-node22",
+      "capability": "python-node-and-git",
+      "optional": false,
+      "acceptance": "Lint, types, tests, library checks and generated files pass. Without Git the library checks give the same result. Without the PDF library they fail with an instruction."
+    },
+    {
+      "id": "browser-check",
+      "environment": "ubuntu-chromium",
+      "capability": "browser",
+      "optional": true,
+      "acceptance": "The component gallery passes in Chromium when browser files change. Without Playwright the check stops and reports no pass."
+    },
+    {
+      "id": "repository-jobs",
+      "environment": "ubuntu-python312-node22",
+      "capability": "github-actions",
+      "optional": false,
+      "acceptance": "Pull request text, file size, scheduled, manual and release jobs run on GitHub. Without GitHub they are unsupported and stop."
     }
   ],
   "paths": [
@@ -92,9 +127,9 @@
     },
     {
       "pattern": ".github/workflows/",
-      "operation": "verify",
+      "operation": "repository-jobs",
       "kind": "ci",
-      "decision": "D1"
+      "decision": "D2"
     },
     {
       "pattern": "06_Dependencies/",
@@ -140,63 +175,87 @@
     },
     {
       "pattern": "08_Tools/",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "code",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/tests/",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/checker.test.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/fixture.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/pairs.json",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/paths.test.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/rules.test.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/source.test.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
       "pattern": "08_Tools/platform-neutrality/cli.test.mjs",
-      "operation": "verify",
+      "operation": "library-checks",
       "kind": "test",
-      "decision": "D1"
+      "decision": "D3"
     },
     {
-      "pattern": "08_Tools/platform-neutrality/step.test.mjs",
-      "operation": "verify",
-      "kind": "test",
-      "decision": "D1"
+      "pattern": "Makefile",
+      "operation": "library-checks",
+      "kind": "code",
+      "decision": "D3"
+    },
+    {
+      "pattern": "pyproject.toml",
+      "operation": "library-checks",
+      "kind": "code",
+      "decision": "D3"
+    },
+    {
+      "pattern": "08_Tools/e2e/",
+      "operation": "browser-check",
+      "kind": "code",
+      "decision": "D4"
+    },
+    {
+      "pattern": "package.json",
+      "operation": "browser-check",
+      "kind": "code",
+      "decision": "D4"
+    },
+    {
+      "pattern": "package-lock.json",
+      "operation": "browser-check",
+      "kind": "code",
+      "decision": "D4"
     }
   ],
   "decisions": [
@@ -208,6 +267,33 @@
       "alternative": "Declare an adapter with contract tests.",
       "authority": "REC-A04-095",
       "disposition": "isolated"
+    },
+    {
+      "id": "D2",
+      "operation": "repository-jobs",
+      "boundary": ".github/workflows/",
+      "rationale": "GitHub is the required host of the repository and runs these workflows.",
+      "alternative": "None accepted. Without GitHub the operation is unsupported and stops or hands off.",
+      "authority": "REC-A04-094",
+      "disposition": "isolated"
+    },
+    {
+      "id": "D3",
+      "operation": "library-checks",
+      "boundary": "Processes started by 08_Tools/ and its tests",
+      "rationale": "The tools start Git, the current Python or Node executable, or a declared project tool. They use no fixed machine path.",
+      "alternative": "Reading Git objects without Git was rejected, because it would duplicate Git.",
+      "authority": "REC-A04-114",
+      "disposition": "intrinsic"
+    },
+    {
+      "id": "D4",
+      "operation": "browser-check",
+      "boundary": "08_Tools/e2e/",
+      "rationale": "Rendering, focus and accessibility need a real browser. Playwright and Chromium come from the committed lockfile.",
+      "alternative": "Checking the source text only was rejected, because it cannot measure the rendered page.",
+      "authority": "REC-A04-114",
+      "disposition": "intrinsic"
     }
   ],
   "adapters": [],
