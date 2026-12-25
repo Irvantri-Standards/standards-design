@@ -1,8 +1,8 @@
 # Shared file-size checker contract
 
-Draft · 2026-12-25 UTC · Step `H1` of the [implementation plan](../plans/2026-12-25-repository-architecture-implementation-plan.md). It fixes how one shared `file_maintainability.py` must behave before the fixtures (`H2a`) and the code (`H2b`) are written. `H01 §5.9` still sets the thresholds.
+2026-12-25 UTC · Step `H1` of the [implementation plan](../plans/2026-12-25-repository-architecture-implementation-plan.md). It fixes how one shared `file_maintainability.py` must behave before the fixtures (`H2a`) and the code (`H2b`) are written. `H01 §5.9` still sets the thresholds.
 
-**Delivery choice: awaiting the Repository Owner.** The plan recommends Option A. The behaviour in sections 2 to 5 is the same under both options.
+**Delivery choice: Option A, one identical copy in each repository.** The Repository Owner chose it on 2026-12-25 at 19:29 UTC. The behaviour in sections 2 to 5 is the same under both options.
 
 ## 1. Option A or Option B
 
@@ -45,7 +45,7 @@ The last Pageworks result looks like a clean report for the wrong repository, so
 
 - **Range:** compare the merge base of base and head with head, with rename detection, reading committed blobs.
 - **Inventory:** read tracked regular files from the working tree. Report only `review`, `critical` and `generated`.
-- **Skipped:** binary files, symbolic links and gitlinks. A file replaced by one of these counts as removed.
+- **Skipped:** binary files, symbolic links and gitlinks. A file replaced by a link counts as removed, so an earlier excess is reported as resolved. A text file that becomes binary is not reported.
 - **Roles:** policy paths first, then the built-in file name and extension rules, unchanged.
 - **Output:** one JSON array on standard output. Compare parsed values and order, not formatting.
 
