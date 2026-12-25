@@ -189,3 +189,14 @@ jobs:
           name: neutrality-report-${{ github.sha }}
           path: ${{ runner.temp }}/neutrality/report.json
           retention-days: 90
+
+  # Shared neutrality scan, report-only (#388). Never a required check. The GitHub App
+  # standards-neutrality verifies its evidence and posts its own advisory check.
+  shared-neutrality:
+    if: ${{ always() && github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    needs: library-checks
+    permissions:
+      contents: read
+    uses: Irvantri-Standards/standards-hub/.github/workflows/neutrality-verify.yml@5dc957cebed2c186d8d5d937d0fced2d35d760b5 # report-only, standards-hub#2
+    with:
+      prior: ${{ needs.library-checks.result == 'success' && 'pass' || 'fail' }}

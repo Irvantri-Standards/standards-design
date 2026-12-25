@@ -51,7 +51,7 @@ Authoritative repository of record for **Standards Design** (`A01 §5.9.1`). The
 - **Stack:** Markdown, HTML/CSS, Python (`3.12`), Node (`22`), GitHub Actions
 - **Package managers (`H01 §5.4.2`):** Python = `pip@26.3.1` (exact version and hashes in `08_Tools/requirements-pip.txt`), hashed lockfile `08_Tools/requirements.txt` (`.python-version` `3.12`) · Node = `npm@11.21.3` (`package.json` `packageManager`), lockfile `package-lock.json`, `npm ci` in `browser-e2e.yml` · foreign lockfiles rejected and these versions kept in step with the pins by `08_Tools/tests/test_lockfiles.py`
 - **Vendored paths (`H01`):** `06_Dependencies/`
-- **Neutrality profile (`G01 §5.12`):** `.neutrality/profile.json` · report-only pilot in `library-checks` (`REC-A04-095`)
+- **Neutrality profile (`G01 §5.12`):** `.neutrality/profile.json` · report-only pilot in `library-checks` (`REC-A04-095`) · shared `shared-neutrality` job at a pinned `standards-hub` commit, verified by the advisory App check `standards-neutrality` (`#388`)
 - **Commands:** check = `make check` · build-check = `make build-check` · skills = `python3 08_Tools/sync_skills.py`
 - **Required checks (`H01`):** verify = `library-checks` · e2e = `e2e` (early-exit when no browser asset changes)
 - **Type check / lint (`H01 §5.4.3`):** `ruff` (lint) and `mypy` (type check) over `08_Tools/`, configured in `pyproject.toml`, pinned in `08_Tools/requirements.txt`; run by `make lint` (part of `make check`) and `library-checks`
