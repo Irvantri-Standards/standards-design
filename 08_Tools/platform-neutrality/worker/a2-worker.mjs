@@ -194,22 +194,41 @@ export async function evaluate(env, gh, repository, subject) {
   return { result: verifyInvocation({ binding, invocation, report }), report, evidence, notes };
 }
 
+const CAUSES = { __proto__: null,
+  waiver: 'a waiver is missing, invalid or expired',
+  coverage: 'a tracked file could not be read or was not covered',
+  profile: 'the neutrality profile is missing, invalid or does not match the pinned revisions',
+};
+
 export function checkPayload(subject, outcome) {
   const base = { name: CHECK_NAME, head_sha: subject };
   if (outcome.pending) return { ...base, status: 'in_progress', output: { title: 'Waiting for the pull request runs', summary: `Subject \`${subject}\`.` } };
   const { result, report, evidence = {}, notes } = outcome;
   const line = (label, v) => (v === undefined || v === null ? [] : [`- ${label}: \`${String(v).replace(/[`\r\n]/g, ' ').slice(0, 200)}\``]);
   const good = result.verdict === 'verified';
+  const blocking = result.openBlockingCount;
+  // The verifier reaches stage "coverage" only after the report passed its schema and matched the binding.
+  const stopped = result.failedStage === 'coverage' && report.completion === 'incomplete' ? report.stage : null;
+  const rejected = result.failedStage === 'findings' && blocking > 0; // Enforcing mode only.
+  const open = good || rejected ? report.findings.filter(f => f.severity === 'blocking' && f.disposition === 'open') : [];
+  const total = good || rejected ? `${report.findings.length} finding(s)` : '';
   return { ...base, status: 'completed', conclusion: result.conclusion,
     external_id: [evidence.runId, evidence.attempt, evidence.jobId].filter(Boolean).join('.') || subject,
     ...(evidence.url ? { details_url: evidence.url } : {}),
     output: {
-      title: good ? `Invocation verified (${result.mode}), ${report.findings.length} finding(s)` : `${result.verdict} at stage ${result.failedStage}`,
-      summary: [good ? 'The pinned workflow ran on this commit and its report is complete. Open findings can remain.' : 'The evidence for this commit is missing or invalid.',
+      title: good || rejected ? (blocking ? `${blocking} blocking finding(s) open, ${total} in all (${result.mode})` : `Scan verified, none blocking, ${total} (${result.mode})`)
+        : stopped ? `Scan incomplete: stopped at ${stopped}` : `${result.verdict} at stage ${result.failedStage}`,
+      summary: [good ? 'The pinned workflow ran on this commit and its report is complete. Open findings can remain.'
+        : rejected ? 'The scan is complete, and its open blocking findings stop this commit.'
+          : stopped ? `The pinned workflow ran on this commit, but its scan did not finish${CAUSES[stopped] ? `: ${CAUSES[stopped]}` : ''}.`
+            : 'The evidence for this commit is missing or invalid.',
+        ...(blocking && result.mode === 'report-only' ? ['', '**Blocking findings do not stop a merge in report-only mode. They would in enforcing mode.**'] : []),
         '', ...line('Subject', subject), ...line('Mode', result.mode), ...line('Verdict', result.verdict), ...line('Failed stage', result.failedStage),
+        ...line('Scan stopped at', stopped),
         ...line('Workflow run', evidence.runId), ...line('Run attempt', evidence.attempt), ...line('Job', evidence.jobId),
         ...line('Job attempt', evidence.jobAttempt), ...line('Artifact', evidence.artifactId), ...line('Report subject', evidence.reportSubject),
-        ...line('Paths scanned', report && `${report.scannedCount} of ${report.tracked}`), ...line('Open blocking findings', result.openBlockingCount),
+        ...line('Paths scanned', report && `${report.scannedCount} of ${report.tracked}`), ...line('Open blocking findings', blocking),
+        ...open.slice(0, 10).flatMap(f => line('Blocking', `${f.rule} in ${f.path}, line ${f.line}`)), ...line('More blocking findings', open.length > 10 ? open.length - 10 : null),
         ...notes.flatMap(n => line('Note', n))].join('\n'),
     } };
 }
