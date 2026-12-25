@@ -147,56 +147,13 @@ jobs:
           path: dist/
           retention-days: 90
 
-      # H01 §5.10.2 pilot, report-only (REC-A04-095). The binding comes from the base commit
-      # and the checker and policy from the revisions it pins, never from the change under test.
-      - name: Neutrality pilot (report-only)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 10
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.sha || '') }}
-          PRIOR: ${{ job.status == 'success' && 'pass' || 'fail' }}
-        run: |
-          out="$RUNNER_TEMP/neutrality"
-          pin="$RUNNER_TEMP/neutrality-pin"
-          rules="$RUNNER_TEMP/neutrality-policy"
-          mkdir -p "$out"
-          untrusted() {
-            printf '{"prototype":true,"completion":"incomplete","stage":"trust","subject":"%s"}\n' "$GITHUB_SHA" > "$out/report.json"
-            echo "neutrality: incomplete, stage trust: $1"
-            exit 0
-          }
-          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || untrusted "no base commit"
-          git fetch --quiet --depth=1 origin "$BASE_SHA" || untrusted "base commit unavailable"
-          git show "$BASE_SHA:.neutrality/binding.json" > "$out/binding.json" 2>/dev/null || untrusted "no binding at base"
-          checkout() { # <binding field> <directory>
-            revision=$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1]))[process.argv[2]]' "$out/binding.json" "$1") || untrusted "unreadable binding"
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || untrusted "invalid $1"
-            git fetch --quiet --depth=1 origin "$revision" || untrusted "$1 unavailable"
-            git worktree add --quiet --detach "$2" "$revision"
-          }
-          checkout checkerRevision "$pin"
-          checkout policyRevision "$rules"
-          node "$pin/08_Tools/platform-neutrality/run.mjs" --repo "$GITHUB_WORKSPACE" --subject "$GITHUB_SHA" \
-            --binding "$out/binding.json" --policy "$rules/08_Tools/platform-neutrality/policy/pilot-v1.json" \
-            --environment ubuntu-node22 --prior "$PRIOR" --out "$out"
-
-      - name: Keep neutrality report
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: neutrality-report-${{ github.sha }}
-          path: ${{ runner.temp }}/neutrality/report.json
-          retention-days: 90
-
-  # Shared neutrality scan, report-only (#388). Never a required check. The GitHub App
-  # standards-neutrality verifies its evidence and posts its own advisory check.
+  # Shared neutrality scan, enforcing (REC-A04-113). The GitHub App standards-neutrality verifies its
+  # evidence and posts its own check, which blocks a merge only where a ruleset requires it.
   shared-neutrality:
     if: ${{ always() && github.event_name == 'pull_request' && github.base_ref == 'main' }}
     needs: library-checks
     permissions:
       contents: read
-    uses: Irvantri-Standards/standards-hub/.github/workflows/neutrality-verify.yml@5dc957cebed2c186d8d5d937d0fced2d35d760b5 # report-only, standards-hub#2
+    uses: Irvantri-Standards/standards-hub/.github/workflows/neutrality-verify.yml@a17e3e0d4c2986791a551715e0e41216569f2175 # enforcing, standards-hub#8
     with:
       prior: ${{ needs.library-checks.result == 'success' && 'pass' || 'fail' }}
