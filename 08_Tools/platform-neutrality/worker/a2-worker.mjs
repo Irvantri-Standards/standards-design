@@ -130,6 +130,15 @@ function referenced(run) {
   });
 }
 
+// In enforcing mode a blocked scan fails its own job, so the verifier rejects it at "execution" and looks no
+// further. Ask again as if the job had passed, only to explain the result. The conclusion never comes from here.
+function explain(input, result) {
+  if (result.mode !== 'enforcing' || result.failedStage !== 'execution' || !input.report) return result;
+  const { invocation: i } = input, conclusion = 'success';
+  const detail = verifyInvocation({ ...input, invocation: { ...i, workflowRun: { ...i.workflowRun, conclusion }, checkJob: { ...i.checkJob, conclusion } } });
+  return ['findings', 'coverage'].includes(detail.failedStage) ? detail : result;
+}
+
 export async function evaluate(env, gh, repository, subject) {
   const accepted = list(env.EXPECTED_WORKFLOW_SHAS);
   const expected = { repository: env.EXPECTED_WORKFLOW_REPO.toLowerCase(), path: env.EXPECTED_WORKFLOW_PATH,
@@ -191,7 +200,8 @@ export async function evaluate(env, gh, repository, subject) {
       }
     }
   } catch (e) { report = null; notes.push(e.message); }
-  return { result: verifyInvocation({ binding, invocation, report }), report, evidence, notes };
+  const result = verifyInvocation({ binding, invocation, report });
+  return { result, detail: explain({ binding, invocation, report }, result), report, evidence, notes };
 }
 
 const CAUSES = { __proto__: null,
@@ -203,13 +213,13 @@ const CAUSES = { __proto__: null,
 export function checkPayload(subject, outcome) {
   const base = { name: CHECK_NAME, head_sha: subject };
   if (outcome.pending) return { ...base, status: 'in_progress', output: { title: 'Waiting for the pull request runs', summary: `Subject \`${subject}\`.` } };
-  const { result, report, evidence = {}, notes } = outcome;
+  const { result, detail = result, report, evidence = {}, notes } = outcome;
   const line = (label, v) => (v === undefined || v === null ? [] : [`- ${label}: \`${String(v).replace(/[`\r\n]/g, ' ').slice(0, 200)}\``]);
   const good = result.verdict === 'verified';
-  const blocking = result.openBlockingCount;
+  const blocking = detail.openBlockingCount;
   // The verifier reaches stage "coverage" only after the report passed its schema and matched the binding.
-  const stopped = result.failedStage === 'coverage' && report.completion === 'incomplete' ? report.stage : null;
-  const rejected = result.failedStage === 'findings' && blocking > 0; // Enforcing mode only.
+  const stopped = detail.failedStage === 'coverage' && report.completion === 'incomplete' ? report.stage : null;
+  const rejected = detail.failedStage === 'findings' && blocking > 0; // Enforcing mode only.
   const open = good || rejected ? report.findings.filter(f => f.severity === 'blocking' && f.disposition === 'open') : [];
   const total = good || rejected ? `${report.findings.length} finding(s)` : '';
   return { ...base, status: 'completed', conclusion: result.conclusion,
@@ -221,7 +231,8 @@ export function checkPayload(subject, outcome) {
       summary: [good ? 'The pinned workflow ran on this commit and its report is complete. Open findings can remain.'
         : rejected ? 'The scan is complete, and its open blocking findings stop this commit.'
           : stopped ? `The pinned workflow ran on this commit, but its scan did not finish${CAUSES[stopped] ? `: ${CAUSES[stopped]}` : ''}.`
-            : 'The evidence for this commit is missing or invalid.',
+            : result.failedStage === 'execution' ? 'The scan job or its workflow run did not finish successfully on this commit.'
+              : 'The evidence for this commit is missing or invalid.',
         ...(blocking && result.mode === 'report-only' ? ['', '**Blocking findings do not stop a merge in report-only mode. They would in enforcing mode.**'] : []),
         '', ...line('Subject', subject), ...line('Mode', result.mode), ...line('Verdict', result.verdict), ...line('Failed stage', result.failedStage),
         ...line('Scan stopped at', stopped),
