@@ -2,7 +2,7 @@
 
 [Option A design](option-a-trust-source.md) · [Prototype](prototype.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [REC-A04-094](../../05_Records/REC-A04-094_GitHub-and-Cloudflare-Platform-Dependency-Decision.md)
 
-> **Status:** Design specification and local pure verifier module (`verifier.mjs`, `verifier-input.schema.json`) for the **Tier A2** direction selected by the Repository Owner on `2026-12-23` ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)). Deployed as the Worker and GitHub App `standards-neutrality` ([issue #388](https://github.com/Irvantri-Standards/standards-design/issues/388)). The three product repositories run in enforcing mode (`REC-A04-113`). Since `2026-12-25` an active `Neutrality` ruleset requires its check on `main` in `standards-array-framework` and `standards-design`; `standards-pageworks` has no such ruleset yet.
+> **Status:** Design specification and local pure verifier module (`verifier.mjs`, `verifier-input.schema.json`) for the **Tier A2** direction selected by the Repository Owner on `2026-12-23` ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)). Deployed as the Worker and GitHub App `standards-neutrality` ([issue #388](https://github.com/Irvantri-Standards/standards-design/issues/388)). The three product repositories run in enforcing mode (`REC-A04-113`). Since `2026-12-25` an active `Neutrality` ruleset requires its check on `main` in all three.
 
 ## 1. Why Tier A2 needs an independent invocation verifier
 
