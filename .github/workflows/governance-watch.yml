@@ -3,9 +3,10 @@ name: Governance calendar watch
 # Monthly check of upcoming standard reviews (A01 §5.6), Scheduled Consistency
 # Reviews (A04 §5.1.2), active waiver expiries (A04 §5.4.9), and known-issues
 # review_by dates, and of pinned tools whose source has moved on or could not be
-# checked (08_Tools/pin_watch.py). Opens or updates a single
-# `governance-reminder` issue when an item needs attention, and closes it once
-# resolved. It never changes a pin.
+# checked (08_Tools/pin_watch.py). Also reports when the daily recorded editions
+# watch (edition-watch.yml) has had no successful scheduled run for 7 days. Opens
+# or updates a single `governance-reminder` issue when an item needs attention, and
+# closes it once resolved. It never changes a pin.
 
 on:
   schedule:
@@ -22,6 +23,7 @@ jobs:
     permissions:
       contents: read
       issues: write # governance-reminder issue
+      actions: read # last run of edition-watch.yml
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
@@ -48,8 +50,26 @@ jobs:
             exit "$rc"
           fi
 
+      - name: Check that the recorded editions watch still runs
+        id: editions
+        run: |
+          since=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          runs=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/edition-watch.yml/runs" \
+            -f event=schedule -f status=success -f created=">=$since" --jq .total_count)
+          if [ "$runs" -gt 0 ]; then
+            echo "action_needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo
+            echo "### Recorded Editions Watch (\`G01 §5.8.5\`)"
+            echo
+            echo "No scheduled run of \`edition-watch.yml\` has succeeded in the past 7 days. Check whether it is failing or disabled."
+          } | tee -a watch.md >> "$GITHUB_STEP_SUMMARY"
+          echo "action_needed=true" >> "$GITHUB_OUTPUT"
+
       - name: Open or update reminder issue
-        if: steps.watch.outputs.action_needed == 'true'
+        if: steps.watch.outputs.action_needed == 'true' || steps.editions.outputs.action_needed == 'true'
         run: |
           gh label create governance-reminder --color 074C96 --description "Scheduled governance review or waiver reminder" 2>/dev/null || true
           NUM=$(gh issue list --label governance-reminder --state open --json number --jq '.[0].number')
@@ -60,8 +80,8 @@ jobs:
           fi
 
       - name: Close reminder issue when clear
-        if: steps.watch.outputs.action_needed == 'false'
+        if: steps.watch.outputs.action_needed == 'false' && steps.editions.outputs.action_needed == 'false'
         run: |
           for NUM in $(gh issue list --label governance-reminder --state open --json number --jq '.[].number'); do
-            gh issue close "$NUM" --comment "All governance reviews, waivers, known issues, and pinned tools are current (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
+            gh issue close "$NUM" --comment "All governance reviews, waivers, known issues, and pinned tools are current, and the recorded editions watch is running (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."
           done
