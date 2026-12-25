@@ -49,6 +49,7 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 8. **Enforcing rehearsal:** `Irvantri-Standards/standards-hub` was the first repository enrolled in enforcing mode, with [its own policy](policy/enforcing-standards-hub.json). The rehearsal ran against its `enforcing-test` branch, never `main`. The three product repositories follow under `REC-A04-113`. In that mode a blocked scan fails its own job, so the verifier rejects it at `execution`. The Worker then evaluates the report once more only to show the reason in the check. That second evaluation never changes the conclusion.
 9. **CLI parity:** Local rehearsals and CI harnesses invoke the exact same logic via:
    `node 08_Tools/platform-neutrality/run.mjs --verify-invocation <bundle.json>`
+10. **Repeated results:** The App verifies again whenever a pull request workflow completes, whichever workflow it is. It updates its open check run, or creates a new one when the last is already complete. One commit can therefore show the same result more than once. The newest result counts, so a later event can also repair a missing or outdated one. Accepted behavior ([issue #435](https://github.com/Irvantri-Standards/standards-design/issues/435)).
 
 ## 5. Rollout sequence
 
