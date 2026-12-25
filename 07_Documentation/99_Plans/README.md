@@ -18,3 +18,5 @@ Working and completed design/implementation plans are kept here separately from 
 - [Context window utilization standardization plan](plans/2026-12-16-context-window-standardization.md)
 - [Optional G03 inspection planning and coverage method](specs/2026-12-24-inspection-method.md)
 - [Warning-first R2 procedure evaluation](specs/2026-12-24-warning-first.md)
+- [Repository architecture and roadmap](specs/2026-12-25-repository-architecture-and-roadmap.md)
+- [Repository architecture implementation plan](plans/2026-12-25-repository-architecture-implementation-plan.md)
