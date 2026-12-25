@@ -20,3 +20,4 @@ Working and completed design/implementation plans are kept here separately from 
 - [Warning-first R2 procedure evaluation](specs/2026-12-24-warning-first.md)
 - [Repository architecture and roadmap](specs/2026-12-25-repository-architecture-and-roadmap.md)
 - [Repository architecture implementation plan](plans/2026-12-25-repository-architecture-implementation-plan.md)
+- [Shared file-size checker contract](specs/2026-12-25-file-maintainability-contract.md)
