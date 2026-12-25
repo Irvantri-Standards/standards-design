@@ -32,6 +32,8 @@ make check
 
 The [Makefile](../Makefile) selects the project virtual environment. The full check runs lint and type checks, Python and Node tests, generated-file drift checks and library measurements. If it stops early, inspect the first failure. An older report may still be on disk.
 
+Commands below that start with `.venv/bin/python` use the POSIX path of that environment. On Windows, use `.venv/Scripts/python.exe`.
+
 For a focused measurement after setup, run `.venv/bin/python 08_Tools/library_checks.py --report-dir check-report`. This reads the B02 palette, [Library Index](../Library-Index.md) and [dependency checksums](../06_Dependencies/Dependencies-Manifest.md). Read `check-report/check-report.md` for the summary and `check-report/check-report.json` for measurements. An unlisted failing finding returns exit code 1. Review known issues separately.
 
 The [library checks workflow](../.github/workflows/library-checks.yml) uploads the report and manifest together. Keep durable evidence in the governance record. See [CI evidence](ci-evidence/README.md) for retention and commit matching.

@@ -14,7 +14,7 @@ This directory holds the unit and regression tests for `08_Tools/` (`H01 §5.4`)
 
 ## Run locally
 
-From the repository root after `make setup`:
+From the repository root after `make setup`, in a POSIX shell. On Windows, use `.venv/Scripts/python.exe` in place of `.venv/bin/python`:
 
 ```sh
 .venv/bin/python -m unittest discover -s 08_Tools/tests -v
