@@ -26,7 +26,7 @@ export function build() {
   let worker = read('worker/a2-worker.mjs');
   for (const name of ['source', 'trust', 'verifier']) worker = swap(worker, `'../${name}.mjs'`, `'./${name}.mjs'`);
   // Workers accept only handlers as exports of the entry module, so the helpers stay behind this one.
-  const index = "export { default } from './a2-worker.mjs';\n";
+  const index = "export { default, Verifier } from './a2-worker.mjs';\n";
   return { 'index.mjs': index, 'a2-worker.mjs': worker, 'contracts.mjs': contracts, 'source.mjs': source,
     'trust.mjs': read('trust.mjs'), 'verifier.mjs': read('verifier.mjs') };
 }

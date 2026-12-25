@@ -26,7 +26,7 @@ export function configured(env) {
   const shas = list(env.EXPECTED_WORKFLOW_SHAS); // The current revision and, during a rotation, the previous one.
   return PINS.every(k => env[k]) && SHA.test(env.TRUST_MANIFEST_REV)
     && shas.length >= 1 && shas.length <= 2 && shas.every(s => SHA.test(s)) && list(env.TARGET_REPOSITORIES).length > 0
-    && Boolean(env.GITHUB_APP_PRIVATE_KEY && env.GITHUB_WEBHOOK_SECRET);
+    && Boolean(env.GITHUB_APP_PRIVATE_KEY && env.GITHUB_WEBHOOK_SECRET && env.VERIFIER);
 }
 
 export function validSignature(secret, body, header) {
@@ -240,6 +240,29 @@ export function route(env, event, body) {
     ? { repository, subject, installationId: body.installation.id } : null;
 }
 
+// Verifying a report needs more CPU time than Workers Free allows a Worker, but not a Durable Object (#388).
+// One object handles one commit and runs its jobs in order, so an older result cannot replace a newer one.
+export class Verifier {
+  constructor(ctx, env) {
+    this.env = env;
+    this.last = Promise.resolve();
+  }
+
+  async fetch(request) {
+    const job = await request.json();
+    const run = this.last.then(() => verifySubject(this.env, job));
+    this.last = run.catch(() => {});
+    try {
+      const c = await run;
+      console.log(`check ${c.id} ${c.status} ${c.conclusion} ${job.subject}`);
+      return reply(200, 'published');
+    } catch (e) {
+      console.error(`no check published for ${job.subject}: ${e.message}`);
+      return reply(502, 'not published');
+    }
+  }
+}
+
 const reply = (status, text) => new Response(text + '\n', { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 
 export default {
@@ -254,9 +277,9 @@ export default {
     // GitHub sets this header to the App ID. A wrong value only makes the App token request fail.
     const appId = request.headers.get('x-github-hook-installation-target-id');
     if (!job || !/^\d+$/.test(appId ?? '')) return reply(202, 'ignored');
-    ctx.waitUntil(verifySubject(env, { ...job, appId }).then(
-      c => console.log(`check ${c.id} ${c.status} ${c.conclusion} ${job.subject}`),
-      e => console.error(`no check published for ${job.subject}: ${e.message}`)));
+    const verifier = env.VERIFIER.get(env.VERIFIER.idFromName(`${job.repository.toLowerCase()}@${job.subject}`));
+    ctx.waitUntil(verifier.fetch('https://verifier/', { method: 'POST', body: JSON.stringify({ ...job, appId }) })
+      .catch(e => console.error(`verifier unavailable for ${job.subject}: ${e.message}`)));
     return reply(202, 'accepted');
   },
 };

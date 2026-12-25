@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
-import worker, { appJwt, checkPayload, readJobLog, readReportZip, validSignature, verifySubject } from './worker/a2-worker.mjs';
+import worker, { Verifier, appJwt, checkPayload, readJobLog, readReportZip, validSignature, verifySubject } from './worker/a2-worker.mjs';
 import { build } from './worker/a2-worker-build.mjs';
 import { supervise } from './checker.mjs';
 import { fixture, pairs } from './fixture.mjs';
@@ -17,6 +17,15 @@ const REPO = 'Example/fixture', WF = '.github/workflows/neutrality-verify.yml', 
 const env = { TARGET_REPOSITORIES: `Example/second, ${REPO}`, TRUST_MANIFEST_REPO: 'Example/library', TRUST_MANIFEST_REV: '2'.repeat(40),
   TRUST_MANIFEST_PATH: 'tools/trust-manifest.json', EXPECTED_WORKFLOW_REPO: 'Example/.github', EXPECTED_WORKFLOW_PATH: WF,
   EXPECTED_WORKFLOW_SHAS: PIN, EXPECTED_JOB_NAME: 'neutrality', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_WEBHOOK_SECRET: 'synthetic' };
+// A Durable Object namespace double: one object per name.
+const namespace = vars => {
+  const objects = new Map();
+  return { objects, idFromName: name => name, get: name => {
+    if (!objects.has(name)) objects.set(name, new Verifier({}, vars));
+    return { fetch: (url, init) => objects.get(name).fetch(new Request(url, init)) };
+  } };
+};
+env.VERIFIER = namespace(env);
 const NAME = `neutrality-report-${SUBJECT}`;
 const sha256 = b => createHash('sha256').update(b).digest('hex');
 
@@ -198,12 +207,36 @@ test('the webhook refuses unsigned, unconfigured and irrelevant deliveries', asy
       assert.deepEqual(await send(body, { vars: { ...env, EXPECTED_WORKFLOW_SHAS: shas } }), [503, 0], shas);
     }
     assert.deepEqual(await send({ ...body, repository: { full_name: 'Example/second' } }), [202, 1]);
+    assert.deepEqual(await send(body, { vars: { ...env, VERIFIER: undefined } }), [503, 0]);
+    assert.deepEqual([...env.VERIFIER.objects.keys()], [`example/fixture@${SUBJECT}`, `example/second@${SUBJECT}`]);
     assert.deepEqual(await send({ ...body, action: 'closed' }), [202, 0]);
     assert.deepEqual(await send({ ...body, repository: { full_name: 'Example/other' } }), [202, 0]);
     assert.deepEqual(await send({ action: 'completed', repository: body.repository, installation: { id: 8 },
       workflow_run: { event: 'push', head_sha: SUBJECT } }, { event: 'workflow_run' }), [202, 0]);
   } finally { globalThis.fetch = real; }
   assert.equal(validSignature('s', Buffer.from('x'), null), false);
+});
+
+test('jobs for one commit run in order, and a failed job does not stop the next', async () => {
+  const real = globalThis.fetch, log = [];
+  const { fetcher } = github();
+  let first = true;
+  globalThis.fetch = async (url, init) => {
+    if (url.endsWith('/access_tokens')) {
+      log.push('start');
+      if (first) { first = false; await new Promise(r => setTimeout(r, 20)); log.push('failed'); return new Response('no', { status: 502 }); }
+    }
+    const res = await fetcher(url, init);
+    if (init?.method === 'POST' && url.endsWith('/check-runs')) log.push('published');
+    return res;
+  };
+  try {
+    const verifier = new Verifier({}, env);
+    const post = () => verifier.fetch(new Request('https://verifier/', { method: 'POST', body: JSON.stringify(ask) }));
+    const results = await Promise.all([post(), post(), post()]);
+    assert.deepEqual(results.map(r => r.status), [502, 200, 200]);
+    assert.deepEqual(log, ['start', 'failed', 'start', 'published', 'start', 'published']);
+  } finally { globalThis.fetch = real; }
 });
 
 test('note text cannot break out of the check summary', () => {
@@ -219,7 +252,7 @@ test('the built modules use no files or processes and give the same result', asy
     writeFileSync(join(out, name), text);
   }
   const entry = await import(pathToFileURL(join(out, 'index.mjs')));
-  assert.deepEqual(Object.keys(entry), ['default']);
+  assert.deepEqual(Object.keys(entry).sort(), ['Verifier', 'default']);
   assert.equal(typeof entry.default.fetch, 'function');
   const built = await import(pathToFileURL(join(out, 'a2-worker.mjs')));
   assert.equal((await built.verifySubject(env, ask, github().fetcher)).conclusion, 'success');
