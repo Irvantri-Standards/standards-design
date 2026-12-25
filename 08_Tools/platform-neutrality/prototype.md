@@ -2,7 +2,9 @@
 
 [Tools](../README.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [Proposed contract](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7938634225)
 
-This checker reads a committed Git tree and writes one report. No pilot is active and it has no effect on Verify. It uses Node.js 22 built-ins only. The decision is [REC-A04-095](../../05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md).
+This checker reads a committed Git tree and writes one report. It uses Node.js 22 built-ins only.
+
+It runs in enforcing mode on pull requests in `standards-design`, `standards-array-framework` and `standards-pageworks`, through the [`standards-hub` workflow](https://github.com/Irvantri-Standards/standards-hub/blob/main/.github/workflows/neutrality-verify.yml). Since `2026-12-25` the `Neutrality` ruleset in each of these repositories requires the check of the `standards-neutrality` App on `main`. The decisions are [REC-A04-095](../../05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md) for the checker and [REC-A04-113](../../05_Records/REC-A04-113_Enforcing-Neutrality-Mode-Decision.md) for enforcing mode.
 
 ## Run a report
 
@@ -43,17 +45,17 @@ The [demonstration](demo.mjs) and [pairs.json](pairs.json) keep the six observat
 
 ## Option A and live waivers
 
-Draft design and local building blocks for the post-pilot external trust source live alongside this prototype:
+The design and modules of the external trust source are in this folder:
 
-- [option-a-trust-source.md](option-a-trust-source.md) and [option-a-reusable-workflow.yml](option-a-reusable-workflow.yml) — proposed `Irvantri-Standards/standards-hub` reusable workflow and external Trust Manifest architecture (not active).
+- [option-a-trust-source.md](option-a-trust-source.md) and [option-a-reusable-workflow.yml](option-a-reusable-workflow.yml) — design of the external Trust Manifest and reusable workflow, with an early reference copy of the workflow. The active workflow is [`neutrality-verify.yml`](https://github.com/Irvantri-Standards/standards-hub/blob/main/.github/workflows/neutrality-verify.yml) in `standards-hub`.
 - [tier-a2-invocation-verifier.md](tier-a2-invocation-verifier.md), [verifier.mjs](verifier.mjs), and [verifier-input.schema.json](verifier-input.schema.json) — pure Tier A2 invocation verifier contract and CLI (`run.mjs --verify-invocation`).
 - [trust.mjs](trust.mjs) and [trust-manifest.schema.json](trust-manifest.schema.json) — manifest validation and per-repository binding resolution via `run.mjs --trust-manifest` / `--resolve-trust`.
 - [waivers.mjs](waivers.mjs) and [waiver-record.schema.json](waiver-record.schema.json) — live `A04 §5.4` waiver validation from a committed governance revision (`05_Records/Records-Index.md` and `REC-A04-NNN`).
 
 ## Limits
 
-- The pilot reads its binding from the pull request base commit. A change that edits the workflow can still bypass it, so enforcing mode needs another trust source first.
+- The mode and pins come from [trust-manifest.json](trust-manifest.json) at a commit fixed in `standards-hub`, so a pull request cannot change them. A pull request can still edit the workflow call in its own repository, but the App accepts only a report from the pinned workflow.
 - Line rules do not parse commands or decide meaning, detect every host import, or validate adapter contracts beyond recorded evidence.
 - Only `ubuntu-24.04` with `Node 22` is to be claimed.
-- Live `A04 §5.4` waiver validation is implemented in [waivers.mjs](waivers.mjs) and enforced when `profile.waiverRefs` is non-empty; it is not yet wired into the active pilot workflow.
+- Live `A04 §5.4` waiver validation is implemented in [waivers.mjs](waivers.mjs) and enforced when `profile.waiverRefs` is non-empty. The active workflow supplies the governance revision that it reads.
 - A report is not a conformance pass, and no approved standard or workflow is superseded.
