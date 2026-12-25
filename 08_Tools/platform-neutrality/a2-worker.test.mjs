@@ -46,7 +46,7 @@ const jobLog = ({ uses = `Example/.github/${WF}@${PIN} (${PIN})`, digest, id = 9
 
 // A GitHub double. Each case changes one fact of a valid run.
 function github(change = {}, sample = pairs[0].control) {
-  const x = fixture(sample, 'report-only', 'pass');
+  const x = fixture(sample, change.mode ?? 'report-only', 'pass');
   const report = { ...supervise(x), ...change.report };
   const file = zip(JSON.stringify(report)), digest = sha256(file);
   const manifest = change.manifest ?? { schemaVersion: 1, manifestVersion: 'option-a-v1', governanceRevision: '3'.repeat(40),
@@ -151,6 +151,19 @@ test('in enforcing mode an open blocking finding is a clear failure', () => {
   assert.ok(p.output.summary.startsWith('The scan is complete, and its open blocking findings stop this commit.'));
   assert.equal(p.output.summary.split('- Blocking: `fixed-path in a.sh, line 2`').length - 1, 10);
   assert.ok(p.output.summary.includes('More blocking findings: `2`') && !p.output.summary.includes('report-only mode'));
+});
+
+test('enforcing mode passes only a clean, successful run, and explains why a failed job was blocked', async () => {
+  const failed = { mode: 'enforcing', run: { conclusion: 'failure' }, job: { conclusion: 'failure' } };
+  const show = async (change, sample) => { const { check } = await outcome(change, sample); return [check.conclusion, check.output.title]; };
+  assert.deepEqual(await show({ mode: 'enforcing' }), ['success', 'Scan verified, none blocking, 0 finding(s) (enforcing)']);
+  assert.deepEqual(await show(failed, pairs[0].sample), ['failure', '1 blocking finding(s) open, 1 finding(s) in all (enforcing)']);
+  assert.deepEqual(await show({ ...failed, report: { completion: 'incomplete', stage: 'waiver' } }), ['failure', 'Scan incomplete: stopped at waiver']);
+  // A clean report never rescues a failed job or a cancelled run.
+  assert.deepEqual(await show(failed), ['failure', 'rejected at stage execution']);
+  assert.deepEqual(await show({ mode: 'enforcing', run: { conclusion: 'cancelled' } }), ['failure', 'rejected at stage execution']);
+  assert.deepEqual(await show({ mode: 'enforcing', run: { referenced_workflows: [] } }), ['failure', 'rejected at stage provenance']);
+  assert.deepEqual(await show({ mode: 'enforcing', artifact: { expired: true } }), ['failure', 'rejected at stage report']);
 });
 
 test('an incomplete scan names the stage it stopped at, and only known stages get an explanation', async () => {

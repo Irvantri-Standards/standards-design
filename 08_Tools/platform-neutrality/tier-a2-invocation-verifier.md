@@ -46,7 +46,8 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 5. **Fail-closed availability:** If GitHub API, `standards-design`, or artifact download fails, emit a `failedStage: "trust"` / `"report"` check run (`failure` in enforcing mode, `neutral` in report-only mode). Never emit a synthetic `success` on error.
 6. **Report provenance:** [worker/a2-worker.mjs](worker/a2-worker.mjs) accepts a report only when the job log's runner-printed `Uses:` line names the pinned workflow and commit, and the artifact ID and digest in that log match the downloaded artifact. Job names alone prove nothing. Build the deployable modules with `node 08_Tools/platform-neutrality/worker/a2-worker-build.mjs <directory>`.
 7. **CPU budget:** The webhook handler only checks the signature and routes the event. A SQLite-backed Durable Object, `Verifier`, reads the evidence and publishes the check, because Workers Free allows a Worker 10 ms of CPU time and a full report needs about 55 ms. It stores nothing. One object handles one commit and runs its jobs in order.
-8. **CLI parity:** Local rehearsals and CI harnesses invoke the exact same logic via:
+8. **Enforcing rehearsal:** `Irvantri-Standards/standards-hub` is the only repository enrolled in enforcing mode, with [its own policy](policy/enforcing-standards-hub.json). The rehearsal runs against its `enforcing-test` branch, never `main`. In that mode a blocked scan fails its own job, so the verifier rejects it at `execution`. The Worker then evaluates the report once more only to show the reason in the check. That second evaluation never changes the conclusion.
+9. **CLI parity:** Local rehearsals and CI harnesses invoke the exact same logic via:
    `node 08_Tools/platform-neutrality/run.mjs --verify-invocation <bundle.json>`
 
 ## 5. Rollout sequence
