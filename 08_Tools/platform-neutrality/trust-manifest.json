@@ -9,15 +9,15 @@
         "schemaVersion": 1,
         "repository": "irvantri-standards/standards-array-framework",
         "checkerRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
-        "policyRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
+        "policyRevision": "9362ead035202b2456938c28e342dfc23e35f52c",
         "checkerDigest": "3a9c5e3f86a45022cfd6c48d55fdc987d4b8863d793a7e5a670418bb217beaee",
-        "policyDigest": "c90b809b74261e9c9bba3674388ea937b74f3f11b0ef4e7a0d22998e37d98b61",
-        "mode": "report-only",
-        "approval": "REC-A04-095"
+        "policyDigest": "3bba083c079d5769725afb1bab637853092c7ff13729ee26da1e5449b313e028",
+        "mode": "enforcing",
+        "approval": "REC-A04-113"
       },
       "policySource": {
         "kind": "standards-design",
-        "path": "08_Tools/platform-neutrality/policy/pilot-standards-array-framework.json"
+        "path": "08_Tools/platform-neutrality/policy/enforcing-standards-array-framework.json"
       }
     },
     {
@@ -26,15 +26,15 @@
         "schemaVersion": 1,
         "repository": "irvantri-standards/standards-design",
         "checkerRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
-        "policyRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
+        "policyRevision": "9362ead035202b2456938c28e342dfc23e35f52c",
         "checkerDigest": "3a9c5e3f86a45022cfd6c48d55fdc987d4b8863d793a7e5a670418bb217beaee",
-        "policyDigest": "15f07bee3f8f79114d324eb2479bf0805389e5c6977cc73cc17dfe6034e6c7f9",
-        "mode": "report-only",
-        "approval": "REC-A04-095"
+        "policyDigest": "5f8e54b11e1e8b81f878de33ad83c900190e98170957542b89d3cff67fe9290a",
+        "mode": "enforcing",
+        "approval": "REC-A04-113"
       },
       "policySource": {
         "kind": "standards-design",
-        "path": "08_Tools/platform-neutrality/policy/pilot-v1.json"
+        "path": "08_Tools/platform-neutrality/policy/enforcing-standards-design.json"
       }
     },
     {
@@ -43,15 +43,15 @@
         "schemaVersion": 1,
         "repository": "irvantri-standards/standards-pageworks",
         "checkerRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
-        "policyRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
+        "policyRevision": "9362ead035202b2456938c28e342dfc23e35f52c",
         "checkerDigest": "3a9c5e3f86a45022cfd6c48d55fdc987d4b8863d793a7e5a670418bb217beaee",
-        "policyDigest": "c9f96a4f9b313e8d88ac25418d8ad4293b9dd0f0210fc86206fdeb1fe43e8e65",
-        "mode": "report-only",
-        "approval": "REC-A04-095"
+        "policyDigest": "624d02ea7ab23ca2297f9dcdbeaeab6a535ac7c1f68408617d0fb8098d5e3513",
+        "mode": "enforcing",
+        "approval": "REC-A04-113"
       },
       "policySource": {
         "kind": "standards-design",
-        "path": "08_Tools/platform-neutrality/policy/pilot-standards-pageworks.json"
+        "path": "08_Tools/platform-neutrality/policy/enforcing-standards-pageworks.json"
       }
     },
     {
@@ -60,11 +60,11 @@
         "schemaVersion": 1,
         "repository": "irvantri-standards/standards-hub",
         "checkerRevision": "3b139602bc7803a298740833e1b254ba05e54a0f",
-        "policyRevision": "b2843ed02a09487bac813ec13acf7f6e8aa0116e",
+        "policyRevision": "9362ead035202b2456938c28e342dfc23e35f52c",
         "checkerDigest": "3a9c5e3f86a45022cfd6c48d55fdc987d4b8863d793a7e5a670418bb217beaee",
         "policyDigest": "93b53d8dafc591e06a3ca5c2d6529b270c17dbd9382d3edcf7965bcbbfcb6e36",
         "mode": "enforcing",
-        "approval": "REC-A04-095"
+        "approval": "REC-A04-113"
       },
       "policySource": {
         "kind": "standards-design",
