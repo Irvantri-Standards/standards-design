@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `H01` |
-| **Version** | `v3.0.0` |
+| **Version** | `v3.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-22` |
+| **Effective Date** | `2026-12-25` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -52,6 +52,7 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 * **Frozen Install:** A dependency install that resolves exactly the versions in the committed lockfile and fails, rather than changing the lockfile, when they do not match the dependency manifest (`5.4.2`).
 * **Incident Bypass:** A push or merge into `main` that the `main` Ruleset would otherwise block, made through the Repository Owner's account as a bypass actor, by the Repository Owner or by an agent on an Owner Authorization (`5.1.4`).
 * **Incident Issue:** A GitHub issue in which the Repository Owner declares an incident and records each Incident Bypass made during it (`5.1.4`).
+* **Independent Neutrality Check:** A check that a GitHub App publishes, separately from the workflows of the repository under test, after confirming the evidence of a neutrality scan for the exact head commit (`5.10.7`).
 * **`main` Ruleset:** The active GitHub repository ruleset that targets the `main` branch (`5.1`).
 * **Static Policy Gate:** The deterministic check, run by the check command, that reads the repository's files without running the application and enforces the repository's statically checkable rules, one check per rule (`5.4.6`).
 * **Verify Check:** The Required Check, referred to as `verify`, that runs the repository's check command (`5.4`); its actual name is recorded in the Project Profile.
@@ -212,6 +213,15 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 
 **5.10.6** Each deterministic blocking rule SHALL have a failing fixture and a permitted control. Regression tests SHALL exercise every failure condition in `5.10.5` under both modes, including profile deletion, mode mismatch, failed execution, incomplete coverage, waiver scope and expiry. Pilot tests SHALL preserve both passing and failing outcomes of existing checks. Each claimed environment SHALL run its applicable contract tests against the subject commit, including relocated paths and missing optional capabilities where applicable. A single runner result SHALL NOT establish support for another environment.
 
+**5.10.7** A repository MAY meet the enforcement required by `5.10.1` and `5.10.5` through an Independent Neutrality Check. The duties that `5.10.1`, `5.10.2` and `5.10.5` place on the Verify Check then apply to the approved scan workflow and that check together. Where a repository uses it:
+
+1. A ruleset that targets `main` SHALL require the check, with the publishing GitHub App as its expected source. The check SHALL be additional to the Required Checks of `5.3.1` and SHALL NOT replace any of them. The Project Profile SHALL record the check's name and App.
+2. The App's code, revision pins and trusted mode SHALL be held where the change under test cannot alter them.
+3. In enforcing mode the App SHALL conclude the check as success only when the approved workflow ran at its pinned revision on the exact head commit, that run finished successfully, and its complete report shows no unwaived blocking finding. In every other case the App SHALL conclude the check as failure or leave it missing. It SHALL NOT conclude the check as neutral or skipped.
+4. The check MAY be required by a ruleset of its own. Only the Repository Owner SHALL disable that ruleset, and only during an incident declared in an Incident Issue opened no later than the change. The Incident Issue SHALL list each pull request merged while the ruleset is disabled. When the App reports again, the Repository Owner SHALL enable the ruleset, and a complete scan SHALL confirm that `main` holds no unwaived blocking finding.
+
+> **Informative Note:** A pull request can edit the workflows it runs, so a scan that lives only in those workflows can be removed by the change it should test. An App outside the repository notices the missing evidence. GitHub accepts a neutral or skipped conclusion as passing for a required check, and blocks the merge while a required check is missing. A ruleset of its own lets the Repository Owner suspend this one check during an outage while the `main` Ruleset stays active.
+
 ## 6. Conformance & Verification
 
 From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records the E2E Check of `5.3.1`, item 2 of `5.4.6`, `5.5`, and `5.8.1` as `N/A` in its Conformance block (`G01 §5.8.5`).
@@ -231,6 +241,7 @@ From the Conformance Date (`2.3`), a repository conforms to `H01` if and only if
 | `H01-C11` | Verify uses pinned checker and policy revisions, records their identities and selects the trusted mode before reading the proposed profile. Deleting the profile or changing its mode produces an incomplete pilot or a failed enforcing check, according to that trusted mode. Proposed changes cannot disable checks. Pilot evidence is identified separately (`5.10.1`–`5.10.2`). | Workflow and policy review |
 | `H01-C12` | Inventory reconciles to the subject tree and each exclusion, finding and waiver is traceable. Name-only matches are advisory (`5.10.3`–`5.10.4`). | Report and source comparison |
 | `H01-C13` | Negative fixtures demonstrate every failure condition in enforcing mode and no new blocks in pilot mode. Each rule has a permitted control and each supported environment supplies applicable test evidence (`5.10.5`–`5.10.6`). | Regression and environment results |
+| `H01-C14` | Where `5.10.7` is used: a ruleset that targets `main` requires the check from the recorded App, and the Required Checks of `5.3.1` remain required; the App's code, pins and mode are held outside the change under test; recorded tests show that a removed scan, an incomplete scan, an unwaived blocking finding, a cancelled run and a missing check each block a merge; and each period in which the ruleset was disabled has an Incident Issue that lists the pull requests merged and the scan that followed (`5.10.7`). | Ruleset audit, Regression results |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -245,6 +256,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v3.1.0` | `2026-12-25` | Minor | Add §5.10.7 and `H01-C14`: a repository may enforce neutrality through an Independent Neutrality Check published by a GitHub App, in addition to its Required Checks (issue `#419`) | Hary Irfantri |
 | `v3.0.0` | `2026-12-22` | Major | Define staged neutrality verification, regression evidence and failure handling (#296) | Hary Irfantri |
 | `v2.1.0` | `2026-12-20` | Minor | Define advisory file maintainability thresholds and review. | Hary Irfantri |
 | `v2.0.0` | `2026-12-05` | Major | Owner Authorization (issue `#64`): an agent may make an Incident Bypass on an Owner Authorization naming the Incident Issue and the commit or pull request concerned (`5.1.4`); the Incident Bypass term and `H01-C2` updated; templates re-pinned to `v2.0`. | Hary Irfantri |
