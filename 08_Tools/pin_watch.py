@@ -71,12 +71,11 @@ class _HttpsOnly(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_json(url: str) -> object:
+def fetch_bytes(url: str, accept: str) -> bytes:
     if not url.startswith("https://"):
         raise ValueError("https only")
     req = urllib.request.Request(url, headers={
-        # The abbreviated npm document; other hosts ignore this header.
-        "Accept": "application/vnd.npm.install-v1+json, application/json",
+        "Accept": accept,
         # archify.si refuses the default Python client name.
         "User-Agent": "pin-watch/1.0",
     })
@@ -84,7 +83,12 @@ def fetch_json(url: str) -> object:
         body = res.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
         raise ValueError("response too large")
-    return json.loads(body)
+    return body
+
+
+def fetch_json(url: str) -> object:
+    # The abbreviated npm document; other hosts ignore the first type.
+    return json.loads(fetch_bytes(url, "application/vnd.npm.install-v1+json, application/json"))
 
 
 def fetch_head(repo: str) -> str:
