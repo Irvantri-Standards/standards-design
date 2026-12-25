@@ -100,6 +100,10 @@ test('an open blocking finding is counted without changing the report-only concl
   const { check } = await outcome({}, pairs[0].sample);
   assert.equal(check.conclusion, 'success');
   assert.ok(check.output.summary.includes('Open blocking findings: `1`'));
+  assert.match(check.output.title, /^1 blocking finding\(s\) open, \d+ finding\(s\) in all \(report-only\)$/);
+  assert.match(check.output.summary, /- Blocking: `mandatory-host in demo\/tool\.txt, line \d+`/);
+  assert.ok(check.output.summary.includes('They would in enforcing mode'));
+  assert.equal((await outcome()).check.output.title, 'Scan verified, none blocking, 0 finding(s) (report-only)');
 });
 
 test('a rotation accepts the current and the previous workflow revision, each only for its own job', async () => {
@@ -138,6 +142,27 @@ for (const [name, [change, stage]] of Object.entries(bad)) {
     assert.equal(check.output.title, `incomplete at stage ${stage}`);
   });
 }
+
+test('in enforcing mode an open blocking finding is a clear failure', () => {
+  const finding = { rule: 'fixed-path', path: 'a.sh', line: 2, severity: 'blocking', disposition: 'open' };
+  const p = checkPayload(SUBJECT, { notes: [], report: { findings: Array(12).fill(finding), scannedCount: 1, tracked: 1 },
+    result: { verdict: 'rejected', conclusion: 'failure', mode: 'enforcing', failedStage: 'findings', openBlockingCount: 12 } });
+  assert.deepEqual([p.conclusion, p.output.title], ['failure', '12 blocking finding(s) open, 12 finding(s) in all (enforcing)']);
+  assert.ok(p.output.summary.startsWith('The scan is complete, and its open blocking findings stop this commit.'));
+  assert.equal(p.output.summary.split('- Blocking: `fixed-path in a.sh, line 2`').length - 1, 10);
+  assert.ok(p.output.summary.includes('More blocking findings: `2`') && !p.output.summary.includes('report-only mode'));
+});
+
+test('an incomplete scan names the stage it stopped at, and only known stages get an explanation', async () => {
+  const stop = stage => outcome({ report: { completion: 'incomplete', stage } });
+  const waiver = (await stop('waiver')).check;
+  assert.deepEqual([waiver.conclusion, waiver.output.title], ['neutral', 'Scan incomplete: stopped at waiver']);
+  assert.ok(waiver.output.summary.includes('a waiver is missing, invalid or expired'));
+  assert.ok(waiver.output.summary.includes('Scan stopped at: `waiver`'));
+  const other = (await stop('constructor')).check;
+  assert.equal(other.output.title, 'Scan incomplete: stopped at constructor');
+  assert.ok(other.output.summary.startsWith('The pinned workflow ran on this commit, but its scan did not finish.'));
+});
 
 test('an unavailable, duplicated or unenrolled manifest is a trust failure', async () => {
   for (const change of [{ fail: '/contents/' }, { manifestText: '{"schemaVersion":1,"schemaVersion":1}' }, { manifest: {} }]) {
