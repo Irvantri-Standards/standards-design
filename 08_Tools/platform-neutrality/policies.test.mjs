@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { parseStrict } from './source.mjs';
-import { validate } from './contracts.mjs';
+import { checkerDigest, digest, validate } from './contracts.mjs';
+import { resolveTrust } from './trust.mjs';
 
 const dir = fileURLToPath(new URL('./policy/', import.meta.url));
 
@@ -38,4 +39,15 @@ test('each pilot policy is valid, report-only and names one repository', () => {
   }
   assert.deepEqual(policies.map(p => p.repository).sort(), ['standards-array-framework', 'standards-design',
     'standards-mcp', 'standards-pageworks'].map(r => 'irvantri-standards/' + r));
+});
+
+test('each manifest entry matches the policy file it names', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const manifest = parseStrict(readFileSync(new URL('./trust-manifest.json', import.meta.url), 'utf8'));
+  for (const { repository } of manifest.repositories) {
+    const { binding, policySource } = resolveTrust(manifest, repository);
+    const policy = parseStrict(readFileSync(join(root, policySource.path), 'utf8'));
+    assert.deepEqual([policy.repository, policy.mode, digest(policy), checkerDigest],
+      [repository, binding.mode, binding.policyDigest, binding.checkerDigest]);
+  }
 });
