@@ -14,7 +14,8 @@ STD_PATH = "01_Standards/B_Visual-Foundations/B02_Color-System.md"
 
 
 def index(pin: str = "B02 (v2.0)", status: str = "Approved", pub_manifest: str | None = None,
-          pub_status: str = "Approved", pub_path: str = "04_Publications/PUB-01_Guide.md") -> str:
+          pub_status: str = "Approved", pub_path: str = "04_Publications/PUB-01_Guide.md",
+          pub_title: str = "Guide", pub_notes: str = "") -> str:
     manifest = pub_manifest if pub_manifest is not None else "`B02 (v2.0.1)`, `Library-Index.md (v1.0.0)`"
     return f"""| **Version** | `v1.0.0` |
 
@@ -32,9 +33,9 @@ def index(pin: str = "B02 (v2.0)", status: str = "Approved", pub_manifest: str |
 
 ## 6. Publications
 
-| Code | Title | Path | Compiled | Manifest | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `PUB-01` | Guide | `{pub_path}` | `2026-12-13` | {manifest} | `{pub_status}` |
+| Code | Title | Path | Compiled | Manifest | Status | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `PUB-01` | {pub_title} | `{pub_path}` | `2026-12-13` | {manifest} | `{pub_status}` | {pub_notes} |
 
 ## 7. Records
 """
@@ -151,6 +152,20 @@ class PubManifestTests(RegisterFixture):
         pub = self.lib / "04_Publications/PUB-01_Guide.md"
         pub.write_text(PUB + "\n`PUB-01` · `v1.0.0` · Compiled `2026-12-13`\n", encoding="utf-8")
         self.assertEqual(self.pubs(), [])
+
+    def test_notes_opening_with_another_version_are_reported(self) -> None:
+        for notes in ("Minor `v2.25.0` (`2026-12-24`). Synchronized H02 v4.1.0.", "Errata `v2.26.1` (`2026-12-24`): Fix.",
+                      "Major v3.0.0: Rewrite.", "`v2.25.0`: Synchronized `v2.26.0`."):
+            with self.subTest(notes=notes):
+                self.write_index(pub_title="Guide (`v2.26.0`, `DESIGN.md`)", pub_notes=notes)
+                self.assertEqual(self.pubs(), ["pub-manifest.notes-version:PUB-01"])
+
+    def test_matching_or_unversioned_notes_have_no_findings(self) -> None:
+        for notes in ("Minor `v2.26.0` (`2026-12-24`). Synchronized H02 v4.1.0 and register v2.8.17.", "`v2.26.0`: Fix.", "",
+                      "Candidate build synchronized for review.", "Synchronized `v2.25.0` sources."):
+            with self.subTest(notes=notes):
+                self.write_index(pub_title="Guide (`v2.26.0`)", pub_notes=notes)
+                self.assertEqual(self.pubs(), [])
 
     def test_planned_publications_and_missing_files_are_skipped(self) -> None:
         self.write_index(pub_status="Planned", pub_manifest="`B02 (v1.0.0)`")
