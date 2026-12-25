@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   tag:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write # push the register-vX.Y.Z tag
     timeout-minutes: 5

@@ -19,6 +19,7 @@ on:
     paths:
       - "08_Tools/build_tokens_css.py"
       - "08_Tools/e2e/verify_component_gallery.mjs"
+      - "08_Tools/e2e/portability.test.mjs"
       - ".github/workflows/browser-e2e.yml"
       - "package.json"
       - "package-lock.json"
@@ -31,7 +32,7 @@ permissions:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -43,7 +44,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|08_Tools/build_tokens_css\.py$|08_Tools/e2e/verify_component_gallery\.mjs$|02_Assets/AST-D01-|02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
+          BROWSER_PATHS: '^(package\.json$|package-lock\.json$|08_Tools/build_tokens_css\.py$|08_Tools/e2e/verify_component_gallery\.mjs$|08_Tools/e2e/portability\.test\.mjs$|02_Assets/AST-D01-|02_Assets/AST-D03-|\.github/workflows/browser-e2e\.yml$)'
         run: |
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
@@ -78,6 +79,10 @@ jobs:
         run: |
           set -o pipefail
           node 08_Tools/e2e/verify_component_gallery.mjs 2>&1 | tee "${RUNNER_TEMP:-/tmp}/e2e-gallery.log"
+
+      - name: Verify a relocated checkout, with and without Playwright (H01 §5.10.6)
+        if: steps.changes.outputs.run == 'true'
+        run: node --test 08_Tools/e2e/portability.test.mjs
 
       - name: Publish E2E summary
         if: always()
