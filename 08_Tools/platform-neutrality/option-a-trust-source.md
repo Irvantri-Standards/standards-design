@@ -17,8 +17,8 @@ Under `REC-A04-095` §3, the report-only pilot reads `.neutrality/binding.json` 
 
 | Tier | Mechanism | Tamper resistance | Plan dependency |
 | :--- | :--- | :--- | :--- |
-| **Tier A1** (preferred) | GitHub Organization Ruleset `workflows` rule enforcing `Irvantri-Standards/.github/.github/workflows/neutrality-verify.yml` on every repository in scope | Consumer PR cannot remove, skip or rewrite the required workflow | Verify GitHub Enterprise Cloud availability at `2027-01-08` |
-| **Tier A2** (selected baseline) | SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) in `Irvantri-Standards/.github` (`H01 §5.7.2`) + external Trust Manifest + `R2` `CODEOWNERS` on consumer workflows + independent Cloudflare Worker / GitHub App invocation verifier ([tier-a2-invocation-verifier.md](tier-a2-invocation-verifier.md), [verifier.mjs](verifier.mjs), [verifier-input.schema.json](verifier-input.schema.json); `REC-A04-094`) | Strong pin/policy isolation; workflow removal or spoofing blocked once the verifier check run is required on `main` | Works on Free/Team GitHub plans; verifier required before enforcing mode |
+| **Tier A1** (preferred) | GitHub Organization Ruleset `workflows` rule enforcing `Irvantri-Standards/standards-hub/.github/workflows/neutrality-verify.yml` on every repository in scope | Consumer PR cannot remove, skip or rewrite the required workflow | Verify GitHub Enterprise Cloud availability at `2027-01-08` |
+| **Tier A2** (selected baseline) | SHA-pinned reusable workflow ([option-a-reusable-workflow.yml](option-a-reusable-workflow.yml)) in `Irvantri-Standards/standards-hub` (`H01 §5.7.2`) + external Trust Manifest + `R2` `CODEOWNERS` on consumer workflows + independent Cloudflare Worker / GitHub App invocation verifier ([tier-a2-invocation-verifier.md](tier-a2-invocation-verifier.md), [verifier.mjs](verifier.mjs), [verifier-input.schema.json](verifier-input.schema.json); `REC-A04-094`) | Strong pin/policy isolation; workflow removal or spoofing blocked once the verifier check run is required on `main` | Works on Free/Team GitHub plans; verifier required before enforcing mode |
 
 Under both tiers, `H01 §5.7.4` prohibits `pull_request_target` or `workflow_run` from checking out, building or running fork pull request code. The trusted process reads tracked Git blobs strictly as data (`source.mjs`), with read-only permissions (`contents: read`) and no secrets passed to candidate evaluation.
 
@@ -63,12 +63,12 @@ Every `REC-A04-NNN` waiver record must carry:
 
 1. **Stage:** Commit the updated checker, policy or Trust Manifest on an `R2` branch in `standards-design`. Record digests via `node 08_Tools/platform-neutrality/run.mjs --pins <policy.json>`.
 2. **Rehearse:** Run the reusable workflow in `report-only` compatibility rehearsal against the candidate SHA while retaining prior reports and artifacts.
-3. **Approve and activate:** After `R2` confirmation (`H02 §5.4.5`–`§5.4.8`) and merge, update `TRUST_MANIFEST_REV` in `Irvantri-Standards/.github` via its own reviewed `R2` PR.
+3. **Approve and activate:** After `R2` confirmation (`H02 §5.4.5`–`§5.4.8`) and merge, update `TRUST_MANIFEST_REV` in `Irvantri-Standards/standards-hub` via its own reviewed `R2` PR.
 4. **Rollback:** Rollback is a separate Restricted Action (`H02 §5.8`) referencing a prior retained manifest revision, preserving trusted `mode` and active waiver controls.
 
 ## 6. Open decisions for `2027-01-08`
 
 - Confirm whether the `Irvantri-Standards` GitHub plan supports Tier A1 Organization Ruleset `workflows` (especially for private `standards-bridgeworks`), or whether Tier A2 + a Cloudflare Worker invocation verifier is required.
-- Create/authorize the `Irvantri-Standards/.github` repository and decide the initial location of `trust-manifest.json`.
+- Create/authorize the `Irvantri-Standards/standards-hub` repository and decide the initial location of `trust-manifest.json`.
 - Confirm `G01/H01 §2.1` applicability for personal repositories (`haryirfantri/haryirfantri`, `haryirfantri/idOS`, and any private repos).
 - Confirm claimed OS/runtime matrix per repository beyond `ubuntu-24.04` + `Node 22`.
