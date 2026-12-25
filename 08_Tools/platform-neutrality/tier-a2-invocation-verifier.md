@@ -53,6 +53,8 @@ Explicitly **denied**: `Contents: Write`, `Pull requests: Write`, `Workflows`, `
 
 ## 5. Rollout sequence
 
+This is the original plan with its target dates. Enforcing mode and the required check have been active in all three product repositories since `2026-12-25`.
+
 1. Create `Irvantri-Standards/standards-hub` and commit the approved reusable workflow (`neutrality-verify.yml`) referencing an immutable `TRUST_MANIFEST_REV`.
 2. Commit `trust-manifest.json` enrolling the active pilot repositories (`standards-design`, `standards-array-framework`, `standards-pageworks`). `standards-mcp` and `standards-bridgeworks` are archived.
 3. Deploy the Cloudflare Worker and install the GitHub App in **report-only** mode (`conclusion: "neutral"` on incomplete runs, `"success"` on verified runs).

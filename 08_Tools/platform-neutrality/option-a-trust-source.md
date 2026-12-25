@@ -2,7 +2,7 @@
 
 [Prototype](prototype.md) · [Issue 298](https://github.com/Irvantri-Standards/standards-design/issues/298) · [REC-A04-095](../../05_Records/REC-A04-095_Shared-Platform-Neutrality-Verification-Decision.md)
 
-> **Status:** Design draft and local tooling for the `2027-01-08` checkpoint. On `2026-12-23`, the Repository Owner selected **Tier A2** ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)) as the planning baseline. Not active, not a `REC-` approval, and does not enable enforcing mode.
+> **Status:** Design record. On `2026-12-23`, the Repository Owner selected **Tier A2** ([issue #298 comment](https://github.com/Irvantri-Standards/standards-design/issues/298#issuecomment-7978516794)) as the planning baseline. That route is now active in enforcing mode (`REC-A04-113`), and its check is required on `main` in the three product repositories. The [invocation verifier specification](tier-a2-invocation-verifier.md) describes the current state. Sections 1, 2 and 6, and the pilot repositories named in section 3, keep the plan as written before activation. This document is not a `REC-` approval.
 
 ## 1. Threat model and pilot gap
 
