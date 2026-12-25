@@ -3,9 +3,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Code** | `G01` |
-| **Version** | `v8.0.0` |
+| **Version** | `v8.1.0` |
 | **Status** | `Approved` |
-| **Effective Date** | `2026-12-24` |
+| **Effective Date** | `2026-12-25` |
 | **Next Review** | `2027-06-05` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
@@ -14,7 +14,7 @@
 
 ## 1. Purpose
 
-This standard establishes the change workflow and the roles for repositories in which artificial intelligence (`AI`) agents author changes. It sets who decides and who merges, how a task is routed to a platform by capability, how risk sets the depth of review, how a change moves from issue to merged pull request, how decisions are recorded, and which shared files carry the rules. It rests on nine principles:
+This standard establishes the change workflow and the roles for repositories in which artificial intelligence (`AI`) agents author changes. It sets who decides and who merges, how a task is routed to a platform by capability, how risk sets the depth of review, how a change moves from issue to merged pull request, how decisions are recorded, which shared files carry the rules, and how a repository is retired. It rests on nine principles:
 
 1. **GitHub holds all shared state.** Issues are the backlog, pull requests are work in flight, check results are the evidence, and `main` is the truth. Chat transcripts are disposable: anything worth keeping goes into one of those places or into a Decision Record.
 2. **Mechanisms over prose.** A rule that matters is enforced by a ruleset, a check, code ownership, or the deploy platform. A rule that exists only in prose is advice and is labeled as advice.
@@ -70,6 +70,8 @@ For *Repository Owner*, *Change Reviewer*, *Author*, *Automation*, *Risk Class*,
 * **Handoff Note:** A comment in the form of `TPL-G01-05`, left on a pull request or issue when work stops unfinished, stating what exists, what was verified, what remains and why, the single next step, and known traps.
 * **Agent Response:** A message from an agent to the Repository Owner, whether a chat answer, an order acknowledgement, a task report, or a review, written in the form of `TPL-G01-08`.
 * **Project Profile:** The section of a repository's `AGENTS.md` that records that repository's project-specific choices and its Conformance block (`5.8.4`, `5.8.5`).
+* **Retirement:** The Repository Owner's decision to end development and support of a repository, or of the project or service it holds. Archiving is the separate `GitHub` setting that makes a repository read-only (`5.13`).
+* **Hosted Service:** A deployed application, endpoint or scheduled job that a project operates and that others can use or that holds data (`5.13.4`).
 * **Shim:** A platform-specific instruction file whose only content is an import of `AGENTS.md`, plus at most one line telling the agent to read it.
 
 ## 5. Requirements
@@ -356,6 +358,30 @@ An agent MAY supplement the text with native visuals or controls when useful. Th
 
 **5.12.8** The Author SHALL supply the machine-readable mapping and supporting evidence required by `H01 §5.10`. The Reviewer SHALL record the disposition of ambiguous platform references and the evidence for treating a dependency as intrinsic, isolated, waived or unresolved.
 
+### 5.13 Repository Retirement
+**5.13.1** The Repository Owner SHALL decide each Retirement. The Decision Record for it (`5.7.1`) SHALL state the reason, or that none was given; the replacement, or `none`; what stays available; the effect on existing users and installations; and how to undo the Retirement.
+
+**5.13.2** Before the repository is archived, `README.md` and `AGENTS.md` SHALL each carry, directly below the title, a notice that the project is retired, with a link to the Decision Record. The `README.md` notice SHALL also name the replacement, or state that there is none.
+
+**5.13.3** Before the repository is archived, every open issue and pull request in it SHALL be closed, or moved to a repository that stays writable. The Author SHALL search the other repositories in scope (`2.1`) that the Author can read for text that still presents the project as active, and SHALL record on the tracking issue the search made, the repositories not searched, and the corrections made or still needed. A registered Offering name also follows `A03 §5.7`.
+
+**5.13.4** Where the project operates a Hosted Service, a tracking issue in a repository that stays writable SHALL record, before shutdown begins:
+1. the deployments, domains, `DNS` records, scheduled jobs, stored data and credentials that only this service uses, and any that it shares;
+2. the check made for remaining users, its result, and the Repository Owner's acceptance of any use that remains or cannot be explained; and
+3. for each store of data, whether it is kept, exported or deleted.
+
+Sensitive details SHALL be kept in restricted storage and referenced under `5.5.11`.
+
+**5.13.5** After shutdown, the tracking issue SHALL record evidence that the endpoint no longer serves the Hosted Service, that each item used only by it is removed or deliberately kept, and that shared items still work.
+
+**5.13.6** A Retirement decision SHALL NOT by itself authorize archiving a repository, shutting down a Hosted Service, deleting data or revoking a credential. The Repository Owner SHALL archive the repository. Every other such step is a separate action, taken by the Repository Owner or, where `H02 §5.7` does not reserve it, by an agent on an Owner Authorization naming that step (`H02 §5.8`).
+
+**5.13.7** Archiving SHALL be the last change to the repository. A retired repository SHALL be archived and not deleted, unless the Decision Record states why deletion is needed. Resuming work SHALL require the Repository Owner to unarchive the repository and a new Decision Record that supersedes the Retirement.
+
+**5.13.8** Clauses `5.13.1` to `5.13.7` apply to a Retirement decided after `2026-12-25`.
+
+> **Informative Note:** Archiving makes a repository read-only, so a notice or decision that is missing at that point can be added only by unarchiving it. Shutdown of a Hosted Service may follow archiving, which is why its tracking issue sits elsewhere. `Retired` describes a project in prose. It is not a controlled status value (`C02 §5.4.2`), and the Decision Record keeps a status from `5.8.8`.
+
 ## 6. Conformance & Verification
 
 From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if all of the following objective checks pass. A repository outside the Deployed-App Profile records `5.3.4` and the deployed-app part of `5.8.4` as `N/A` in its Conformance block.
@@ -379,6 +405,7 @@ From the Conformance Date (`2.3`), a repository conforms to `G01` if and only if
 | `G01-C15` | Host imports and calls stay inside declared boundaries. For each adapter, contract tests demonstrate the specified input, output, error and unsupported-operation behavior. Shared commands work from a relocated checkout without undeclared paths or tools (`5.12.3`–`5.12.4`). | Dependency, interface contract and relocation tests |
 | `G01-C16` | Paired capability tests preserve required results or verify safe stops, evidence and authority (`5.12.5`). | Contract tests |
 | `G01-C17` | Each dependency, waiver and scope change has applicable decision evidence, risk review and a recorded coverage comparison where required (`5.12.6`–`5.12.8`). | Decision and PR review |
+| `G01-C18` | For each Retirement decided after `2026-12-25`: the Decision Record holds every item of `5.13.1`; both notices were in place, open work was closed or moved, and the search was recorded, before archiving (`5.13.2`–`5.13.3`); a Hosted Service has the shutdown record and the evidence afterwards (`5.13.4`–`5.13.5`); each step had its own authority (`5.13.6`); and the repository was archived last and not deleted without a recorded reason (`5.13.7`). `N/A` where no such Retirement exists. | Repository audit, Record review |
 
 Exceptions to any requirement in this standard require a formal, time-boxed waiver approved and logged in accordance with `A04`.
 
@@ -402,6 +429,7 @@ Exceptions to any requirement in this standard require a formal, time-boxed waiv
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v8.1.0` | `2026-12-25` | Minor | Issue #441: add rules for retiring a repository, project or Hosted Service (5.13, G01-C18). | Hary Irfantri |
 | `v8.0.0` | `2026-12-24` | Major | Issue #370: require complete mobile-first responses, autonomous composition and Owner overrides. Retire mandatory screens and single delivery (§5.5.10, G01-C5). | Hary Irfantri |
 | `v7.0.0` | `2026-12-24` | Major | Issue #362: require the reply screen once with every Agent Response in chat where a reply-screen tool is connected, including short answers and confirmations (5.5.10, G01-C5); re-pin TPL-G01-01..11 to G01 (v7.0). | Hary Irfantri |
 | `v6.0.0` | `2026-12-23` | Major | Issue #344: allow an interactive view plus a short message to replace the complete text on chat surfaces the Project Profile lists after a recorded trial (5.5.10, G01-C5); re-pin TPL-G01-01..11 to G01 (v6.0). | Hary Irfantri |
