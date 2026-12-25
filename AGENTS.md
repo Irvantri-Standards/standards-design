@@ -122,7 +122,7 @@ Before editing, clone the repository (git clone --depth 1 https://github.com/Irv
 ### Conformance (`G01 §5.8.5`)
 | Field | Value |
 | :--- | :--- |
-| Standards and versions conformed to | `G01 (v8.0.0)`, `G03 (v1.3.0)`, `H01 (v3.1.0)`, `H02 (v4.1.0)`. Neutrality criteria `H01-C11` to `H01-C14` and `G01-C14` to `G01-C17` assessed as met on 2026-12-25 ([evidence](https://github.com/Irvantri-Standards/standards-design/issues/434)); other criteria not assessed here |
+| Standards and versions conformed to | `G01 (v8.1.0)`, `G03 (v1.3.0)`, `H01 (v3.1.0)`, `H02 (v4.1.0)`. Neutrality criteria `H01-C11` to `H01-C14` and `G01-C14` to `G01-C17` assessed as met on 2026-12-25 ([evidence](https://github.com/Irvantri-Standards/standards-design/issues/434)); other criteria not assessed here |
 | Deployed-app clauses marked `N/A` | `G02` (entire standard), `G01 §5.3.4`, deployed-app fields of `G01 §5.8.4`, and `H01` bundle-budget/live-E2E deployed-app clauses — `standards-design` is a library repository not deployed to production (`REC-A04-034 §3`). |
 | Inspection cadence | `semi-annually` (Year-1 Authoring Repository cadence aligned with `A04 §5.1.2`; registered in `08_Tools/product-inspections.json`; baseline `REC-G03-001`) |
 | Active waivers | None |

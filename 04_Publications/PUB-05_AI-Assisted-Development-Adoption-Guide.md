@@ -6,12 +6,12 @@
 | **Title** | AI-Assisted Development Adoption Guide |
 | **Entity** | Irvantri Standards (`Irvantri Standards Pte. Ltd.`) |
 | **Affiliation** | A member of Irvantri Group |
-| **Version** | `v1.25.0` |
+| **Version** | `v1.26.0` |
 | **Status** | `Approved` |
 | **Effective Date** | `2026-12-25` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
-| **Governing Standards** | `G01 (v8.0.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.1.0)`, `H02 (v4.1.0)` |
+| **Governing Standards** | `G01 (v8.1.0)`, `G02 (v2.0.1)`, `G03 (v1.3.0)`, `H01 (v3.1.0)`, `H02 (v4.1.0)` |
 
 ---
 
@@ -36,17 +36,18 @@ Brand and tool names (Claude Code, Gemini, Antigravity, AI Studio, Cloudflare, `
 | `C02` | `v2.0.0` |
 | `C04` | `v1.0.2` |
 | `E02` | `v2.0.0` |
-| `G01` | `v8.0.0` |
+| `G01` | `v8.1.0` |
 | `G02` | `v2.0.1` |
 | `G03` | `v1.3.0` |
 | `H01` | `v3.1.0` |
 | `H02` | `v4.1.0` |
-| `Library-Index.md` | `v2.8.17` |
+| `Library-Index.md` | `v2.8.18` |
 
 ### 1.2 Revision History (`E02 §5.1.3`)
 
 | Version | Date | Type | Summary of Changes | Approver |
 | :--- | :--- | :--- | :--- | :--- |
+| `v1.26.0` | `2026-12-25` | Minor | Synchronized `G01 (v8.1.0)` and `Library-Index.md (v2.8.18)` and added Section 15 on retiring a repository (issue `#441`). | Hary Irfantri |
 | `v1.25.0` | `2026-12-25` | Minor | Synchronized `H01 (v3.1.0)` and `Library-Index.md (v2.8.17)` and explained the Independent Neutrality Check in Sections 2, 4 and 7 (issue `#419`). | Hary Irfantri |
 | `v1.24.0` | `2026-12-24` | Minor | Synchronize H02 v4.1.0 and register v2.8.16 for the warning-first proposal (#397). | Hary Irfantri |
 | `v1.23.0` | `2026-12-24` | Minor | Explain the risk-based review of bundled scripts in §8 and the adoption checklist. Refresh `H02 (v4.0.0)` and `Library-Index.md (v2.8.15)` (#386). | Hary Irfantri |
@@ -529,6 +530,23 @@ This informative section summarizes the `H02 (v4.0.0)` rules for confirming comm
 1. **Relayed comments (`H02 §5.4.6`):** For work classed `R0` or `R1`, an agent may post a comment on the Repository Owner's behalf when the Repository Owner delegates it. The comment quotes the Repository Owner's words and states that the agent posted it, the time, and the agent's platform.
 2. **Merge authorization by issue (`H02 §5.8.6`):** For a pull request classed `R0` or `R1`, an Owner Authorization may be given before the pull request has a number, where it names the action and the issue that the pull request closes. It authorizes that action once, on one pull request.
 
+## 15. Retiring a Repository (`G01 §5.13`)
+
+Retirement is a decision. Archiving is the `GitHub` setting that follows it. Complete the first four steps before archiving, because an archived repository is read-only.
+
+1. **Decide.** Record the reason, the replacement, what stays, the effect on existing users and how to undo it (`G01 §5.13.1`).
+2. **Give notice.** Put a notice directly below the title of `README.md` and `AGENTS.md`, linked to the decision (`§5.13.2`).
+3. **Clear open work.** Close or move open issues and pull requests, then search the other repositories for text that still presents the project as active (`§5.13.3`).
+4. **Plan the shutdown, if there is a Hosted Service.** In a repository that stays writable, list what only this service uses, check for remaining users, and decide what happens to stored data (`§5.13.4`).
+5. **Archive.** The Repository Owner does this last in the repository (`§5.13.6`–`§5.13.7`).
+6. **Verify any shutdown.** Record that the endpoint is gone and that shared items still work (`§5.13.5`). This may come before or after archiving.
+
+**Example notice** (make `ADR NNNN` a link to the Decision Record)
+
+```markdown
+> **Retired (decided YYYY-MM-DD).** Development and support have ended. Replacement: none. See ADR NNNN.
+```
+
 ---
 
-`PUB-05` · `v1.25.0` · Compiled `2026-12-25` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
+`PUB-05` · `v1.26.0` · Compiled `2026-12-25` | © 2026 Irvantri Standards Pte. Ltd. All rights reserved. | A member of Irvantri Group
