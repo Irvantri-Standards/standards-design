@@ -209,6 +209,19 @@ class EventTests(unittest.TestCase):
                 self.assertNotIn(b"INERT_WORKFLOW_CMD_MARKER", proc.stdout)
 
 
+class DispatchTests(unittest.TestCase):
+    def test_dispatched_run_checks_the_real_pull_request(self):
+        """The script passes without a pull request, so a dispatched run must supply one or fail (H01 5.6.3)."""
+        wf = (pbc.ROOT / ".github" / "workflows" / "pr-body-check.yml").read_text(encoding="utf-8")
+        self.assertIn("\n  workflow_dispatch:\n", wf)
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", wf)
+        self.assertIn('jq -e --arg sha "$GITHUB_SHA"', wf)
+        self.assertIn(".head.sha == $sha", wf)
+        self.assertIn("else error(", wf)
+        self.assertIn('export GITHUB_EVENT_PATH="$RUNNER_TEMP/event.json"', wf)
+        self.assertNotRegex(wf, r"(?m)^\s+[a-z-]+: write")
+
+
 TYPES = ["chore", "ci", "docs", "feat", "fix", "refactor", "test"]
 
 
