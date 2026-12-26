@@ -5,7 +5,7 @@
 | **Code** | `REC-G03-003` |
 | **Record Type** | Inspection Baseline |
 | **Date** | `2026-12-26` |
-| **Status** | `Open` |
+| **Status** | `Closed` |
 | **Owner** | Hary Irfantri |
 | **Approver** | Hary Irfantri |
 | **Related Standards** | `A04 (v2.0.0)`, `G03 (v1.3.0)` |
@@ -17,7 +17,7 @@
 
 The earlier report `SAF-INSP-20261215-01` had a limited scope and states that it does not establish the baseline.
 
-The [inspection report](https://github.com/Irvantri-Standards/standards-array-framework/blob/4609996bd19f9e9de28012c9a2c3dc641037999a/docs/audits/2026-12-16-saf-baseline-inspection-report.md) stays the source for method, evidence and findings. This record summarizes it and changes no finding.
+The [inspection report](https://github.com/Irvantri-Standards/standards-array-framework/blob/4db65284b4e25da160b9ba1848ea16eb8b00efd2/docs/audits/2026-12-16-saf-baseline-inspection-report.md) stays the source for method, evidence and findings. This record summarizes it and changes no finding.
 
 ## 2. Inspection
 
@@ -46,16 +46,16 @@ This record approves no release of `SAF-CORE.md`.
 
 ## 4. Status of the Report
 
-The report still has the status `Open`. It sets two conditions for `Closed`, and both were met on `2026-12-16`:
+The report set two conditions for `Closed`. Both were met on `2026-12-16`:
 
 * **Owner approval:** the Repository Owner authorized the merge of the report in [pull request 39](https://github.com/Irvantri-Standards/standards-array-framework/pull/39#issuecomment-7769039943).
 * **Registration of the cadence:** [pull request 274](https://github.com/Irvantri-Standards/standards-design/pull/274) added it to `08_Tools/product-inspections.json`.
 
-The closure log also still describes the Repository Owner's confirmation of both findings as pending that merge.
+The report itself was updated to `Closed` on `2026-12-26` in [pull request 101](https://github.com/Irvantri-Standards/standards-array-framework/pull/101).
 
 ## 5. Closure
 
-This record changes to `Closed` when the product report is updated to `Closed`.
+The product report is `Closed`, so this record is `Closed` as of `2026-12-26`.
 
 ## 6. Approver Sign-Off
 
