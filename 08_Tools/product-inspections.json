@@ -33,6 +33,17 @@
       "next_review": "2027-12-16",
       "baseline_record": "docs/audits/2026-12-16-saf-baseline-inspection-report.md",
       "status": "active"
+    },
+    {
+      "repository": "Irvantri-Standards/standards-hub",
+      "subject": "Standards Hub repository baseline",
+      "subject_profile": "repository",
+      "cadence": "semi-annually",
+      "cadence_months": 6,
+      "last_inspection": "2026-12-26",
+      "next_review": "2027-06-26",
+      "baseline_record": "docs/audits/2026-12-26-repository-baseline-inspection-report.md",
+      "status": "active"
     }
   ]
 }
