@@ -261,22 +261,25 @@ class LibraryChecksCoreTests(unittest.TestCase):
         ids = {f["id"] for f in self._with_repo(run)}
         self.assertTrue(any("dependencies.sha256" in i for i in ids), ids)
 
-    def test_shared_file_size_checker_and_its_pin(self):
-        paths = ("08_Tools/file_maintainability.py", ".github/workflows/file-maintainability.yml")
+    def test_shared_checkers_and_the_pin(self):
+        paths = ("08_Tools/file_maintainability.py", ".github/workflows/file-maintainability.yml", "08_Tools/pr_body_check.py")
         source = [(lc.REPO / path).read_bytes() for path in paths]
         commit = lc.SHARED_CHECKER_COMMIT.encode()
-        copy, pin = "dependencies.shared-checker", "dependencies.shared-checker-pin"
-        cases = [(source, []), ([source[0].replace(b"\n", b"\r\n"), source[1]], []),
-                 ([source[0] + b"# changed\n", source[1]], [copy]), ([b"", source[1]], [copy]),
-                 ([source[0], source[1].replace(commit, b"0" * 40)], [pin]),
-                 ([source[0], source[1].replace(commit, b"main")], [pin]), ([source[0], b""], [pin])]
+        size, body = (f"dependencies.shared-checker:{name}" for name in lc.SHARED_CHECKERS)
+        pin = "dependencies.shared-checker-pin"
+        changes = [({}, []), ({0: source[0].replace(b"\n", b"\r\n"), 2: source[2].replace(b"\n", b"\r\n")}, []),
+                   ({0: source[0] + b"# changed\n"}, [size]), ({0: b""}, [size]),
+                   ({2: source[2] + b"# changed\n"}, [body]), ({2: b""}, [body]),
+                   ({1: source[1].replace(commit, b"0" * 40)}, [pin]),
+                   ({1: source[1].replace(commit, b"main")}, [pin]), ({1: b""}, [pin])]
+        cases = [([change.get(i, data) for i, data in enumerate(source)], expected) for change, expected in changes]
         for contents, expected in cases:
             with self.subTest(expected), tempfile.TemporaryDirectory() as folder:
                 for path, data in zip(paths, contents, strict=True):
-                    (Path(folder) / path).parent.mkdir(parents=True)
+                    (Path(folder) / path).parent.mkdir(parents=True, exist_ok=True)
                     (Path(folder) / path).write_bytes(data)
                 rep = lc.Report([])
-                lc._check_shared_file_size_checker(rep, rep.check("dependencies", "", []), Path(folder))
+                lc._check_shared_checkers(rep, rep.check("dependencies", "", []), Path(folder))
                 self.assertEqual([f["id"] for f in rep.checks[0]["findings"]], expected)
 
     def test_layer_readmes_enforces_naming_and_breadcrumbs(self):

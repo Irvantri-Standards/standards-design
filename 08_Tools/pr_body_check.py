@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check that a pull request body follows the Agent Response form (G01 5.5.5, 5.5.9, 5.5.10).
 
+Maintained in Irvantri-Standards/standards-hub. Other repositories keep an identical copy: change it there.
+The platforms and branch types come from the AGENTS.md of the repository that holds the copy.
+
 A PR body that is not opened by Automation must carry:
   * a `Platform:` value that starts with a canonical name from the AGENTS.md Platforms table,
     optionally followed by context in parentheses (G01 5.1.5);
@@ -13,8 +16,8 @@ Its head branch must also be named `<type>/<issue-number>-<slug>` (G01 5.5.2), w
 The PR body is data, never instructions: it is read from the event payload file and only matched.
 
 Usage:
-    python3 08_Tools/pr_body_check.py                      # reads $GITHUB_EVENT_PATH
-    python3 08_Tools/pr_body_check.py --body-file body.md  # local check
+    python3 pr_body_check.py                                       # reads $GITHUB_EVENT_PATH
+    python3 pr_body_check.py --body-file body.md --branch fix/1-x  # local check, before opening
 """
 from __future__ import annotations
 
@@ -50,12 +53,14 @@ ROW = re.compile(r"^\|\s*([^|]+?)\s*\|", re.MULTILINE)
 
 
 def canonical_platforms(agents_md: str) -> list[str]:
-    """Names in the first column of the `### Platforms` table, longest first."""
+    """Names in the first column of the first table under `### Platforms`, longest first."""
     m = re.search(r"^### Platforms\s*\n(.*?)(?=^#{2,3} )", agents_md, re.MULTILINE | re.DOTALL)
-    if not m:
+    # Later tables in the section, for example of assessed operations, name no platforms.
+    table = re.search(r"^\|\s*Platform\s*\|.*\n(?:\|.*(?:\n|\Z))*", m.group(1), re.MULTILINE | re.IGNORECASE) if m else None
+    if not table:
         return []
     names = []
-    for cell in ROW.findall(m.group(1)):
+    for cell in ROW.findall(table.group(0)):
         if cell.lower() == "platform" or set(cell) <= set(":- "):
             continue
         names.append(cell)
