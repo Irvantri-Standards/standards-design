@@ -1,6 +1,6 @@
 # Irvantri Standards — Repository Architecture Implementation Plan
 
-Draft · Revised 2026-12-25 UTC · Based on the [repository architecture and roadmap](../specs/2026-12-25-repository-architecture-and-roadmap.md). Work identifiers (`D1`, `H1`, `S1`, `PW1`, etc.) are planning labels only. No GitHub changes or rollout approvals are recorded by this plan.
+Completed 2026-12-26 UTC, see [the outcome](#7-outcome) · Revised 2026-12-25 UTC · Based on the [repository architecture and roadmap](../specs/2026-12-25-repository-architecture-and-roadmap.md). Work identifiers (`D1`, `H1`, `S1`, `PW1`, etc.) are planning labels only. No GitHub changes or rollout approvals are recorded by this plan.
 
 **Start with `D1`, an `R0` documentation change in Standards Design.** Explain repository ownership, Hub's two shared workflows (`neutrality-verify.yml` and `edition-watch.yml`), retirement rules, and neutrality enforcement. Add a basic `Verify Check` in Hub before moving executable Python code there. Keep the shared `file_maintainability.py` rollout lean (one verbatim file + existing static `SHA-256` check, or CI-only via Hub).
 
@@ -202,3 +202,42 @@ python3 scripts/file_maintainability.py --base "$BASE_SHA" --head "$HEAD_SHA"
 | `M5` · Closeout | `H4` findings, `D3`, `D4`, and `PW2` outcomes or deferrals recorded; roadmap updated with observed state and next review trigger. |
 
 **Next proposed action.** Migrate both revised planning documents into `standards-design` under `07_Documentation/99_Plans/` (if desired for cross-platform reuse), then open `D1` (`R0`) using the contributor copy in section 2.
+
+## 7. Outcome
+
+2026-12-26 UTC. All 22 steps are complete. The sections above are kept as planned; this section records what happened.
+
+| Milestone | Step | Evidence |
+| --- | --- | --- |
+| `M1` | `D1` with `B1` | [Design #452](https://github.com/Irvantri-Standards/standards-design/pull/452) |
+| `M1` | `B2` | [Hub #19](https://github.com/Irvantri-Standards/standards-hub/pull/19), [Hub #20](https://github.com/Irvantri-Standards/standards-hub/pull/20) |
+| `M1` | `B3` | [SAF #91](https://github.com/Irvantri-Standards/standards-array-framework/pull/91) |
+| `M1` | `B4` | Checked; the existing documents were complete, so there is no pull request |
+| `M2` | `H1` | [Design #455](https://github.com/Irvantri-Standards/standards-design/pull/455): Option A, identical copies |
+| `M2` | `H2a`, `H2b` | [Hub #22](https://github.com/Irvantri-Standards/standards-hub/pull/22), [Hub #25](https://github.com/Irvantri-Standards/standards-hub/pull/25) |
+| `M2` | `H3a` | [Hub #44](https://github.com/Irvantri-Standards/standards-hub/pull/44) |
+| `M2` | `H3b` | [Hub #45](https://github.com/Irvantri-Standards/standards-hub/issues/45): all six expected results observed, rollback included |
+| `M3` | `S1a`, `S1b` | [SAF #93](https://github.com/Irvantri-Standards/standards-array-framework/pull/93), [SAF #95](https://github.com/Irvantri-Standards/standards-array-framework/pull/95) |
+| `M4` | `D2a`, `D2b` | [Design #461](https://github.com/Irvantri-Standards/standards-design/issues/461) (local comparison), [Design #462](https://github.com/Irvantri-Standards/standards-design/pull/462) |
+| `M4` | `PW1a`, `PW1b` | [Pageworks #398](https://github.com/Irvantri-Standards/standards-pageworks/issues/398) (local comparison), [Pageworks #399](https://github.com/Irvantri-Standards/standards-pageworks/pull/399) |
+| `M5` | `D3` | [Design #465](https://github.com/Irvantri-Standards/standards-design/pull/465) |
+| `M5` | `D4` | [Design #457](https://github.com/Irvantri-Standards/standards-design/pull/457) |
+| `M5` | `PW2a` | [Pageworks #393](https://github.com/Irvantri-Standards/standards-pageworks/pull/393), [Pageworks #395](https://github.com/Irvantri-Standards/standards-pageworks/pull/395) |
+| `M5` | `PW2b`, `PW2c` | [Pageworks #402](https://github.com/Irvantri-Standards/standards-pageworks/pull/402), [Pageworks #404](https://github.com/Irvantri-Standards/standards-pageworks/pull/404) |
+| `M5` | `H4` | [Design #464](https://github.com/Irvantri-Standards/standards-design/issues/464): share the pull request description check, leave the CI evidence tools separate |
+
+**Differences from the plan**
+
+- `D2a` and `PW1a` were compared locally, on every tracked file and 19 commit comparisons each. A second CI job was left out, because [SAF #93](https://github.com/Irvantri-Standards/standards-array-framework/pull/93) had already shown the shared workflow beside an old check.
+- `PW2b` was small, because most of the panel's logic was already in `src/utils/`. A keyboard focus fault found by `PW2a` was fixed first in [Pageworks #400](https://github.com/Irvantri-Standards/standards-pageworks/pull/400).
+- Standards Hub also went through onboarding, with a first inspection and rulesets for `main` ([Hub #26](https://github.com/Irvantri-Standards/standards-hub/issues/26)).
+
+**Not done**
+
+- `library_checks.py` (1,487 lines) and `DocumentAssetsPanel.tsx` (703 lines) stay in the `review` range of the file-size report. More splits can follow the same patterns.
+- SAF keeps one folder for its reference code, because there is only one implementation (`ARCH-005`).
+- Changes to Pageworks were tested in Chromium, not in Safari or Firefox.
+
+**Follow-up:** the shared pull request description check is new work in Standards Hub. Each repository adopts it with its own confirmation.
+
+**Next review:** when a repository is added or retired, when a shared workflow or the checker gets a new version, or at the inspection of Standards Hub on 2027-06-26.
