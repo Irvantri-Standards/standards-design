@@ -261,6 +261,24 @@ class LibraryChecksCoreTests(unittest.TestCase):
         ids = {f["id"] for f in self._with_repo(run)}
         self.assertTrue(any("dependencies.sha256" in i for i in ids), ids)
 
+    def test_shared_file_size_checker_and_its_pin(self):
+        paths = ("08_Tools/file_maintainability.py", ".github/workflows/file-maintainability.yml")
+        source = [(lc.REPO / path).read_bytes() for path in paths]
+        commit = lc.SHARED_CHECKER_COMMIT.encode()
+        copy, pin = "dependencies.shared-checker", "dependencies.shared-checker-pin"
+        cases = [(source, []), ([source[0].replace(b"\n", b"\r\n"), source[1]], []),
+                 ([source[0] + b"# changed\n", source[1]], [copy]), ([b"", source[1]], [copy]),
+                 ([source[0], source[1].replace(commit, b"0" * 40)], [pin]),
+                 ([source[0], source[1].replace(commit, b"main")], [pin]), ([source[0], b""], [pin])]
+        for contents, expected in cases:
+            with self.subTest(expected), tempfile.TemporaryDirectory() as folder:
+                for path, data in zip(paths, contents, strict=True):
+                    (Path(folder) / path).parent.mkdir(parents=True)
+                    (Path(folder) / path).write_bytes(data)
+                rep = lc.Report([])
+                lc._check_shared_file_size_checker(rep, rep.check("dependencies", "", []), Path(folder))
+                self.assertEqual([f["id"] for f in rep.checks[0]["findings"]], expected)
+
     def test_layer_readmes_enforces_naming_and_breadcrumbs(self):
         lockup_prefix = (
             '<picture><source media="(prefers-color-scheme: dark)" '
