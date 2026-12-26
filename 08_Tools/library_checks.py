@@ -778,7 +778,7 @@ def _check_script_licences(rep: Report, c: dict) -> None:
 # Identical copies of files in standards-hub. Update a copy with its digest, and the file-size checker with its pin.
 SHARED_CHECKERS = {
     "file_maintainability.py": "8584f56103ba5f6355952d6d3b9a15f7ad58f7f49e52287758e98b9f32c87ddf",
-    "pr_body_check.py": "5d973797594c113d8dcfc34d7b418b6bb1a5d595e1893b2af1f0fab98e3308e0",  # hub 6d192cb7
+    "pr_body_check.py": "1ac9cb6b3101308ee390e3f94fc82f657bea8492853b39c8c2fb6bbfdd84aa36",  # hub 705975f7
 }
 SHARED_CHECKER_COMMIT = "22a33539c82c4e66f49b4ea30aa163ed929ef122"
 
