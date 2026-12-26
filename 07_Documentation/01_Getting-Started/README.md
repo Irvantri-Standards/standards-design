@@ -110,7 +110,7 @@ Find the first failing stage and record what you observed before repairing:
 | If you need to change… | Start in… | What to change |
 | --- | --- | --- |
 | A rule, threshold, neutrality policy, or `edition_watch.py` | [Standards Design](https://github.com/Irvantri-Standards/standards-design) | The governing standard, controlled policy, or tool and its verification evidence. |
-| A shared workflow (`neutrality-verify.yml`, `edition-watch.yml` or `file-maintainability.yml`) or the file-size checker | [Standards Hub](https://github.com/Irvantri-Standards/standards-hub) | The reusable implementation and caller documentation. Callers opt in separately by commit SHA, and take a new checker as an identical copy. |
+| A shared workflow (`neutrality-verify.yml`, `edition-watch.yml` or `file-maintainability.yml`) or a shared checker (file size, pull request descriptions) | [Standards Hub](https://github.com/Irvantri-Standards/standards-hub) | The reusable implementation and caller documentation. Callers opt in separately by commit SHA, and take a new checker as an identical copy. |
 | Document editing, figures, preflight, or PDF output | [Standards Pageworks](https://github.com/Irvantri-Standards/standards-pageworks) | Application behavior and regression tests. |
 | Array semantics or draft reference cases | [Standards Array Framework](https://github.com/Irvantri-Standards/standards-array-framework) | The draft specification (`v0.5.0`), catalog, or runner. Passing draft cases does not confer approval. |
 

@@ -775,20 +775,24 @@ def _check_script_licences(rep: Report, c: dict) -> None:
             rep.fail(c, f"dependencies.licence-incomplete:{d.name}", f"`{lib_rel(lic)}` does not carry the MIT permission notice and copyright line.")
 
 
-# Identical copy of a file in standards-hub. Update the copy, both values and the workflow pin together.
-SHARED_CHECKER_SHA256 = "8584f56103ba5f6355952d6d3b9a15f7ad58f7f49e52287758e98b9f32c87ddf"
+# Identical copies of files in standards-hub. Update a copy with its digest, and the file-size checker with its pin.
+SHARED_CHECKERS = {
+    "file_maintainability.py": "8584f56103ba5f6355952d6d3b9a15f7ad58f7f49e52287758e98b9f32c87ddf",
+    "pr_body_check.py": "5d973797594c113d8dcfc34d7b418b6bb1a5d595e1893b2af1f0fab98e3308e0",  # hub 6d192cb7
+}
 SHARED_CHECKER_COMMIT = "22a33539c82c4e66f49b4ea30aa163ed929ef122"
 
 
-def _check_shared_file_size_checker(rep: Report, c: dict, repo: Path = REPO) -> None:
-    """The copy matches the recorded digest, and the workflow runs the same version (H01 §5.9)."""
-    copy = repo / "08_Tools/file_maintainability.py"
-    data = copy.read_bytes().replace(b"\r\n", b"\n") if copy.is_file() else b""  # a checkout may convert line endings
-    sha = hashlib.sha256(data).hexdigest()
-    rep.measure(c, shared_file="08_Tools/file_maintainability.py", sha256=sha, matches=sha == SHARED_CHECKER_SHA256)
-    if sha != SHARED_CHECKER_SHA256:
-        rep.fail(c, "dependencies.shared-checker",
-                 "`08_Tools/file_maintainability.py` differs from the shared checker; change it in standards-hub.")
+def _check_shared_checkers(rep: Report, c: dict, repo: Path = REPO) -> None:
+    """Each copy matches its recorded digest, and the file-size workflow runs the same version (H01 §5.9)."""
+    for name, expected in SHARED_CHECKERS.items():
+        copy = repo / "08_Tools" / name
+        data = copy.read_bytes().replace(b"\r\n", b"\n") if copy.is_file() else b""  # a checkout may convert line endings
+        sha = hashlib.sha256(data).hexdigest()
+        rep.measure(c, shared_file=f"08_Tools/{name}", sha256=sha, matches=sha == expected)
+        if sha != expected:
+            rep.fail(c, f"dependencies.shared-checker:{name}",
+                     f"`08_Tools/{name}` differs from the shared checker; change it in standards-hub.")
     workflow = repo / ".github/workflows/file-maintainability.yml"
     text = workflow.read_text(encoding="utf-8") if workflow.is_file() else ""
     if re.findall(r"standards-hub/\.github/workflows/file-maintainability\.yml@(\S+)", text) != [SHARED_CHECKER_COMMIT]:
@@ -803,7 +807,7 @@ def check_dependencies(rep: Report):
     _check_unlisted_dependencies(rep, c, listed)
     _check_font_licences(rep, c)
     _check_script_licences(rep, c)
-    _check_shared_file_size_checker(rep, c)
+    _check_shared_checkers(rep, c)
     c["summary"] = f"{len(listed)} checksummed files compared"
 
 
