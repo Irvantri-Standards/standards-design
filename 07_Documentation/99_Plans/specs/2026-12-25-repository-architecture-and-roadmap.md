@@ -1,6 +1,6 @@
 # Irvantri Standards — Repository Architecture and Roadmap
 
-Draft · Advisory · Revised 2026-12-25 UTC
+Advisory · Revised 2026-12-25 UTC · Implemented by 2026-12-26 UTC, see [the outcome](../plans/2026-12-25-repository-architecture-implementation-plan.md#7-outcome)
 
 ## I. Executive overview
 
@@ -9,7 +9,7 @@ Draft · Advisory · Revised 2026-12-25 UTC
 | Field | Scope and status |
 | --- | --- |
 | Purpose | Architecture assessment and roadmap for the four active Irvantri Standards repositories |
-| Status | Draft · Advisory · Revised 2026-12-25 UTC |
+| Status | Advisory · Describes the state of 2026-12-25 UTC; the roadmap in Part V is complete |
 | Baseline | [Design register v2.8.18](https://github.com/Irvantri-Standards/standards-design/blob/ed89ee72e87af282d3261e297829b21fd2cbc7bd/Library-Index.md), four live `main` snapshots, and active rulesets (see Appendix) |
 | Review trigger | Lifecycle change, shared interface change, or governance decision altering ownership or enforcement |
 
